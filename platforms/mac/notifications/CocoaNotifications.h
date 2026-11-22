@@ -67,7 +67,11 @@ private:
 	MacOpNotifier* notifier_;
 };
 
-@interface OperaNotifierDelegate : NSObject <GrowlApplicationBridgeDelegate, NSUserNotificationCenterDelegate>
+@interface OperaNotifierDelegate : NSObject <
+#if !defined(__arm64__) && !defined(__aarch64__)
+GrowlApplicationBridgeDelegate,
+#endif
+NSUserNotificationCenterDelegate>
 {
 	MacOpNotifier* notifier_;
 	NSInteger next_id_;

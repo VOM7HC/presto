@@ -63,6 +63,15 @@ public:
 	virtual BOOL IsScreenReaderRunning() { return FALSE; }
 	virtual OP_STATUS GetProcessorUtilizationPercent(double* utilization_percent) { return OpStatus::ERR_NOT_SUPPORTED; }
 	virtual OP_STATUS GetProcessTime(double *time) { return OpStatus::ERR_NOT_SUPPORTED; }
+	virtual BackChannelStatus GetBackChannelStatus() { return (BackChannelStatus)0; }
+	virtual OP_STATUS GetDeviceStockUA(OpString8* ua) { return OpStatus::ERR; }
+	virtual ResolveHostPolicy GetExternalResolvePolicy() { return (ResolveHostPolicy)0; }
+	virtual void SetRingtone(const uni_char* path, SetRingtoneCallback* callback, BOOL is_temporary_file, const uni_char* addressbookitem_id) { if (callback) callback->OnFinished(OpStatus::ERR, FALSE); }
+	virtual OP_STATUS SetRingtoneVolume(RingtoneType ringtone_type, double volume) { return OpStatus::ERR; }
+	virtual OP_STATUS GetRingtoneVolume(RingtoneType ringtone_type, double* volume) { return OpStatus::ERR; }
+	virtual OP_STATUS SetVibrationEnabled(BOOL vibration) { return OpStatus::ERR; }
+	virtual OP_STATUS GetVibrationEnabled(BOOL *vibration) { return OpStatus::ERR; }
+	virtual OP_STATUS Vibrate(UINT32 milliseconds) { return OpStatus::ERR; }
 	virtual BOOL SupportsVFP() { return FALSE; }
 #ifdef OPSYSTEMINFO_CPU_FEATURES
 	virtual unsigned int GetCPUFeatures() { return CPU_FEATURES_NONE; }

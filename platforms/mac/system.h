@@ -70,7 +70,11 @@ enum { osEvt = 15 };
 
 /* Endianness aand float format defined by make on unix. Not part of the posix system. */
 #define SYSTEM_BIG_ENDIAN			((TARGET_CPU_PPC||TARGET_CPU_PPC64) ? YES : NO)
-#define SYSTEM_IEEE_8087			((TARGET_CPU_X86||TARGET_CPU_X86_64) ? YES : NO)
+#if defined(__x86_64__) || defined(__i386__) || defined(__aarch64__)
+#define SYSTEM_IEEE_8087			YES
+#else
+#define SYSTEM_IEEE_8087			NO
+#endif
 #define SYSTEM_IEEE_MC68K			((TARGET_CPU_PPC||TARGET_CPU_PPC64) ? YES : NO)
 /* Unicode-ify */
 #define WCHAR_IS_UNICHAR

@@ -35,27 +35,12 @@ OP_STATUS MacOpAutoUpdatePI::GetOSVersion(OpString& version)
 
 OP_STATUS MacOpAutoUpdatePI::GetArchitecture(OpString& arch)
 {
-	if (::GetOSVersion() < 0x1060) {
-		return arch.Set(UNI_L("i386"));
-	}
-	else if (::GetOSVersion() >= 0x1060 && ::GetOSVersion() < 0x1070)
-	{
-		unsigned int cpu64bit_capable = 0;
-		size_t size = sizeof(cpu64bit_capable);
-		if (sysctlbyname("hw.cpu64bit_capable", &cpu64bit_capable, &size, NULL, 0) == -1)
-		{
-			OpString log_msg;
-			RETURN_IF_ERROR(log_msg.AppendFormat(UNI_L("Error resolving system ctl: %s"), strerror(errno)));
-			Console::WriteError(log_msg.CStr());
-			log_msg.Wipe();
-			RETURN_IF_ERROR(log_msg.Set(UNI_L("Cannot resolve architecture, assuming i386")));
-			Console::WriteMessage(log_msg.CStr());
-
-			return arch.Set(UNI_L("i386"));
-		}
-		return cpu64bit_capable ? arch.Set(UNI_L("amd64")) : arch.Set(UNI_L("i386"));
-	}
+	// 64-bit only: the 32-bit (i386) update path was removed.
+#if defined(__arm64__) || defined(__aarch64__)
+	return arch.Set(UNI_L("arm64"));
+#else
 	return arch.Set(UNI_L("amd64"));
+#endif
 }
 
 OP_STATUS MacOpAutoUpdatePI::GetPackageType(OpString& package)

@@ -53,3 +53,6 @@ desktop.ini
 *Tagging/
 /#*#
 .DS_Store
+
+# ASan sanitizer build output (local debugging only)
+/asan-output/

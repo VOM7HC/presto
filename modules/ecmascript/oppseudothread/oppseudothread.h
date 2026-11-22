@@ -17,6 +17,8 @@
 #  define OPPSEUDOTHREAD_THREADED_PTHREADS
 # elif WINGOGI
 #  define OPPSEUDOTHREAD_THREADED_WIN32
+# elif defined(__APPLE__)
+#  define OPPSEUDOTHREAD_THREADED_PTHREADS
 # else // LINGOGI
 #  error "Threaded OpPseudoThread not supported on your platform!"
 # endif // LINGOGI
@@ -121,7 +123,7 @@ public:
     BOOL IsActive() { return !is_using_standard_stack; }
 
 #ifdef OPPSEUDOTHREAD_CRASHLOG_SUPPORT
-    static OpPseudoThread *current_thread;
+    static OpPseudoThread *current_crashlog_thread;
 #endif // OPPSEUDOTHREAD_CRASHLOG_SUPPORT
 
 #ifndef CONSTANT_DATA_IS_EXECUTABLE

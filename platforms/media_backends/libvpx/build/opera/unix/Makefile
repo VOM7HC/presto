@@ -16,11 +16,49 @@ ifdef CROSS
 	VPX_TARGET_OPTION = --target=generic-gnu
 endif
 
-# On macOS, pin the x86_64 target. Without it configure falls back to a
-# "universal" darwin9 target and builds 32-bit i386 with a 10.5 minimum.
+# Build every requested macOS architecture. Xcode's ARCHS setting reaches this
+# legacy target through project-skeleton.txt; falling back to the host keeps
+# manual native builds working.
 ifeq ($(shell uname -s),Darwin)
-	VPX_TARGET_OPTION = --target=x86_64-darwin12-gcc
-endif
+VPX_BUILD_ARCHS ?= $(strip $(if $(ARCHS),$(ARCHS),$(shell uname -m)))
+
+
+.PHONY: .libvpx
+.libvpx:
+	@echo Building libvpx for $(VPX_BUILD_ARCHS)
+	@set -e; \
+	slices=""; \
+	for arch in $(VPX_BUILD_ARCHS); do \
+		case "$$arch" in \
+				arm64|aarch64) target=generic-gnu; arch_flag=arm64; minimum_os=11.0 ;; \
+				x86_64) target=x86_64-darwin12-gcc; arch_flag=x86_64; minimum_os=10.13 ;; \
+			*) echo "Unsupported macOS libvpx architecture: $$arch" >&2; exit 1 ;; \
+		esac; \
+			extra_cflags="-arch $$arch_flag -mmacosx-version-min=$$minimum_os"; \
+			base_cflags='$(patsubst --extra-cflags=%,%,$(EXTRA_CFLAGS_OPTION))'; \
+			if [ -n "$$base_cflags" ]; then extra_cflags="$$base_cflags $$extra_cflags"; fi; \
+		slice_dir="$(VPX_TMP_DIR)/slices/$$arch"; \
+		mkdir -p "$$slice_dir"; \
+		(cd "$$slice_dir" && "$(VPX_DIR)/configure" \
+			--target=$$target \
+				--extra-cflags="$$extra_cflags" \
+			--as=yasm \
+			--enable-pic \
+			--enable-runtime-cpu-detect \
+			--disable-multithread \
+			--disable-postproc \
+			--disable-examples \
+			--disable-install-docs \
+			--disable-install-bins \
+			--disable-install-srcs && $(MAKE)); \
+		slices="$$slices $$slice_dir/libvpx.a"; \
+	done; \
+	if [ "$(words $(VPX_BUILD_ARCHS))" -gt 1 ]; then \
+		lipo -create $$slices -output "$(VPX_TMP_DIR)/libvpx.a"; \
+	else \
+		cp $$slices "$(VPX_TMP_DIR)/libvpx.a"; \
+	fi
+else
 
 .PHONY: .libvpx
 .libvpx:
@@ -40,6 +78,7 @@ endif
 		--disable-install-bins \
 		--disable-install-srcs && \
 	$(MAKE)
+endif
 
 all: .libvpx
 

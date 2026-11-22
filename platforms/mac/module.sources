@@ -160,9 +160,6 @@ MachOGlue/MachOCFMGlue.c
 xcodeconfigs/OperaApp.xcconfig
 xcodeconfigs/OperaFramework.xcconfig
 xcodeconfigs/PluginWrapper.xcconfig
-xcodeconfigs/PluginWrapper32.xcconfig
-xcodeconfigs/PluginWrapper32Debug.xcconfig
-xcodeconfigs/PluginWrapper32Release.xcconfig
 xcodeconfigs/PluginWrapper64.xcconfig
 xcodeconfigs/PluginWrapper64Debug.xcconfig
 xcodeconfigs/PluginWrapper64Release.xcconfig

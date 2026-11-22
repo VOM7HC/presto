@@ -15,23 +15,9 @@ print("use_jumbo_compile: ".$use_jumbo_compile."\n");
 print("archs: ".$archs."\n");
 
 my $update_checker_dir = "../../adjunct/autoupdate/autoupdate_checker/platforms/mac/";
-if ($archs eq "i386") {
-	print("Build opera_autoupdatechecker for i386\n");
-	_runcommand("make -C \"".$update_checker_dir."\" -f Makefile.m32");
-}
-elsif ($archs eq "x86_64") {
-	print("Build opera_autoupdatechecker for x86_64\n");
-	_runcommand("make -C \"".$update_checker_dir."\" -f Makefile.m64");
-}
-else {
-	print("Build opera_autoupdatechecker for i386 and x86_64\n");
-	_runcommand("make -C \"".$update_checker_dir."\" -f Makefile.m64");
-	_runcommand("mv \"".$update_checker_dir."build/opera_autoupdate\" \"".$update_checker_dir."build/opera_autoupdate64\"");
-	_runcommand("make clean -C \"".$update_checker_dir."\" -f Makefile.m64");
-	_runcommand("make -C \"".$update_checker_dir."\" -f Makefile.m32");
-	_runcommand("mv \"".$update_checker_dir."build/opera_autoupdate\" \"".$update_checker_dir."build/opera_autoupdate32\"");
-	_runcommand("lipo \"".$update_checker_dir."build/opera_autoupdate32\" \"".$update_checker_dir."build/opera_autoupdate64\" -create -output \"".$update_checker_dir."build/opera_autoupdate\"");
-}
+# 64-bit only: the i386 (32-bit) autoupdate build was removed.
+print("Build opera_autoupdatechecker for x86_64\n");
+_runcommand("make -C \"".$update_checker_dir."\" -f Makefile.m64");
 
 _runcommand("cd \"".$scripts_dir."\"; perl createdefaultfiles.pl \"".$project_dir."\"");
 _runcommand("rm -rf \"".$target_build_dir."/Opera.app/Contents/Frameworks/Opera.framework/Versions/A/Headers\"");

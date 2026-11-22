@@ -1204,7 +1204,7 @@ OpPseudoThread::Start(Callback callback)
     is_using_standard_stack = FALSE;
 
 #ifdef OPPSEUDOTHREAD_CRASHLOG_SUPPORT
-    current_thread = this;
+    current_crashlog_thread = this;
     crashlog_trampoline_stack_ptr = NULL;
     crashlog_trampoline_callback = callback;
     callback = &CrashlogTrampoline;
@@ -1218,7 +1218,7 @@ OpPseudoThread::Start(Callback callback)
 
     is_using_standard_stack = TRUE;
 #ifdef OPPSEUDOTHREAD_CRASHLOG_SUPPORT
-    current_thread = NULL;
+    current_crashlog_thread = NULL;
 #endif // OPPSEUDOTHREAD_CRASHLOG_SUPPORT
 
     return res;
@@ -1231,7 +1231,7 @@ OpPseudoThread::Resume()
 
     is_using_standard_stack = FALSE;
 #ifdef OPPSEUDOTHREAD_CRASHLOG_SUPPORT
-    current_thread = this;
+    current_crashlog_thread = this;
 #endif // OPPSEUDOTHREAD_CRASHLOG_SUPPORT
 
     OpMemory::SignalStackSwitch(OpMemory::STACK_SWITCH_SYSTEM_TO_CUSTOM, NULL, current->segment);
@@ -1242,7 +1242,7 @@ OpPseudoThread::Resume()
 
     is_using_standard_stack = TRUE;
 #ifdef OPPSEUDOTHREAD_CRASHLOG_SUPPORT
-    current_thread = NULL;
+    current_crashlog_thread = NULL;
 #endif // OPPSEUDOTHREAD_CRASHLOG_SUPPORT
 
     return res;
@@ -1301,7 +1301,7 @@ OpPseudoThread::SuspendTrampoline(OpPseudoThread *thread)
 }
 
 #ifdef OPPSEUDOTHREAD_CRASHLOG_SUPPORT
-/* static */ OpPseudoThread *OpPseudoThread::current_thread = NULL;
+/* static */ OpPseudoThread *OpPseudoThread::current_crashlog_thread = NULL;
 #endif // OPPSEUDOTHREAD_CRASHLOG_SUPPORT
 
 #if defined(ES_RECORD_PEAK_STACK)

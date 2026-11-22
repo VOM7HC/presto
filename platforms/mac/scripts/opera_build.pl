@@ -35,11 +35,10 @@ if ($ARGV[0] eq "-c" || $ARGV[1] eq "-c" || $ARGV[2] eq "-c" || $ARGV[3] eq "-c"
 
 if ($ARGV[0] eq "-u" || $ARGV[1] eq "-u" || $ARGV[2] eq "-u" || $ARGV[3] eq "-u")
 {
-	$cmd_prebuild = $cmd_prebuild." ARCHS='ppc i386'";
-	$cmd = $cmd." ARCHS='ppc i386'";
+	$cmd_prebuild = $cmd_prebuild." ARCHS='x86_64'";
+	$cmd = $cmd." ARCHS='x86_64'";
 }
 
-$cmd = $cmd." OTHER_LDFLAGS_i386=-Wl";
 
 # Set the machines to not distribute the build to
 # $cmd = $cmd." -nodistribute";

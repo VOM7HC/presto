@@ -33,6 +33,9 @@
 #include <time.h>
 #include <mach/mach.h>
 #include <mach-o/dyld.h>
+#if TARGET_CPU_ARM64
+#include <mach/arm/thread_status.h>
+#endif
 
 #include "adjunct/quick/quick-version.h"
 #include "platforms/mac/Resources/buildnum.h"
@@ -637,19 +640,22 @@ void WriteCrashlog(pid_t pid, GpuInfo* gpu_info, char* log_filename, int log_fil
 	for (i = 0; i < thread_count; i++)
 	{
 		thread_act_t cur_thread = threads[i];
+		bool is_crashed_thread = false;
 
 #if TARGET_CPU_X86
 		x86_exception_state32_t	exc_state;
 		mach_msg_type_number_t state_count = x86_EXCEPTION_STATE32_COUNT;
-		if (!crashed_thread &&
-			thread_get_state(cur_thread, x86_EXCEPTION_STATE32, (thread_state_t)&exc_state, &state_count) == KERN_SUCCESS &&
-#else
+		is_crashed_thread = thread_get_state(cur_thread, x86_EXCEPTION_STATE32, (thread_state_t)&exc_state, &state_count) == KERN_SUCCESS && exc_state.__trapno;
+#elif TARGET_CPU_X86_64
 		x86_exception_state64_t	exc_state;
 		mach_msg_type_number_t state_count = x86_EXCEPTION_STATE64_COUNT;
-		if (!crashed_thread &&
-			thread_get_state(cur_thread, x86_EXCEPTION_STATE64, (thread_state_t)&exc_state, &state_count) == KERN_SUCCESS &&
+		is_crashed_thread = thread_get_state(cur_thread, x86_EXCEPTION_STATE64, (thread_state_t)&exc_state, &state_count) == KERN_SUCCESS && exc_state.__trapno;
+#else
+		// ARM64 records the first stopped thread; x86 exception-state flavors
+		// are not available for this architecture.
+		is_crashed_thread = (i == 0);
 #endif
-			exc_state.__trapno)
+		if (!crashed_thread && is_crashed_thread)
 		{
 			crashed_thread = cur_thread;
 			crashed_thread_num = i;
@@ -672,8 +678,10 @@ void WriteCrashlog(pid_t pid, GpuInfo* gpu_info, char* log_filename, int log_fil
 #ifndef _DEBUG
 #if TARGET_CPU_X86
 	fprintf(log_file, "OPERA-CRASHLOG V1 desktop %s %d mac\n", VER_NUM_STR, crashed_thread_num ? 9999 : VER_BUILD_NUMBER);
-#else
+#elif TARGET_CPU_X86_64
 	fprintf(log_file, "OPERA-CRASHLOG V1 desktop %s %d mac x64\n", VER_NUM_STR, crashed_thread_num ? 9999 : VER_BUILD_NUMBER);
+#else
+	fprintf(log_file, "OPERA-CRASHLOG V1 desktop %s %d mac arm64\n", VER_NUM_STR, crashed_thread_num ? 9999 : VER_BUILD_NUMBER);
 #endif
 #endif // !_DEBUG
 
@@ -689,7 +697,7 @@ void WriteCrashlog(pid_t pid, GpuInfo* gpu_info, char* log_filename, int log_fil
 
 	kern_return_t ret1 = thread_get_state(crashed_thread, x86_THREAD_STATE32, (thread_state_t)&context.regs, &state_count);
 	kern_return_t ret2 = thread_get_state(crashed_thread, x86_FLOAT_STATE32, (thread_state_t)&context.fpregs, &fl_state_count);
-#else
+#elif TARGET_CPU_X86_64
 	struct CONTEXT
 	{
 		x86_thread_state64_t regs;
@@ -701,6 +709,15 @@ void WriteCrashlog(pid_t pid, GpuInfo* gpu_info, char* log_filename, int log_fil
 
 	kern_return_t ret1 = thread_get_state(crashed_thread, x86_THREAD_STATE64, (thread_state_t)&context.regs, &state_count);
 	kern_return_t ret2 = thread_get_state(crashed_thread, x86_FLOAT_STATE64, (thread_state_t)&context.fpregs, &fl_state_count);
+#else
+	struct CONTEXT
+	{
+		arm_thread_state64_t regs;
+	} context;
+
+	mach_msg_type_number_t state_count = ARM_THREAD_STATE64_COUNT;
+	kern_return_t ret1 = thread_get_state(crashed_thread, ARM_THREAD_STATE64, (thread_state_t)&context.regs, &state_count);
+	kern_return_t ret2 = KERN_SUCCESS;
 #endif
 
 	mach_port_deallocate(task_self, crashed_thread);
@@ -765,7 +782,7 @@ void WriteCrashlog(pid_t pid, GpuInfo* gpu_info, char* log_filename, int log_fil
 		return;
 
 	vsprintf(register_text, header_txt, (va_list)args);
-#else
+#elif TARGET_CPU_X86_64
 	static unsigned short register_offsets[] =
 	{
 		cpu_reg(__rax), cpu_reg(__rbx), cpu_reg(__rcx), cpu_reg(__rdx), cpu_reg(__rsi),
@@ -846,6 +863,40 @@ void WriteCrashlog(pid_t pid, GpuInfo* gpu_info, char* log_filename, int log_fil
 		return;
 
 	vsprintf_var(register_text, header_txt, args);
+#else
+	long args[37];
+	args[0] = exe_name ? (long)exe_name : (long)"<no name>";
+	args[1] = (long)signame;
+	args[2] = (long)arm_thread_state64_get_pc(context.regs);
+	for (UINT i = 0; i < 29; ++i)
+	{
+		args[i + 3] = context.regs.__x[i];
+		add_pointer(memdump_list, context.regs.__x[i], (unsigned long)arm_thread_state64_get_sp(context.regs), task, code_ranges);
+	}
+	args[32] = (long)arm_thread_state64_get_fp(context.regs);
+	args[33] = (long)arm_thread_state64_get_lr(context.regs);
+	args[34] = (long)arm_thread_state64_get_sp(context.regs);
+	args[35] = (long)arm_thread_state64_get_pc(context.regs);
+	args[36] = context.regs.__cpsr;
+
+	static char header_txt[] =
+		"%s got signal %s at address %016lX\n\n"
+		"Registers:\n"
+		"X0=%016lX X1=%016lX X2=%016lX X3=%016lX\n"
+		"X4=%016lX X5=%016lX X6=%016lX X7=%016lX\n"
+		"X8=%016lX X9=%016lX X10=%016lX X11=%016lX\n"
+		"X12=%016lX X13=%016lX X14=%016lX X15=%016lX\n"
+		"X16=%016lX X17=%016lX X18=%016lX X19=%016lX\n"
+		"X20=%016lX X21=%016lX X22=%016lX X23=%016lX\n"
+		"X24=%016lX X25=%016lX X26=%016lX X27=%016lX\n"
+		"X28=%016lX FP=%016lX LR=%016lX SP=%016lX\n"
+		"PC=%016lX CPSR=%08lX\n\n"
+		"Stack dump:\n";
+	char *register_text = new char[op_strlen((char*)args[0]) + op_strlen(signame) + ARRAY_SIZE(header_txt) + 34 * 24];
+	if (!register_text)
+		return;
+
+	vsprintf_var(register_text, header_txt, args);
 #endif
 	free(exe_name);
 
@@ -859,9 +910,12 @@ void WriteCrashlog(pid_t pid, GpuInfo* gpu_info, char* log_filename, int log_fil
 #if TARGET_CPU_X86
 	UINT stack_pos = context.regs.__esp & ~3;
 	UINT frame_pointer = context.regs.__ebp;
-#else
+#elif TARGET_CPU_X86_64
 	unsigned long stack_pos = context.regs.__rsp & ~3;
 	unsigned long frame_pointer = context.regs.__rbp;
+#else
+	unsigned long stack_pos = (unsigned long)arm_thread_state64_get_sp(context.regs) & ~7UL;
+	unsigned long frame_pointer = (unsigned long)arm_thread_state64_get_fp(context.regs);
 #endif
 
 	for (UINT stack_pages = 0; stack_pages < STACK_DUMP_SIZE / 0x1000; stack_pages++)
@@ -906,8 +960,10 @@ void WriteCrashlog(pid_t pid, GpuInfo* gpu_info, char* log_filename, int log_fil
 					unsigned long stack_word = *(unsigned long *)dump_stack_pos;
 #if TARGET_CPU_X86
 					add_pointer(memdump_list, stack_word, context.regs.__esp, task, code_ranges);
-#else
+				#elif TARGET_CPU_X86_64
 					add_pointer(memdump_list, stack_word, context.regs.__rsp, task, code_ranges);
+				#else
+					add_pointer(memdump_list, stack_word, (unsigned long)arm_thread_state64_get_sp(context.regs), task, code_ranges);
 #endif
 
 					if (stack_pos == frame_pointer)

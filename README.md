@@ -34,13 +34,15 @@ https://notabug.org/141243/presto - mirror of old version of this repo - found o
 
 ---
 
-## macOS 64-bit build notes
+## macOS x86_64 and arm64 build notes
 
-Status: the `OperaFramework` and `OperaApp` targets build and link (x86_64).
-The app launches and renders pages. Quit was last verified clean before the
-latest search-path debugging; re-check it. It is **not** a tested release:
-no feature-level testing has been done, and several features are disabled or
-stubbed (see below).
+`OperaFramework` and `OperaApp` build for x86_64 and arm64, separately and as a
+universal app. The x86_64 deployment target is macOS 10.13; the arm64 target is
+macOS 11.0. Both slices of the universal app were launched successfully. The
+bundled GStreamer libraries and plugins and the libvpx archive also have arm64
+and x86_64 code. This is a build and runtime smoke check, not a release QA:
+full browsing and feature-level testing have not been done, and several Mac
+features are disabled or stubbed (see below).
 
 ### Build
 
@@ -51,26 +53,31 @@ Requirements
   exists on this machine). Use a shim:
   `ln -s "$(which python3)" <dir>/python` and prepend `<dir>` to PATH.
 
-Commands (run from `platforms/mac`)
+Commands (run from `platforms/mac`; use a `python` shim as described above)
 
 ```bash
 PERL5LIB=$HOME/perl5/lib/perl5 PATH=<shim-dir>:$PATH \
   xcodebuild -project Opera.xcodeproj -target OperaFramework -configuration Release \
-  ARCHS=x86_64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+  ARCHS='x86_64 arm64' ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
 
 PERL5LIB=$HOME/perl5/lib/perl5 PATH=<shim-dir>:$PATH \
   xcodebuild -project Opera.xcodeproj -target OperaApp -configuration Release \
-  ARCHS=x86_64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+  ARCHS='x86_64 arm64' ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
 ```
+
+For a single-architecture build, replace `ARCHS='x86_64 arm64'` with
+`ARCHS=arm64` or `ARCHS=x86_64` and set `ONLY_ACTIVE_ARCH=YES`.
 
 Output: `output/Release/Opera.app`.
 
-Run: `open -n output/Release/Opera.app` (optionally with a URL argument).
+Run: `open -n output/Release/Opera.app` (optionally with a URL argument). To
+select a slice for a terminal smoke check, use `arch -arm64` or `arch -x86_64`.
 
-### Changes made for 64-bit / modern macOS
+### Changes made for macOS architecture support
 
 Build system
-- `xcodeconfigs/mainproject.xcconfig`: x86_64, clang, macOS 10.13 target.
+- `xcodeconfigs/mainproject.xcconfig`: x86_64 and arm64, clang, macOS 10.13
+  minimum for x86_64 and 11.0 for arm64.
 - `xcodeconfigs/OperaFramework.xcconfig`: removed the `libSystem.B.dylib`
   weak-library flag (no longer exists on disk); added AVFoundation, CoreMedia,
   CoreVideo.
@@ -85,8 +92,14 @@ Build system
 - Compile fixes across many adjunct, modules, and platform files: `#if`
   guards for unimplemented features, and disambiguated overloads
   (`(BOOL)TRUE` / `(BOOL)FALSE` casts).
-- libvpx: Darwin target pinned to x86_64; asm offsets rewritten for clang.
-- OpenSSL: x86_64 build used by the autoupdate checker.
+- libvpx: builds per requested architecture and merges the x86_64 and arm64
+  archives for a universal build; asm offsets are rewritten for clang.
+- GStreamer: all 32 bundled dylibs and plugins retain their i386 and x86_64
+  slices and now also contain arm64.
+- Growl: retained for Intel builds; arm64 uses the Cocoa notifications path.
+- The legacy standalone auto-update checker uses external x86_64 OpenSSL
+  libraries. That checker is not included in `Opera.app` and is not a browser
+  runtime dependency.
 
 Platform (Mac)
 - Camera: QTKit replaced with AVFoundation (`platforms/mac/pi/device_api/CocoaOpCamera.*`).
@@ -143,4 +156,7 @@ Core (shared code made to build on this target)
 - Nothing has been committed. Repo-root build logs (`xcodebuild.log`,
   `sourcessetup.log`, `buildproject.log`, `py2_files.txt`, `build_setup.log`)
   still need deleting before any commit.
-- No automated tests were run on the 64-bit build.
+- No full automated or feature-level test suite was run. The Release builds
+  passed for arm64, x86_64, and universal; the universal app launched under
+  both architectures, and the GStreamer libraries loaded and registered their
+  plugins under both architectures.

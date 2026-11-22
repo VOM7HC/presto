@@ -334,7 +334,7 @@ void DesktopThreads::Sleep(unsigned interval_ms)
  ***********************************************************************************/
 INT32 DesktopThreads::AtomicCompareAndSwap(INT32 volatile *destination, INT32 oldval, INT32 newval)
 {
-#if defined(GCC4) && __GNUC_MINOR__ >= 1
+#if defined(__clang__) || (defined(GCC4) && __GNUC_MINOR__ >= 1)
 	return __sync_val_compare_and_swap(destination, oldval, newval);
 #else // defined(GCC4) && __GNUC_MINOR__ >= 1
     __asm__ __volatile__("lock cmpxchgl %3, %1"

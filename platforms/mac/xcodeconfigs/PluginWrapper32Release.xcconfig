@@ -1,3 +1,0 @@
-#include "PluginWrapper.xcconfig"
-#include "PluginWrapperRelease.xcconfig"
-#include "PluginWrapper32.xcconfig"

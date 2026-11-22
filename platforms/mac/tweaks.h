@@ -11,6 +11,12 @@
 
 #include "adjunct/quick/quick-tweaks.h"
 
+/* AArch64 has no stack-switching implementation in OpPseudoThread. */
+#if defined(__aarch64__) || defined(__arm64__)
+# undef TWEAK_OPPSEUDOTHREAD_THREADED
+# define TWEAK_OPPSEUDOTHREAD_THREADED YES
+#endif
+
 /* Mac build: the virtual gogi cursor is needed by the watermark/cursor code. */
 #undef  TWEAK_LIBGOGI_CURSOR
 #define TWEAK_LIBGOGI_CURSOR YES

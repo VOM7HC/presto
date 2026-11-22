@@ -12,10 +12,12 @@
 my $project_dir 		= $ARGV[0];
 my $target_build_dir 	= $ARGV[1];
 my $build_type		 	= $ARGV[2];
+my $build_archs 		= $ARGV[3] || $ENV{'ARCHS'} || '';
 
 print($project_dir."\n");
 print($target_build_dir."\n");
 print($build_type."\n");
+print("architecture(s): ".$build_archs."\n");
 
 # Build the files/folders we use all the time
 my $source_dir			= $project_dir."/../../";
@@ -262,15 +264,23 @@ system("cp -fR \"".$target_build_dir."/Update.app\" \"".$target_build_dir."/Oper
 # system("cp -fR ../../adjunct/autoupdate/autoupdate_checker/platforms/mac/build/opera_autoupdate \"".$target_build_dir."/Opera.app/Contents/MacOS\"");
 # system("cp -fR ../../adjunct/autoupdate/autoupdate_checker/licenses/LICENSES \"".$target_build_dir."/Opera.app/Contents/MacOS\"");
 
-# Expand the Growl.Framework
+# Growl is only linked by the Intel build; the ARM64 notifier uses Cocoa
+# notifications, so don't package the Intel-only framework in an ARM-only app.
 system("rm -fR \"".$target_build_dir."/Opera.app/Contents/Frameworks/Growl.framework\" \"".$target_build_dir."/Opera.app/Contents/Frameworks/__MACOSX\"");
-system("unzip -qq \"".$source_dir."platforms/mac/notifications/Growl.framework.zip\" -d \"".$target_build_dir."/Opera.app/Contents/Frameworks\"");
-# cleanup after unzipping
-system("rm -fR \"".$target_build_dir."/Opera.app/Contents/Frameworks/__MACOSX\"");
-system("rm -f \"".$target_build_dir."/Opera.app/Contents/Frameworks/Growl.framework/.DS_Store\" \"".$target_build_dir."/Opera.app/Contents/Frameworks/Growl.framework/Versions/.DS_Store\" \"".$target_build_dir."/Opera.app/Contents/Frameworks/Growl.framework/Versions/A/.DS_Store\" \"".$target_build_dir."/Opera.app/Contents/Frameworks/Growl.framework/Versions/A/Resources/.DS_Store\"");
+if ($build_archs =~ /(?:^|\s)x86_64(?:\s|$)/)
+{
+	system("unzip -qq \"".$source_dir."platforms/mac/notifications/Growl.framework.zip\" -d \"".$target_build_dir."/Opera.app/Contents/Frameworks\"");
+	# cleanup after unzipping
+	system("rm -fR \"".$target_build_dir."/Opera.app/Contents/Frameworks/__MACOSX\"");
+	system("rm -f \"".$target_build_dir."/Opera.app/Contents/Frameworks/Growl.framework/.DS_Store\" \"".$target_build_dir."/Opera.app/Contents/Frameworks/Growl.framework/Versions/.DS_Store\" \"".$target_build_dir."/Opera.app/Contents/Frameworks/Growl.framework/Versions/A/.DS_Store\" \"".$target_build_dir."/Opera.app/Contents/Frameworks/Growl.framework/Versions/A/Resources/.DS_Store\"");
 
-# Copy in the Growl dictionary
-system("cp -f \"".$source_dir."platforms/mac/notifications/Growl Registration Ticket.growlRegDict\" \"".$target_build_dir."/Opera.app/Contents/Resources\"");
+	# Copy in the Growl dictionary
+	system("cp -f \"".$source_dir."platforms/mac/notifications/Growl Registration Ticket.growlRegDict\" \"".$target_build_dir."/Opera.app/Contents/Resources\"");
+}
+else
+{
+	system("rm -f \"".$target_build_dir."/Opera.app/Contents/Resources/Growl Registration Ticket.growlRegDict\"");
+}
 
 # ShipCallback object which controls how to copy the files
 {

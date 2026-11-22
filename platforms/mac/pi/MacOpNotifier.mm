@@ -277,6 +277,7 @@ void MacOpNotifier::StartShow()
 				notification.deliveryDate = [NSDate dateWithTimeIntervalSince1970:(double)m_timestamp];
 	        [center deliverNotification:(NSUserNotification*)notification];
     	}
+#if !defined(__arm64__) && !defined(__aarch64__)
 		else
 		{
         	[GrowlApplicationBridge notifyWithTitle:ns_title
@@ -287,6 +288,7 @@ void MacOpNotifier::StartShow()
                                        	   isSticky:FALSE
                                    	   clickContext:data];
     	}
+#endif
 	}
 	else
 		fprintf(stderr, "Failed to set notifiaction title and name, notification won't be shown\n");

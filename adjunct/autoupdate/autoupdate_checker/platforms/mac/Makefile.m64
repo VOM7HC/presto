@@ -16,6 +16,8 @@ LIBS=-L$(OPENSSL_PREFIX)/lib -lssl -lcrypto -lcurl
 
 all: $(EXECUTABLE)
 
+build: all
+
 $(EXECUTABLE): $(SOURCE)
 	mkdir -p $(BUILD_DIR)
 	$(CC) $(CPPFLAGS) $(INC) $(SOURCE) $(TINYXML_OBJ) $(OBJC_OBJ) $(LIBS) $(FRAMEWORKS) -o $(BUILD_DIR)/$(EXECUTABLE)

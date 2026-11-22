@@ -136,8 +136,6 @@ def writePBXBuildFile(projectfile):
 		projectfile.write("\t\t" + buildfile.buildref(0) + " /* " + buildfile.filename + " in Sources */ = {isa = PBXBuildFile; fileRef = " + buildfile.fileref() + " /* " + buildfile.filename + " */; };\n")
 	for buildfile in applicationfiles:
 		projectfile.write("\t\t" + buildfile.buildref(1) + " /* " + buildfile.filename + " in Sources */ = {isa = PBXBuildFile; fileRef = " + buildfile.fileref() + " /* " + buildfile.filename + " */; };\n")
-	for buildfile in pluginwrapperfiles:	# 32-bit file references
-		projectfile.write("\t\t" + buildfile.buildref(2) + " /* " + buildfile.filename + " in Sources */ = {isa = PBXBuildFile; fileRef = " + buildfile.fileref() + " /* " + buildfile.filename + " */; };\n")
 	for buildfile in pluginwrapperfiles:	# 64-bit file references
 		projectfile.write("\t\t" + buildfile.buildref(3) + " /* " + buildfile.filename + " in Sources */ = {isa = PBXBuildFile; fileRef = " + buildfile.fileref() + " /* " + buildfile.filename + " */; };\n")
 
@@ -158,7 +156,15 @@ def writePBXFileReference(projectfile):
 		else:
 			filetype = "text"
 
-		projectfile.write("\t\t" + file.fileref() + " /* " + file.filename + " */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = " + filetype + "; name = " + file.filename + "; path = " + os.path.join(file.dirname, file.filename) + "; sourceTree = \"<group>\"; };\n")
+		# Generated file references use paths rooted at the project directory.
+		# The display groups mirror the repository hierarchy, so a full path
+		# stored relative to <group> is resolved from the wrong directory by
+		# Xcode (and can turn into paths such as /modules/... during builds).
+		file_path = os.path.join(rootdir, file.dirname.lstrip("/"), file.filename)
+		config_path = os.path.relpath(file_path, os.path.join(rootdir, "platforms/mac"))
+		path_source_tree = "SOURCE_ROOT"
+
+		projectfile.write("\t\t" + file.fileref() + " /* " + file.filename + " */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = " + filetype + "; name = " + file.filename + "; path = " + config_path + "; sourceTree = \"" + path_source_tree + "\"; };\n")
 
 		if file.filename.endswith(".xcconfig"):
 			configfiles.append(file)
@@ -441,8 +447,6 @@ def createprojectfile():
 			writeSourceFiles(projectfile, buildfiles, 0)
 		elif line.startswith("$AppSourceFiles"):
 			writeSourceFiles(projectfile, applicationfiles, 1)
-		elif line.startswith("$PluginWrapper32SourceFiles"):
-			writeSourceFiles(projectfile, pluginwrapperfiles, 2)
 		elif line.startswith("$PluginWrapper64SourceFiles"):
 			writeSourceFiles(projectfile, pluginwrapperfiles, 3)
 		elif line.startswith("$HeaderFiles"):

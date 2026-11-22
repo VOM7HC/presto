@@ -11,4 +11,5 @@ TARGET_BUILD_DIR = $(BUILT_PRODUCTS_DIR)/Opera.app/Contents/Frameworks
 LIBRARY_SEARCH_PATHS = $(inherited) "$(PROJECT_DIR)/../../adjunct/desktop_gstreamer/mac" "$(SRCROOT)/../media_backends/libvpx/build/opera/unix/tmp"
 LD_GENERATE_MAP_FILE = YES
 LD_MAP_FILE_PATH = $(BUILT_PRODUCTS_DIR)/$(PRODUCT_NAME)-LinkMap-$(CURRENT_ARCH).txt
-OTHER_LDFLAGS = -lresolv -weak-lgmodule-2.0.0 -weak-lglib-2.0.0  -weak-lgobject-2.0.0 -weak-lgstbase-0.10.0 -weak-lgstreamer-0.10.0 -weak-lgstriff-0.10.0 -weak-lgstvideo-0.10.0 -weak_framework Growl -framework AVFoundation -framework CoreMedia -framework CoreVideo
+OTHER_LDFLAGS = -lresolv -weak-lgmodule-2.0.0 -weak-lglib-2.0.0  -weak-lgobject-2.0.0 -weak-lgstbase-0.10.0 -weak-lgstreamer-0.10.0 -weak-lgstriff-0.10.0 -weak-lgstvideo-0.10.0 -framework AVFoundation -framework CoreMedia -framework CoreVideo
+OTHER_LDFLAGS[arch=x86_64] = $(inherited) -weak_framework Growl

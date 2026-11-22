@@ -24,6 +24,7 @@ void InitNotifications()
 		id<OpUserNotificationCenter> center = [NSClassFromString(@"NSUserNotificationCenter") performSelector:@selector(defaultUserNotificationCenter)];
 		center.delegate = [OperaNotifierDelegate getNotifierDelegate];
 	} else {
+#if !defined(__arm64__) && !defined(__aarch64__)
 		char path[PATH_MAX];
 		NSString* oppath = nil;
 		if (CFURLGetFileSystemRepresentation(OpFileUtils::GetOperaBundle(), true, (UInt8*)path, PATH_MAX))
@@ -37,6 +38,7 @@ void InitNotifications()
 
 		if (growlBundle != nil && [growlBundle load])
 			[GrowlApplicationBridge setGrowlDelegate:[OperaNotifierDelegate getNotifierDelegate]];
+#endif
     }
 }
 

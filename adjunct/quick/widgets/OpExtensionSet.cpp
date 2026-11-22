@@ -13,6 +13,9 @@
 #include "adjunct/quick/widgets/OpExtensionSet.h"
 
 #include "modules/util/OpLineParser.h"
+#include "adjunct/quick/Application.h"
+#include "modules/prefsfile/prefsfile.h"
+#include "modules/prefs/prefsmanager/collections/pc_files.h"
 
 
 DEFINE_CONSTRUCT(OpExtensionSet);

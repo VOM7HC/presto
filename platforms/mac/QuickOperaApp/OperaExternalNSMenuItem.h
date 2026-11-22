@@ -5,10 +5,10 @@
  * This file is part of the Opera web browser.	It may not be distributed
  * under any circumstances.
  */
+#include "platforms/mac/embrowser/EmBrowserQuick.h"
 #ifndef OPERAEXTERNALNSMENUITEM_H
 #define OPERAEXTERNALNSMENUITEM_H
 
-#define BOOL NSBOOL
 #import <AppKit/AppKit.h>
 #undef BOOL 
 

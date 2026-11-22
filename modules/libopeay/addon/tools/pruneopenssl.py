@@ -70,33 +70,33 @@ files_to_copy = filelist.get_filename_list(os.path.join(openssl_path, "include",
 
 for folder in remove_folders:
 	to_delete = os.path.join(openssl_path, folder)
-	print "delete ", to_delete
+	print("delete ", to_delete)
 	try:
 		shutil.rmtree(to_delete);
 	except:
-		print "not present"
+		print("not present")
 
 files_to_delete = {}
 for pat in remove_file_patterns:
 	files_to_delete.update(filelist.get_filename_list(openssl_path,"",pat))
 
 for file in files_to_delete:
-	print "delete ", file
+	print("delete ", file)
 	os.remove(file)
 
 try:
 	os.makedirs(os.path.join(openssl_path,"openssl"))
 except:
-	print "directory already created"
+	print("directory already created")
 
 h_files =filelist.get_filename_list(openssl_path,"",".*\.h")
 
-copy_h_files = filelist.keep_filtered(h_files, files_to_copy.values()+ extra_hfiles)
+copy_h_files = filelist.keep_filtered(h_files, list(files_to_copy.values())+ extra_hfiles)
 
 for file in copy_h_files:
-	print "copy file ", file, " to openssl directory"
+	print("copy file ", file, " to openssl directory")
 	shutil.copyfile(file, os.path.join(openssl_path,"openssl", os.path.basename(file)));
 	
 for file in extra_to_delete_after:
-	print "delete ", file
+	print("delete ", file)
 	os.remove(os.path.join(openssl_path,file));

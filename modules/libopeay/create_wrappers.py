@@ -2,7 +2,7 @@
 
 import os.path
 import sys
-import StringIO
+import io
 import optparse
 
 sys.path.insert(1, os.path.join(sys.path[0], '..', '..', 'modules', 'hardcore', 'scripts'))
@@ -153,7 +153,7 @@ option_parser = optparse.OptionParser(
     description="(Re-)Generates the wrapper files for the openssl source files.")
 option_parser.parse_args()
 
-module_sources_out = StringIO.StringIO()
+module_sources_out = io.StringIO()
 module_sources_out.write("# [no-jumbo]\n")
 comments = ["Note: don't use jumbo-compile for libopeay, because this code",
             "contains a lot of wrappers around external C-sources which",
@@ -202,10 +202,10 @@ for source_file in module_sources.sources_all():
 
 if util.updateFile(module_sources_out,
                    os.path.join(libopeayDir, "module.sources")):
-    print "module.sources updated"
+    print("module.sources updated")
 else:
-    print "module.sources not changed"
+    print("module.sources not changed")
 if len(changed_files):
-    print "%d wrapper files updated:" % len(changed_files), changed_files
+    print("%d wrapper files updated:" % len(changed_files), changed_files)
 else:
-    print "No wrapper file changed"
+    print("No wrapper file changed")

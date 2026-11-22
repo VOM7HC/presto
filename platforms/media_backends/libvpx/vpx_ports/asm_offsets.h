@@ -19,7 +19,7 @@
     static void assert_##name(void) {switch(0){case 0:case !!(cond):;}}
 
 #if INLINE_ASM
-#define DEFINE(sym, val) asm("\n" #sym " EQU %0" : : "i" (val));
+#define DEFINE(sym, val) __asm__ volatile(".set " #sym ", %c0" : : "i" (val));
 #define BEGIN int main(void) {
 #define END return 0; }
 #else

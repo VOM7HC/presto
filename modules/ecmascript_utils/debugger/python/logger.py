@@ -39,19 +39,19 @@ class Logger:
 
     def logFatal(self, fatal):
         self.__start()
-        print >>self.__file, fatal
+        print(fatal, file=self.__file)
         self.__end()
 
     def logWarning(self, warning):
         self.__start()
         if self.__logWarnings:
-            print >>self.__file, warning
+            print(warning, file=self.__file)
         self.__end()
 
     def logDebug(self, type, debug):
         self.__start()
         if type in self.__logDebugTypes or "*" in self.__logDebugTypes:
-            print >>self.__file, debug
+            print(debug, file=self.__file)
         self.__end()
 
 logger = Logger(True, True, [])

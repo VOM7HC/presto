@@ -1,6 +1,7 @@
 SOURCE=*.cpp impl/*.cpp ../../*.cpp ../../platforms/universal_adaptation_layer/*.cpp
 EXECUTABLE=opera_autoupdate
-INC=-I../../../../..
+OPENSSL_PREFIX=$(HOME)/local/openssl-x86_64
+INC=-I../../../../.. -I$(OPENSSL_PREFIX)/include
 CPPFLAGS=-arch x86_64 -Wall -DOAUC_STANDALONE -DOAUC_PLATFORM_INCLUDES=\"adjunct/autoupdate/autoupdate_checker/platforms/mac/includes/platform.h\"
 TINYXML_DIR=../../platforms/universal_adaptation_layer/tinyxml
 TINYXML_OBJ=$(TINYXML_DIR)/tinystr.o $(TINYXML_DIR)/tinyxmlerror.o $(TINYXML_DIR)/tinyxmlparser.o $(TINYXML_DIR)/tinyxml.o
@@ -11,12 +12,11 @@ CC=g++
 FRAMEWORKS=-framework Foundation -framework AppKit
 CURL_DIR=../universal_adaptation_layer/network/curl
 OPENSSL_DIR=../universal_adaptation_layer/network/openssl
-LIBS=libs/x86_64/libcrypto.a libs/x86_64/libssl.a libs/x86_64/libcurl.a
+LIBS=-L$(OPENSSL_PREFIX)/lib -lssl -lcrypto -lcurl
 
 all: $(EXECUTABLE)
 
 $(EXECUTABLE): $(SOURCE)
-	./build_libs_64bit
 	mkdir -p $(BUILD_DIR)
 	$(CC) $(CPPFLAGS) $(INC) $(SOURCE) $(TINYXML_OBJ) $(OBJC_OBJ) $(LIBS) $(FRAMEWORKS) -o $(BUILD_DIR)/$(EXECUTABLE)
 

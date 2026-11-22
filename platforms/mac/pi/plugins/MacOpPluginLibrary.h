@@ -12,9 +12,7 @@
 #if defined(_PLUGIN_SUPPORT_)
 
 #include "modules/pi/OpPluginLibrary.h"
-#define BOOL NSBOOL
 #import <Foundation/NSString.h>
-#undef BOOL
 
 // Remove this define and the code inside it to get rid of
 // the old-school plugin loading from the resource

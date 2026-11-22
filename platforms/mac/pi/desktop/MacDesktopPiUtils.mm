@@ -12,11 +12,9 @@
 #include "platforms/mac/util/macutils.h"
 #include "platforms/mac/util/systemcapabilities.h"
 
-#define BOOL NSBOOL
 #import <Foundation/NSString.h>
 #import <AppKit/NSWorkspace.h>
 #import <AppKit/AppKit.h>
-#undef BOOL
 
 OP_STATUS DesktopPiUtil::SetDesktopBackgroundImage(URL& url)
 {

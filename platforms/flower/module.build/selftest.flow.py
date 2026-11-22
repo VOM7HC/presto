@@ -20,11 +20,11 @@ def scanSelftestSources(self):
     try:
         with open('modules/selftest/selftest.modules') as f:
             moduleFilter = set([line.strip() for line in f])
-    except EnvironmentError, e:
+    except EnvironmentError as e:
         if e.errno != errno.ENOENT:
             raise
         moduleFilter = None
-    for m in otree.modules.itervalues():
+    for m in otree.modules.values():
         if moduleFilter is not None and m.name not in moduleFilter:
             continue
         sources += util.listDirRecursive(m.fullname, '*.ot', include_dirs=False)

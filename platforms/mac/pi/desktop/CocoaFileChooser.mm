@@ -19,7 +19,6 @@
 
 BOOL SetOpString(OpString& dest, CFStringRef source);
 
-#define BOOL NSBOOL
 #import <AppKit/NSOpenPanel.h>
 #import <AppKit/NSSavePanel.h>
 #import <AppKit/NSPopUpButton.h>
@@ -27,7 +26,6 @@ BOOL SetOpString(OpString& dest, CFStringRef source);
 #import <Foundation/NSArray.h>
 #import <Foundation/NSEnumerator.h>
 #import <Foundation/NSString.h>
-#undef BOOL
 
 static NSText *curr_editor = nil;
 

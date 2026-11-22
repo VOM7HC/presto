@@ -9,11 +9,9 @@
 #ifndef OPERA_WINDOW_DELEGATE_H
 #define OPERA_WINDOW_DELEGATE_H
 
-#define BOOL NSBOOL
 #import <AppKit/NSWindow.h>
 #import <Foundation/NSNotification.h>
 #import <Foundation/NSGeometry.h>
-#undef BOOL
 
 class OpWindowListener;
 @class NSWindow;

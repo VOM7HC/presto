@@ -26,6 +26,7 @@ public:
 	OpUrlPlayerLoadingListener(int window, OpScopeUrlPlayer* cmd);
 
 	virtual void OnUrlChanged(OpWindowCommander*, const uni_char* /* url */) {}
+	virtual void OnUrlMoved(OpWindowCommander*, const uni_char* /* url */) {}
 	virtual void OnStartLoading(OpWindowCommander*) {}
 	virtual void OnLoadingProgress(OpWindowCommander*, const LoadingInformation*) {}
 	virtual void OnAuthenticationRequired(OpWindowCommander*, OpAuthenticationCallback*) {}

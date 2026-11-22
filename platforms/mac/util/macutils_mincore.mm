@@ -17,7 +17,6 @@
 // Last due to YES/NO type redefining.
 #include "platforms/mac/util/macutils_mincore.h"
 
-#define BOOL NSBOOL
 #import <objc/objc-class.h>
 #import <AppKit/NSEvent.h>
 #import <AppKit/NSCursor.h>
@@ -26,7 +25,6 @@
 #import <Foundation/NSFileManager.h>
 #import <Foundation/NSAutoreleasePool.h>
 #import <Foundation/NSHTTPCookie.h>
-#undef BOOL
 
 //////////////////////////////////////////////////////////////////////
 

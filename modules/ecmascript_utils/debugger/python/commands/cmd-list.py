@@ -1,4 +1,4 @@
-from commands import CommandError
+from subprocess import CommandError
 from position import Position
 from configuration import configuration
 from logger import logger
@@ -46,7 +46,7 @@ def cmdList(invoker):
                     script = invoker.getSession().getScriptByIndex(scriptindex)
                     if not script: raise ValueError
                 except ValueError:
-                    raise CommandError, "%s: invalid script index: %s" % (invoker.getName(), words[0][1:])
+                    raise CommandError("%s: invalid script index: %s" % (invoker.getName(), words[0][1:]))
                 words = words[1:]
                 firstLine, lastLine = centered(1 + (listsize - 1) / 2, listsize)
                 getCurrentScript = False
@@ -56,7 +56,7 @@ def cmdList(invoker):
                     firstLine, lastLine = centered(int(words[0]), listsize)
                     getCurrentPosition = False
                 except ValueError:
-                    raise CommandError, "%s: listing function not implemented yet (use 'print/s <expression>' instead)" % invoker.getName()
+                    raise CommandError("%s: listing function not implemented yet (use 'print/s <expression>' instead)" % invoker.getName())
     elif lastWasList:
         firstLine = lastLine + 1
         lastLine = firstLine + (listsize - 1)

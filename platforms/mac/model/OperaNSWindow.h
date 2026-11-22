@@ -11,10 +11,8 @@
 
 #include "modules/pi/OpWindow.h"
 
-#define BOOL NSBOOL
 #import <AppKit/NSWindow.h>
 #import <AppKit/NSScreen.h>
-#undef BOOL
 
 class CAppleRemote;
 

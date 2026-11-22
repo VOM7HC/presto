@@ -32,12 +32,10 @@
 #include "platforms/mac/pi/display/MacOpGlDevice.h"
 #include "platforms/mac/pi/MacOpPrinterController.h"
 
-#define BOOL NSBOOL
 #import <Foundation/NSTimer.h>
 #import <Foundation/NSDictionary.h>
 #import <Foundation/NSRunLoop.h>
 #import <QuartzCore/CALayer.h>
-#undef BOOL
 
 #ifdef USE_TIME_SINCE_VALIDATE
 // Since m_last_valid was set in the past (presumably), timeIntervalSinceNow is negative.

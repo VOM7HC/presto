@@ -7,6 +7,7 @@ from hob import utils, proto
 from hob.proto import Request, Event, Proto, Quantifier, defaultMessage, iterTree, Target, Package, Service, Command, Message, Field, Enum, Option
 from cppgen.cpp import TemplatedGenerator, CppScopeBase, memoize, DependencyList, render, strQuote, _var_name, _var_path, message_className, messageClassPath, generatorManager, enum_name, enum_valueName, fileHeader, cpp_path_norm, GeneratedFile
 from cppgen.message import CppMessageGenerator, CppMessageSetGenerator
+from functools import cmp_to_key
 
 def commandEnumName(name):
     return "Command_" + name
@@ -133,7 +134,7 @@ class CppServiceGenerator(TemplatedGenerator):
                 if a in references[b]:
                     return 1
             return 0
-        messages.sort(cmp=compare)
+        messages.sort(key=cmp_to_key(compare))
         return messages
 
     def enums(self):
@@ -183,7 +184,7 @@ class CppServiceGenerator(TemplatedGenerator):
         if "version" not in self.service.options:
             raise CppError("Missing 'version' option in the service definition")
 
-        v = string.split(self.service.options["version"].value, ".")
+        v = self.service.options["version"].value.split(".")
 
         if not v or len(v) < 2 or len(v) > 3:
             raise CppError("Incorrect service version format (expected: x.y[.z])")
@@ -220,9 +221,9 @@ class CppServiceGenerator(TemplatedGenerator):
             command.options["cpp_enum_name"] = commandEnumName(command.name)
         requests  = [command for command in commands if issubclass(type(command), Request) and not is_deferred(command)]
         events    = [command for command in commands if issubclass(type(command), Event)]
-        async     = [(command.toRequest(), command.toEvent()) for command in commands if issubclass(type(command), Request) and is_deferred(command)]
-        requests += [req[0] for req in async]
-        events   += [req[1] for req in async]
+        async_     = [(command.toRequest(), command.toEvent()) for command in commands if issubclass(type(command), Request) and is_deferred(command)]
+        requests += [req[0] for req in async_]
+        events   += [req[1] for req in async_]
 
         self.service.version = self.getVersion()
 

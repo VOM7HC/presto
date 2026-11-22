@@ -105,6 +105,8 @@ public:
 	*/
 	INT32 ContentType() { return m_content_type; }
 
+	INT32 ContentSize() { return m_num_bytes; }
+
 
 	/**
 

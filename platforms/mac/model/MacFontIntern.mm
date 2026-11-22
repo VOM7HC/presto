@@ -8,10 +8,8 @@
 
 #include "core/pch.h"
 
-#define BOOL NSBOOL
 #import <Foundation/NSString.h>
 #import <Foundation/NSDictionary.h>
-#undef BOOL
 
 #include "platforms/mac/util/FontInfo.h"
 #include "platforms/mac/model/MacFontIntern.h"

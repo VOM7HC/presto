@@ -214,6 +214,8 @@ LogicalDocument::LogicalDocument(FramesDocument* frames_doc) :
 	xml_errordataprovider(NULL),
 #endif // XML_ERRORS
 	is_xml(FALSE),
+	xml_finished(FALSE),
+	xml_parsing_failed(FALSE),
 #ifndef USE_HTML_PARSER_FOR_XML
 	xml_finished(TRUE),
 	xml_parsing_failed(FALSE),

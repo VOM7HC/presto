@@ -1293,10 +1293,7 @@ CFB_DECLARE_PRIVATE_EXTPTR(IOSurfaceGetID);
 #define IOSurfaceGetID IOSurfaceGetIDPtr
 
 	
-CFB_DECLARE_FUNCTION(CGLError, CGLTexImageIOSurface2D)(CGLContextObj ctx, GLenum target, GLenum internal_format,
-													   GLsizei width, GLsizei height, GLenum format, GLenum type, IOSurfaceRef ioSurface, GLuint plane);
-CFB_DECLARE_PRIVATE_EXTPTR(CGLTexImageIOSurface2D);
-#define CGLTexImageIOSurface2D CGLTexImageIOSurface2DPtr
+// CGLTexImageIOSurface2D is declared by the 10.13+ SDK; no shim needed.
 
 // LaunchServices for renaming of the PluginWrapper32/64 process
 	

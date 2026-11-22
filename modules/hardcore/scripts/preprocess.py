@@ -1,4 +1,6 @@
 import re
+import py2compat
+from py2compat import cmp
 import clexer
 import itertools
 import os
@@ -9,6 +11,7 @@ import sys
 
 import util
 
+@py2compat.py2_ordering
 class Macro:
     def __init__(self, name, parameters, value):
         self.__name = name
@@ -74,7 +77,7 @@ class Preprocessor:
     def __contains__(self, name):
         return name in self.__macros
 
-    def macros(self): return self.__macros.values()
+    def macros(self): return list(self.__macros.values())
 
     def update(self, macros):
         self.__macros.update(macros)
@@ -120,20 +123,20 @@ class Preprocessor:
     def warning(self, filename, linenr, message):
         if not self.__quiet:
             if "WINGOGI" in self.__macros or platform.system() in ("Windows", "Microsoft"):
-                print >>sys.stderr, "%s(%d) : warning W0000: %s" % (filename, linenr, message)
+                print("%s(%d) : warning W0000: %s" % (filename, linenr, message), file=sys.stderr)
             else:
-                print >>sys.stderr, "%s:%d: warning: %s" % (filename, linenr, message)
+                print("%s:%d: warning: %s" % (filename, linenr, message), file=sys.stderr)
 
     def error(self, filename, linenr, message):
         if "WINGOGI" in self.__macros or platform.system() in ("Windows", "Microsoft"):
-            print >>sys.stderr, "%s(%d) : error C0000: %s" % (filename, linenr, message)
+            print("%s(%d) : error C0000: %s" % (filename, linenr, message), file=sys.stderr)
         else:
-            print >>sys.stderr, "%s:%d: error: %s" % (filename, linenr, message)
+            print("%s:%d: error: %s" % (filename, linenr, message), file=sys.stderr)
         self.__failed = True
 
     def define(self, macro):
         if self.__debug:
-            print >>sys.stderr, "defined %s => %r" % (macro.name(), macro.value())
+            print("defined %s => %r" % (macro.name(), macro.value()), file=sys.stderr)
         self.__macros[macro.name()] = macro
 
     def undef(self, name):
@@ -162,7 +165,7 @@ preprocessor directives in it."""
                     self.__include = include
                     if canTakeBranch is None: self.__canTakeBranch = not include
                     else: self.__canTakeBranch = canTakeBranch
-                def __nonzero__(self): return self.__include
+                def __bool__(self): return self.__include
                 def canTakeBranch(self): return self.__canTakeBranch
                 def takeBranch(self):
                     self.__include = True
@@ -276,7 +279,7 @@ preprocessor directives in it."""
                         data = "".join(map(str, self.expand(filename, linenr, tokens)))
 
                         if self.__debug:
-                            print >>sys.stderr, "macro include %r => %r" % (originalData, data)
+                            print("macro include %r => %r" % (originalData, data), file=sys.stderr)
 
                     if data[0] == "\"" and data[-1] == "\"":
                         name = data[1:-1]
@@ -343,12 +346,12 @@ preprocessor directives in it."""
             result = []
 
             while True:
-                try: token = tokens.next()
+                try: token = next(tokens)
                 except StopIteration: break
 
                 if token.isidentifier() and token in arguments:
                     if result and result[-1] == "#":
-                        result[-1] = "\"%s\"" % clexer.join(filter(None, arguments[token])).replace("\\", "\\\\").replace("\"", "\\\"")
+                        result[-1] = "\"%s\"" % clexer.join([_f for _f in arguments[token] if _f]).replace("\\", "\\\\").replace("\"", "\\\"")
                     else:
                         result.append(arguments[token])
                 else:
@@ -374,7 +377,7 @@ preprocessor directives in it."""
             result = []
 
             while True:
-                try: token = tokens.next()
+                try: token = next(tokens)
                 except StopIteration: break
 
                 # "flatten" if we encounter a grouping we don't care about
@@ -386,7 +389,7 @@ preprocessor directives in it."""
                     macro = self.__macros[token]
 
                     if macro.parameters():
-                        try: arguments_lparen = tokens.next()
+                        try: arguments_lparen = next(tokens)
                         except StopIteration: break
 
                         if arguments_lparen != '(':
@@ -420,16 +423,16 @@ preprocessor directives in it."""
 
         intermediate = []
         while True:
-            try: token = tokens.next()
+            try: token = next(tokens)
             except StopIteration: break
 
             if token == "defined":
                 try:
-                    token = tokens.next()
+                    token = next(tokens)
                     if token == "(":
                         try:
-                            name = tokens.next()
-                            if tokens.next() != ")":
+                            name = next(tokens)
+                            if next(tokens) != ")":
                                 self.error(filename, linenr(), "invalid use of 'defined' in expression; evaluating to false")
                                 return False
                         except StopIteration:
@@ -484,7 +487,7 @@ preprocessor directives in it."""
                 self.__include = include
                 if canTakeBranch is None: self.__canTakeBranch = not include
                 else: self.__canTakeBranch = canTakeBranch
-            def __nonzero__(self): return self.__include
+            def __bool__(self): return self.__include
             def canTakeBranch(self): return self.__canTakeBranch
             def takeBranch(self):
                 self.__include = True
@@ -551,11 +554,11 @@ preprocessor directives in it."""
                 if not conditional or conditional[-1]: yield token
 
     def storeTo(self, filename):
-        from cPickle import dump
+        from pickle import dump
         util.makedirs(os.path.dirname(filename))
         fd, fail = None, True
         try:
-            fd = open(filename, "wct")
+            fd = open(filename, "wb")
             dump(sorted(self.__userFiles | self.__systemFiles), fd)
             dump(self.__initialMacros, fd)
             dump(self.__macros, fd)
@@ -565,26 +568,26 @@ preprocessor directives in it."""
             if fail: os.unlink(filename)
 
     def restoreFrom(self, dbfilename):
-        from cPickle import load
+        from pickle import load
 
         try:
             dbstat = os.stat(dbfilename)
             db = None
             try:
-                db = open(dbfilename)
+                db = open(dbfilename, "rb")
                 files = load(db)
                 for filename in files:
                     filestat = os.stat(filename)
                     if dbstat[stat.ST_MTIME] < filestat[stat.ST_MTIME]:
                         if self.__verbose:
-                            print "not using cached data in '%s' because '%s' has a newer modification time" % (dbfilename, filename)
+                            print("not using cached data in '%s' because '%s' has a newer modification time" % (dbfilename, filename))
                         return False
 
                 initialMacros = load(db)
 
                 if initialMacros != self.__initialMacros:
                     if self.__verbose:
-                        print "not using cached data in '%s' because externally defined macros differ" % dbfilename
+                        print("not using cached data in '%s' because externally defined macros differ" % dbfilename)
                     return False
 
                 self.__macros = load(db)
@@ -595,7 +598,7 @@ preprocessor directives in it."""
             return True
         except:
             if self.__verbose:
-                print "not using cached data in '%s' because loading it failed" % dbfilename
+                print("not using cached data in '%s' because loading it failed" % dbfilename)
             return False
 
 if __name__ == "__main__":
@@ -655,8 +658,8 @@ if __name__ == "__main__":
 
     if options.dump:
         for macro in sorted(pp.macros(), key=Macro.name):
-            if macro.value(): print "#define %s %s" % (macro.name(), macro.value())
-            else: print "#define %s" % macro.name()
+            if macro.value(): print("#define %s %s" % (macro.name(), macro.value()))
+            else: print("#define %s" % macro.name())
 
     if options.filter:
         for filename in options.filter:
@@ -666,7 +669,7 @@ if __name__ == "__main__":
                     f = open(filename)
                     for token in sorted(map(str, pp.filterTokens(filename, clexer.tokenize(clexer.split(f.read()))))):
                         if clexer.isidentifier(token):
-                            print token
+                            print(token)
                 finally:
                     if f: f.close()
             except:

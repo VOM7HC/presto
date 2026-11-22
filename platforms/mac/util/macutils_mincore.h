@@ -1,9 +1,7 @@
 #ifndef MACUTILS_MINCORE_H_
 #define MACUTILS_MINCORE_H_
 
-#define BOOL NSBOOL
 #import <objc/objc.h>
-#undef BOOL
 
 class OperaNSReleasePool
 {

@@ -97,7 +97,7 @@ const uni_char *RightsExpressionLanguage_WBXML_ContentHandler::AttrValueHandler(
 
 const uni_char *RightsExpressionLanguage_WBXML_ContentHandler::OpaqueTextNodeHandlerL(char **buf)
 {
-	UINT32 len = GetParser()->GetNextTokenL(buf, TRUE);
+	UINT32 len = GetParser()->GetNextTokenL((const char**)buf, TRUE);
 
 	char *base64 = OP_NEWA_L(char, (len+2)*4/3+1);
 	ANCHOR_ARRAY(char, base64);

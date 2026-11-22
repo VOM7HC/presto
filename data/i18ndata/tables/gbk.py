@@ -33,7 +33,7 @@ class gbkTable (sparseTable, _gbkTable):
     def build_forward(self, out, endian):
         assert self.name == 'gbk-table', self.name
         fwd = self.load({})
-        res = fwd.items() # done before bodge so as to leave it out of rev
+        res = list(fwd.items()) # done before bodge so as to leave it out of rev
         # DSK-100985: =A3A0 is used as a de-facto space character
         fwd[0xA3A0] = 0x3000
 
@@ -42,10 +42,10 @@ class gbkTable (sparseTable, _gbkTable):
         # area.  We exploit this to shrink the table.
         if out is not None:
             out.open(endian)
-            try: self.blockout(out, range(0x40, 0xff), range(0x81, 0xff), fwd.get)
+            try: self.blockout(out, list(range(0x40, 0xff)), list(range(0x81, 0xff)), fwd.get)
             finally: out.close()
 
-        return map(lambda (k,v): (v,k), res)
+        return [(k_v[1],k_v[0]) for k_v in res]
 
     dbcs_bounds = 0x4e00, 0x9fa6
 
@@ -84,12 +84,12 @@ class gbkOffsetTable (_gbkTable):
                 # Range of codepoints
                 bits = many.search(line)
                 if bits is None: continue
-                data = map(lambda i, g=bits.group: unhex(g(i)), range(1, 7))
+                data = list(map(lambda i, g=bits.group: unhex(g(i)), list(range(1, 7))))
                 lo, hi, data = data[0], data[1], data[2:]
 
             else:
                 # Single codepoint: treat as a range of length 1
-                data = map(lambda i, g=bits.group: unhex(g(i)), range(1, 6))
+                data = list(map(lambda i, g=bits.group: unhex(g(i)), list(range(1, 6))))
                 lo = hi = data[0]
                 data = data[1:]
 
@@ -108,7 +108,7 @@ class gbkOffsetTable (_gbkTable):
 
         if date is None:
             fwd = self.load({})
-            row = fwd.items()
+            row = list(fwd.items())
             row.sort()
 
             out = outs[self.name]

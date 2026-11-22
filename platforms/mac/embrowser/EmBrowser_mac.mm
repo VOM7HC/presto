@@ -8,10 +8,8 @@
 
 #include "platforms/mac/util/systemcapabilities.h"
 
-#define BOOL NSBOOL
 #include <AppKit/NSApplication.h>
 #include <AppKit/NSEvent.h>
-#undef BOOL
 
 bool IsEventInvokedFromMenu()
 {

@@ -5,7 +5,7 @@
 # Johannes Hoff <jhoff@opera.com>
 
 import json
-import httplib
+import http.client
 
 # Test data is wifi towers near Opera HQ
 testdata = json.dumps({
@@ -35,18 +35,18 @@ testdata = json.dumps({
 })
 
 headers = {"Content-type": "application/json"}
-conn = httplib.HTTPConnection("www.google.com:80")
+conn = http.client.HTTPConnection("www.google.com:80")
 conn.request("POST", "/loc/json", testdata, headers)
 response = conn.getresponse()
 
 if response.status == 200:
 	rawdata = response.read()
 	data = json.loads(rawdata)
-	print "Reply:"
-	print json.dumps(data, indent=3)
-	print
-	print "Google maps URL:"
-	print "http://maps.google.com/maps?q=%f,%f" % (data['location']['latitude'], data['location']['longitude'])
+	print("Reply:")
+	print(json.dumps(data, indent=3))
+	print()
+	print("Google maps URL:")
+	print("http://maps.google.com/maps?q=%f,%f" % (data['location']['latitude'], data['location']['longitude']))
 else:
-	print response.status, response.reason
-	print response.read()
+	print(response.status, response.reason)
+	print(response.read())

@@ -30,7 +30,7 @@ def main():
                     ftext += line
                 if changed:
                     file(fname, 'w+').write(ftext)
-                    print "%s changed" % fname
+                    print("%s changed" % fname)
 
     os.path.walk(incdir, visit, None)
 

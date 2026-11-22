@@ -7,7 +7,7 @@ import sys
 
 import dispatcher
 
-INFO, WARNING, ERROR, MAX = range(4)
+INFO, WARNING, ERROR, MAX = list(range(4))
 
 def info(str, channel=None):
     logger.log(INFO, str, channel)
@@ -31,7 +31,7 @@ class Logger(object):
         try:
             self.logfile = open(filename, 'w')
             self.log(INFO, "Logging to file %s" % filename, None)
-        except IOError, e:
+        except IOError as e:
             self.log(ERROR, e, None)
 
     def setquiet(self, quiet):
@@ -70,12 +70,12 @@ class Logger(object):
 
         if severity >= self.stderr_min:
             try:
-                print >> sys.stderr, logline
+                print(logline, file=sys.stderr)
             except IOError:
                 pass
 
         if self.logfile and severity >= self.log_min:
-            print >> self.logfile, logline
+            print(logline, file=self.logfile)
             self.logfile.flush()
 
 logger = Logger()

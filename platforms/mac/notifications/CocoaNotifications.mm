@@ -131,7 +131,7 @@ void TearDownNotifications()
 	if (op_notifier)
 		op_notifier->InvokeAction();
 	[self deleteNotifier:notifier_id];
-	[center removeDeliveredNotification:notification];
+	[center removeDeliveredNotification:(NSUserNotification*)notification];
 }
 
 // Sent to the delegate when the Notification Center has decided not to present your notification, for example when your application is front most. If you want the notification to be displayed anyway, return YES.

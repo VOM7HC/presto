@@ -13,9 +13,7 @@
 #include "platforms/mac/QuickOperaApp/OperaExternalNSMenuItem.h"
 #include "platforms/mac/util/MachOCompatibility.h"
 
-#define BOOL NSBOOL
 #import <AppKit/AppKit.h>
-#undef BOOL
 @class CocoaMenuResponder;
 
 extern QuickWidgetMenu* gAppleQuickMenu;

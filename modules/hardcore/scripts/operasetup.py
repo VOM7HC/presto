@@ -6,7 +6,7 @@ import itertools
 import re
 import time
 import optparse
-import StringIO
+import io
 
 def selftest():
     try:
@@ -17,20 +17,20 @@ def selftest():
         (output, error) = p.communicate()
         retcode = p.returncode
         if retcode < 0:
-            print >>sys.stdout, output
-            print >>sys.stderr, error
-            print >>sys.stderr, "Running tests was terminated by signal", -retcode
+            print(output, file=sys.stdout)
+            print(error, file=sys.stderr)
+            print("Running tests was terminated by signal", -retcode, file=sys.stderr)
             sys.exit(1)
         elif retcode > 0:
-            print >>sys.stderr, error
-            print >>sys.stderr, "ERROR: Testing my modules failed!"
-            print >>sys.stderr, "ERROR: operasetup cannot continue."
-            print >>sys.stderr, "Please fix the above printed errors and/or failures."
+            print(error, file=sys.stderr)
+            print("ERROR: Testing my modules failed!", file=sys.stderr)
+            print("ERROR: operasetup cannot continue.", file=sys.stderr)
+            print("Please fix the above printed errors and/or failures.", file=sys.stderr)
             sys.exit(1)
         else: # retcode == 0: silently continue
             pass
-    except OSError, e:
-        print >>sys.stderr, "Execution failed:", e
+    except OSError as e:
+        print("Execution failed:", e, file=sys.stderr)
         sys.exit(1)
 
 # Modules in hardcore/scripts/.
@@ -80,11 +80,11 @@ import make_values
 sourceRoot = os.path.normpath(os.path.join(sys.path[0], "..", "..", ".."))
 
 def error(message):
-    print >>sys.stderr, "error: ",message
+    print("error: ",message, file=sys.stderr)
     sys.exit(1)
 
 def warning(message):
-    print >>sys.stderr, "warning: ",message
+    print("warning: ",message, file=sys.stderr)
 
 class CollectStrings(basesetup.SetupOperation):
     def __init__(self, preprocessor):
@@ -100,7 +100,7 @@ class CollectStrings(basesetup.SetupOperation):
             if util.fileTracker.addInput(filename):
                 f = None
                 try:
-                    f = open(filename, "rU")
+                    f = open(filename, "r")
                     inputTokensSequences.append(clexer.tokenize(clexer.split(f.read(),
                                                                              include_ws=False,
                                                                              include_comments=False),
@@ -110,9 +110,9 @@ class CollectStrings(basesetup.SetupOperation):
 
         outputTokens = self.__preprocessor.filterTokens(itertools.chain(*inputTokensSequences))
 
-        build_strings = StringIO.StringIO()
+        build_strings = io.StringIO()
 
-        for token, group in itertools.groupby(sorted(filter(clexer.isidentifier, map(str, outputTokens)))):
+        for token, group in itertools.groupby(sorted(filter(clexer.isidentifier, list(map(str, outputTokens))))):
             build_strings.write(token + "\n")
 
         buildStringsPath = os.path.join(outputRoot, "data", "strings", "build.strings")
@@ -135,7 +135,7 @@ class Preprocessor(preprocess.Preprocessor):
         self.__featureDef = None
 
     def addDefines(self, defines):
-        for name, value in defines.iteritems():
+        for name, value in defines.items():
             self[name] = value
 
     def setFeatureDef(self, feature_def):
@@ -195,23 +195,23 @@ class Preprocessor(preprocess.Preprocessor):
 
         output = None
         try:
-            output = open(os.path.join(path, filename), "wct")
-            print >>output, "<html>"
-            print >>output, "  <head>"
-            print >>output, "    <title>Feature configuration: %s</title>" % title
-            print >>output, "  </head>"
-            print >>output, "  <body>"
-            print >>output, "    <h1>Feature configuration: %s</h1>" % title
+            output = open(os.path.join(path, filename), "w")
+            print("<html>", file=output)
+            print("  <head>", file=output)
+            print("    <title>Feature configuration: %s</title>" % title, file=output)
+            print("  </head>", file=output)
+            print("  <body>", file=output)
+            print("    <h1>Feature configuration: %s</h1>" % title, file=output)
 
             def generateFeatureList(title, filter_function):
                 def generateFeature(feature):
-                    print >>output, "      <li><a href=\"%s#%s\">%s</a></li>" % (features_xml, feature.name(), feature.name())
+                    print("      <li><a href=\"%s#%s\">%s</a></li>" % (features_xml, feature.name(), feature.name()), file=output)
 
-                print >>output, "    <h2>%s</h2>" % title
-                print >>output, "    <ul>"
-                map(generateFeature,
-                    filter(filter_function, self.__featureDef.features()))
-                print >>output, "    </ul>"
+                print("    <h2>%s</h2>" % title, file=output)
+                print("    <ul>", file=output)
+                list(map(generateFeature,
+                    list(filter(filter_function, self.__featureDef.features()))))
+                print("    </ul>", file=output)
 
             if self.__profile is not None:
                 generateFeatureList("Features enabled overriding profile",
@@ -235,8 +235,8 @@ class Preprocessor(preprocess.Preprocessor):
                                     lambda feature:
                                         feature in self.__featuresDisabledInProfile and feature in self.__featuresDisabled)
 
-            print >>output, "  </body>"
-            print >>output, "</html>"
+            print("  </body>", file=output)
+            print("</html>", file=output)
         finally:
             if output: output.close()
 
@@ -246,9 +246,9 @@ class Preprocessor(preprocess.Preprocessor):
 
         output = None
         try:
-            output = open(os.path.join(path, "features-configured.h"), "wct")
+            output = open(os.path.join(path, "features-configured.h"), "w")
             for feature in self.__featureDef.features():
-                print >>output, "#define %s %s" % (feature.name(), (feature in self.__featuresEnabled) and "YES" or "NO")
+                print("#define %s %s" % (feature.name(), (feature in self.__featuresEnabled) and "YES" or "NO"), file=output)
         finally:
             if output: output.close()
 
@@ -778,7 +778,7 @@ def main(argv):
         "--generate_properties", action="store_true", dest="generate_properties",
         help=" ".join(
             ["Generate a few source files in the style module relating to css",
-			 "properties and their aliases.",
+                         "properties and their aliases.",
              "This option is equivalent to calling",
              "'python modules/style/scripts/make_properties.py'.",
              ]))
@@ -801,7 +801,7 @@ def main(argv):
         "--generate_css_values", action="store_true", dest="generate_css_values",
         help=" ".join(
             ["Generate a two source files in the style module relating to CSS",
-			 "values.",
+                         "values.",
              "This option is equivalent to calling",
              "'python modules/style/scripts/make_values.py'.",
              ]))
@@ -965,7 +965,7 @@ def main(argv):
         else:
             return arg
 
-    (options, args) = option_parser.parse_args(args=map(slash_to_dash_arg, argv))
+    (options, args) = option_parser.parse_args(args=list(map(slash_to_dash_arg, argv)))
 
     if options.selftest:
         selftest()
@@ -998,13 +998,13 @@ correctly; e.g. specify\n-I%s\nas command-line argument on calling operasetup.py
     try:
         feature_def = util.getFeatureDef(sourceRoot,
                                          options.mainline_configuration)
-    except util.UtilError, e:
+    except util.UtilError as e:
         error(e.value)
 
     errors = False
     changed = False
 
-    systemsStart = time.clock()
+    systemsStart = time.perf_counter()
 
     # First create the files that do not depend on
     # mainline-configuration nor outputRoot:
@@ -1153,25 +1153,25 @@ correctly; e.g. specify\n-I%s\nas command-line argument on calling operasetup.py
                 output=options.buildid_output))
 
     if options.generate_properties:
-		# modules/style/scripts/make_properties.py:
-		# make_properties.GenerateProperties() generates from
-		# modules/style/src/css_properties.txt,
-		# modules/style/src/css_properties_internal.txt,
-		# modules/style/src/css_{aliases,properties,property_strings}_template.h
-		# ->
-		# modules/style/src/css_{aliases,properties,property_strings}.h
-		# this is equivalent to calling modules/style/scripts/make_properties.py
-		system_functions.append(make_properties.GenerateProperties())
+                # modules/style/scripts/make_properties.py:
+                # make_properties.GenerateProperties() generates from
+                # modules/style/src/css_properties.txt,
+                # modules/style/src/css_properties_internal.txt,
+                # modules/style/src/css_{aliases,properties,property_strings}_template.h
+                # ->
+                # modules/style/src/css_{aliases,properties,property_strings}.h
+                # this is equivalent to calling modules/style/scripts/make_properties.py
+                system_functions.append(make_properties.GenerateProperties())
 
     if options.generate_css_values:
-		# modules/style/scripts/make_values.py:
-		# make_values.GenerateValues() generates from
-		# modules/style/src/css_values.txt,
-		# modules/style/src/css_{values,value_strings}_template.h
-		# ->
-		# modules/style/src/css_{values,value_strings}.h
-		# this is equivalent to calling modules/style/scripts/make_values.py
-		system_functions.append(make_values.GenerateValues())
+                # modules/style/scripts/make_values.py:
+                # make_values.GenerateValues() generates from
+                # modules/style/src/css_values.txt,
+                # modules/style/src/css_{values,value_strings}_template.h
+                # ->
+                # modules/style/src/css_{values,value_strings}.h
+                # this is equivalent to calling modules/style/scripts/make_values.py
+                system_functions.append(make_values.GenerateValues())
 
     for systemfn in system_functions:
         result = systemfn(sourceRoot,
@@ -1267,15 +1267,15 @@ correctly; e.g. specify\n-I%s\nas command-line argument on calling operasetup.py
         elif result == 2: changed = True
         elif not result: continue # to skip the verbose output
         if options.verbose: # Support for debugging spurious "changes":
-            print >>sys.stderr, systemfn.__module__, 'returned', result
+            print(systemfn.__module__, 'returned', result, file=sys.stderr)
 
-    systemsEnd = time.clock()
+    systemsEnd = time.perf_counter()
     systemsTime = "%.2gs" % (systemsEnd - systemsStart)
 
     ppTime = "no time"
     pp = None
     if not errors and (options.generate_strings or options.generate_doc_conf or options.generate_misc_headers):
-        ppStart = time.clock()
+        ppStart = time.perf_counter()
 
         pp = Preprocessor()
         pp.addDefines(options.defines)
@@ -1313,7 +1313,7 @@ correctly; e.g. specify\n-I%s\nas command-line argument on calling operasetup.py
                 errors = True
                 pp = None
 
-        ppEnd = time.clock()
+        ppEnd = time.perf_counter()
         ppTime = "%.2gs" % (ppEnd - ppStart)
 
     if pp and options.generate_doc_conf:
@@ -1334,7 +1334,7 @@ correctly; e.g. specify\n-I%s\nas command-line argument on calling operasetup.py
 
     stringsTime = "no time"
     if pp and options.generate_strings:
-        stringsStart = time.clock()
+        stringsStart = time.perf_counter()
         collect_strings = CollectStrings(pp)
         needToRunStrings = collect_strings(sourceRoot, outputRoot=options.outputRoot, quiet=options.quiet) == 2
         if needToRunStrings:
@@ -1346,7 +1346,7 @@ correctly; e.g. specify\n-I%s\nas command-line argument on calling operasetup.py
             result = strings(sourceRoot, outputRoot=options.outputRoot, quiet=options.quiet)
             if result == 1: errors = True
             elif result == 2: changed = True
-        stringsEnd = time.clock()
+        stringsEnd = time.perf_counter()
         stringsTime = "%.2gs" % (stringsEnd - stringsStart)
 
     system_functions = []
@@ -1354,7 +1354,7 @@ correctly; e.g. specify\n-I%s\nas command-line argument on calling operasetup.py
     if not errors and options.generate_selftests:
         if pp and "SELFTEST" not in pp:
             # Skip generating selftests if FEATURE_SELFTEST is disabled:
-            print "FEATURE_SELFTEST is disabled."
+            print("FEATURE_SELFTEST is disabled.")
         else:
             system_functions.append(generate_selftests.GenerateSelftests(options.pike))
 
@@ -1381,7 +1381,7 @@ correctly; e.g. specify\n-I%s\nas command-line argument on calling operasetup.py
         system_functions.append(opera_module.generateSourcesSetup)
 
     if len(system_functions) > 0:
-        systems2Start = time.clock()
+        systems2Start = time.perf_counter()
         for systemfn in system_functions:
             result = systemfn(sourceRoot,
                               outputRoot=sourceRoot if options.partialOutputRoot else options.outputRoot,
@@ -1389,7 +1389,7 @@ correctly; e.g. specify\n-I%s\nas command-line argument on calling operasetup.py
             if result == 1: errors = True
             elif result == 2: changed = True
 
-        systems2End = time.clock()
+        systems2End = time.perf_counter()
         systemsTime = "%.2gs" % (systemsEnd - systemsStart + systems2End - systems2Start)
 
     if errors: result=1

@@ -20,7 +20,7 @@ class hkscsTable (textTable):
         byte, uni = unhex(row[2]), unhex(row[1])
         if byte == 0 or 0xe000 <= uni < 0xf900: raise ValueError # skip this line
         if 0x10000 <= uni < 0x20000 or 0x30000 <= uni:
-            print 'Unrecognised codepoint:', row[3], '(for %s)' % row[0]
+            print('Unrecognised codepoint:', row[3], '(for %s)' % row[0])
             raise ValueError # skip these, too
         return uni, byte # we're actually building a reversed table !
 
@@ -32,7 +32,7 @@ class hkscsTable (textTable):
         if date is None:
             lo = self.load({}) # both tables, jumbled together
             hi = {} # split between planes
-            for k in filter(lambda x: x >= 0x10000, lo.keys()):
+            for k in [x for x in list(lo.keys()) if x >= 0x10000]:
                 assert 0x20000 <= k < 0x30000
                 hi[k - 0x20000] = lo[k]
                 del lo[k]
@@ -40,7 +40,7 @@ class hkscsTable (textTable):
             for (k, b) in (('hkscs-plane-0', lo), ('hkscs-plane-2', hi)):
                 try: out = outs[k]
                 except KeyError: pass
-                else: self.writepairs(outs[k], endian, b.items())
+                else: self.writepairs(outs[k], endian, list(b.items()))
 
         return outs
 
@@ -65,6 +65,6 @@ class hkscsCompatTable (textTable):
         outs, date = self.prepare(dir, want, force, self.name)
 
         if date is None:
-            self.writepairs(outs[self.name], endian, self.load({}).items())
+            self.writepairs(outs[self.name], endian, list(self.load({}).items()))
 
         return outs

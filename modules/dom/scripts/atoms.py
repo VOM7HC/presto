@@ -6,7 +6,7 @@ import sys
 import os
 import time
 import util
-from cStringIO import StringIO
+from io import StringIO
 
 def generate(sourceRoot, outputRoot):
     class File:
@@ -121,12 +121,12 @@ def generate(sourceRoot, outputRoot):
 
     atoms_txt.close()
 
-    atom_names = atoms.keys()
+    atom_names = list(atoms.keys())
     atom_names.sort()
 
     if errors:
-        print >>sys.stderr, "Errors:"
-        for error in errors: print >>sys.stderr, error
+        print("Errors:", file=sys.stderr)
+        for error in errors: print(error, file=sys.stderr)
         return 1
 
     if "--grep-for-uses" in sys.argv:
@@ -138,8 +138,8 @@ def generate(sourceRoot, outputRoot):
                     warnings.append("%s:%d: OP_ATOM_%s appears to be unused." % (atoms_txt_path, atom["line_nr"], atom_name))
 
     if warnings:
-        print >>sys.stderr, "Warnings:"
-        for warning in warnings: print >>sys.stderr, warning
+        print("Warnings:", file=sys.stderr)
+        for warning in warnings: print(warning, file=sys.stderr)
 
     last_atom_name = None
     last_line_nr = 0
@@ -153,19 +153,19 @@ def generate(sourceRoot, outputRoot):
         last_line_nr = atoms[atom_name]["line_nr"]
 
     if reorder:
-        print >>sys.stderr, """
+        print("""
 WARNING: Reordering atoms in modules/dom/src/atoms.txt.
 
 This file is tracked by Git!  You should commit the updated (reordered)
 version of the file, or everyone will get this message when building.
-"""
+""", file=sys.stderr)
 
         atoms_txt = open(atoms_txt_path, "w")
 
         for line in atoms_txt_header:
-            print >>atoms_txt, line
+            print(line, file=atoms_txt)
 
-        print >>atoms_txt
+        print(file=atoms_txt)
 
         for atom_name in atom_names:
             atom = atoms[atom_name]
@@ -177,24 +177,24 @@ version of the file, or everyone will get this message when building.
             if atom["css_property"]: data.append(atom["css_property"])
             if atom["condition"]: condition = " {%s}" % atom["condition"]
 
-            if data: print >>atoms_txt, "%s = [%s]%s" % (atom_name, ", ".join(data), condition)
-            else: print >>atoms_txt, "%s%s" % (atom_name, condition)
+            if data: print("%s = [%s]%s" % (atom_name, ", ".join(data), condition), file=atoms_txt)
+            else: print("%s%s" % (atom_name, condition), file=atoms_txt)
 
         atoms_txt.close()
 
     opatom_h = File(opatom_h_path)
 
-    print >>opatom_h, "/* -*- mode: c++; tab-width: 4; indent-tabs-mode: t; c-basic-offset: 4 -*- */"
-    print >>opatom_h
-    print >>opatom_h, "#ifndef DOM_OPATOM_H"
-    print >>opatom_h, "#define DOM_OPATOM_H"
-    print >>opatom_h
-    print >>opatom_h, "#include \"modules/dom/src/domdefines.h\""
-    print >>opatom_h
-    print >>opatom_h, "enum OpAtom"
-    print >>opatom_h, "{"
-    print >>opatom_h, "\tOP_ATOM_UNASSIGNED = -1,"
-    print >>opatom_h
+    print("/* -*- mode: c++; tab-width: 4; indent-tabs-mode: t; c-basic-offset: 4 -*- */", file=opatom_h)
+    print(file=opatom_h)
+    print("#ifndef DOM_OPATOM_H", file=opatom_h)
+    print("#define DOM_OPATOM_H", file=opatom_h)
+    print(file=opatom_h)
+    print("#include \"modules/dom/src/domdefines.h\"", file=opatom_h)
+    print(file=opatom_h)
+    print("enum OpAtom", file=opatom_h)
+    print("{", file=opatom_h)
+    print("\tOP_ATOM_UNASSIGNED = -1,", file=opatom_h)
+    print(file=opatom_h)
 
     re_exclude_from_format = re.compile(r"ifdef|ifndef|if|\(|\)|defined")
     re_whitespace = re.compile(r"\s+")
@@ -212,10 +212,10 @@ version of the file, or everyone will get this message when building.
 
         if atom["condition"]:
             if atom["condition"] != last_condition:
-                print >>opatom_h, "#%s" % atom["condition"]
+                print("#%s" % atom["condition"], file=opatom_h)
                 last_condition = atom["condition"]
 
-        print >>opatom_h, "\tOP_ATOM_%s," % atom_name
+        print("\tOP_ATOM_%s," % atom_name, file=opatom_h)
 
         if atom["condition"]:
             if index < len(atom_names) - 1:
@@ -223,44 +223,44 @@ version of the file, or everyone will get this message when building.
             else:
                 next_condition = None
             if next_condition != atom["condition"]:
-                print >>opatom_h, "#endif // %s" % formatCondition(atom["condition"])
+                print("#endif // %s" % formatCondition(atom["condition"]), file=opatom_h)
                 last_condition = None
 
-    print >>opatom_h
-    print >>opatom_h, "\tOP_ATOM_ABSOLUTELY_LAST_ENUM"
-    print >>opatom_h, "};"
-    print >>opatom_h
-    print >>opatom_h, "extern const unsigned g_DOM_atomData[OP_ATOM_ABSOLUTELY_LAST_ENUM];"
-    print >>opatom_h, "extern const unsigned short g_DOM_SVG_atomData[OP_ATOM_ABSOLUTELY_LAST_ENUM];"
-    print >>opatom_h
-    print >>opatom_h, "OpAtom DOM_StringToAtom(const uni_char *string);"
-    print >>opatom_h, "const char *DOM_AtomToString(OpAtom atom);"
-    print >>opatom_h
-    print >>opatom_h, "Markup::AttrType DOM_AtomToHtmlAttribute(OpAtom atom);"
-    print >>opatom_h, "int DOM_AtomToCssProperty(OpAtom atom);"
-    print >>opatom_h, "Markup::AttrType DOM_AtomToSvgAttribute(OpAtom atom);"
-    print >>opatom_h
-    print >>opatom_h, "#endif // DOM_OPATOM_H"
+    print(file=opatom_h)
+    print("\tOP_ATOM_ABSOLUTELY_LAST_ENUM", file=opatom_h)
+    print("};", file=opatom_h)
+    print(file=opatom_h)
+    print("extern const unsigned g_DOM_atomData[OP_ATOM_ABSOLUTELY_LAST_ENUM];", file=opatom_h)
+    print("extern const unsigned short g_DOM_SVG_atomData[OP_ATOM_ABSOLUTELY_LAST_ENUM];", file=opatom_h)
+    print(file=opatom_h)
+    print("OpAtom DOM_StringToAtom(const uni_char *string);", file=opatom_h)
+    print("const char *DOM_AtomToString(OpAtom atom);", file=opatom_h)
+    print(file=opatom_h)
+    print("Markup::AttrType DOM_AtomToHtmlAttribute(OpAtom atom);", file=opatom_h)
+    print("int DOM_AtomToCssProperty(OpAtom atom);", file=opatom_h)
+    print("Markup::AttrType DOM_AtomToSvgAttribute(OpAtom atom);", file=opatom_h)
+    print(file=opatom_h)
+    print("#endif // DOM_OPATOM_H", file=opatom_h)
 
     opatom_h.close()
 
     opatom_cpp = File(opatom_cpp_path)
 
-    print >>opatom_cpp, "/* -*- mode: c++; tab-width: 4; indent-tabs-mode: t; c-basic-offset: 4 -*- */"
-    print >>opatom_cpp
-    print >>opatom_cpp, "#ifdef DOM_NO_COMPLEX_GLOBALS"
-    print >>opatom_cpp, "# define DOM_ATOM_NAMES_START() void DOM_atomNames_Init(DOM_GlobalData *global_data) { const char **names = global_data->atomNames;"
-    print >>opatom_cpp, "# define DOM_ATOM_NAMES_ITEM(name) *names = name; ++names;"
-    print >>opatom_cpp, "# define DOM_ATOM_NAMES_ITEM_LAST(name) *names = name;"
-    print >>opatom_cpp, "# define DOM_ATOM_NAMES_END() }"
-    print >>opatom_cpp, "#else // DOM_NO_COMPLEX_GLOBALS"
-    print >>opatom_cpp, "# define DOM_ATOM_NAMES_START() const char *const g_DOM_atomNames[] = {"
-    print >>opatom_cpp, "# define DOM_ATOM_NAMES_ITEM(name) name,"
-    print >>opatom_cpp, "# define DOM_ATOM_NAMES_ITEM_LAST(name) name"
-    print >>opatom_cpp, "# define DOM_ATOM_NAMES_END() };"
-    print >>opatom_cpp, "#endif // DOM_NO_COMPLEX_GLOBALS"
-    print >>opatom_cpp
-    print >>opatom_cpp, "DOM_ATOM_NAMES_START()"
+    print("/* -*- mode: c++; tab-width: 4; indent-tabs-mode: t; c-basic-offset: 4 -*- */", file=opatom_cpp)
+    print(file=opatom_cpp)
+    print("#ifdef DOM_NO_COMPLEX_GLOBALS", file=opatom_cpp)
+    print("# define DOM_ATOM_NAMES_START() void DOM_atomNames_Init(DOM_GlobalData *global_data) { const char **names = global_data->atomNames;", file=opatom_cpp)
+    print("# define DOM_ATOM_NAMES_ITEM(name) *names = name; ++names;", file=opatom_cpp)
+    print("# define DOM_ATOM_NAMES_ITEM_LAST(name) *names = name;", file=opatom_cpp)
+    print("# define DOM_ATOM_NAMES_END() }", file=opatom_cpp)
+    print("#else // DOM_NO_COMPLEX_GLOBALS", file=opatom_cpp)
+    print("# define DOM_ATOM_NAMES_START() const char *const g_DOM_atomNames[] = {", file=opatom_cpp)
+    print("# define DOM_ATOM_NAMES_ITEM(name) name,", file=opatom_cpp)
+    print("# define DOM_ATOM_NAMES_ITEM_LAST(name) name", file=opatom_cpp)
+    print("# define DOM_ATOM_NAMES_END() };", file=opatom_cpp)
+    print("#endif // DOM_NO_COMPLEX_GLOBALS", file=opatom_cpp)
+    print(file=opatom_cpp)
+    print("DOM_ATOM_NAMES_START()", file=opatom_cpp)
 
     last_atom_name = atom_names[-1]
     comma = ""
@@ -274,10 +274,10 @@ version of the file, or everyone will get this message when building.
 
         if atom["condition"]:
             if atom["condition"] != last_condition:
-                print >>opatom_cpp, "#%s" % atom["condition"]
+                print("#%s" % atom["condition"], file=opatom_cpp)
                 last_condition = atom["condition"]
 
-        print >>opatom_cpp, "\tDOM_ATOM_NAMES_ITEM%s(\"%s\")" % (comma, atom_name)
+        print("\tDOM_ATOM_NAMES_ITEM%s(\"%s\")" % (comma, atom_name), file=opatom_cpp)
 
         if atom["condition"]:
             if index < len(atom_names) - 1:
@@ -285,13 +285,13 @@ version of the file, or everyone will get this message when building.
             else:
                 next_condition = None
             if next_condition != atom["condition"]:
-                print >>opatom_cpp, "#endif // %s" % formatCondition(atom["condition"])
+                print("#endif // %s" % formatCondition(atom["condition"]), file=opatom_cpp)
                 last_condition = None
 
-    print >>opatom_cpp, "DOM_ATOM_NAMES_END()"
-    print >>opatom_cpp
-    print >>opatom_cpp, "const unsigned g_DOM_atomData[] ="
-    print >>opatom_cpp, "{"
+    print("DOM_ATOM_NAMES_END()", file=opatom_cpp)
+    print(file=opatom_cpp)
+    print("const unsigned g_DOM_atomData[] =", file=opatom_cpp)
+    print("{", file=opatom_cpp)
 
     comma = ","
     last_condition = None
@@ -304,17 +304,17 @@ version of the file, or everyone will get this message when building.
 
         if atom["condition"]:
             if atom["condition"] != last_condition:
-                print >>opatom_cpp, "#%s" % atom["condition"]
+                print("#%s" % atom["condition"], file=opatom_cpp)
                 last_condition = atom["condition"]
 
         html_attribute = atom["html_attribute"]
         css_property = atom["css_property"]
         if html_attribute is None and css_property is None:
-            print >>opatom_cpp, "\tUINT_MAX%s // %s" % (comma, atom_name)
+            print("\tUINT_MAX%s // %s" % (comma, atom_name), file=opatom_cpp)
         else:
             if html_attribute is None: html_attribute = "USHRT_MAX"
             if css_property is None: css_property = "USHRT_MAX"
-            print >>opatom_cpp, "\tstatic_cast<unsigned>(%s << 16 | %s)%s // %s" % (html_attribute, css_property, comma, atom_name)
+            print("\tstatic_cast<unsigned>(%s << 16 | %s)%s // %s" % (html_attribute, css_property, comma, atom_name), file=opatom_cpp)
 
         if atom["condition"]:
             if index < len(atom_names) - 1:
@@ -322,14 +322,14 @@ version of the file, or everyone will get this message when building.
             else:
                 next_condition = None
             if next_condition != atom["condition"]:
-                print >>opatom_cpp, "#endif // %s" % formatCondition(atom["condition"])
+                print("#endif // %s" % formatCondition(atom["condition"]), file=opatom_cpp)
                 last_condition = None
 
-    print >>opatom_cpp, "};"
-    print >>opatom_cpp
-    print >>opatom_cpp, "#ifdef SVG_DOM"
-    print >>opatom_cpp, "const unsigned short g_DOM_SVG_atomData[] ="
-    print >>opatom_cpp, "{"
+    print("};", file=opatom_cpp)
+    print(file=opatom_cpp)
+    print("#ifdef SVG_DOM", file=opatom_cpp)
+    print("const unsigned short g_DOM_SVG_atomData[] =", file=opatom_cpp)
+    print("{", file=opatom_cpp)
 
     comma = ","
     last_condition = None
@@ -342,14 +342,14 @@ version of the file, or everyone will get this message when building.
 
         if atom["condition"]:
             if atom["condition"] != last_condition:
-                print >>opatom_cpp, "#%s" % atom["condition"]
+                print("#%s" % atom["condition"], file=opatom_cpp)
                 last_condition = atom["condition"]
 
         svg_attribute = atom["svg_attribute"]
         if svg_attribute is None:
-            print >>opatom_cpp, "\tUSHRT_MAX%s // %s" % (comma, atom_name)
+            print("\tUSHRT_MAX%s // %s" % (comma, atom_name), file=opatom_cpp)
         else:
-            print >>opatom_cpp, "\t%s%s // %s" % (svg_attribute, comma, atom_name)
+            print("\t%s%s // %s" % (svg_attribute, comma, atom_name), file=opatom_cpp)
 
         if atom["condition"]:
             if index < len(atom_names) - 1:
@@ -357,33 +357,33 @@ version of the file, or everyone will get this message when building.
             else:
                 next_condition = None
             if next_condition != atom["condition"]:
-                print >>opatom_cpp, "#endif // %s" % formatCondition(atom["condition"])
+                print("#endif // %s" % formatCondition(atom["condition"]), file=opatom_cpp)
                 last_condition = None
 
-    print >>opatom_cpp, "};"
-    print >>opatom_cpp
-    print >>opatom_cpp, "#endif // SVG_DOM"
+    print("};", file=opatom_cpp)
+    print(file=opatom_cpp)
+    print("#endif // SVG_DOM", file=opatom_cpp)
 
     opatom_cpp.close()
 
     opatom_ot = File(opatom_ot_path)
 
-    print >>opatom_ot, "/* -*- mode: c++; tab-width: 4; indent-tabs-mode: t; c-basic-offset: 4 -*- */"
-    print >>opatom_ot
-    print >>opatom_ot, "group \"DOM.OpAtom.simple\";"
-    print >>opatom_ot
-    print >>opatom_ot, "include \"modules/dom/src/opatomdata.h\";"
-    print >>opatom_ot, "include \"modules/util/tempbuf.h\";"
-    print >>opatom_ot, "include \"modules/doc/frm_doc.h\";"
-    print >>opatom_ot
-    print >>opatom_ot, "test(\"Sequenciality\")"
-    print >>opatom_ot, "{"
-    print >>opatom_ot, "  /* If this test fails, chances are someone has modified the OpAtom"
-    print >>opatom_ot, "     declaration manually and not updated this file correctly. */"
-    print >>opatom_ot
-    print >>opatom_ot, "  int index = -1;"
-    print >>opatom_ot
-    print >>opatom_ot, "  verify(OP_ATOM_UNASSIGNED == index++);"
+    print("/* -*- mode: c++; tab-width: 4; indent-tabs-mode: t; c-basic-offset: 4 -*- */", file=opatom_ot)
+    print(file=opatom_ot)
+    print("group \"DOM.OpAtom.simple\";", file=opatom_ot)
+    print(file=opatom_ot)
+    print("include \"modules/dom/src/opatomdata.h\";", file=opatom_ot)
+    print("include \"modules/util/tempbuf.h\";", file=opatom_ot)
+    print("include \"modules/doc/frm_doc.h\";", file=opatom_ot)
+    print(file=opatom_ot)
+    print("test(\"Sequenciality\")", file=opatom_ot)
+    print("{", file=opatom_ot)
+    print("  /* If this test fails, chances are someone has modified the OpAtom", file=opatom_ot)
+    print("     declaration manually and not updated this file correctly. */", file=opatom_ot)
+    print(file=opatom_ot)
+    print("  int index = -1;", file=opatom_ot)
+    print(file=opatom_ot)
+    print("  verify(OP_ATOM_UNASSIGNED == index++);", file=opatom_ot)
 
     last_condition = None
 
@@ -393,10 +393,10 @@ version of the file, or everyone will get this message when building.
 
         if atom["condition"]:
             if atom["condition"] != last_condition:
-                print >>opatom_ot, "#%s" % atom["condition"]
+                print("#%s" % atom["condition"], file=opatom_ot)
                 last_condition = atom["condition"]
 
-        print >>opatom_ot, "  verify(OP_ATOM_%s == index++);" % atom_names[index]
+        print("  verify(OP_ATOM_%s == index++);" % atom_names[index], file=opatom_ot)
 
         if atom["condition"]:
             if index < len(atom_names) - 1:
@@ -404,14 +404,14 @@ version of the file, or everyone will get this message when building.
             else:
                 next_condition = None
             if next_condition != atom["condition"]:
-                print >>opatom_ot, "#endif // %s" % formatCondition(atom["condition"])
+                print("#endif // %s" % formatCondition(atom["condition"]), file=opatom_ot)
                 last_condition = None
 
-    print >>opatom_ot, "  verify(OP_ATOM_ABSOLUTELY_LAST_ENUM == index);"
-    print >>opatom_ot, "}"
-    print >>opatom_ot
-    print >>opatom_ot, "test(\"Atom to string conversion\")"
-    print >>opatom_ot, "{"
+    print("  verify(OP_ATOM_ABSOLUTELY_LAST_ENUM == index);", file=opatom_ot)
+    print("}", file=opatom_ot)
+    print(file=opatom_ot)
+    print("test(\"Atom to string conversion\")", file=opatom_ot)
+    print("{", file=opatom_ot)
 
     last_condition = None
 
@@ -421,10 +421,10 @@ version of the file, or everyone will get this message when building.
 
         if atom["condition"]:
             if atom["condition"] != last_condition:
-                print >>opatom_ot, "#%s" % atom["condition"]
+                print("#%s" % atom["condition"], file=opatom_ot)
                 last_condition = atom["condition"]
 
-        print >>opatom_ot, "  verify(op_strcmp(DOM_AtomToString(OP_ATOM_%s), \"%s\") == 0);" % (atom_name, atom_name)
+        print("  verify(op_strcmp(DOM_AtomToString(OP_ATOM_%s), \"%s\") == 0);" % (atom_name, atom_name), file=opatom_ot)
 
         if atom["condition"] or last_condition:
             if index < len(atom_names) - 1:
@@ -432,14 +432,14 @@ version of the file, or everyone will get this message when building.
             else:
                 next_condition = None
             if next_condition != atom["condition"]:
-                print >>opatom_ot, "#endif // %s" % formatCondition(atom["condition"])
+                print("#endif // %s" % formatCondition(atom["condition"]), file=opatom_ot)
                 last_condition = None
 
-    print >>opatom_ot, "}"
-    print >>opatom_ot
-    print >>opatom_ot, "test(\"String to atom conversion\")"
-    print >>opatom_ot, "{"
-    print >>opatom_ot, "  verify(DOM_StringToAtom(UNI_L(\"aaaaaa\")) == OP_ATOM_UNASSIGNED);"
+    print("}", file=opatom_ot)
+    print(file=opatom_ot)
+    print("test(\"String to atom conversion\")", file=opatom_ot)
+    print("{", file=opatom_ot)
+    print("  verify(DOM_StringToAtom(UNI_L(\"aaaaaa\")) == OP_ATOM_UNASSIGNED);", file=opatom_ot)
 
     last_condition = None
 
@@ -449,11 +449,11 @@ version of the file, or everyone will get this message when building.
 
         if atom["condition"]:
             if atom["condition"] != last_condition:
-                print >>opatom_ot, "#%s" % atom["condition"]
+                print("#%s" % atom["condition"], file=opatom_ot)
                 last_condition = atom["condition"]
 
-        print >>opatom_ot, "  verify(DOM_StringToAtom(UNI_L(\"%s\")) == OP_ATOM_%s);" % (atom_name, atom_name)
-        print >>opatom_ot, "  verify(DOM_StringToAtom(UNI_L(\"%sA\")) == OP_ATOM_UNASSIGNED);" % atom_name
+        print("  verify(DOM_StringToAtom(UNI_L(\"%s\")) == OP_ATOM_%s);" % (atom_name, atom_name), file=opatom_ot)
+        print("  verify(DOM_StringToAtom(UNI_L(\"%sA\")) == OP_ATOM_UNASSIGNED);" % atom_name, file=opatom_ot)
 
         if atom["condition"] or last_condition:
             if index < len(atom_names) - 1:
@@ -461,14 +461,14 @@ version of the file, or everyone will get this message when building.
             else:
                 next_condition = None
             if next_condition != atom["condition"]:
-                print >>opatom_ot, "#endif // %s" % formatCondition(atom["condition"])
+                print("#endif // %s" % formatCondition(atom["condition"]), file=opatom_ot)
                 last_condition = None
 
-    print >>opatom_ot, "  verify(DOM_StringToAtom(UNI_L(\"zzzzzz\")) == OP_ATOM_UNASSIGNED);"
-    print >>opatom_ot, "}"
-    print >>opatom_ot
-    print >>opatom_ot, "test(\"Atom to HTML attribute conversion\")"
-    print >>opatom_ot, "{"
+    print("  verify(DOM_StringToAtom(UNI_L(\"zzzzzz\")) == OP_ATOM_UNASSIGNED);", file=opatom_ot)
+    print("}", file=opatom_ot)
+    print(file=opatom_ot)
+    print("test(\"Atom to HTML attribute conversion\")", file=opatom_ot)
+    print("{", file=opatom_ot)
 
     last_condition = None
 
@@ -482,10 +482,10 @@ version of the file, or everyone will get this message when building.
 
         if atom["condition"]:
             if atom["condition"] != last_condition:
-                print >>opatom_ot, "#%s" % atom["condition"]
+                print("#%s" % atom["condition"], file=opatom_ot)
                 last_condition = atom["condition"]
 
-        print >>opatom_ot, "  verify(DOM_AtomToHtmlAttribute(OP_ATOM_%s) == %s || %s == USHRT_MAX);" % (atom_name, html_attribute, html_attribute)
+        print("  verify(DOM_AtomToHtmlAttribute(OP_ATOM_%s) == %s || %s == USHRT_MAX);" % (atom_name, html_attribute, html_attribute), file=opatom_ot)
 
         if atom["condition"] or last_condition:
             if index < len(html_atom_names) - 1:
@@ -493,15 +493,15 @@ version of the file, or everyone will get this message when building.
             else:
                 next_condition = None
             if next_condition != atom["condition"]:
-                print >>opatom_ot, "#endif // %s" % formatCondition(atom["condition"])
+                print("#endif // %s" % formatCondition(atom["condition"]), file=opatom_ot)
                 last_condition = None
 
-    print >>opatom_ot, "}"
-    print >>opatom_ot
-    print >>opatom_ot, "test(\"Atom to SVG attribute conversion\")"
-    print >>opatom_ot, "\trequire SVG_SUPPORT;"
-    print >>opatom_ot, "\trequire SVG_DOM;"
-    print >>opatom_ot, "{"
+    print("}", file=opatom_ot)
+    print(file=opatom_ot)
+    print("test(\"Atom to SVG attribute conversion\")", file=opatom_ot)
+    print("\trequire SVG_SUPPORT;", file=opatom_ot)
+    print("\trequire SVG_DOM;", file=opatom_ot)
+    print("{", file=opatom_ot)
 
     last_condition = None
 
@@ -515,10 +515,10 @@ version of the file, or everyone will get this message when building.
 
         if atom["condition"]:
             if atom["condition"] != last_condition:
-                print >>opatom_ot, "#%s" % atom["condition"]
+                print("#%s" % atom["condition"], file=opatom_ot)
                 last_condition = atom["condition"]
 
-        print >>opatom_ot, "  verify(DOM_AtomToSvgAttribute(OP_ATOM_%s) == %s || %s == USHRT_MAX);" % (atom_name, svg_attribute, svg_attribute)
+        print("  verify(DOM_AtomToSvgAttribute(OP_ATOM_%s) == %s || %s == USHRT_MAX);" % (atom_name, svg_attribute, svg_attribute), file=opatom_ot)
 
         if atom["condition"] or last_condition:
             if index < len(svg_atom_names) - 1:
@@ -526,13 +526,13 @@ version of the file, or everyone will get this message when building.
             else:
                 next_condition = None
             if next_condition != atom["condition"]:
-                print >>opatom_ot, "#endif // %s" % formatCondition(atom["condition"])
+                print("#endif // %s" % formatCondition(atom["condition"]), file=opatom_ot)
                 last_condition = None
 
-    print >>opatom_ot, "}"
-    print >>opatom_ot
-    print >>opatom_ot, "test(\"Atom to CSS property conversion\")"
-    print >>opatom_ot, "{"
+    print("}", file=opatom_ot)
+    print(file=opatom_ot)
+    print("test(\"Atom to CSS property conversion\")", file=opatom_ot)
+    print("{", file=opatom_ot)
 
     last_condition = None
 
@@ -546,10 +546,10 @@ version of the file, or everyone will get this message when building.
         if css_property is not None:
             if atom["condition"]:
                 if atom["condition"] != last_condition:
-                    print >>opatom_ot, "#%s" % atom["condition"]
+                    print("#%s" % atom["condition"], file=opatom_ot)
                     last_condition = atom["condition"]
 
-            print >>opatom_ot, "  verify(DOM_AtomToCssProperty(OP_ATOM_%s) == %s);" % (atom_name, css_property)
+            print("  verify(DOM_AtomToCssProperty(OP_ATOM_%s) == %s);" % (atom_name, css_property), file=opatom_ot)
 
             if atom["condition"] or last_condition:
                 if index < len(css_atom_names) - 1:
@@ -557,156 +557,156 @@ version of the file, or everyone will get this message when building.
                 else:
                     next_condition = None
                 if next_condition != atom["condition"]:
-                    print >>opatom_ot, "#endif // %s" % formatCondition(atom["condition"])
+                    print("#endif // %s" % formatCondition(atom["condition"]), file=opatom_ot)
                     last_condition = None
 
-    print >>opatom_ot, "}"
-    print >>opatom_ot
-    print >>opatom_ot, "group \"DOM.OpAtom.complicated\";"
-    print >>opatom_ot, "require init;"
-    print >>opatom_ot
-    print >>opatom_ot, "include \"modules/dom/src/domenvironmentimpl.h\";"
-    print >>opatom_ot, "include \"modules/dom/src/domobj.h\";"
-    print >>opatom_ot
-    print >>opatom_ot, "global"
-    print >>opatom_ot, "{"
-    print >>opatom_ot, "  class AtomsTester : public DOM_Object"
-    print >>opatom_ot, "  {"
-    print >>opatom_ot, "  private:"
-    print >>opatom_ot, "    OpAtom expected, got;"
-    print >>opatom_ot, "    BOOL result, called;"
-    print >>opatom_ot
-    print >>opatom_ot, "  public:"
-    print >>opatom_ot, "    AtomsTester()"
-    print >>opatom_ot, "      : expected(OP_ATOM_UNASSIGNED), got(OP_ATOM_UNASSIGNED), result(FALSE), called(FALSE)"
-    print >>opatom_ot, "    {"
-    print >>opatom_ot, "    }"
-    print >>opatom_ot
-    print >>opatom_ot, "    virtual ES_GetState GetIndex(int property_index, ES_Value *value, ES_Runtime *)"
-    print >>opatom_ot, "    {"
-    print >>opatom_ot, "      expected = (OpAtom) property_index;"
-    print >>opatom_ot, "      DOMSetUndefined(value);"
-    print >>opatom_ot, "      return GET_SUCCESS;"
-    print >>opatom_ot, "    }"
-    print >>opatom_ot
-    print >>opatom_ot, "    virtual ES_GetState GetName(OpAtom property_name, ES_Value *value, ES_Runtime *)"
-    print >>opatom_ot, "    {"
-    print >>opatom_ot, "      result = (got = property_name) == expected;"
-    print >>opatom_ot, "      called = TRUE;"
-    print >>opatom_ot, "      DOMSetUndefined(value);"
-    print >>opatom_ot, "      return GET_SUCCESS;"
-    print >>opatom_ot, "    }"
-    print >>opatom_ot
-    print >>opatom_ot, "    virtual ES_PutState PutName(OpAtom property_name, ES_Value *, ES_Runtime *)"
-    print >>opatom_ot, "    {"
-    print >>opatom_ot, "      result = property_name == expected;"
-    print >>opatom_ot, "      called = TRUE;"
-    print >>opatom_ot, "      return PUT_SUCCESS;"
-    print >>opatom_ot, "    }"
-    print >>opatom_ot
-    print >>opatom_ot, "    virtual int Call(ES_Object *, ES_Value *, int, ES_Value *return_value, ES_Runtime *)"
-    print >>opatom_ot, "    {"
-    print >>opatom_ot, "      if (result)"
-    print >>opatom_ot, "        DOMSetBoolean(return_value, TRUE);"
-    print >>opatom_ot, "      else"
-    print >>opatom_ot, "      {"
-    print >>opatom_ot, "        TempBuffer *buffer = GetEmptyTempBuf();"
-    print >>opatom_ot, "        char expected_int[14]; /* ARRAY OK 2009-04-24 jl */"
-    print >>opatom_ot, "        char got_int[14]; /* ARRAY OK 2009-04-24 jl */"
-    print >>opatom_ot, "        const char *expected_string, *got_string;"
-    print >>opatom_ot
-    print >>opatom_ot, "        op_sprintf(expected_int, \"%d\", (int) expected);"
-    print >>opatom_ot, "        op_sprintf(got_int, \"%d\", (int) got);"
-    print >>opatom_ot
-    print >>opatom_ot, "        expected_string = (expected > OP_ATOM_UNASSIGNED && expected < OP_ATOM_ABSOLUTELY_LAST_ENUM) ? DOM_AtomToString(expected) : \"<invalid>\";"
-    print >>opatom_ot, "        got_string = (got > OP_ATOM_UNASSIGNED && got < OP_ATOM_ABSOLUTELY_LAST_ENUM) ? DOM_AtomToString(got) : \"<invalid>\";"
-    print >>opatom_ot
-    print >>opatom_ot, "        CALL_FAILED_IF_ERROR(buffer->Append(\"Expected \"));"
-    print >>opatom_ot, "        CALL_FAILED_IF_ERROR(buffer->Append(expected_int));"
-    print >>opatom_ot, "        CALL_FAILED_IF_ERROR(buffer->Append(\" (\"));"
-    print >>opatom_ot, "        CALL_FAILED_IF_ERROR(buffer->Append(expected_string));"
-    print >>opatom_ot, "        if (called)"
-    print >>opatom_ot, "        {"
-    print >>opatom_ot, "          CALL_FAILED_IF_ERROR(buffer->Append(\"), got \"));"
-    print >>opatom_ot, "          CALL_FAILED_IF_ERROR(buffer->Append(got_int));"
-    print >>opatom_ot, "          CALL_FAILED_IF_ERROR(buffer->Append(\" (\"));"
-    print >>opatom_ot, "          CALL_FAILED_IF_ERROR(buffer->Append(got_string));"
-    print >>opatom_ot, "          CALL_FAILED_IF_ERROR(buffer->Append(\")\"));"
-    print >>opatom_ot, "        }"
-    print >>opatom_ot, "        else"
-    print >>opatom_ot, "          CALL_FAILED_IF_ERROR(buffer->Append(\"), got nothing\"));"
-    print >>opatom_ot
-    print >>opatom_ot, "        DOMSetString(return_value, buffer->GetStorage());"
-    print >>opatom_ot, "      }"
-    print >>opatom_ot
-    print >>opatom_ot, "      result = FALSE;"
-    print >>opatom_ot, "      called = FALSE;"
-    print >>opatom_ot
-    print >>opatom_ot, "      return ES_VALUE;"
-    print >>opatom_ot, "    }"
-    print >>opatom_ot, "  };"
-    print >>opatom_ot, "}"
-    print >>opatom_ot
-    print >>opatom_ot, "html \"\";"
-    print >>opatom_ot
-    print >>opatom_ot, "test(\"Setup (c++)\")"
-    print >>opatom_ot, "{"
-    print >>opatom_ot, "  verify(state.doc);"
-    print >>opatom_ot, "  verify(state.doc->ConstructDOMEnvironment() == OpStatus::OK);"
-    print >>opatom_ot, "  verify(state.doc->GetDOMEnvironment());"
-    print >>opatom_ot, "  verify(state.doc->GetDOMEnvironment()->IsEnabled());"
-    print >>opatom_ot
-    print >>opatom_ot, "  DOM_Environment *env = state.doc->GetDOMEnvironment();"
-    print >>opatom_ot
-    print >>opatom_ot, "  DOM_Object *atomstester = OP_NEW(AtomsTester, ());"
-    print >>opatom_ot, "  verify(atomstester != NULL);"
-    print >>opatom_ot, "  verify(atomstester->SetFunctionRuntime(env->GetRuntime(), UNI_L(\"atomsTester\"), NULL, NULL) == OpStatus::OK);"
-    print >>opatom_ot, "  verify(env->GetWindow()->Put(UNI_L(\"atomsTester\"), *atomstester) == OpStatus::OK);"
-    print >>opatom_ot, "}"
-    print >>opatom_ot
-    print >>opatom_ot, "language ecmascript;"
-    print >>opatom_ot
-    print >>opatom_ot, "test(\"Setup (ecmascript)\")"
-    print >>opatom_ot, "  disabled;"
-    print >>opatom_ot, "{"
-    print >>opatom_ot, "  atoms = ["
+    print("}", file=opatom_ot)
+    print(file=opatom_ot)
+    print("group \"DOM.OpAtom.complicated\";", file=opatom_ot)
+    print("require init;", file=opatom_ot)
+    print(file=opatom_ot)
+    print("include \"modules/dom/src/domenvironmentimpl.h\";", file=opatom_ot)
+    print("include \"modules/dom/src/domobj.h\";", file=opatom_ot)
+    print(file=opatom_ot)
+    print("global", file=opatom_ot)
+    print("{", file=opatom_ot)
+    print("  class AtomsTester : public DOM_Object", file=opatom_ot)
+    print("  {", file=opatom_ot)
+    print("  private:", file=opatom_ot)
+    print("    OpAtom expected, got;", file=opatom_ot)
+    print("    BOOL result, called;", file=opatom_ot)
+    print(file=opatom_ot)
+    print("  public:", file=opatom_ot)
+    print("    AtomsTester()", file=opatom_ot)
+    print("      : expected(OP_ATOM_UNASSIGNED), got(OP_ATOM_UNASSIGNED), result(FALSE), called(FALSE)", file=opatom_ot)
+    print("    {", file=opatom_ot)
+    print("    }", file=opatom_ot)
+    print(file=opatom_ot)
+    print("    virtual ES_GetState GetIndex(int property_index, ES_Value *value, ES_Runtime *)", file=opatom_ot)
+    print("    {", file=opatom_ot)
+    print("      expected = (OpAtom) property_index;", file=opatom_ot)
+    print("      DOMSetUndefined(value);", file=opatom_ot)
+    print("      return GET_SUCCESS;", file=opatom_ot)
+    print("    }", file=opatom_ot)
+    print(file=opatom_ot)
+    print("    virtual ES_GetState GetName(OpAtom property_name, ES_Value *value, ES_Runtime *)", file=opatom_ot)
+    print("    {", file=opatom_ot)
+    print("      result = (got = property_name) == expected;", file=opatom_ot)
+    print("      called = TRUE;", file=opatom_ot)
+    print("      DOMSetUndefined(value);", file=opatom_ot)
+    print("      return GET_SUCCESS;", file=opatom_ot)
+    print("    }", file=opatom_ot)
+    print(file=opatom_ot)
+    print("    virtual ES_PutState PutName(OpAtom property_name, ES_Value *, ES_Runtime *)", file=opatom_ot)
+    print("    {", file=opatom_ot)
+    print("      result = property_name == expected;", file=opatom_ot)
+    print("      called = TRUE;", file=opatom_ot)
+    print("      return PUT_SUCCESS;", file=opatom_ot)
+    print("    }", file=opatom_ot)
+    print(file=opatom_ot)
+    print("    virtual int Call(ES_Object *, ES_Value *, int, ES_Value *return_value, ES_Runtime *)", file=opatom_ot)
+    print("    {", file=opatom_ot)
+    print("      if (result)", file=opatom_ot)
+    print("        DOMSetBoolean(return_value, TRUE);", file=opatom_ot)
+    print("      else", file=opatom_ot)
+    print("      {", file=opatom_ot)
+    print("        TempBuffer *buffer = GetEmptyTempBuf();", file=opatom_ot)
+    print("        char expected_int[14]; /* ARRAY OK 2009-04-24 jl */", file=opatom_ot)
+    print("        char got_int[14]; /* ARRAY OK 2009-04-24 jl */", file=opatom_ot)
+    print("        const char *expected_string, *got_string;", file=opatom_ot)
+    print(file=opatom_ot)
+    print("        op_sprintf(expected_int, \"%d\", (int) expected);", file=opatom_ot)
+    print("        op_sprintf(got_int, \"%d\", (int) got);", file=opatom_ot)
+    print(file=opatom_ot)
+    print("        expected_string = (expected > OP_ATOM_UNASSIGNED && expected < OP_ATOM_ABSOLUTELY_LAST_ENUM) ? DOM_AtomToString(expected) : \"<invalid>\";", file=opatom_ot)
+    print("        got_string = (got > OP_ATOM_UNASSIGNED && got < OP_ATOM_ABSOLUTELY_LAST_ENUM) ? DOM_AtomToString(got) : \"<invalid>\";", file=opatom_ot)
+    print(file=opatom_ot)
+    print("        CALL_FAILED_IF_ERROR(buffer->Append(\"Expected \"));", file=opatom_ot)
+    print("        CALL_FAILED_IF_ERROR(buffer->Append(expected_int));", file=opatom_ot)
+    print("        CALL_FAILED_IF_ERROR(buffer->Append(\" (\"));", file=opatom_ot)
+    print("        CALL_FAILED_IF_ERROR(buffer->Append(expected_string));", file=opatom_ot)
+    print("        if (called)", file=opatom_ot)
+    print("        {", file=opatom_ot)
+    print("          CALL_FAILED_IF_ERROR(buffer->Append(\"), got \"));", file=opatom_ot)
+    print("          CALL_FAILED_IF_ERROR(buffer->Append(got_int));", file=opatom_ot)
+    print("          CALL_FAILED_IF_ERROR(buffer->Append(\" (\"));", file=opatom_ot)
+    print("          CALL_FAILED_IF_ERROR(buffer->Append(got_string));", file=opatom_ot)
+    print("          CALL_FAILED_IF_ERROR(buffer->Append(\")\"));", file=opatom_ot)
+    print("        }", file=opatom_ot)
+    print("        else", file=opatom_ot)
+    print("          CALL_FAILED_IF_ERROR(buffer->Append(\"), got nothing\"));", file=opatom_ot)
+    print(file=opatom_ot)
+    print("        DOMSetString(return_value, buffer->GetStorage());", file=opatom_ot)
+    print("      }", file=opatom_ot)
+    print(file=opatom_ot)
+    print("      result = FALSE;", file=opatom_ot)
+    print("      called = FALSE;", file=opatom_ot)
+    print(file=opatom_ot)
+    print("      return ES_VALUE;", file=opatom_ot)
+    print("    }", file=opatom_ot)
+    print("  };", file=opatom_ot)
+    print("}", file=opatom_ot)
+    print(file=opatom_ot)
+    print("html \"\";", file=opatom_ot)
+    print(file=opatom_ot)
+    print("test(\"Setup (c++)\")", file=opatom_ot)
+    print("{", file=opatom_ot)
+    print("  verify(state.doc);", file=opatom_ot)
+    print("  verify(state.doc->ConstructDOMEnvironment() == OpStatus::OK);", file=opatom_ot)
+    print("  verify(state.doc->GetDOMEnvironment());", file=opatom_ot)
+    print("  verify(state.doc->GetDOMEnvironment()->IsEnabled());", file=opatom_ot)
+    print(file=opatom_ot)
+    print("  DOM_Environment *env = state.doc->GetDOMEnvironment();", file=opatom_ot)
+    print(file=opatom_ot)
+    print("  DOM_Object *atomstester = OP_NEW(AtomsTester, ());", file=opatom_ot)
+    print("  verify(atomstester != NULL);", file=opatom_ot)
+    print("  verify(atomstester->SetFunctionRuntime(env->GetRuntime(), UNI_L(\"atomsTester\"), NULL, NULL) == OpStatus::OK);", file=opatom_ot)
+    print("  verify(env->GetWindow()->Put(UNI_L(\"atomsTester\"), *atomstester) == OpStatus::OK);", file=opatom_ot)
+    print("}", file=opatom_ot)
+    print(file=opatom_ot)
+    print("language ecmascript;", file=opatom_ot)
+    print(file=opatom_ot)
+    print("test(\"Setup (ecmascript)\")", file=opatom_ot)
+    print("  disabled;", file=opatom_ot)
+    print("{", file=opatom_ot)
+    print("  atoms = [", file=opatom_ot)
 
     for atom_name in atom_names:
-        print >>opatom_ot, "    \"%s\"," % atom_name
+        print("    \"%s\"," % atom_name, file=opatom_ot)
 
-    print >>opatom_ot, "    null"
-    print >>opatom_ot, "  ];"
-    print >>opatom_ot, "}"
-    print >>opatom_ot
-    print >>opatom_ot, "test(\"GetName conversion\")"
-    print >>opatom_ot, "  disabled;"
-    print >>opatom_ot, "{"
-    print >>opatom_ot, "  var index = 0;"
-    print >>opatom_ot, "  while (atoms[index])"
-    print >>opatom_ot, "  {"
-    print >>opatom_ot, "    var x = atomsTester[index];"
-    print >>opatom_ot, "    var y = atomsTester[atoms[index]];"
-    print >>opatom_ot, "    var result = atomsTester();"
-    print >>opatom_ot, "    if (result != true)"
-    print >>opatom_ot, "      throw result;"
-    print >>opatom_ot, "    ++index;"
-    print >>opatom_ot, "  }"
-    print >>opatom_ot, "}"
-    print >>opatom_ot
-    print >>opatom_ot, "test(\"PutName conversion\")"
-    print >>opatom_ot, "  disabled;"
-    print >>opatom_ot, "{"
-    print >>opatom_ot, "  var index = 0;"
-    print >>opatom_ot, "  while (atoms[index])"
-    print >>opatom_ot, "  {"
-    print >>opatom_ot, "    var x = atomsTester[index];"
-    print >>opatom_ot, "    atomsTester[atoms[index]] = true;"
-    print >>opatom_ot, "    var result = atomsTester();"
-    print >>opatom_ot, "    if (result != true)"
-    print >>opatom_ot, "      throw result;"
-    print >>opatom_ot, "    ++index;"
-    print >>opatom_ot, "  }"
-    print >>opatom_ot, "}"
+    print("    null", file=opatom_ot)
+    print("  ];", file=opatom_ot)
+    print("}", file=opatom_ot)
+    print(file=opatom_ot)
+    print("test(\"GetName conversion\")", file=opatom_ot)
+    print("  disabled;", file=opatom_ot)
+    print("{", file=opatom_ot)
+    print("  var index = 0;", file=opatom_ot)
+    print("  while (atoms[index])", file=opatom_ot)
+    print("  {", file=opatom_ot)
+    print("    var x = atomsTester[index];", file=opatom_ot)
+    print("    var y = atomsTester[atoms[index]];", file=opatom_ot)
+    print("    var result = atomsTester();", file=opatom_ot)
+    print("    if (result != true)", file=opatom_ot)
+    print("      throw result;", file=opatom_ot)
+    print("    ++index;", file=opatom_ot)
+    print("  }", file=opatom_ot)
+    print("}", file=opatom_ot)
+    print(file=opatom_ot)
+    print("test(\"PutName conversion\")", file=opatom_ot)
+    print("  disabled;", file=opatom_ot)
+    print("{", file=opatom_ot)
+    print("  var index = 0;", file=opatom_ot)
+    print("  while (atoms[index])", file=opatom_ot)
+    print("  {", file=opatom_ot)
+    print("    var x = atomsTester[index];", file=opatom_ot)
+    print("    atomsTester[atoms[index]] = true;", file=opatom_ot)
+    print("    var result = atomsTester();", file=opatom_ot)
+    print("    if (result != true)", file=opatom_ot)
+    print("      throw result;", file=opatom_ot)
+    print("    ++index;", file=opatom_ot)
+    print("  }", file=opatom_ot)
+    print("}", file=opatom_ot)
 
     opatom_ot.close()
 

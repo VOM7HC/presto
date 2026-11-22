@@ -27,12 +27,12 @@ INSTRUCTIONS
 	#define GOGI_SITEPATCH_DELAY                    1
 '''
 
-import BaseHTTPServer
-import urllib
+import http.server
+import urllib.request, urllib.parse, urllib.error
 
 PORT = 8000
 
-class MyHttpHandler(BaseHTTPServer.BaseHTTPRequestHandler):
+class MyHttpHandler(http.server.BaseHTTPRequestHandler):
 	def do_GET(self):
 		self.send_response(200)
 		self.send_header('Content-type', 'application/x-opera-configuration-siteprefs')
@@ -47,8 +47,8 @@ class MyHttpHandler(BaseHTTPServer.BaseHTTPRequestHandler):
 </preferences>""")
 
 def main():
-	httpd = BaseHTTPServer.HTTPServer(('', PORT), MyHttpHandler)
-	print "serving at port", PORT
+	httpd = http.server.HTTPServer(('', PORT), MyHttpHandler)
+	print("serving at port", PORT)
 	httpd.serve_forever()
 
 main()

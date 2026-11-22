@@ -16,7 +16,7 @@
 // The OperaBookmarksListener::SetSavedFormValues is available.
 #define BOOKMARKS_CAP_SAVE_FORM_VALUES
 
-// SpeedDialManager::SetSpeedDialReloadInterval is available.
+// CoreSpeedDialManager::SetSpeedDialReloadInterval is available.
 #define BOOKMARKS_CAP_SPEED_DIAL_RELOAD_INTERVAL
 
 #endif // BOOKMARKS_CAPABILITIES_H

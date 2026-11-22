@@ -597,5 +597,5 @@ void KioskManager::ClearPrivateData()
 
 	flags.SetAll();
 
-	PrivacyManager::GetInstance()->ClearPrivateData(flags, FALSE);
+	PrivacyManager::GetInstance()->ClearPrivateData(flags, (BOOL)FALSE);
 }

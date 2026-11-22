@@ -29,17 +29,17 @@ if initFile and isfile(initFile) and access(initFile, R_OK): lines.extend([line.
 if commandFile and isfile(commandFile) and access(commandFile, R_OK): lines.extend([line.strip() for line in open(commandFile, "r").readlines()])
 
 from debugger import Debugger, DebuggerError
-from commands import CommandError, loadCommandsFromDirectory
+from subprocess import CommandError, loadCommandsFromDirectory
 
 debugger = Debugger()
 
 try:
     commands = loadCommandsFromDirectory("commands")
     for name, command in commands: debugger.addCommand(name, command)
-except CommandError, error:
+except CommandError as error:
     logger.logFatal(error[0])
     exit(1)
-except DebuggerError, error:
+except DebuggerError as error:
     logger.logFatal(error[0])
     exit(1)
 

@@ -4880,7 +4880,7 @@ static HTML_Element *FindPseudoTarget(HTML_Element *elm, short pseudo)
 /* static */ CSS_decl*
 LayoutProperties::GetComputedDecl(HTML_Element* elm, short property, short pseudo, HLDocProfile *hld_profile)
 {
-	return GetComputedDecl(elm, property, pseudo, hld_profile, FALSE);
+	return GetComputedDecl(elm, property, pseudo, hld_profile, (BOOL)FALSE);
 }
 
 /* static */ CSS_decl*

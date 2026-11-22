@@ -313,7 +313,7 @@ OP_STATUS SVGReservedRegionIterator::TestElement(HTML_Element* test_elm, HTML_El
 
 	BOOL has_reserved_handler = FALSE;
 	for (int i = 0; g_reserved_region_types[i] != DOM_EVENT_NONE && !has_reserved_handler; i++)
-		if (layouted_elm->HasEventHandler(hld_profile->GetFramesDocument(), g_reserved_region_types[i], FALSE))
+		if (layouted_elm->HasEventHandler(hld_profile->GetFramesDocument(), g_reserved_region_types[i], (BOOL)FALSE))
 			has_reserved_handler = TRUE;
 
 	if (!has_reserved_handler)

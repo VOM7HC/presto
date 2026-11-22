@@ -33,8 +33,12 @@
 
 import os
 import sys
-import StringIO
+from io import StringIO
 import hashlib
+import functools
+
+def cmp(a, b):
+    return (a > b) - (a < b)
 import array
 import zlib
 
@@ -75,23 +79,23 @@ class SearchEngine:
 
     def AddOption(self, name, value):
         self.options[name] = value
-        if self.options.has_key(self.hash_key):
+        if (self.hash_key in self.options):
             self.options.pop(self.hash_key)
 
     def HasOption(self, name):
-        return self.options.has_key(name)
+        return (name in self.options)
 
     def GetValue(self, name):
         return self.options[name]
 
     def GetHash(self):
-        if not self.options.has_key(self.hash_key):
+        if not (self.hash_key in self.options):
             hasher = hashlib.md5()
             for name in g_search_options_list:
                 if self.HasOption(name):
-                    hasher.update(self.GetValue(name))
+                    hasher.update(self.GetValue(name).encode("utf-8"))
                 else:
-                    hasher.update("")
+                    hasher.update(b"")
             self.options[self.hash_key] = hasher.hexdigest()
         return self.options[self.hash_key]
 
@@ -132,7 +136,7 @@ class SearchConfiguration:
 
 class OutputGenerator:
     def __init__(self):
-        self.output = StringIO.StringIO()
+        self.output = StringIO()
 
     def Generate(self, search_engines_list_in, search_configs_list_in):
         self.output.truncate(0)
@@ -143,11 +147,11 @@ class OutputGenerator:
 
         # generate INI string with definitions of Search engines
 
-        search_engines_ini = StringIO.StringIO()
+        search_engines_ini = StringIO()
 
         hash_to_index_map = {} # SearchEngine hash -> index in sorted array
-        search_engines_sorted = sorted(search_engines_list_in, None, lambda x: x.GetHash())
-        search_configs_sorted = sorted(search_configs_list_in, SearchConfiguration.Compare)
+        search_engines_sorted = sorted(search_engines_list_in, key=lambda x: x.GetHash())
+        search_configs_sorted = sorted(search_configs_list_in, key=functools.cmp_to_key(SearchConfiguration.Compare))
 
         index = 0
         for engine in search_engines_sorted:
@@ -156,7 +160,7 @@ class OutputGenerator:
             index += 1
 
         self.__write_const_size_t(self.output, 'g_hardcoded_engines_count', len(search_engines_sorted))
-        self.__write_const_size_t(self.output, 'g_hardcoded_engines_uncompressed_size', search_engines_ini.len)
+        self.__write_const_size_t(self.output, 'g_hardcoded_engines_uncompressed_size', len(search_engines_ini.getvalue()))
 
         # output compressed search_engines_ini
         self.output.write('\nconst unsigned char g_hardcoded_engines[] = {\n')
@@ -202,7 +206,7 @@ class OutputGenerator:
             current_size = os.path.getsize(path)
             # don't bother reading the file if it is much bigger than generated output
             # (not checking if sizes are exactly the same, because eolns may be represented differently)
-            if current_size > self.output.len * 2:
+            if current_size > len(self.output.getvalue()) * 2:
                 return False
             f = open(path, 'r')
             return self.output.getvalue() == f.read()
@@ -250,6 +254,8 @@ class OutputGenerator:
 
     @staticmethod
     def __write_compressed(output, string):
+        if isinstance(string, str):
+            string = string.encode("utf-8")
         compressed = zlib.compress(string, 9)
         column = 0
         for i in range(2, len(compressed)): # skip CMF and FLAGS - DecompressZlibStream assumes windowBits=-15
@@ -259,7 +265,7 @@ class OutputGenerator:
                 output.write('\n  ')
                 column = 0
             column += 1
-            output.write(hex(ord(compressed[i])))
+            output.write(hex(compressed[i]))
             output.write(', ')
 
 
@@ -289,7 +295,7 @@ class SearchIniParser:
         if new_engine == None:
             return None
         engine_hash = new_engine.GetHash()
-        if not engines_map.has_key(engine_hash):
+        if not (engine_hash in engines_map):
             engines_map[engine_hash] = new_engine
         return engine_hash
 
@@ -299,7 +305,7 @@ class SearchIniParser:
         """
         generator = os.walk(locales_path)
         try:
-            generator.next()
+            next(generator)
         except StopIteration:
             return
         for root,dirs,names in generator:
@@ -316,7 +322,7 @@ class SearchIniParser:
         region_path = os.path.normpath(region_path)
         generator = os.walk(region_path)
         try:
-            generator.next()
+            next(generator)
         except StopIteration:
             return
         for root,dirs,names in generator:
@@ -343,7 +349,7 @@ class SearchIniParser:
         speeddial_search_hash = SearchIniParser.__add_if_new(self.search_engines, speeddial_search)
 
         region_lang = str(region) + str(lang)
-        if not self.search_configs.has_key(region_lang):
+        if not (region_lang in self.search_configs):
             # only add SearchConfiguration if both searches were found
             if default_search_hash != None and speeddial_search_hash != None:
                 search = SearchConfiguration(region, lang, default_search_hash, speeddial_search_hash)
@@ -442,9 +448,9 @@ class SearchIniParser:
 
         default_search = None
         speeddial_search = None
-        if default_search_guid != None and search_engines.has_key(default_search_guid):
+        if default_search_guid != None and (default_search_guid in search_engines):
             default_search = search_engines[default_search_guid]
-        if speeddial_search_guid != None and search_engines.has_key(speeddial_search_guid):
+        if speeddial_search_guid != None and (speeddial_search_guid in search_engines):
             speeddial_search = search_engines[speeddial_search_guid]
         return (default_search, speeddial_search)
 

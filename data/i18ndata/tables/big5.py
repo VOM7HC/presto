@@ -37,7 +37,7 @@ class big5Table (sparseTable, textTable):
             # In the 0xFF x 0xFF character square, Big5 only uses character
             # positions in the 0x40 - 0xFE (columns) and 0xA1 - 0xF9 (rows)
             # area.  We exploit this to shrink the table somewhat.
-            try: self.blockout(out, range(0x40, 0xff), range(0xa1, 0xfa), maps.fwd.get)
+            try: self.blockout(out, list(range(0x40, 0xff)), list(range(0xa1, 0xfa)), maps.fwd.get)
             finally: out.close()
 
         return maps.rev.items()

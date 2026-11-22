@@ -29,7 +29,6 @@
 #include "platforms/mac/quick_support/CocoaQuickSupport.h"
 #include "platforms/mac/pi/CocoaOpDragManager.h"
 
-#define BOOL NSBOOL
 #import <AppKit/NSView.h>
 #import <AppKit/NSWindow.h>
 #import <AppKit/NSScreen.h>
@@ -40,7 +39,6 @@
 #import <Foundation/NSRunLoop.h>
 #import <Foundation/NSString.h>
 #import <Foundation/NSArray.h>
-#undef BOOL
 
 OpPointerHashTable<void, CocoaOpWindow> CocoaOpWindow::s_adopted_windows;
 NSModalSession _modalsession = NULL;

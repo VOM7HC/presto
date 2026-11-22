@@ -7,12 +7,10 @@
  */
 #include "platforms/mac/model/SharedOpenGLContext.h"
 
-#define BOOL NSBOOL
 #import <AppKit/NSOpenGLView.h>
 #include <OpenGL/gl.h>
 #include <OpenGL/OpenGL.h>
 #include <OpenGL/CGLContext.h>
-#undef BOOL
 
 @implementation SharedOpenGLContext
 

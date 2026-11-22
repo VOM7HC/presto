@@ -5,7 +5,7 @@
 from basetable import textTable
 from tableutils import unhex, sparseTable, hexTable
 
-class kscTable (sparseTable, textTable, hexTable):
+class kscTable (sparseTable, hexTable, textTable):
     source = textTable.source
     __upinit = textTable.__init__
     def __init__(self, name, emojis):
@@ -33,12 +33,12 @@ class kscTable (sparseTable, textTable, hexTable):
             out.open(endian)
             try:
                 self.blockout(out,
-                              range(0x41, 0x5b) + range(0x61, 0x7b) + range(0x81, 0xff),
-                              range(0x81, 0xc7), fwd.get)
-                self.blockout(out, range(0xa1, 0xff), range(0xc7, 0xfe), fwd.get)
+                              list(range(0x41, 0x5b)) + list(range(0x61, 0x7b)) + list(range(0x81, 0xff)),
+                              list(range(0x81, 0xc7)), fwd.get)
+                self.blockout(out, list(range(0xa1, 0xff)), list(range(0xc7, 0xfe)), fwd.get)
             finally: out.close()
 
-        return map(lambda (k,v): (v,k), fwd.items())
+        return [(k_v[1],k_v[0]) for k_v in list(fwd.items())]
 
     # Note that since KS C 5601 contains all characters between U+AC00 and
     # U+D7A3, and most from U+4E00 -> U+A000 we make two mapping tables (as for

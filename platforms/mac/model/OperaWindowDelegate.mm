@@ -17,10 +17,8 @@
 #include "platforms/mac/model/OperaNSWindow.h"
 #include "platforms/mac/Remote/AppleRemote.h"
 
-#define BOOL NSBOOL
 #import <AppKit/NSWindow.h>
 #import <AppKit/NSView.h>
-#undef BOOL
 
 @implementation OperaWindowDelegate
 - (id)init {

@@ -17,11 +17,9 @@
 #include "modules/svg/svg_path.h"
 #endif
 
-#define BOOL NSBOOL
 #import <Foundation/NSString.h>
 #import <AppKit/NSAttributedString.h>
 #import <AppKit/NSBezierPath.h>
-#undef BOOL
 
 inline BOOL IsJoinedAlphabet(uni_char c)
 {

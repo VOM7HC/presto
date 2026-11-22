@@ -443,7 +443,6 @@ Default:     "fastforward.ini"
 Fall back:   FALSE
 
 Preference:  SpeedDialFile
-Depends on:  !defined CORE_SPEED_DIAL_SUPPORT
 Section:     User Prefs
 Key:         Speed Dial File
 Type:        file

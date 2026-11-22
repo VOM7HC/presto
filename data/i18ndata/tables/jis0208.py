@@ -29,7 +29,7 @@ def findFirstOf(s, *args):
 
     Return the index of the first occurance, or -1 if none found.
     """
-    try: return min(filter(lambda i: i >= 0, map(lambda a: s.find(a), args)))
+    try: return min([i for i in [s.find(a) for a in args] if i >= 0])
     except ValueError: return -1
 
 def parseHTMLtable (src):
@@ -181,7 +181,7 @@ class jis0208Table (sparseTable, textTable):
 
                 cp = unhex(sjis)
                 if cp > 32000:
-                    print "fwd[%s] = %s" % (tojis0208(cp), unhex(pua))
+                    print("fwd[%s] = %s" % (tojis0208(cp), unhex(pua)))
                     fwd[tojis0208(cp)] = unhex(pua)
 
         def get_kddi(src, fwd):
@@ -202,7 +202,7 @@ class jis0208Table (sparseTable, textTable):
 
                 cp = unhex(sjis)
                 if cp > 32000:
-                    print "fwd[%s] = %s" % (tojis0208(cp), unhex(pua))
+                    print("fwd[%s] = %s" % (tojis0208(cp), unhex(pua)))
                     fwd[tojis0208(cp)] = unhex(pua)
 
         def get_kddi_spec_chars(src, fwd):
@@ -213,7 +213,7 @@ class jis0208Table (sparseTable, textTable):
 
             for row in parseHTMLtable(src):
                 # Strip leading '0x' from all cells
-                row = map(lambda cell: cell.lstrip('0x'), row)
+                row = [cell.lstrip('0x') for cell in row]
                 # Consider only rows with at least 4 cells where cell 3 is sjis
                 if len(row) < 4 or not issjis(row[2]):
                     continue
@@ -225,7 +225,7 @@ class jis0208Table (sparseTable, textTable):
 
                 cp = unhex(sjis)
                 if cp > 32000:
-                    print "fwd[%s] = %s" % (tojis0208(cp), unhex(pua))
+                    print("fwd[%s] = %s" % (tojis0208(cp), unhex(pua)))
                     fwd[tojis0208(cp)] = unhex(pua)
 
         # Invoke above parser functions as needed
@@ -266,10 +266,10 @@ class jis0208Table (sparseTable, textTable):
         maps = self.load(twoDict(firstDict))
         if out is not None:
             out.open(endian)
-            try: self.blockout(out, range(0x21, 0x7f), range(0x21, 0x98), maps.fwd.get)
+            try: self.blockout(out, list(range(0x21, 0x7f)), list(range(0x21, 0x98)), maps.fwd.get)
             finally: out.close()
 
-        return maps.rev.items()
+        return list(maps.rev.items())
 
     dbcs_bounds = 0x4e00, 0x9fa1
 

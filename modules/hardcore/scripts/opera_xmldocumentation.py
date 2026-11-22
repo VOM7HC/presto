@@ -207,8 +207,8 @@ if __name__ == "__main__":
         try:
             feature_def = util.getFeatureDef(sourceRoot,
                                              options.mainline_configuration)
-        except util.UtilError, e:
-            print >>sys.stder, e.value
+        except util.UtilError as e:
+            print(e.value, file=sys.stder)
             sys.exit(1)
         thisresult = GenerateDefinesXml().callWithTiming(
             sourceRoot=sourceRoot, feature_def=feature_def, quiet=options.quiet)

@@ -27,7 +27,7 @@ def passBy(field):
         return BY_VALUE
 
 def initializerType(v):
-    if type(v) in [str, unicode]:
+    if type(v) in [str, str]:
         return strQuote(v)
     elif type(v) == bool:
         return {True: "TRUE", False: "FALSE"}[v]
@@ -39,7 +39,7 @@ class TypeMap(object):
         self.klass = klass
         self.map = {}
         if isinstance(map, dict):
-            for ptype, value in map.iteritems():
+            for ptype, value in map.items():
                 self.map[ptype.id] = (ptype, value)
         else:
             for ptype, value in map:
@@ -65,7 +65,7 @@ class TypeMap(object):
         self.map[key] = (ptype, value)
 
     def iteritems(self):
-        for item in self.map.itervalues():
+        for item in self.map.values():
             yield item
 
 class ProtoTypeMap(TypeMap):
@@ -205,19 +205,19 @@ def protoType(field):
     return ptypes[ptype]
 
 def field_memberExistsName(name):
-    name = unicode(name)
+    name = str(name)
     return u"Has" + upfirst(name)
 
 def field_memberGetName(name):
-    name = unicode(name)
+    name = str(name)
     return u"Get" + upfirst(name)
 
 def field_memberSetName(name):
-    name = unicode(name)
+    name = str(name)
     return u"Set" + upfirst(name)
 
 def field_memberAppendName(field):
-    name = unicode(field.name)
+    name = str(field.name)
     if field.type == Proto.Message:
         return u"AppendNew" + upfirst(name)
     else:
@@ -703,7 +703,7 @@ class CppMessageGenerator(TemplatedGenerator):
                    {Proto.Int32: 0, Proto.Uint32: 0, Proto.Sint32: 0, Proto.Fixed32: 0, Proto.Sfixed32: 0
                    ,Proto.Int64: 0, Proto.Uint64: 0, Proto.Sint64: 0, Proto.Fixed64: 0, Proto.Sfixed64: 0
                    ,Proto.Bool:  'FALSE'})
-        for key, value in typeinit.iteritems():
+        for key, value in typeinit.items():
             typeinit[key] = toIntegral(value)
         cpp_config = currentCppConfig()
 

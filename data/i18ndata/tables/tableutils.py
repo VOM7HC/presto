@@ -7,7 +7,7 @@ from basetable import Table, textTable
 # unicode bits:
 import string
 # Convert hex denotation for a number to the number:
-def unhex(txt, a2i=string.atoi): return a2i(txt, 16)
+def unhex(txt, a2i=lambda s, base: int(s, base)): return a2i(txt, 16)
 NON_UNICODE = 0xFFFD
 
 del string
@@ -88,7 +88,7 @@ class sparseTable (Table):
             except KeyError: pass
             else:
                 out.open(endian)
-                try: apply(out.emit, ('<%dH' % (hi - lo),) + tuple(map(lambda i, g=one.get: g(i, 0), range(lo, hi))))
+                try: out.emit('<%dH' % (hi - lo), *tuple(map(lambda i, g=one.get: g(i, 0), range(lo, hi))))
                 finally: out.close()
             del one
 
@@ -141,7 +141,6 @@ class sparseTable (Table):
 
         fmt = '%dH' % len(cols)
         for row in rows:
-            apply(out.emit, (fmt,) +
-                  tuple(map(lambda i, g=get, off= offset + row * 256, d=default:
+            out.emit(fmt, *tuple(map(lambda i, g=get, off= offset + row * 256, d=default:
                             g(i + off, d), cols)))
 

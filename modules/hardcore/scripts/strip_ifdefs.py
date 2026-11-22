@@ -61,7 +61,7 @@ def main(argv):
     opera_dir = os.path.normpath(os.path.join(script_dir,"../../../"))
 
     if not os.path.exists(opera_dir):
-        print "The path '%s' does not exist.\n" % opera_dir
+        print("The path '%s' does not exist.\n" % opera_dir)
 
     os.chdir(opera_dir)
 
@@ -70,8 +70,8 @@ def main(argv):
 
     try:
         opts, args = getopt.getopt(argv, "s:o:f:d:wthl", ["help"])
-    except getopt.GetoptError, e:
-        print "ERROR - (%s) See -h for available options and usage\n" % e.msg
+    except getopt.GetoptError as e:
+        print("ERROR - (%s) See -h for available options and usage\n" % e.msg)
         sys.exit(2)
 
     opt_defines = []
@@ -189,17 +189,17 @@ def runTesting(macros, warnings, opt_lines, processor):
     try:
         fo1 = None
         try:
-            fo1 = open(outfile1, 'rU')
+            fo1 = open(outfile1, 'r')
             data1 = fo1.read()
         finally:
             if fo1: fo1.close()
         fo2 = None
         try:
-            fo2 = open(outfile2, 'rU')
+            fo2 = open(outfile2, 'r')
             data2 = fo2.read()
         finally:
             if fo2: fo2.close()
-    except IOError, e:
+    except IOError as e:
         warn("Could not open outfile '%s' (%s)" % (e.filename, e.strerror) )
         return
 
@@ -212,17 +212,17 @@ def runTesting(macros, warnings, opt_lines, processor):
     try:
         fi1 = None
         try:
-            fi1 = open(infile1, 'rU')
+            fi1 = open(infile1, 'r')
             idata1 = fi1.read()
         finally:
             if fi1: fi1.close()
         fi2 = None
         try:
-            fi2 = open(infile2, 'rU')
+            fi2 = open(infile2, 'r')
             idata2 = fi2.read()
         finally:
             if fi2: fi2.close()
-    except IOError, e:
+    except IOError as e:
         warn("Could not open infile '%s' (%s)" % (e.filename, e.strerror) )
         return
 
@@ -307,17 +307,17 @@ def removeIfdefs(infile, outfile, predefined_macros, syntax_warn, line_numbers, 
     try:
         f = None
         try:
-            f = open(infile, 'rU')
+            f = open(infile, 'r')
             data = f.read()
         finally:
             if f: f.close()
 
         if os.path.exists(outfile):
-            of = open(outfile,'rU')
+            of = open(outfile,'r')
         else:
             of = None
         tf = tempfile.TemporaryFile()
-    except IOError, e:
+    except IOError as e:
         warn("Could not open file '%s' (%s)" % (e.filename, e.strerror) )
         return False
 
@@ -329,7 +329,7 @@ def removeIfdefs(infile, outfile, predefined_macros, syntax_warn, line_numbers, 
 
     def has_macro(mak):
         """ Return True if the macro is defined locally or globally """
-        return macros.has_key(mak) or processor.__contains__(mak)
+        return mak in macros or processor.__contains__(mak)
 
     # This mapping tells us what defines to leave as is
     keep_conditionals = {}
@@ -363,7 +363,7 @@ def removeIfdefs(infile, outfile, predefined_macros, syntax_warn, line_numbers, 
                 if directive == "ifdef" or directive == "ifndef":
                     ifdef = directive == "ifdef"
                     d = line_t.next_token()
-                    if not skip and keep_conditionals.has_key(d):
+                    if not skip and d in keep_conditionals:
                         lines_to_use += [lc]
                         branch_taken.append(2) # 2 marks that we are inside a keep_conditionals define
                     else:
@@ -515,7 +515,7 @@ def removeIfdefs(infile, outfile, predefined_macros, syntax_warn, line_numbers, 
             of.close()
         try:
             of = open(outfile, 'w')
-        except IOError, e:
+        except IOError as e:
             warn("Could not open file '%s' (%s)" % (e.filename, e.strerror) )
             return False
 
@@ -540,19 +540,19 @@ def strip_comments(data):
 
 def info(information):
     """ Info messages """
-    print "%s" % information
+    print("%s" % information)
 
 def err(information):
     """ Error messages """
-    print "Ifdef-stripping: ERROR: %s" % information
+    print("Ifdef-stripping: ERROR: %s" % information)
 
 def warn(information):
     """ Warning messages """
-    print "Ifdef-stripping: WARNING: %s" % information
+    print("Ifdef-stripping: WARNING: %s" % information)
 
 def usage():
     """Print commandline usage information"""
-    print """
+    print("""
 Usage: strip_ifdefs.py -s PRODUCT_SYSTEM_FILE -o OUTDIR [-h] [-w] [-l] [-t] [-d defines] [-f files]
 
 Running this script will collect all defines set from inclusion of pch.h and the
@@ -599,7 +599,7 @@ Options:
  -l                            Adds #line directives in the stripped files
  -t                            Perform testing by stripping strip_ifdefs_test.h
  -h                            This help
-"""
+""")
 
 if __name__ == "__main__":
     main(sys.argv[1:])

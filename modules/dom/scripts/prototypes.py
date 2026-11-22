@@ -7,7 +7,7 @@ import os
 import os.path
 import time
 import util
-from cStringIO import StringIO
+from io import StringIO
 
 def generate(sourceRoot, outputRoot):
     all_prototypes = {}
@@ -144,7 +144,7 @@ def generate(sourceRoot, outputRoot):
     current_group = None
 
     def fatal(message):
-        print >>sys.stderr, message
+        print(message, file=sys.stderr)
         return 1
 
     prototypes_txt_path = os.path.join(sourceRoot, "modules/dom/src/prototypes.txt")
@@ -180,7 +180,7 @@ def generate(sourceRoot, outputRoot):
             baseprototype = match.group(4)
             condition = match.group(5)
 
-            if all_prototypes.has_key(name): return fatal("Duplicate prototype: %s" % name)
+            if name in all_prototypes: return fatal("Duplicate prototype: %s" % name)
             if current_group is None: return fatal("Prototype outside group: %s" % name)
 
 

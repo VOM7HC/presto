@@ -13,7 +13,6 @@
 
 #include "modules/pi/OpAccessibilityAdapter.h"
 
-#define BOOL NSBOOL
 #import <AppKit/NSAccessibility.h>
 #import <AppKit/NSEvent.h>
 #import <AppKit/NSScreen.h>
@@ -22,7 +21,6 @@
 #import <Foundation/NSGeometry.h>
 #import <Foundation/NSString.h>
 #import <Foundation/NSAttributedString.h>
-#undef BOOL
 
 @interface OperaAccessibility : NSObject {
 	OpAccessibleItem* _item;

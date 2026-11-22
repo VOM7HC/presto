@@ -4,7 +4,7 @@ import time
 from copy import copy, deepcopy
 import time
 import re
-import cPickle as pickle
+import pickle as pickle
 
 def setupImports():
     opera_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
@@ -45,8 +45,8 @@ def hash_md5():
 
 def readCppConf(cpp_conf_file):
     """Reads the cpp config entries from the specified file and returns a ConfigParser object"""
-    import ConfigParser
-    cpp_conf = ConfigParser.SafeConfigParser()
+    import configparser
+    cpp_conf = configparser.ConfigParser()
     if util.fileTracker.addInput(cpp_conf_file):
         cpp_conf.read([cpp_conf_file])
     return cpp_conf
@@ -269,7 +269,7 @@ class File(object):
         if not self.contents:
             if not self.exists() and default is not None:
                 return default
-            f = self._open("rU")
+            f = self._open("r")
             try:
                 self.contents = f.read()
             finally:
@@ -448,13 +448,13 @@ class Generator(object):
                     delta = time.time() - start
                     if self.options.show_timing:
                         ui.outl("cpp: %s" % delta)
-            except Exception, e:
+            except Exception as e:
                 error = str(e).splitlines()[0]
                 ui.warnl("E %s" % self.makeRelative(generated_file.path))
                 ui.warnl("  `- %s" % error)
                 if hasattr(ui, "pdb") and ui.pdb: # Only for hob>=0.2
                     ui.postmortem()
-                elif verbose:
+                elif False:  # verbose tracebacks were never set on this object
                     import traceback
                     ui.warnl(traceback.format_exc())
                 if self.options.stop:
@@ -822,7 +822,7 @@ class ServiceManagerGenerator(Generator):
                     options = MetaOptions()
                     meta_service = MetaService(service.name, options, filename=package.filename)
                     services.append(meta_service)
-                    for key, opt in service.options.iteritems():
+                    for key, opt in service.options.items():
                         options[key] = MetaOptionValue(opt.value)
                     meta_service.cpp = CppServiceBuilder(meta_service, build_options)
 
@@ -957,7 +957,7 @@ class OpMessageSystem(object):
         for message in proto.opmessages:
             if message.cpp.opMessageID is None:
                 data = "%s:%s" % (protoPath, ".".join(message.path()))
-                identifier = binascii.crc32(data) & 0xffffffff
+                identifier = binascii.crc32(data.encode("utf-8")) & 0xffffffff
                 while identifier in hashes:
                     identifier = (identifier * 33 + ord(data[-1])) & 0xffffffff
                 message.cpp.opMessageID = identifier
@@ -1025,7 +1025,7 @@ class BuildRoot(object):
         """
         Iterates over all registered modules in alphabetical order.
         """
-        for module in sorted(self.modules.values(), key=lambda m: m.name):
+        for module in sorted(list(self.modules.values()), key=lambda m: m.name()):
             yield module
 
     def iterProtos(self):
@@ -1088,7 +1088,7 @@ class BuildModule(object):
         """
         Iterates over all proto files in the module.
         """
-        for proto in self.protos.values():
+        for proto in list(self.protos.values()):
             yield proto
 
 class ProtoFile(object):
@@ -1147,7 +1147,7 @@ class ProtoFile(object):
         """Load the protobuf structure from a cache file, returns True if successful, False otherwise"""
         try:
             package = pickle.load(self.cache_file.open("rb"))
-        except Exception, e:
+        except Exception as e:
             # If it fails to load the cache then ignore the error and load the .proto file as normal
             return False
 
@@ -1184,7 +1184,7 @@ class ProtoFile(object):
 
         self.package = package
         if self.package.cpp.isBuilt():
-            print "isbuilt=%s" % self.package.cpp.isBuilt()
+            print("isbuilt=%s" % self.package.cpp.isBuilt())
             import pdb; pdb.set_trace()
         return True
 
@@ -1214,7 +1214,7 @@ class ProtoFile(object):
 
         self.package = load(self.absPath(), base=self.module.repo.modulePath(), cpp_config=self.module.repo.cppConfigObject())
         if self.package.cpp.isBuilt():
-            print "isbuilt=%s" % self.package.cpp.isBuilt()
+            print("isbuilt=%s" % self.package.cpp.isBuilt())
             import pdb; pdb.set_trace()
 
     def scan(self):
@@ -1341,7 +1341,7 @@ class ProtobufSystem(object):
         from cppgen.cpp import setCurrentConfig, loadPackage, currentConfig, Rule, DependencyList, RuleDependency, iterOpMessages, OptionError
 
         if options.verbose_level >= 1:
-            print "Scanning for proto files"
+            print("Scanning for proto files")
 
         storage_path = os.path.join(self.output_root, cachePath)
         util.makedirs(storage_path)
@@ -1368,17 +1368,17 @@ class ProtobufSystem(object):
             compat_cache = {"files": [],
                             "modules": {"path": []}}
             compat_modules = compat_cache["modules"]["path"]
-            for module_type, module_name in self.modules.iterkeys():
+            for module_type, module_name in self.modules.keys():
                 compat_modules.append((module_type, module_name))
 
             # A magic ID for the older cache file
             rule_cache_magic = "3"
             def save_rules(data, path):
-                import cPickle as pickle
+                import pickle as pickle
 
                 data_file = open(path, "wb")
                 try:
-                    print >>data_file, rule_cache_magic
+                    data_file.write((rule_cache_magic + "\n").encode("ascii"))
                     pickle.dump(data, data_file)
                 finally:
                     data_file.close()
@@ -1394,7 +1394,7 @@ class ProtobufSystem(object):
         service_count = 0
         for build_module in self.build_root.iterModules():
             if options.verbose_level >= 1:
-                print " In %s:" % makeRelative(build_module.path())
+                print(" In %s:" % makeRelative(build_module.path()))
 
             module_root = build_module.absPath()
             makeRelativeModule = makeRelativeFunc(opera_root, module_root)
@@ -1419,23 +1419,23 @@ class ProtobufSystem(object):
                     self.opmessage_system.addProto(proto)
 
                     if options.verbose_level >= 1:
-                        print "  %s%s" % (proto_relative, mark)
+                        print("  %s%s" % (proto_relative, mark))
                     message_count += len(proto.messages)
                     service_count += len(proto.services)
-                except OptionError, e:
+                except OptionError as e:
                     has_error = True
                     ui.warnl("Error loading proto file %s" % proto_relative)
                     ui.warnl("`- %s" % e)
                     if self.options.stop:
                         raise ProgramError("Error loading proto file %s" % proto_relative)
                     continue
-                except Exception, e:
+                except Exception as e:
                     has_error = True
                     ui.warnl("Error loading proto file %s" % proto_relative)
                     ui.warnl("`- %s" % e)
                     if hasattr(ui, "pdb") and ui.pdb: # Only for hob>=0.2
                         ui.postmortem()
-                    elif verbose:
+                    elif False:  # verbose tracebacks were never set on this object
                         import traceback
                         ui.warnl(traceback.format_exc())
                     if self.options.stop:
@@ -1448,13 +1448,13 @@ class ProtobufSystem(object):
         self.opmessage_system.postProcess()
 
         if options.verbose_level >= 1:
-            print "Found %d messages" % message_count
-            print "Found %d services" % service_count
-            print "Found %d OpMessage classes" % len(self.opmessage_system.hashes)
+            print("Found %d messages" % message_count)
+            print("Found %d services" % service_count)
+            print("Found %d OpMessage classes" % len(self.opmessage_system.hashes))
         pickle.dump(self.opmessage_system, open(opmessage_storage_file, "wb"))
 
         if options.verbose_level >= 1:
-            print "Scan finished"
+            print("Scan finished")
 
     def process(self):
         """
@@ -1481,14 +1481,14 @@ class ProtobufSystem(object):
         for build_module in self.build_root.iterModules():
             module = build_module.module
             if options.verbose_level >= 1:
-                print "Updating files in module %s" % module.relativePath()
+                print("Updating files in module %s" % module.relativePath())
 
             repo = build_module.repo
 
             gen = repo.createGenerator(build_module, options=options)
             repo.optionMap = gen.generate()
             if options.verbose_level >= 1:
-                print "Updated %d of %d files" % (len(gen.modified_files), len(gen.generated_files))
+                print("Updated %d of %d files" % (len(gen.modified_files), len(gen.generated_files)))
             self.total_modified += len(gen.modified_files)
             self.total_generated += len(gen.generated_files)
             repo.dependencies.update(gen.dependencies)
@@ -1499,7 +1499,7 @@ class ProtobufSystem(object):
 
         # Generate global descriptor class
         if options.verbose_level >= 1:
-            print "Updating descriptor class"
+            print("Updating descriptor class")
         cpp_conf = os.path.join(opera_root, "modules", "protobuf", "cpp.conf")
         ui_copy = copy(ui)
         ui_copy.config = copy(ui_copy.config)
@@ -1511,14 +1511,14 @@ class ProtobufSystem(object):
         self.generated_files.update(gen.generated_files)
 
         if options.verbose_level >= 1:
-            print "Updated %d of %d files" % (len(gen.modified_files), len(gen.generated_files))
+            print("Updated %d of %d files" % (len(gen.modified_files), len(gen.generated_files)))
 
         if options.verbose_level >= 1:
-            print "Total: Updated %d of %d files" % (self.total_modified, self.total_generated)
+            print("Total: Updated %d of %d files" % (self.total_modified, self.total_generated))
 
         # Generate scope manager
         if options.verbose_level >= 1:
-            print "Updating scope manager"
+            print("Updating scope manager")
         cpp_conf = os.path.join(opera_root, "modules", "scope", "cpp.conf")
         ui_copy = copy(ui)
         ui_copy.config = copy(ui_copy.config)
@@ -1531,7 +1531,7 @@ class ProtobufSystem(object):
 
         # Generate global OpMessage files
         if options.verbose_level >= 1:
-            print "Updating OpMessage system"
+            print("Updating OpMessage system")
         cpp_conf = os.path.join(opera_root, "modules", "protobuf", "cpp.conf")
         ui_copy = copy(ui)
         ui_copy.config = copy(ui_copy.config)
@@ -1543,10 +1543,10 @@ class ProtobufSystem(object):
         self.generated_files.update(gen.generated_files)
 
         if options.verbose_level >= 1:
-            print "Updated %d of %d files" % (len(gen.modified_files), len(gen.generated_files))
+            print("Updated %d of %d files" % (len(gen.modified_files), len(gen.generated_files)))
 
         if options.verbose_level >= 1:
-            print "Total: Updated %d of %d files" % (self.total_modified, self.total_generated)
+            print("Total: Updated %d of %d files" % (self.total_modified, self.total_generated))
 
 class JumboFile(object):
     """
@@ -1606,7 +1606,7 @@ class JumboFiles(object):
         """
         try:
             files = pickle.load(cache_file.open("rb"))
-        except Exception, e:
+        except Exception as e:
             # If it fails to load the cache then ignore the error and continue as normal
             return False
 
@@ -1651,7 +1651,7 @@ def operasetup(opera_root, outputRoot=None, quiet=False, show_all=False):
 
         # Update module.sources_protobuf files in each module if necessary
         if verbose_level >= 1:
-            print "Updating generated module.sources files"
+            print("Updating generated module.sources files")
 
         jumbo_files = JumboFiles()
 
@@ -1683,13 +1683,13 @@ def operasetup(opera_root, outputRoot=None, quiet=False, show_all=False):
                 sources.addJumboCompileUnit(jumbo_unit)
                 if sources.save(module_sources_abs):
                     if verbose_level >= 1:
-                        print "M %s" % module_sources
+                        print("M %s" % module_sources)
                     module_sources_file.touch(module_sources_rule.mtime())
                     modified += 1
                     result = 2
                 else:
                     if options.show_all and verbose_level >= 1:
-                        print "  %s" % module_sources
+                        print("  %s" % module_sources)
                 jumbo_files.add(JumboFile(module.type(), module.name(), module_sources_name))
 
         from cppgen.utils import cachePath
@@ -1708,7 +1708,7 @@ def operasetup(opera_root, outputRoot=None, quiet=False, show_all=False):
                 continue
             if util.fileTracker.addInput(module_sources_abs):
                 if verbose_level >= 1:
-                    print "R %s" % sources_file
+                    print("R %s" % sources_file)
                 generated += 1
                 modified += 1
                 os.unlink(sources_file_abs)
@@ -1721,14 +1721,14 @@ def operasetup(opera_root, outputRoot=None, quiet=False, show_all=False):
             result = 2
 
         if verbose_level >= 1:
-            print "Updated %d of %d files" % (modified, generated)
+            print("Updated %d of %d files" % (modified, generated))
 
         return result
-    except Exception, e:
+    except Exception as e:
         if not quiet:
-            print >> sys.stderr, "Failed with exception: %s" % e
+            print("Failed with exception: %s" % e, file=sys.stderr)
             import traceback
-            traceback.print_exc(e)
+            traceback.print_exc(file=sys.stderr)
         return 1
     finally:
         mtimeCache.save()
@@ -1820,17 +1820,17 @@ if __name__ == "__main__":
     try:
         sys.exit(main())
     except KeyboardInterrupt:
-        print >> sys.stderr, "Aborted"
+        print("Aborted", file=sys.stderr)
         sys.exit(1)
-    except ProgramError, e:
-        print >> sys.stderr, e
+    except ProgramError as e:
+        print(e, file=sys.stderr)
         sys.exit(1)
     except SystemExit:
         pass
-    except Exception, e:
-        print >> sys.stderr, "Failed with exception: %s" % e
+    except Exception as e:
+        print("Failed with exception: %s" % e, file=sys.stderr)
         import traceback
-        traceback.print_exc(e)
+        traceback.print_exc(file=sys.stderr)
         import pdb
-        pdb.post_mortem(sys.exc_traceback)
+        pdb.post_mortem(sys.exc_info()[2])
         sys.exit(1)

@@ -472,6 +472,7 @@ BOOL UpdatableBrowserJS::VerifyAttributes()
 	return TRUE;
 }
 
+#if defined(FEATURE_INTERNAL_SPELLCHECK) && FEATURE_INTERNAL_SPELLCHECK
 OP_STATUS UpdatableDictionary::UpdateResource()
 {
 	OpFile dictionary_file;
@@ -488,6 +489,12 @@ OP_STATUS UpdatableDictionary::UpdateResource()
 	
 	return OpStatus::OK;
 }
+#else
+OP_STATUS UpdatableDictionary::UpdateResource()
+{
+	return OpStatus::ERR_NOT_SUPPORTED;
+}
+#endif // FEATURE_INTERNAL_SPELLCHECK
 
 BOOL UpdatableDictionary::CheckResource()
 {
@@ -515,6 +522,7 @@ BOOL UpdatableDictionary::VerifyAttributes()
 	return TRUE;
 }
 
+#if defined(FEATURE_INTERNAL_SPELLCHECK) && FEATURE_INTERNAL_SPELLCHECK
 OP_STATUS UpdatableDictionaryXML::UpdateResource()
 {
 	OpString file_name;
@@ -535,6 +543,12 @@ OP_STATUS UpdatableDictionaryXML::UpdateResource()
 
 	return OpStatus::OK;
 }
+#else
+OP_STATUS UpdatableDictionaryXML::UpdateResource()
+{
+	return OpStatus::ERR_NOT_SUPPORTED;
+}
+#endif // FEATURE_INTERNAL_SPELLCHECK
 
 BOOL UpdatableDictionaryXML::CheckResource()
 {

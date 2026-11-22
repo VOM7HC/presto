@@ -3,9 +3,8 @@
 # module_sources.ModuleSources
 #
 import os.path
-import StringIO
+import io
 import unittest
-import exceptions
 import re
 import tempfile
 
@@ -144,11 +143,11 @@ class TestCaseModuleSources_load(unittest.TestCase):
         whitespace lines and test that loading it doe not create any
         file entries.
         """
-        output = StringIO.StringIO()
-        print >>output, "# This is a test with"
-        print >>output, "\t# a few comments and whitespace line"
-        print >>output, "\t\t   \t\r"
-        print >>output, ""
+        output = io.StringIO()
+        print("# This is a test with", file=output)
+        print("\t# a few comments and whitespace line", file=output)
+        print("\t\t   \t\r", file=output)
+        print("", file=output)
         self.writeModuleSources(output.getvalue())
         m = module_sources.ModuleSources("modules", "my_module")
         # no files
@@ -161,9 +160,9 @@ class TestCaseModuleSources_load(unittest.TestCase):
         comments or options) and test that these source-files are
         parsed correctly.
         """
-        output = StringIO.StringIO()
+        output = io.StringIO()
         files = ['file1.cpp', 'file2.cpp', 'src/file3.cpp']
-        for filename in files: print >>output, filename
+        for filename in files: print(filename, file=output)
         self.writeModuleSources(output.getvalue())
         nopch = []
         pch = ['file1.cpp', 'file2.cpp', 'src/file3.cpp']
@@ -183,14 +182,14 @@ class TestCaseModuleSources_load(unittest.TestCase):
         comments and empty lines and test that whitespace and comments
         are ignored.
         """
-        output = StringIO.StringIO()
-        print >>output, "# This is a test with"
-        print >>output, "\t# a few comments"
-        print >>output, "\t\t   \t"
-        print >>output, "src/File_1.cpp  \r"
-        print >>output, "File_2.cpp# and some comments  "
-        print >>output, "src/File_3.cpp\t \t # after filenames\t "
-        print >>output, ""
+        output = io.StringIO()
+        print("# This is a test with", file=output)
+        print("\t# a few comments", file=output)
+        print("\t\t   \t", file=output)
+        print("src/File_1.cpp  \r", file=output)
+        print("File_2.cpp# and some comments  ", file=output)
+        print("src/File_3.cpp\t \t # after filenames\t ", file=output)
+        print("", file=output)
         self.writeModuleSources(output.getvalue())
         nopch = []
         pch = ['src/File_1.cpp', 'File_2.cpp', 'src/File_3.cpp']
@@ -212,9 +211,9 @@ class TestCaseModuleSources_load(unittest.TestCase):
         slashes, i.e. the module is a sub-module of some other
         module. Test that the filenames are correct.
         """
-        output = StringIO.StringIO()
+        output = io.StringIO()
         files = ['file1.cpp', 'file2.cpp', 'src/file3.cpp']
-        for filename in files: print >>output, filename
+        for filename in files: print(filename, file=output)
         self.writeModuleSources(output.getvalue())
         nopch = []
         pch = ['file1.cpp', 'file2.cpp', 'src/file3.cpp']
@@ -237,17 +236,17 @@ class TestCaseModuleSources_load(unittest.TestCase):
         Write a module.sources where some files have one or more
         options and that these options are correctly parsed.
         """
-        output = StringIO.StringIO()
-        print >>output, "# single option after filename:"
-        print >>output, "File_1.cpp  # [no-pch]"
-        print >>output, "# single option with value after filename:"
-        print >>output, "File_2.cpp  # [;pch=0;]"
-        print >>output, "# multiple option after filename:"
-        print >>output, "File_3.cpp  # [system_includes;no-pch]"
-        print >>output, "File_4.cpp"
-        print >>output, "# only use first option, the second [] and all"
-        print >>output, "# its content are ignored:"
-        print >>output, "File_5.cpp # [pch][no-pch]"
+        output = io.StringIO()
+        print("# single option after filename:", file=output)
+        print("File_1.cpp  # [no-pch]", file=output)
+        print("# single option with value after filename:", file=output)
+        print("File_2.cpp  # [;pch=0;]", file=output)
+        print("# multiple option after filename:", file=output)
+        print("File_3.cpp  # [system_includes;no-pch]", file=output)
+        print("File_4.cpp", file=output)
+        print("# only use first option, the second [] and all", file=output)
+        print("# its content are ignored:", file=output)
+        print("File_5.cpp # [pch][no-pch]", file=output)
         self.writeModuleSources(output.getvalue())
 
         nopch = ['File_1.cpp', 'File_2.cpp', 'File_3.cpp']
@@ -255,7 +254,7 @@ class TestCaseModuleSources_load(unittest.TestCase):
         pch_system_includes = []
         all_files = nopch + pch + pch_system_includes
 
-        errors = StringIO.StringIO()
+        errors = io.StringIO()
         m = module_sources.ModuleSources("modules", "my_module", stderr=errors)
         self.assertEqual(set(m.load(self.moduleSourcesFile())), set(all_files))
         self.assertEqual(set(m.sources_all()), set(all_files))
@@ -275,25 +274,25 @@ class TestCaseModuleSources_load(unittest.TestCase):
         several files. And each single file can override single
         options.
         """
-        output = StringIO.StringIO()
-        print >>output, "# single option for the following group:"
-        print >>output, "  # [system_includes;;]"
-        print >>output, "File_1.cpp"
-        print >>output, "# this is a comment no options: [no-pch]"
-        print >>output, "File_2.cpp"
-        print >>output, "# [] resetting options"
-        print >>output, "File_3.cpp"
-        print >>output, "  # [no-pch]"
-        print >>output, "File_4.cpp # [system_includes] adding single option"
-        print >>output, "File_5.cpp#[pch=1] overriding single option"
-        print >>output, "File_6.cpp # [pch=1;system_includes] adding and overriding"
+        output = io.StringIO()
+        print("# single option for the following group:", file=output)
+        print("  # [system_includes;;]", file=output)
+        print("File_1.cpp", file=output)
+        print("# this is a comment no options: [no-pch]", file=output)
+        print("File_2.cpp", file=output)
+        print("# [] resetting options", file=output)
+        print("File_3.cpp", file=output)
+        print("  # [no-pch]", file=output)
+        print("File_4.cpp # [system_includes] adding single option", file=output)
+        print("File_5.cpp#[pch=1] overriding single option", file=output)
+        print("File_6.cpp # [pch=1;system_includes] adding and overriding", file=output)
         self.writeModuleSources(output.getvalue())
         nopch = ['File_4.cpp']
         pch = ['File_3.cpp', 'File_5.cpp']
         pch_system_includes = ['File_1.cpp', 'File_2.cpp', 'File_6.cpp']
         all_files = nopch + pch + pch_system_includes
 
-        errors = StringIO.StringIO()
+        errors = io.StringIO()
         m = module_sources.ModuleSources("modules", "my_module", stderr=errors)
         self.assertEqual(set(m.load(self.moduleSourcesFile())), set(all_files))
         self.assertEqual(set(m.sources_all()), set(all_files))
@@ -312,23 +311,23 @@ class TestCaseModuleSources_load(unittest.TestCase):
         Write a module.sources file, which contains options for
         jumbo-compile for several files.
         """
-        output = StringIO.StringIO()
-        print >>output, "# [no-jumbo]"
-        print >>output, "File_1.cpp"
-        print >>output, "File_2.cpp # [system_includes]"
-        print >>output, "File_3.cpp # [no-pch]"
-        print >>output, "File_4.cpp # [no-pch;system_includes]"
-        print >>output, "# [] resetting options"
-        print >>output, "File_5.cpp"
-        print >>output, "File_6.cpp"
-        print >>output, "# [jumbo=jumbo2.cpp;no-pch] new jumbo compile unit"
-        print >>output, "File_7.cpp"
-        print >>output, "File_8.cpp"
-        print >>output, "File_9.cpp# [jumbo=jumbo3.cpp;system_includes]"
-        print >>output, "File_10.cpp# [jumbo=jumbo3.cpp;system_includes]"
-        print >>output, "# [jumbo=jumbo4.cpp;system_includes]"
-        print >>output, "File_11.cpp"
-        print >>output, "File_12.cpp"
+        output = io.StringIO()
+        print("# [no-jumbo]", file=output)
+        print("File_1.cpp", file=output)
+        print("File_2.cpp # [system_includes]", file=output)
+        print("File_3.cpp # [no-pch]", file=output)
+        print("File_4.cpp # [no-pch;system_includes]", file=output)
+        print("# [] resetting options", file=output)
+        print("File_5.cpp", file=output)
+        print("File_6.cpp", file=output)
+        print("# [jumbo=jumbo2.cpp;no-pch] new jumbo compile unit", file=output)
+        print("File_7.cpp", file=output)
+        print("File_8.cpp", file=output)
+        print("File_9.cpp# [jumbo=jumbo3.cpp;system_includes]", file=output)
+        print("File_10.cpp# [jumbo=jumbo3.cpp;system_includes]", file=output)
+        print("# [jumbo=jumbo4.cpp;system_includes]", file=output)
+        print("File_11.cpp", file=output)
+        print("File_12.cpp", file=output)
         self.writeModuleSources(output.getvalue())
 
         # files for plain compile:
@@ -343,7 +342,7 @@ class TestCaseModuleSources_load(unittest.TestCase):
         jumbo_pch_system_includes = ['File_2.cpp']
         jumbo_all = set(jumbo_nopch + jumbo_pch + jumbo_pch_jumbo + jumbo_pch_system_includes)
 
-        errors = StringIO.StringIO()
+        errors = io.StringIO()
         m = module_sources.ModuleSources("modules", "my_module")
         self.assertEqual(set(m.load(self.moduleSourcesFile())), plain_all)
         self.assertEqual(set(m.sources_all()), plain_all)

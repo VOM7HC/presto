@@ -25,7 +25,7 @@ class TabCompleter:
         return True, buffer, cursor
 
     def __findCompletion(self, buffer, cursor, replaced, candidates, showCandidates, addSpace):
-        candidates = filter(lambda name: name.startswith(replaced), candidates)
+        candidates = [name for name in candidates if name.startswith(replaced)]
         if len(candidates) == 0: return (False, buffer, cursor)
         else:
             perfect = candidates[0]
@@ -48,9 +48,9 @@ class TabCompleter:
             elif showCandidates:
                 names = {}
                 for name in candidates: names[name] = True
-                names = names.keys()
+                names = list(names.keys())
                 names.sort()
-                raise TabCompletionCandidates, names
+                raise TabCompletionCandidates(names)
         return (False, buffer, cursor)
 
     def __argumentIsScript(self, buffer):

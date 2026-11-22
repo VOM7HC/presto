@@ -13,14 +13,12 @@
 #include "platforms/mac/util/macutils.h"
 #include "modules/pi/OpThreadTools.h"
 
-#define BOOL NSBOOL
 #import <Foundation/NSString.h>
 #import <Foundation/NSArray.h>
 #import <Foundation/NSTask.h>
 #import <Foundation/NSFileHandle.h>
 #import <Foundation/NSPropertyList.h>
 #import <Foundation/NSAutoreleasePool.h>
-#undef BOOL
 #include <CoreFoundation/CFPropertyList.h>
 
 #ifdef _DEBUG

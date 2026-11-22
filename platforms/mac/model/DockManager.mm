@@ -25,13 +25,11 @@
 #include "modules/prefs/prefsmanager/collections/pc_ui.h"
 #include "modules/libvega/src/oppainter/vegaoppainter.h"
 
-#define BOOL NSBOOL
 #import <AppKit/NSApplication.h>
 #import <AppKit/NSImageView.h>
 #import <AppKit/NSImage.h>
 #import <AppKit/NSGraphicsContext.h>
 #import <Foundation/NSString.h>
-#undef BOOL
 
 #define kBadgeIconSize 	128	// 128x128 pixels
 #define kBadgeHeight	50

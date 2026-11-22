@@ -31,7 +31,6 @@
 
 #include "modules/hardcore/src/generated/g_message_hardcore_messages.h"
 
-#define BOOL NSBOOL
 #import <AppKit/NSMenu.h>
 #import <AppKit/NSApplication.h>
 #import <AppKit/NSWindow.h>
@@ -45,7 +44,6 @@
 #import <OpenGL/CGLMacro.h>
 #import <AppKit/NSOpenGL.h>
 #import <AppKit/NSOpenGLView.h>
-#undef BOOL
 
 // Set to turn on all the printfs to debug the PluginWrapper
 //#define MAC_PLUGIN_WRAPPER_DEBUG

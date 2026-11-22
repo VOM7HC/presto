@@ -6,7 +6,7 @@ re_number = compile("[0-9]+")
 re_identifier = compile("[$_A-Za-z][$_0-9A-Za-z]*")
 
 def propertyName(name):
-    if re_number.match(name) and long(name) < 0xffffffffl or re_identifier.match(name): return name
+    if re_number.match(name) and int(name) < 0xffffffff or re_identifier.match(name): return name
     else: return repr(name)
 
 class Examiner:
@@ -77,17 +77,17 @@ class Examiner:
             self.__cond.release()
 
     def __pushObject(self, object, depth=0):
-        if object and not self.__processed.has_key(object.getId()):
+        if object and object.getId() not in self.__processed:
             self.__processed[object.getId()] = True
-            if not self.__properties.has_key(object.getId()): self.__queue.append(object)
+            if object.getId() not in self.__properties: self.__queue.append(object)
             if depth < self.__expandPrototypes: self.__pushObject(object.getPrototype(), depth + 1)
             if depth < self.__expandObjects:
                 for name, value in self.__properties.get(object.getId()):
                     if value.isObject() and self.__include(name): self.__pushObject(value.getValue(), depth + 1)
 
     def __include(self, name):
-        if self.__filterIn: return self.__names.has_key(name)
-        elif self.__filterOut: return not self.__names.has_key(name)
+        if self.__filterIn: return name in self.__names
+        elif self.__filterOut: return name not in self.__names
         else: return True
 
     def getObjectPropertiesAsStrings(self, object, depth=0):
@@ -105,7 +105,7 @@ class Examiner:
 
         if depth < self.__expandPrototypes and object.getPrototype():
             comma = properties and "," or ""
-            if not self.__processed.has_key(object.getPrototype().getId()):
+            if object.getPrototype().getId() not in self.__processed:
                 strings.append("%s[[Prototype]]: %s = {" % (indent, object.getPrototype()))
                 strings.extend(self.getObjectPropertiesAsStrings(object.getPrototype(), depth + 1))
                 strings.append("%s}%s" % (indent, comma))
@@ -115,7 +115,7 @@ class Examiner:
         for index, (name, value) in enumerate(properties):
             comma = index + 1 < len(properties) and "," or ""
             if value.isObject() and depth < self.__expandObjects:
-                if not self.__processed.has_key(value.getValue().getId()):
+                if value.getValue().getId() not in self.__processed:
                     strings.append("%s%s: %s = {" % (indent, propertyName(name), value.toStringLimited()))
                     strings.extend(self.getObjectPropertiesAsStrings(value.getValue(), depth + 1))
                     strings.append("%s}%s" % (indent, comma))

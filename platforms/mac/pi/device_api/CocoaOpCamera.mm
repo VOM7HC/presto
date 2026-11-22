@@ -4,6 +4,8 @@
  *
  * This file is part of the Opera web browser.  It may not be distributed
  * under any circumstances.
+ *
+ * Camera support ported from QTKit (removed from the macOS SDK) to AVFoundation.
  */
 
 #include "core/pch.h"
@@ -12,6 +14,7 @@
 #include "platforms/mac/pi/device_api/CocoaOpCamera.h"
 #include "modules/pi/OpThreadTools.h"
 #include "modules/pi/OpBitmap.h"
+#include "platforms/mac/util/macutils.h"
 
 OP_STATUS OpCameraManager::Create(OpCameraManager** new_camera_manager)
 {
@@ -25,7 +28,7 @@ CocoaOpCameraManager::~CocoaOpCameraManager()
     {
         IOObjectRelease(m_notifyIter);
     }
-    
+
     if (m_notifyPort)
     {
         IONotificationPortDestroy(m_notifyPort);
@@ -43,11 +46,11 @@ OP_STATUS CocoaOpCameraManager::GetCameraDevices(OpVector<OpCamera>* camera_devi
 	{
 		CocoaOpCamera* cam = m_cameras.Get(i);
         OP_ASSERT(!cam || (cam && !cam->IsConnected()));
-        
+
 		if (cam && cam->IsConnected())
 			camera_devices->Add(cam);
 	}
-    
+
 	return OpStatus::OK;
 }
 
@@ -60,13 +63,13 @@ inline void CocoaOpCameraManager::UpdateCameraList(bool notify)
 {
     UINT32 count = m_cameras.GetCount();
 
-    NSArray* devs = [QTCaptureDevice inputDevicesWithMediaType:QTMediaTypeVideo];
+    NSArray* devs = [AVCaptureDevice devicesWithMediaType:AVMediaTypeVideo];
 
-	QTCaptureDevice* device;
+	AVCaptureDevice* device;
 	for (device in devs) {
 
         CocoaOpCamera* found = NULL;
-        
+
         //Look the device up first - we might have already heard about it.
         for (UINT32 i = 0; i < count; ++i)
         {
@@ -100,20 +103,20 @@ inline void CocoaOpCameraManager::UpdateCameraList(bool notify)
 class CocoaOpCameraManager::IONotification
 {
     io_object_t notification;
-    
+
     static inline void UpdateCameraList()
     {
         if (g_op_camera_manager)
             static_cast<CocoaOpCameraManager*>(g_op_camera_manager)->UpdateCameraList();
     }
-    
+
     static inline IONotificationPortRef NotifyPort()
     {
         return g_op_camera_manager ?
             static_cast<CocoaOpCameraManager*>(g_op_camera_manager)->m_notifyPort:
             NULL;
     }
-    
+
     static void IODeviceNotification(void *refCon, io_service_t service, natural_t messageType, void *messageArgument)
     {
         if (messageType == kIOMessageServiceIsTerminated) {
@@ -122,23 +125,23 @@ class CocoaOpCameraManager::IONotification
             UpdateCameraList();
         }
     }
-    
+
 public:
-    
+
     IONotification(): notification(NULL) {}
     ~IONotification()
     {
         if (notification)
             IOObjectRelease(notification);
     }
-    
+
     kern_return_t Init(io_service_t device)
     {
         // Register for an interest notification of this device being removed. Use a reference
         // to this object as the refCon which will be passed to the notification callback.
         return IOServiceAddInterestNotification(NotifyPort(), device, kIOGeneralInterest, IODeviceNotification, this, &notification);
     }
-    
+
     static void DevicesAdded(void *, io_iterator_t iterator)
     {
         OpStatus::Ignore(OnDevicesAdded(iterator));
@@ -158,26 +161,26 @@ inline OP_STATUS CocoaOpCameraManager::StartNotificationPort()
 
     // Create a notification port and add its run loop event source to our run loop
     // This is how async notifications get set up.
-    
+
     m_notifyPort = IONotificationPortCreate(kIOMasterPortDefault);
     CFRunLoopSourceRef runLoopSource = IONotificationPortGetRunLoopSource(m_notifyPort);
-    
+
     CFRunLoopRef runLoop = CFRunLoopGetCurrent();
     CFRunLoopAddSource(runLoop, runLoopSource, kCFRunLoopDefaultMode);
-    
+
     // Now set up a notification to be called when a device is first matched by I/O Kit.
     if (m_notifyIter)
     {
         IOObjectRelease(m_notifyIter);
         m_notifyIter = NULL;
     }
-    
+
     kern_return_t kr = IOServiceAddMatchingNotification(m_notifyPort, kIOFirstMatchNotification, matchingDict,
                                                         IONotification::DevicesAdded, NULL, &m_notifyIter);
     if (kr != KERN_SUCCESS)
         return OpStatus::ERR;
-    
-    // Iterate once to get already-present devices and arm the notification    
+
+    // Iterate once to get already-present devices and arm the notification
     return IONotification::OnDevicesAdded(m_notifyIter, false);
 }
 
@@ -185,7 +188,7 @@ OP_STATUS CocoaOpCameraManager::IONotification::OnDevicesAdded(io_iterator_t ite
 {
     kern_return_t		kr;
     io_service_t		usbDevice;
-    
+
     while ((usbDevice = IOIteratorNext(iterator)))
     {
         OpAutoPtr<IONotification> privateData( OP_NEW(IONotification, ()) );
@@ -193,7 +196,7 @@ OP_STATUS CocoaOpCameraManager::IONotification::OnDevicesAdded(io_iterator_t ite
         kr = privateData.get()->Init(usbDevice);
         if (KERN_SUCCESS == kr)
             privateData.release(); //ownership is transferred to the service for now...
-        
+
         // Done with this USB device; release the reference added by IOIteratorNext
         IOObjectRelease(usbDevice);
     }
@@ -226,10 +229,13 @@ OP_STATUS CocoaOpCameraManager::IONotification::OnDevicesAdded(io_iterator_t ite
 	[super dealloc];
 }
 
-- (void)captureOutput:(QTCaptureOutput *)captureOutput didOutputVideoFrame:(CVImageBufferRef)videoFrame withSampleBuffer:(QTSampleBuffer *)sampleBuffer fromConnection:(QTCaptureConnection *)connection
+- (void)captureOutput:(AVCaptureOutput *)captureOutput didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer fromConnection:(AVCaptureConnection *)connection
 {
+	CVImageBufferRef videoFrame = CMSampleBufferGetImageBuffer(sampleBuffer);
+	if (!videoFrame)
+		return;
 	CVBufferRetain(videoFrame);
-	// This function is usually called from a thread. Make sure it works safely with -getLastFrame
+	// This function is called from the capture queue. Make sure it works safely with -getLastFrame
 	@synchronized(self) {
 		if (_last_frame)
 			CVBufferRelease(_last_frame);
@@ -242,7 +248,7 @@ OP_STATUS CocoaOpCameraManager::IONotification::OnDevicesAdded(io_iterator_t ite
 - (OpBitmap*) getLastFrame
 {
 	CVImageBufferRef frame = NULL;
-	// - captureOutput:didOutputVideoFrame:withSampleBuffer:fromConnection may change and release _last_frame.
+	// - captureOutput:didOutputSampleBuffer:fromConnection may change and release _last_frame.
 	// Make sure we use a locally retained version.
 	@synchronized(self) {
 		frame = _last_frame;
@@ -259,8 +265,11 @@ OP_STATUS CocoaOpCameraManager::IONotification::OnDevicesAdded(io_iterator_t ite
 	if (!_bitmap || _bitmap->Width() != w || _bitmap->Height() != h) {
 		delete _bitmap;
 		_bitmap = NULL;
-		if (OpStatus::IsError(OpBitmap::Create(&_bitmap, w, h)))
+		if (OpStatus::IsError(OpBitmap::Create(&_bitmap, w, h))) {
+			CVPixelBufferUnlockBaseAddress(frame, 0);
+			CVBufferRelease(frame);
 			return NULL;
+		}
 	}
 
 	UINT8* source = (UINT8*) CVPixelBufferGetBaseAddress(frame);
@@ -276,7 +285,7 @@ OP_STATUS CocoaOpCameraManager::IONotification::OnDevicesAdded(io_iterator_t ite
 	// Now we are done whith messing whith the frame
 	CVPixelBufferUnlockBaseAddress(frame, 0);
 
-	// Decref. If captureOutput has released its copy this line will free the data.
+	// Decref. If the delegate has released its copy this line will free the data.
 	CVBufferRelease(frame);
 	return _bitmap;
 }
@@ -294,18 +303,12 @@ OP_STATUS CocoaOpCameraManager::IONotification::OnDevicesAdded(io_iterator_t ite
 	return self;
 }
 
-// This method is called every time the recorder output receives a new sample buffer. When called within this method, recordToOutputFileURL: and recordToOutputFileURL:bufferDestination:, are all guaranteed to occur on the given sample buffer. Delegates should not expect this method to be called on the main thread. In addition, since this method is called frequently, it must be efficient.
-- (void)captureOutput:(QTCaptureFileOutput *)captureOutput didOutputSampleBuffer:(QTSampleBuffer *)sampleBuffer fromConnection:(QTCaptureConnection *)connection
+// Called when the movie file output has finished writing a file.
+- (void)captureOutput:(AVCaptureFileOutput *)captureOutput didStartRecordingToOutputFileAtURL:(NSURL *)fileURL fromConnections:(NSArray *)connections
 {
 }
 
-// These methods are called when the output starts recording to a new file.
-- (void)captureOutput:(QTCaptureFileOutput *)captureOutput didStartRecordingToOutputFileAtURL:(NSURL *)fileURL forConnections:(NSArray *)connections
-{
-}
-
-// This method is called whenever a file is finished successfully. If the file was forced to be finished due to an error (including errors that resulted in either of the above two methods being called), the error is described in the error parameter. Otherwise, the error parameter equals nil.
-- (void)captureOutput:(QTCaptureFileOutput *)captureOutput didFinishRecordingToOutputFileAtURL:(NSURL *)outputFileURL forConnections:(NSArray *)connections dueToError:(NSError *)error
+- (void)captureOutput:(AVCaptureFileOutput *)captureOutput didFinishRecordingToOutputFileAtURL:(NSURL *)outputFileURL fromConnections:(NSArray *)connections error:(NSError *)error
 {
 	OpString path;
 	if (SetOpString(path, (CFStringRef)[outputFileURL path]))
@@ -335,11 +338,11 @@ OP_STATUS CocoaOpCameraManager::IONotification::OnDevicesAdded(io_iterator_t ite
 
 @end
 
-CocoaOpCamera::CocoaOpCamera(QTCaptureDevice* device, CocoaOpCameraManager* parent)
-	: m_device(device), m_captureSession(NULL), m_captureFile(NULL), m_capturePreview(NULL), m_captureDevice(NULL), m_connectedObserver(NULL), m_preview_listener(NULL), m_wasConnected(true)
+CocoaOpCamera::CocoaOpCamera(AVCaptureDevice* device, CocoaOpCameraManager* parent)
+	: m_device(device), m_captureSession(NULL), m_captureFile(NULL), m_capturePreview(NULL), m_captureDevice(NULL), m_connectedObserver(NULL), m_previewDelegate(nil), m_captureFileDelegate(nil), m_preview_listener(NULL), m_wasConnected(true)
 {
 	[m_device retain];
-	m_captureSession = [[QTCaptureSession alloc] init];
+	m_captureSession = [[AVCaptureSession alloc] init];
     m_connectedObserver = [[CameraConnectedObserver alloc] initWithManager:parent andCamera:this];
     [m_device addObserver:m_connectedObserver forKeyPath:@"connected" options:NSKeyValueObservingOptionOld context:nil];
 }
@@ -354,21 +357,24 @@ CocoaOpCamera::~CocoaOpCamera()
 		[m_captureDevice release];
 	if (m_captureFile)
 		[m_captureFile release];
+	if (m_capturePreview)
+		[m_capturePreview release];
+	if (m_previewDelegate)
+		[m_previewDelegate release];
+	if (m_captureFileDelegate)
+		[m_captureFileDelegate release];
 	[m_captureSession release];
 }
 
 OP_STATUS CocoaOpCamera::Init()
 {
-	BOOL success = NO;
-	NSError *error;
-	success = [m_device open:&error];
-	if (!success)
+	NSError *error = nil;
+	m_captureDevice = [[AVCaptureDeviceInput alloc] initWithDevice:m_device error:&error];
+	if (!m_captureDevice)
 		return OpStatus::ERR;
-
-	m_captureDevice = [[QTCaptureDeviceInput alloc] initWithDevice:m_device];
-	success = [m_captureSession addInput:m_captureDevice error:&error];
-	if (!success)
+	if (![m_captureSession canAddInput:m_captureDevice])
 		return OpStatus::ERR;
+	[m_captureSession addInput:m_captureDevice];
 
 	g_main_message_handler->SetCallBack(this, MSG_MAC_CAMERA_UPDATE_FRAME, (MH_PARAM_1)this);
 
@@ -377,44 +383,41 @@ OP_STATUS CocoaOpCamera::Init()
 
 OP_CAMERA_STATUS CocoaOpCamera::Enable(OpCameraPreviewListener* preview_listener)
 {
-	BOOL success = NO;
-	NSError *error;
 	m_preview_listener = preview_listener;
 	if (!m_capturePreview) {
-		m_capturePreview = [[QTCaptureVideoPreviewOutput alloc] init];
-		[m_capturePreview setPixelBufferAttributes:[NSDictionary dictionaryWithObjectsAndKeys:
+		m_capturePreview = [[AVCaptureVideoDataOutput alloc] init];
+		[m_capturePreview setVideoSettings:[NSDictionary dictionaryWithObjectsAndKeys:
 			//TODO: Find native resolution, if possible.
-			[NSNumber numberWithInt:640], kCVPixelBufferWidthKey,
-			[NSNumber numberWithInt:480], kCVPixelBufferHeightKey,
-			[NSNumber numberWithUnsignedInt:k32BGRAPixelFormat /*kCVPixelFormatType_32BGRA*/], kCVPixelBufferPixelFormatTypeKey,
+			[NSNumber numberWithUnsignedInt:kCVPixelFormatType_32BGRA], (id)kCVPixelBufferPixelFormatTypeKey,
 			nil]];
-		success = [m_captureSession addOutput:m_capturePreview error:&error];
-		if (!success)
+		[m_capturePreview setAlwaysDiscardsLateVideoFrames:YES];
+		if (![m_captureSession canAddOutput:m_capturePreview])
 			return OpStatus::ERR;
+		[m_captureSession addOutput:m_capturePreview];
 	}
-	id delegate = [m_capturePreview delegate];
-	[m_capturePreview setDelegate:[[CameraPreviewListener alloc] initWithCamera:this listener:preview_listener]];
-	if (delegate)
-		[delegate release];
+	CameraPreviewListener* listener = [[CameraPreviewListener alloc] initWithCamera:this listener:preview_listener];
+	dispatch_queue_t queue = dispatch_queue_create("com.opera.camera.preview", DISPATCH_QUEUE_SERIAL);
+	[m_capturePreview setSampleBufferDelegate:listener queue:queue];
+	dispatch_release(queue);
+	if (m_previewDelegate)
+		[m_previewDelegate release];
+	m_previewDelegate = listener;
 	[m_captureSession startRunning];
 	return OpStatus::OK;
 }
 
 void CocoaOpCamera::Disable()
 {
-	id delegate;
 	m_preview_listener = NULL;
-	if ((delegate = [m_capturePreview delegate])) {
-		[m_capturePreview setDelegate:nil];
-		[delegate release];
-	}
+	if (m_capturePreview)
+		[m_capturePreview setSampleBufferDelegate:nil queue:NULL];
 	[m_captureSession stopRunning];
 }
 
 OP_CAMERA_STATUS CocoaOpCamera::GetCurrentPreviewFrame(OpBitmap** frame)
 {
-	if (m_capturePreview && [m_capturePreview delegate]) {
-		*frame = [[m_capturePreview delegate] getLastFrame];
+	if (m_previewDelegate) {
+		*frame = [m_previewDelegate getLastFrame];
 		return *frame ? OpStatus::OK : OpStatus::ERR;
 	}
 	return OpCameraStatus::ERR_NOT_AVAILABLE;
@@ -432,28 +435,25 @@ OP_CAMERA_STATUS CocoaOpCamera::StartVideoCapture(OpString* file_name, OpCameraC
 {
 	StopVideoCapture();
 	if (!m_captureFile) {
-		BOOL success = NO;
-		NSError *error;
-		m_captureFile = [[QTCaptureMovieFileOutput alloc] init];
-		success = [m_captureSession addOutput:m_captureFile error:&error];
-		if (!success)
+		m_captureFile = [[AVCaptureMovieFileOutput alloc] init];
+		if (![m_captureSession canAddOutput:m_captureFile])
 			return OpStatus::ERR;
+		[m_captureSession addOutput:m_captureFile];
 	}
-	[m_captureFile setDelegate:[[CameraListener alloc] initWithCamera:this capture_listener:listener]];
+	if (m_captureFileDelegate)
+		[m_captureFileDelegate release];
+	m_captureFileDelegate = [[CameraCaptureListener alloc] initWithCamera:this capture_listener:listener];
 	[m_captureSession startRunning];
-	[m_captureFile recordToOutputFileURL:[NSURL fileURLWithPath:[NSString stringWithCharacters:(const unichar*)file_name->CStr() length:file_name->Length()]]];
+	NSURL* url = [NSURL fileURLWithPath:[NSString stringWithCharacters:(const unichar*)file_name->CStr() length:file_name->Length()]];
+	[m_captureFile startRecordingToOutputFileURL:url recordingDelegate:m_captureFileDelegate];
 	return OpStatus::OK;
 }
 
 OP_CAMERA_STATUS CocoaOpCamera::StopVideoCapture()
 {
+	if (m_captureFile && [m_captureFile isRecording])
+		[m_captureFile stopRecording];
 	[m_captureSession stopRunning];
-	[m_captureFile recordToOutputFileURL:nil];
-	id delegate;
-	if ((delegate = [m_captureFile delegate])) {
-		[m_captureFile setDelegate:nil];
-		[delegate release];
-	}
 	return OpStatus::OK;
 }
 
@@ -474,9 +474,6 @@ OP_CAMERA_STATUS CocoaOpCamera::GetSupportedVideoResolutions(OpAutoVector<Resolu
 
 OP_CAMERA_STATUS CocoaOpCamera::GetDefaultImageResolution(Resolution* resolution)
 {
-	NSDictionary* attr = [m_device deviceAttributes];
-	NSArray* desc = [m_device formatDescriptions];
-
 	return OpCameraStatus::ERR_NOT_AVAILABLE;
 }
 
@@ -495,7 +492,7 @@ void CocoaOpCamera::HandleCallback(OpMessage msg, MH_PARAM_1 par1, MH_PARAM_2 pa
 	}
 }
 
-bool CocoaOpCamera::Contains(QTCaptureDevice* device)
+bool CocoaOpCamera::Contains(AVCaptureDevice* device)
 {
     if (!device || !m_device)
         return false;
@@ -515,7 +512,7 @@ void CocoaOpCamera::OnConnectedChange(CocoaOpCameraManager* parent)
         else
             parent->CameraDetached(this);
     }
-    
+
 }
 
 #endif // PI_CAMERA

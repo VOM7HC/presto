@@ -74,11 +74,11 @@ def gencode(className, symbols_, headers):
 
     for symdict in symbols_:
         s = symdict['symbol']
-        if not symdict.has_key('typedef'):
-            print "not found: %s" % s
+        if 'typedef' not in symdict:
+            print("not found: %s" % s)
             continue
 
-        if symdict.has_key('if'):
+        if 'if' in symdict:
             ifdef = symdict['if']
             typedefs.append(ifdef)
             defSymbols.append(ifdef)
@@ -92,7 +92,7 @@ def gencode(className, symbols_, headers):
         loadedExpr.append("\t\tsym_%s != NULL &&" % s);
         defines.append("#define %s (*g_%s.sym_%s)" % (s, className, s))
 
-        if symdict.has_key('if'):
+        if 'if' in symdict:
             endif = '#endif'
             typedefs.append(endif)
             defSymbols.append(endif)
@@ -176,7 +176,7 @@ def main():
     (gstlibs_cpp_head, gstlibs_cpp_tail) = splitcode(gstlibs_cpp)
     file(gstlibs_cpp, "w+").write("\n".join([gstlibs_cpp_head]+gen_cpp+[gstlibs_cpp_tail]))
 
-    print "OK"
+    print("OK")
 
 if __name__ == '__main__':
     main()

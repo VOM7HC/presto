@@ -16,12 +16,10 @@
 
 class MacOpPluginWindow;
 
-#define BOOL NSBOOL
 #import <Foundation/NSGeometry.h>
 #import <QuartzCore/CALayer.h>
 #import <QuartzCore/CAOpenGLLayer.h>
 #import <AppKit/NSOpenGL.h>
-#undef BOOL
 
 #ifdef NS4P_COMPONENT_PLUGINS
 

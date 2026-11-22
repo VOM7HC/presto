@@ -1,4 +1,4 @@
-from __future__ import with_statement
+
 import xml.dom.minidom
 import os
 import shutil
@@ -22,9 +22,9 @@ def checkAndInstallCheckoutHook(base_dir, project_dir):
 	if os.path.isdir(hook_dir_path) and not os.path.isfile(checkout_hook_path):
 		shutil.copy(os.path.join(project_dir, 'git_checkout_hook.sh'), checkout_hook_path)
 		if is_update:
-			print "Git checkout hook updated."
+			print("Git checkout hook updated.")
 		else:
-			print "Git checkout hook installed."
+			print("Git checkout hook installed.")
 
 
 class SourcesCollection:
@@ -58,7 +58,7 @@ class SourcesCollection:
 		"""
 		filename = os.path.join(root, 'modules', 'hardcore', 'setup', type, 'sources', 'sources.%s' % name)
 		if not os.path.exists(filename):
-			print "Opening '%s' failed. Possibly checkout hook is outdated. Problem should resolve itself the next time solution is built." % filename
+			print("Opening '%s' failed. Possibly checkout hook is outdated. Problem should resolve itself the next time solution is built." % filename)
 			return []
 
 		with open(filename) as f:
@@ -319,12 +319,12 @@ class ProjectTask:
 			return
 
 		with open(project.project_file, "w") as projfile:
-			print "Writing %s..." % project.project_file
+			print("Writing %s..." % project.project_file)
 			projfile.write(projfile_data)
 		with open(project.project_filters_file, "w") as filters_file:
-			print "Writing %s..." % project.project_filters_file
+			print("Writing %s..." % project.project_filters_file)
 			filters_file.write(project.filtersToXml())
-		print "ALERT: a new version of %s has been created and must be reloaded into Visual Studio" % project.project_file
+		print("ALERT: a new version of %s has been created and must be reloaded into Visual Studio" % project.project_file)
 
 	def process(self, config, sources_collection):
 		# Project file path.

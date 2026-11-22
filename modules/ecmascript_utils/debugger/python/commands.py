@@ -35,65 +35,65 @@ class CommandInvoker:
         return option in self.__options
 
     def checkUnsupportedOptions(self):
-        if self.__unsupportedOptions: raise CommandError, "%s: unsupported options: %s" % (self.__name, self.__unsupportedOptions)
+        if self.__unsupportedOptions: raise CommandError("%s: unsupported options: %s" % (self.__name, self.__unsupportedOptions))
 
     def getSession(self, needSession=True):
         session = self.__debugger.getCurrentSession()
         if session or not needSession: return session
-        else: raise CommandError, "%s: need current session." % self.__name
+        else: raise CommandError("%s: need current session." % self.__name)
 
     def getRuntime(self, needRuntime=True, needSession=True):
         session = self.getSession(needSession)
         if session:
             runtime = session.getCurrentRuntime()
             if runtime or not needRuntime: return runtime
-            else: raise CommandError, "%s: need current runtime." % self.__name
+            else: raise CommandError("%s: need current runtime." % self.__name)
 
     def getThread(self, needThread=True, needRuntime=True, needSession=True):
         runtime = self.getRuntime(needRuntime, needSession)
         if runtime:
             thread = runtime.getCurrentThread()
             if thread or not needThread: return thread
-            else: raise CommandError, "%s: need current thread." % self.__name
+            else: raise CommandError("%s: need current thread." % self.__name)
 
     def __call__(self):
         try: return self.__command(self)
-        except CommandError, e:
-            if not e[0].startswith("%s: " % self.getName()): raise CommandError, "%s: %s" % (self.getName(), e[0])
+        except CommandError as e:
+            if not e[0].startswith("%s: " % self.getName()): raise CommandError("%s: %s" % (self.getName(), e[0]))
             else: raise
         except:
             logger.logException()
-            raise CommandError, "%s: command failed." % self.__name
+            raise CommandError("%s: command failed." % self.__name)
 
 def loadCommandsFromFile(path):
-    if not isfile(path): raise CommandError, "Not a regular file: %s" % path
-    if not access(path, R_OK): raise CommandError, "Can not read file: %s" % path
+    if not isfile(path): raise CommandError("Not a regular file: %s" % path)
+    if not access(path, R_OK): raise CommandError("Can not read file: %s" % path)
 
     names = {}
 
-    try: execfile(path, names)
+    try: exec(compile(open(path, "rb").read(), path, 'exec'), names)
     except SyntaxError:
         logger.logException()
-        raise CommandError, "Syntax error while loading file: %s" % path
+        raise CommandError("Syntax error while loading file: %s" % path)
     except:
         logger.logException()
-        raise CommandError, "Failed to load file: %s" % path
+        raise CommandError("Failed to load file: %s" % path)
 
     commands = names.get("__commands__", {})
-    if not commands: raise CommandError, "File contained no commands: %s" % path
+    if not commands: raise CommandError("File contained no commands: %s" % path)
 
-    for name, data in commands.items():
+    for name, data in list(commands.items()):
         valid = True
         if type(name) != type(""): valid = False
         if type(data) == type(()) and (len(data) != 2 or type(data[0]) != type("") or not callable(data[1])): valid = False
         if type(data) != type(()) and not callable(data): valid = False
-        if not valid: raise CommandError, "File contained invalid commands: %s" % path
+        if not valid: raise CommandError("File contained invalid commands: %s" % path)
 
-    return commands.items()
+    return list(commands.items())
 
 def loadCommandsFromDirectory(path):
-    if not isdir(path): raise CommandError, "Not a directory: %s" % path
-    if not access(path, R_OK | X_OK): raise CommandError, "Can not list directory: %s" % path
+    if not isdir(path): raise CommandError("Not a directory: %s" % path)
+    if not access(path, R_OK | X_OK): raise CommandError("Can not list directory: %s" % path)
 
     commands = []
 
@@ -102,7 +102,7 @@ def loadCommandsFromDirectory(path):
         if entry.startswith("cmd-") and entry.endswith(".py"):
             commands.extend(loadCommandsFromFile(join(path, entry)))
 
-    if not commands: raise CommandError, "Directory contained no commands: %s" % path
+    if not commands: raise CommandError("Directory contained no commands: %s" % path)
     
     return commands
 

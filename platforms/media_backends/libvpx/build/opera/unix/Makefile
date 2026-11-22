@@ -16,6 +16,12 @@ ifdef CROSS
 	VPX_TARGET_OPTION = --target=generic-gnu
 endif
 
+# On macOS, pin the x86_64 target. Without it configure falls back to a
+# "universal" darwin9 target and builds 32-bit i386 with a 10.5 minimum.
+ifeq ($(shell uname -s),Darwin)
+	VPX_TARGET_OPTION = --target=x86_64-darwin12-gcc
+endif
+
 .PHONY: .libvpx
 .libvpx:
 	@echo Building libvpx

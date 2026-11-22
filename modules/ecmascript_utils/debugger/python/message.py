@@ -23,7 +23,7 @@ class MessageData:
         self.__length -= 1
         self.__data = self.__data[other:]
 
-    def __nonzero__(self):
+    def __bool__(self):
         return self.__length > 0
 
     def __getitem__(self, index):
@@ -65,14 +65,14 @@ class MessageData:
 
     def parseDouble(self):
         length = int(self.__data[1:3], 16)
-	valuestr = self.__data[3:3 + length]
-	if valuestr == "Infinity":
-	    value = "Infinity"
-	elif valuestr == "-Infinity":
-	    value = "-Infinity"
-	elif valuestr == "NaN":
-	    value = "NaN"
-	else:
+        valuestr = self.__data[3:3 + length]
+        if valuestr == "Infinity":
+            value = "Infinity"
+        elif valuestr == "-Infinity":
+            value = "-Infinity"
+        elif valuestr == "NaN":
+            value = "NaN"
+        else:
             value = float(valuestr)
         self -= 3 + length
         return value
@@ -81,12 +81,12 @@ class MessageData:
         if self.__data[0] == "s":
             length = int(self.__data[1:5], 16)
             logger.logDebug("parsing", "parseString: " + repr(self.__data[5:5 + length]))
-            value = unicode(self.__data[5:5 + length], "utf-8")
+            value = str(self.__data[5:5 + length], "utf-8")
             self -= 5 + length
         else:
             length = int(self.__data[1:9], 16)
             logger.logDebug("parsing", "parseString: " + repr(self.__data[9:9 + length]))
-            value = unicode(self.__data[9:9 + length], "utf-8")
+            value = str(self.__data[9:9 + length], "utf-8")
             self -= 9 + length
         return value
 
@@ -291,7 +291,7 @@ class NewScriptMessage(Message):
         self.__script = None
 
     def __str__(self):
-        raise Exception, "NewScriptMessage.__str__ not implemented"
+        raise Exception("NewScriptMessage.__str__ not implemented")
 
     def getRuntime(self):
         return self.__runtime
@@ -327,7 +327,7 @@ class ThreadStartedMessage(Message):
         self.__parentThread = None
 
     def __str__(self):
-        raise Exception, "ThreadStartedMessage.__str__ not implemented"
+        raise Exception("ThreadStartedMessage.__str__ not implemented")
 
     def getRuntime(self):
         return self.__runtime
@@ -363,7 +363,7 @@ class ThreadFinishedMessage(Message):
         self.__thread = None
 
     def __str__(self):
-        raise Exception, "ThreadFinishedMessage.__str__ not implemented"
+        raise Exception("ThreadFinishedMessage.__str__ not implemented")
 
     def getRuntime(self):
         return self.__runtime

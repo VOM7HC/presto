@@ -34,7 +34,7 @@ def ensureList(items):
     """
     if items == None:
         return ()
-    if not hasattr(items, '__len__') or isinstance(items, basestring):
+    if not hasattr(items, '__len__') or isinstance(items, str):
         return (items,)
     else:
         return items
@@ -52,7 +52,7 @@ def touch(file):
         file = file['target']
     try:
         os.utime(file, None)
-    except EnvironmentError, e:
+    except EnvironmentError as e:
         if e.errno != errno.ENOENT:
             raise
         open(file, 'w').close()
@@ -145,7 +145,7 @@ def makeDirs(*args):
         if path:
             try:
                 os.makedirs(path)
-            except EnvironmentError, e:
+            except EnvironmentError as e:
                 if e.errno != errno.EEXIST:
                     raise
 
@@ -183,7 +183,7 @@ def listDirRecursive(path, predicate=None, include_dirs=True, include_files=True
     """
     names = []
     glob = None
-    if isinstance(predicate, basestring):
+    if isinstance(predicate, str):
         glob = predicate
         predicate = None
     for root, curdirs, curfiles in os.walk(path):
@@ -221,13 +221,13 @@ def takesArgument(function, argument):
     if hasattr(function, 'takesArgument'):
         return function.takesArgument(argument)
     elif inspect.isfunction(function):
-        argspec = inspect.getargspec(function)
-        if argspec.keywords:
+        argspec = inspect.getfullargspec(function)
+        if argspec.varkw:
             return True
         else:
             return argument in argspec.args
     elif inspect.ismethod(function):
-        return takesArgument(function.im_func, argument)
+        return takesArgument(function.__func__, argument)
     elif inspect.isclass(function):
         return takesArgument(function.__init__, argument)
     else:
@@ -302,10 +302,10 @@ def readDepFile(filename):
         if longline:
             raise _DepParseError('line continuation at end of file')
         return res
-    except _DepParseError, e:
+    except _DepParseError as e:
         output.log.systemMessage("{0}:{1}: parse error: {2}".format(filename, lineno + 1, e))
         return []
-    except EnvironmentError, e:
+    except EnvironmentError as e:
         if e.errno == errno.ENOENT:
             return []
         else:
@@ -387,7 +387,7 @@ def runOnce(command, input=None):
         process = UtilityCommand(command, input, output.log)
         stdout = process.run()
         if process.state == flow.Process.FAILED:
-            raise process.error[0], process.error[1], process.error[2]
+            raise process.error[1].with_traceback(process.error[2])
         _runOnceCache[key] = stdout
     return _runOnceCache[key]
 
@@ -434,7 +434,7 @@ def writeIfModified(filename, text):
         with open(filename) as f:
             if f.read() == text:
                 return
-    except EnvironmentError, e:
+    except EnvironmentError as e:
         if e.errno != errno.ENOENT:
             raise
     makeDirs(filename)

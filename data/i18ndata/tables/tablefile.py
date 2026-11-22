@@ -46,8 +46,9 @@ class tableFile:
         except AttributeError:
             raise IOError('Attempted write when not open')
 
-        map(fd.write, args)
-        self.size = reduce(lambda x, y: x+y, map(len, args), self.size)
+        args = [arg.encode('latin-1') if isinstance(arg, str) else arg for arg in args]
+        for arg in args: fd.write(arg)
+        self.size = self.size + sum(len(arg) for arg in args)
 
     def emit(self, fmt, *args):
         self.write(self.__pack(fmt, args))
@@ -56,7 +57,7 @@ class tableFile:
     def __pack(self, fmt, row, pack=struct.pack):
         if fmt and fmt[0] not in '@=><!':
             fmt = self.__flag + fmt
-        return apply(pack, (fmt,) + row)
+        return pack(fmt, *row)
 
     # For use by describe, below:
     def transcribe(self, target):
@@ -82,6 +83,7 @@ def describe(row, flag, target, pack=struct.pack):
     offset = 0
     for name, tbl in row:
         assert tbl.name == name
+        name = name.encode('latin-1') if isinstance(name, str) else name
         h = len(name)
         target.write(pack('%cLB%dsL' % (flag, h), tbl.size, h, name, offset))
         offset = offset + tbl.size

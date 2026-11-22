@@ -8,8 +8,7 @@ import os
 import os.path
 import sys
 import re
-import StringIO
-
+from io import StringIO
 if __name__ == "__main__":
     sys.path.insert(1, os.path.join(sys.path[0], "..", "..", "hardcore", "scripts"))
 
@@ -50,12 +49,12 @@ class CSSValuesTemplateActionHandler:
             for macro in self.macros:
                 output.write(macro)
 
-            output.write("\n#define CSS_VALUE_NAME_SIZE %d\n" % len(filter(lambda x: not x.internal, self.values)))
+            output.write("\n#define CSS_VALUE_NAME_SIZE %d\n" % len(list(filter(lambda x: not x.internal, self.values))))
             output.write("#define CSS_VALUE_NAME_MAX_SIZE %d\n" % self.longest_value.length())
 
 class CSSValueStringsTemplateActionHandler:
     def __init__(self, values, lengths, longest_value):
-        self.sorted_values = filter(lambda x: not x.internal, values)
+        self.sorted_values = list(filter(lambda x: not x.internal, values))
         self.sorted_values.sort(key=lambda x: x.name)
         self.sorted_values.sort(key=lambda x: x.length())
         self.lengths = lengths

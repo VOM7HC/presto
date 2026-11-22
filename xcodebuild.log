@@ -1,0 +1,984 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project Opera.xcodeproj -target OperaApp -configuration Release ARCHS=x86_64 ONLY_ACTIVE_ARCH=YES USE_JUMBO_COMPILE=0 CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+
+User defaults from command line:
+    IDEPackageSupportUseBuiltinSCM = YES
+
+Build settings from command line:
+    ARCHS = x86_64
+    CODE_SIGNING_ALLOWED = NO
+    CODE_SIGNING_REQUIRED = NO
+    ONLY_ACTIVE_ARCH = YES
+    USE_JUMBO_COMPILE = 0
+
+ComputeTargetDependencyGraph
+warning: Building targets in manual order is deprecated - check "Parallelize build for command-line builds" in the project editor, or set DISABLE_MANUAL_TARGET_ORDER_BUILD_WARNING in any of the targets in the current build to suppress this warning
+note: Target dependency graph (5 targets)
+    Target 'OperaApp' in project 'Opera'
+        ➜ Explicit dependency on target 'OperaFramework' in project 'Opera'
+        ➜ Explicit dependency on target 'Update' in project 'Opera'
+    Target 'Update' in project 'Opera' (no dependencies)
+    Target 'OperaFramework' in project 'Opera'
+        ➜ Explicit dependency on target 'libvpx' in project 'Opera'
+        ➜ Explicit dependency on target 'PreBuild Scripts' in project 'Opera'
+    Target 'PreBuild Scripts' in project 'Opera' (no dependencies)
+    Target 'libvpx' in project 'Opera' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk /var/folders/k6/htjs68f94cl9yjrnc8nhp_2w0000gn/C/com.apple.DeveloperTools/16.1-16B40/Xcode/SDKStatCaches.noindex/macosx15.1-24B75-26c8390a7c93c703a57fb2538426748e.sdkstatcache
+    cd /Users/khoi/Desktop/presto/platforms/mac/Opera.xcodeproj
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk -o /var/folders/k6/htjs68f94cl9yjrnc8nhp_2w0000gn/C/com.apple.DeveloperTools/16.1-16B40/Xcode/SDKStatCaches.noindex/macosx15.1-24B75-26c8390a7c93c703a57fb2538426748e.sdkstatcache
+
+ExternalBuildToolExecution libvpx (in target 'libvpx' from project 'Opera')
+    cd /Users/khoi/Desktop/presto/platforms/mac/../media_backends/libvpx/build/opera/unix
+    /usr/bin/make PATH\=/usr/bin/:/usr/local/bin:/opt/local/bin:/Applications/Xcode.app/Contents/Developer/usr/bin:/Users/khoi/local/bin:/Users/khoi/.local/bin:/opt/homebrew/opt/ruby/bin:/opt/homebrew/lib/ruby/gems/3.3.0/bin:/opt/homebrew/opt/node@23/bin:/opt/homebrew/opt/node@23/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/System/Cryptexes/App/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin:/Library/Apple/usr/bin VPX_TARGET_OPTION\=--target\=x86_64-darwin12-gcc EXTRA_CFLAGS_OPTION\=
+Building libvpx
+Configuring selected codecs
+  enabling vp8_encoder
+  enabling vp8_decoder
+Configuring for target 'x86_64-darwin12-gcc'
+  enabling x86_64
+  enabling runtime_cpu_detect
+  enabling mmx
+  enabling sse
+  enabling sse2
+  enabling sse3
+  enabling ssse3
+  enabling sse4_1
+  using yasm
+Creating makefiles for x86_64-darwin12-gcc libs
+Creating makefiles for x86_64-darwin12-gcc docs
+    [DEP] vpx_config.c.d
+    [CC] vpx_config.c.o
+    [AR] libvpx_g.a
+    [CP] libvpx.a < libvpx_g.a
+    [CREATE] vpx.pc
+make[2]: Nothing to be done for `all'.
+
+warning: Run script build phase 'Run Script' will be run during every build because it does not specify any outputs. To address this issue, either add output dependencies to the script phase, or configure it to run in every build by unchecking "Based on dependency analysis" in the script phase. (in target 'PreBuild Scripts' from project 'Opera')
+PhaseScriptExecution Run\ Script /Users/khoi/Desktop/presto/build/Opera.build/Release/PreBuild\ Scripts.build/Script-481437ED08BDA69B008575D4.sh (in target 'PreBuild Scripts' from project 'Opera')
+    cd /Users/khoi/Desktop/presto/platforms/mac
+    /bin/sh -c /Users/khoi/Desktop/presto/build/Opera.build/Release/PreBuild\\\ Scripts.build/Script-481437ED08BDA69B008575D4.sh
+project_dir: /Users/khoi/Desktop/presto/platforms/mac
+target_build_dir: /Users/khoi/Desktop/presto/output/Release
+build_type: Release
+use_jumbo_compile: 0
+archs: x86_64
+Build opera_autoupdatechecker for x86_64
+impl/ipcimpl.cpp:34:7: warning: 'sprintf' is deprecated: This function is provided for compatibility reasons only.  Due to security concerns inherent in the design of sprintf(3), it is highly recommended that you use snprintf(3) instead. [-Wdeprecated-declarations]
+   34 |       sprintf(this_channel->name_in_, CHANNEL_NAME_IN, id);
+      |       ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/usr/include/_stdio.h:274:1: note: 'sprintf' has been explicitly marked deprecated here
+  274 | __deprecated_msg("This function is provided for compatibility reasons only.  Due to security concerns inherent in the design of sprintf(3), it is highly recommended that you use snprintf(3) instead.")
+      | ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/usr/include/sys/cdefs.h:218:48: note: expanded from macro '__deprecated_msg'
+  218 |         #define __deprecated_msg(_msg) __attribute__((__deprecated__(_msg)))
+      |                                                       ^
+impl/ipcimpl.cpp:35:7: warning: 'sprintf' is deprecated: This function is provided for compatibility reasons only.  Due to security concerns inherent in the design of sprintf(3), it is highly recommended that you use snprintf(3) instead. [-Wdeprecated-declarations]
+   35 |       sprintf(this_channel->name_out_, CHANNEL_NAME_OUT, id);
+      |       ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/usr/include/_stdio.h:274:1: note: 'sprintf' has been explicitly marked deprecated here
+  274 | __deprecated_msg("This function is provided for compatibility reasons only.  Due to security concerns inherent in the design of sprintf(3), it is highly recommended that you use snprintf(3) instead.")
+      | ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/usr/include/sys/cdefs.h:218:48: note: expanded from macro '__deprecated_msg'
+  218 |         #define __deprecated_msg(_msg) __attribute__((__deprecated__(_msg)))
+      |                                                       ^
+2 warnings generated.
+../../autoupdatechecker.cpp:466:7: warning: 'sprintf' is deprecated: This function is provided for compatibility reasons only.  Due to security concerns inherent in the design of sprintf(3), it is highly recommended that you use snprintf(3) instead. [-Wdeprecated-declarations]
+  466 |       sprintf(opera_product_type, "Opera %s", product_type);
+      |       ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/usr/include/_stdio.h:274:1: note: 'sprintf' has been explicitly marked deprecated here
+  274 | __deprecated_msg("This function is provided for compatibility reasons only.  Due to security concerns inherent in the design of sprintf(3), it is highly recommended that you use snprintf(3) instead.")
+      | ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/usr/include/sys/cdefs.h:218:48: note: expanded from macro '__deprecated_msg'
+  218 |         #define __deprecated_msg(_msg) __attribute__((__deprecated__(_msg)))
+      |                                                       ^
+../../autoupdatechecker.cpp:89:9: warning: unused function 'ProcessNextArgumentValueWithWSAndMoveToNext' [-Wunused-function]
+   89 |   char* ProcessNextArgumentValueWithWSAndMoveToNext(char** argv, int& arg_idx)
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+2 warnings generated.
+../../platforms/universal_adaptation_layer/protocolimpl.cpp:139:5: warning: 'sprintf' is deprecated: This function is provided for compatibility reasons only.  Due to security concerns inherent in the design of sprintf(3), it is highly recommended that you use snprintf(3) instead. [-Wdeprecated-declarations]
+  139 |     sprintf(shared_work_buffer,
+      |     ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/usr/include/_stdio.h:274:1: note: 'sprintf' has been explicitly marked deprecated here
+  274 | __deprecated_msg("This function is provided for compatibility reasons only.  Due to security concerns inherent in the design of sprintf(3), it is highly recommended that you use snprintf(3) instead.")
+      | ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/usr/include/sys/cdefs.h:218:48: note: expanded from macro '__deprecated_msg'
+  218 |         #define __deprecated_msg(_msg) __attribute__((__deprecated__(_msg)))
+      |                                                       ^
+../../platforms/universal_adaptation_layer/protocolimpl.cpp:222:5: warning: 'sprintf' is deprecated: This function is provided for compatibility reasons only.  Due to security concerns inherent in the design of sprintf(3), it is highly recommended that you use snprintf(3) instead. [-Wdeprecated-declarations]
+  222 |     sprintf(shared_work_buffer,
+      |     ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/usr/include/_stdio.h:274:1: note: 'sprintf' has been explicitly marked deprecated here
+  274 | __deprecated_msg("This function is provided for compatibility reasons only.  Due to security concerns inherent in the design of sprintf(3), it is highly recommended that you use snprintf(3) instead.")
+      | ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/usr/include/sys/cdefs.h:218:48: note: expanded from macro '__deprecated_msg'
+  218 |         #define __deprecated_msg(_msg) __attribute__((__deprecated__(_msg)))
+      |                                                       ^
+2 warnings generated.
+
+warning: Run script build phase 'Run Script' will be run during every build because it does not specify any outputs. To address this issue, either add output dependencies to the script phase, or configure it to run in every build by unchecking "Based on dependency analysis" in the script phase. (in target 'OperaFramework' from project 'Opera')
+warning: no rule to process file '/Users/khoi/Desktop/presto/modules/libvega/src/arm/vegacompositeover_armv6.S' of type 'text' for architecture 'x86_64' (in target 'OperaFramework' from project 'Opera')
+warning: no rule to process file '/Users/khoi/Desktop/presto/modules/libvega/src/arm/vegacompositeover_neon.S' of type 'text' for architecture 'x86_64' (in target 'OperaFramework' from project 'Opera')
+warning: no rule to process file '/Users/khoi/Desktop/presto/modules/libvega/src/arm/vegafmtconvert_armv6.S' of type 'text' for architecture 'x86_64' (in target 'OperaFramework' from project 'Opera')
+warning: no rule to process file '/Users/khoi/Desktop/presto/modules/libvega/src/arm/vegafmtconvert_neon.S' of type 'text' for architecture 'x86_64' (in target 'OperaFramework' from project 'Opera')
+warning: no rule to process file '/Users/khoi/Desktop/presto/modules/libvega/src/arm/vegamove_armv6.S' of type 'text' for architecture 'x86_64' (in target 'OperaFramework' from project 'Opera')
+warning: no rule to process file '/Users/khoi/Desktop/presto/modules/libvega/src/arm/vegamove_neon.S' of type 'text' for architecture 'x86_64' (in target 'OperaFramework' from project 'Opera')
+warning: no rule to process file '/Users/khoi/Desktop/presto/modules/libvega/src/arm/vegasamplerlerp_armv6.S' of type 'text' for architecture 'x86_64' (in target 'OperaFramework' from project 'Opera')
+warning: no rule to process file '/Users/khoi/Desktop/presto/modules/libvega/src/arm/vegasamplerlerp_neon.S' of type 'text' for architecture 'x86_64' (in target 'OperaFramework' from project 'Opera')
+warning: no rule to process file '/Users/khoi/Desktop/presto/modules/libvega/src/arm/vegasamplernearest_armv6.S' of type 'text' for architecture 'x86_64' (in target 'OperaFramework' from project 'Opera')
+warning: no rule to process file '/Users/khoi/Desktop/presto/modules/libvega/src/arm/vegasamplernearest_neon.S' of type 'text' for architecture 'x86_64' (in target 'OperaFramework' from project 'Opera')
+CompileC /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/yaml_reader.o /Users/khoi/Desktop/presto/adjunct/ui_parser/yaml/src/yaml_reader.c normal x86_64 c com.apple.compilers.llvm.clang.1_0.compiler (in target 'OperaFramework' from project 'Opera')
+    cd /Users/khoi/Desktop/presto/platforms/mac
+    
+    Using response file: /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/7187679823f38a2a940e0043cdf9d637-common-args.resp
+    
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x c -ivfsstatcache /var/folders/k6/htjs68f94cl9yjrnc8nhp_2w0000gn/C/com.apple.DeveloperTools/16.1-16B40/Xcode/SDKStatCaches.noindex/macosx15.1-24B75-26c8390a7c93c703a57fb2538426748e.sdkstatcache -fmessage-length\=0 -fdiagnostics-show-note-include-stack -fmacro-backtrace-limit\=0 -fno-color-diagnostics -Wno-trigraphs -Wno-missing-field-initializers -Wno-missing-prototypes -Wno-return-type -Wno-format -Wno-missing-braces -Wno-parentheses -Wno-switch -Wno-unused-function -Wno-unused-label -Wno-unused-parameter -Wno-unused-variable -Wno-unused-value -Wno-empty-body -Wno-uninitialized -Wno-unknown-pragmas -Wno-shadow -Wno-four-char-constants -Wno-conversion -Wno-constant-conversion -Wno-int-conversion -Wno-bool-conversion -Wno-enum-conversion -Wno-float-conversion -Wno-non-literal-null-conversion -Wno-objc-literal-conversion -Wshorten-64-to-32 -Wno-pointer-sign -Wno-newline-eof -Wno-implicit-fallthrough -fstrict-aliasing -Wno-deprecated-declarations -Wno-sign-conversion -Wno-infinite-recursion -Wno-comma -Wno-block-capture-autoreleasing -Wno-strict-prototypes -Wno-semicolon-before-method-body -Wall -Wno-switch -Wno-unused-parameter -Wno-format-y2k -Wno-parentheses -Wno-newline-eof @/Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/7187679823f38a2a940e0043cdf9d637-common-args.resp -include /Users/khoi/Desktop/presto/build/SharedPrecompiledHeaders/SharedPrecompiledHeaders/7024521178363195339/OperaFramework.pch -MMD -MT dependencies -MF /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/yaml_reader.d --serialize-diagnostics /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/yaml_reader.dia -c /Users/khoi/Desktop/presto/adjunct/ui_parser/yaml/src/yaml_reader.c -o /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/yaml_reader.o
+
+CompileC /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/yaml_parser.o /Users/khoi/Desktop/presto/adjunct/ui_parser/yaml/src/yaml_parser.c normal x86_64 c com.apple.compilers.llvm.clang.1_0.compiler (in target 'OperaFramework' from project 'Opera')
+    cd /Users/khoi/Desktop/presto/platforms/mac
+    
+    Using response file: /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/7187679823f38a2a940e0043cdf9d637-common-args.resp
+    
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x c -ivfsstatcache /var/folders/k6/htjs68f94cl9yjrnc8nhp_2w0000gn/C/com.apple.DeveloperTools/16.1-16B40/Xcode/SDKStatCaches.noindex/macosx15.1-24B75-26c8390a7c93c703a57fb2538426748e.sdkstatcache -fmessage-length\=0 -fdiagnostics-show-note-include-stack -fmacro-backtrace-limit\=0 -fno-color-diagnostics -Wno-trigraphs -Wno-missing-field-initializers -Wno-missing-prototypes -Wno-return-type -Wno-format -Wno-missing-braces -Wno-parentheses -Wno-switch -Wno-unused-function -Wno-unused-label -Wno-unused-parameter -Wno-unused-variable -Wno-unused-value -Wno-empty-body -Wno-uninitialized -Wno-unknown-pragmas -Wno-shadow -Wno-four-char-constants -Wno-conversion -Wno-constant-conversion -Wno-int-conversion -Wno-bool-conversion -Wno-enum-conversion -Wno-float-conversion -Wno-non-literal-null-conversion -Wno-objc-literal-conversion -Wshorten-64-to-32 -Wno-pointer-sign -Wno-newline-eof -Wno-implicit-fallthrough -fstrict-aliasing -Wno-deprecated-declarations -Wno-sign-conversion -Wno-infinite-recursion -Wno-comma -Wno-block-capture-autoreleasing -Wno-strict-prototypes -Wno-semicolon-before-method-body -Wall -Wno-switch -Wno-unused-parameter -Wno-format-y2k -Wno-parentheses -Wno-newline-eof @/Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/7187679823f38a2a940e0043cdf9d637-common-args.resp -include /Users/khoi/Desktop/presto/build/SharedPrecompiledHeaders/SharedPrecompiledHeaders/7024521178363195339/OperaFramework.pch -MMD -MT dependencies -MF /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/yaml_parser.d --serialize-diagnostics /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/yaml_parser.dia -c /Users/khoi/Desktop/presto/adjunct/ui_parser/yaml/src/yaml_parser.c -o /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/yaml_parser.o
+/Users/khoi/Desktop/presto/adjunct/ui_parser/yaml/src/yaml_parser.c:762:21: warning: variable 'dummy_mark' set but not used [-Wunused-but-set-variable]
+  762 |         yaml_mark_t dummy_mark;     /* Used to eliminate a compiler warning. */
+      |                     ^
+/Users/khoi/Desktop/presto/adjunct/ui_parser/yaml/src/yaml_parser.c:880:21: warning: variable 'dummy_mark' set but not used [-Wunused-but-set-variable]
+  880 |         yaml_mark_t dummy_mark;     /* Used to eliminate a compiler warning. */
+      |                     ^
+/Users/khoi/Desktop/presto/adjunct/ui_parser/yaml/src/yaml_parser.c:963:17: warning: variable 'dummy_mark' set but not used [-Wunused-but-set-variable]
+  963 |     yaml_mark_t dummy_mark;     /* Used to eliminate a compiler warning. */
+      |                 ^
+/Users/khoi/Desktop/presto/adjunct/ui_parser/yaml/src/yaml_parser.c:1115:17: warning: variable 'dummy_mark' set but not used [-Wunused-but-set-variable]
+ 1115 |     yaml_mark_t dummy_mark;     /* Used to eliminate a compiler warning. */
+      |                 ^
+4 warnings generated.
+
+CompileC /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/yaml_scanner.o /Users/khoi/Desktop/presto/adjunct/ui_parser/yaml/src/yaml_scanner.c normal x86_64 c com.apple.compilers.llvm.clang.1_0.compiler (in target 'OperaFramework' from project 'Opera')
+    cd /Users/khoi/Desktop/presto/platforms/mac
+    
+    Using response file: /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/7187679823f38a2a940e0043cdf9d637-common-args.resp
+    
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x c -ivfsstatcache /var/folders/k6/htjs68f94cl9yjrnc8nhp_2w0000gn/C/com.apple.DeveloperTools/16.1-16B40/Xcode/SDKStatCaches.noindex/macosx15.1-24B75-26c8390a7c93c703a57fb2538426748e.sdkstatcache -fmessage-length\=0 -fdiagnostics-show-note-include-stack -fmacro-backtrace-limit\=0 -fno-color-diagnostics -Wno-trigraphs -Wno-missing-field-initializers -Wno-missing-prototypes -Wno-return-type -Wno-format -Wno-missing-braces -Wno-parentheses -Wno-switch -Wno-unused-function -Wno-unused-label -Wno-unused-parameter -Wno-unused-variable -Wno-unused-value -Wno-empty-body -Wno-uninitialized -Wno-unknown-pragmas -Wno-shadow -Wno-four-char-constants -Wno-conversion -Wno-constant-conversion -Wno-int-conversion -Wno-bool-conversion -Wno-enum-conversion -Wno-float-conversion -Wno-non-literal-null-conversion -Wno-objc-literal-conversion -Wshorten-64-to-32 -Wno-pointer-sign -Wno-newline-eof -Wno-implicit-fallthrough -fstrict-aliasing -Wno-deprecated-declarations -Wno-sign-conversion -Wno-infinite-recursion -Wno-comma -Wno-block-capture-autoreleasing -Wno-strict-prototypes -Wno-semicolon-before-method-body -Wall -Wno-switch -Wno-unused-parameter -Wno-format-y2k -Wno-parentheses -Wno-newline-eof @/Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/7187679823f38a2a940e0043cdf9d637-common-args.resp -include /Users/khoi/Desktop/presto/build/SharedPrecompiledHeaders/SharedPrecompiledHeaders/7024521178363195339/OperaFramework.pch -MMD -MT dependencies -MF /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/yaml_scanner.d --serialize-diagnostics /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/yaml_scanner.dia -c /Users/khoi/Desktop/presto/adjunct/ui_parser/yaml/src/yaml_scanner.c -o /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/yaml_scanner.o
+/Users/khoi/Desktop/presto/adjunct/ui_parser/yaml/src/yaml_scanner.c:888:57: warning: implicit conversion loses integer precision: 'size_t' (aka 'unsigned long') to 'int' [-Wshorten-64-to-32]
+  888 |     if (!yaml_parser_unroll_indent(parser, parser->mark.column))
+      |          ~~~~~~~~~~~~~~~~~~~~~~~~~         ~~~~~~~~~~~~~^~~~~~
+/Users/khoi/Desktop/presto/adjunct/ui_parser/yaml/src/yaml_scanner.c:1202:23: warning: variable 'dummy_key' set but not used [-Wunused-but-set-variable]
+ 1202 |     yaml_simple_key_t dummy_key;    /* Used to eliminate a compiler warning. */
+      |                       ^
+/Users/khoi/Desktop/presto/adjunct/ui_parser/yaml/src/yaml_scanner.c:1597:59: warning: implicit conversion loses integer precision: 'size_t' (aka 'unsigned long') to 'int' [-Wshorten-64-to-32]
+ 1597 |         if (!yaml_parser_roll_indent(parser, parser->mark.column, -1,
+      |              ~~~~~~~~~~~~~~~~~~~~~~~         ~~~~~~~~~~~~~^~~~~~
+/Users/khoi/Desktop/presto/adjunct/ui_parser/yaml/src/yaml_scanner.c:1658:59: warning: implicit conversion loses integer precision: 'size_t' (aka 'unsigned long') to 'int' [-Wshorten-64-to-32]
+ 1658 |         if (!yaml_parser_roll_indent(parser, parser->mark.column, -1,
+      |              ~~~~~~~~~~~~~~~~~~~~~~~         ~~~~~~~~~~~~~^~~~~~
+/Users/khoi/Desktop/presto/adjunct/ui_parser/yaml/src/yaml_scanner.c:1715:33: warning: implicit conversion loses integer precision: 'size_t' (aka 'unsigned long') to 'int' [-Wshorten-64-to-32]
+ 1714 |         if (!yaml_parser_roll_indent(parser, simple_key->mark.column,
+      |              ~~~~~~~~~~~~~~~~~~~~~~~
+ 1715 |                     simple_key->token_number,
+      |                     ~~~~~~~~~~~~^~~~~~~~~~~~
+/Users/khoi/Desktop/presto/adjunct/ui_parser/yaml/src/yaml_scanner.c:1714:63: warning: implicit conversion loses integer precision: 'size_t' (aka 'unsigned long') to 'int' [-Wshorten-64-to-32]
+ 1714 |         if (!yaml_parser_roll_indent(parser, simple_key->mark.column,
+      |              ~~~~~~~~~~~~~~~~~~~~~~~         ~~~~~~~~~~~~~~~~~^~~~~~
+/Users/khoi/Desktop/presto/adjunct/ui_parser/yaml/src/yaml_scanner.c:1738:53: warning: implicit conversion loses integer precision: 'size_t' (aka 'unsigned long') to 'int' [-Wshorten-64-to-32]
+ 1738 |                                                 !yaml_parser_roll_indent(parser, parser->mark.column, -1,
+      |                                                  ~~~~~~~~~~~~~~~~~~~~~~~         ~~~~~~~~~~~~~^~~~~~
+/Users/khoi/Desktop/presto/adjunct/ui_parser/yaml/src/yaml_scanner.c:1787:53: warning: implicit conversion loses integer precision: 'size_t' (aka 'unsigned long') to 'int' [-Wshorten-64-to-32]
+ 1787 |                 if (!yaml_parser_roll_indent(parser, parser->mark.column, -1,
+      |                      ~~~~~~~~~~~~~~~~~~~~~~~         ~~~~~~~~~~~~~^~~~~~
+8 warnings generated.
+
+CompileC /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/yaml_api.o /Users/khoi/Desktop/presto/adjunct/ui_parser/yaml/src/yaml_api.c normal x86_64 c com.apple.compilers.llvm.clang.1_0.compiler (in target 'OperaFramework' from project 'Opera')
+    cd /Users/khoi/Desktop/presto/platforms/mac
+    
+    Using response file: /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/7187679823f38a2a940e0043cdf9d637-common-args.resp
+    
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x c -ivfsstatcache /var/folders/k6/htjs68f94cl9yjrnc8nhp_2w0000gn/C/com.apple.DeveloperTools/16.1-16B40/Xcode/SDKStatCaches.noindex/macosx15.1-24B75-26c8390a7c93c703a57fb2538426748e.sdkstatcache -fmessage-length\=0 -fdiagnostics-show-note-include-stack -fmacro-backtrace-limit\=0 -fno-color-diagnostics -Wno-trigraphs -Wno-missing-field-initializers -Wno-missing-prototypes -Wno-return-type -Wno-format -Wno-missing-braces -Wno-parentheses -Wno-switch -Wno-unused-function -Wno-unused-label -Wno-unused-parameter -Wno-unused-variable -Wno-unused-value -Wno-empty-body -Wno-uninitialized -Wno-unknown-pragmas -Wno-shadow -Wno-four-char-constants -Wno-conversion -Wno-constant-conversion -Wno-int-conversion -Wno-bool-conversion -Wno-enum-conversion -Wno-float-conversion -Wno-non-literal-null-conversion -Wno-objc-literal-conversion -Wshorten-64-to-32 -Wno-pointer-sign -Wno-newline-eof -Wno-implicit-fallthrough -fstrict-aliasing -Wno-deprecated-declarations -Wno-sign-conversion -Wno-infinite-recursion -Wno-comma -Wno-block-capture-autoreleasing -Wno-strict-prototypes -Wno-semicolon-before-method-body -Wall -Wno-switch -Wno-unused-parameter -Wno-format-y2k -Wno-parentheses -Wno-newline-eof @/Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/7187679823f38a2a940e0043cdf9d637-common-args.resp -include /Users/khoi/Desktop/presto/build/SharedPrecompiledHeaders/SharedPrecompiledHeaders/7024521178363195339/OperaFramework.pch -MMD -MT dependencies -MF /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/yaml_api.d --serialize-diagnostics /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/yaml_api.dia -c /Users/khoi/Desktop/presto/adjunct/ui_parser/yaml/src/yaml_api.c -o /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/yaml_api.o
+/Users/khoi/Desktop/presto/adjunct/ui_parser/yaml/src/yaml_api.c:77:2: warning: expression result unused [-Wunused-value]
+   77 |         b_end; // avoid C4100 : unreferenced formal parameter
+      |         ^~~~~
+/Users/khoi/Desktop/presto/adjunct/ui_parser/yaml/src/yaml_api.c:370:1: warning: unused function 'yaml_check_utf8' [-Wunused-function]
+  370 | yaml_check_utf8(yaml_char_t *start, size_t length)
+      | ^~~~~~~~~~~~~~~
+2 warnings generated.
+
+CompileC /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/sqlite_sqlite3.o /Users/khoi/Desktop/presto/modules/sqlite/generated/sqlite_sqlite3.c normal x86_64 c com.apple.compilers.llvm.clang.1_0.compiler (in target 'OperaFramework' from project 'Opera')
+    cd /Users/khoi/Desktop/presto/platforms/mac
+    
+    Using response file: /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/7187679823f38a2a940e0043cdf9d637-common-args.resp
+    
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x c -ivfsstatcache /var/folders/k6/htjs68f94cl9yjrnc8nhp_2w0000gn/C/com.apple.DeveloperTools/16.1-16B40/Xcode/SDKStatCaches.noindex/macosx15.1-24B75-26c8390a7c93c703a57fb2538426748e.sdkstatcache -fmessage-length\=0 -fdiagnostics-show-note-include-stack -fmacro-backtrace-limit\=0 -fno-color-diagnostics -Wno-trigraphs -Wno-missing-field-initializers -Wno-missing-prototypes -Wno-return-type -Wno-format -Wno-missing-braces -Wno-parentheses -Wno-switch -Wno-unused-function -Wno-unused-label -Wno-unused-parameter -Wno-unused-variable -Wno-unused-value -Wno-empty-body -Wno-uninitialized -Wno-unknown-pragmas -Wno-shadow -Wno-four-char-constants -Wno-conversion -Wno-constant-conversion -Wno-int-conversion -Wno-bool-conversion -Wno-enum-conversion -Wno-float-conversion -Wno-non-literal-null-conversion -Wno-objc-literal-conversion -Wshorten-64-to-32 -Wno-pointer-sign -Wno-newline-eof -Wno-implicit-fallthrough -fstrict-aliasing -Wno-deprecated-declarations -Wno-sign-conversion -Wno-infinite-recursion -Wno-comma -Wno-block-capture-autoreleasing -Wno-strict-prototypes -Wno-semicolon-before-method-body -Wall -Wno-switch -Wno-unused-parameter -Wno-format-y2k -Wno-parentheses -Wno-newline-eof @/Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/7187679823f38a2a940e0043cdf9d637-common-args.resp -include /Users/khoi/Desktop/presto/build/SharedPrecompiledHeaders/SharedPrecompiledHeaders/7024521178363195339/OperaFramework.pch -MMD -MT dependencies -MF /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/sqlite_sqlite3.d --serialize-diagnostics /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/sqlite_sqlite3.dia -c /Users/khoi/Desktop/presto/modules/sqlite/generated/sqlite_sqlite3.c -o /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/sqlite_sqlite3.o
+In file included from /Users/khoi/Desktop/presto/modules/sqlite/generated/sqlite_sqlite3.c:18:
+/Users/khoi/Desktop/presto/modules/sqlite/src/sqlite3.c:25768:14: warning: implicit conversion loses integer precision: 'ssize_t' (aka 'long') to 'int' [-Wshorten-64-to-32]
+ 25768 |     do{ rc = osWrite(fd, "S", 1); }while( rc<0 && errno==EINTR );
+       |            ~ ^~~~~~~~~~~~~~~~~~~
+/Users/khoi/Desktop/presto/modules/sqlite/src/sqlite3.c:24976:21: note: expanded from macro 'osWrite'
+ 24976 | #define osWrite     ((ssize_t(*)(int,const void*,size_t))aSyscall[11].pCurrent)
+       |                     ^
+/Users/khoi/Desktop/presto/modules/sqlite/src/sqlite3.c:27572:13: warning: implicit conversion loses integer precision: 'ssize_t' (aka 'long') to 'int' [-Wshorten-64-to-32]
+ 27572 |   do{ got = osRead(id->h, pBuf, cnt); }while( got<0 && errno==EINTR );
+       |           ~ ^~~~~~~~~~~~~~~~~~~~~~~~
+/Users/khoi/Desktop/presto/modules/sqlite/src/sqlite3.c:24959:21: note: expanded from macro 'osRead'
+ 24959 | #define osRead      ((ssize_t(*)(int,void*,size_t))aSyscall[8].pCurrent)
+       |                     ^
+/Users/khoi/Desktop/presto/modules/sqlite/src/sqlite3.c:27649:11: warning: implicit conversion loses integer precision: 'ssize_t' (aka 'long') to 'int' [-Wshorten-64-to-32]
+ 27649 |     got = osWrite(id->h, pBuf, cnt);
+       |         ~ ^~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/khoi/Desktop/presto/modules/sqlite/src/sqlite3.c:24976:21: note: expanded from macro 'osWrite'
+ 24976 | #define osWrite     ((ssize_t(*)(int,const void*,size_t))aSyscall[11].pCurrent)
+       |                     ^
+/Users/khoi/Desktop/presto/modules/sqlite/src/sqlite3.c:29972:18: warning: implicit conversion loses integer precision: 'ssize_t' (aka 'long') to 'int' [-Wshorten-64-to-32]
+ 29972 |       do{ nBuf = osRead(fd, zBuf, nBuf); }while( nBuf<0 && errno==EINTR );
+       |                ~ ^~~~~~~~~~~~~~~~~~~~~~
+/Users/khoi/Desktop/presto/modules/sqlite/src/sqlite3.c:24959:21: note: expanded from macro 'osRead'
+ 24959 | #define osRead      ((ssize_t(*)(int,void*,size_t))aSyscall[8].pCurrent)
+       |                     ^
+/Users/khoi/Desktop/presto/modules/sqlite/src/sqlite3.c:41672:18: warning: implicit conversion loses integer precision: 'long' to 'int' [-Wshorten-64-to-32]
+ 41672 |     nUri = &z[1] - zUri;
+       |          ~ ~~~~~~^~~~~~
+/Users/khoi/Desktop/presto/modules/sqlite/src/sqlite3.c:72628:7: warning: variable 'nCompound' set but not used [-Wunused-but-set-variable]
+ 72628 |   int nCompound;          /* Number of compound terms processed so far */
+       |       ^
+
+CompileC /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/gstlibvpx.o /Users/khoi/Desktop/presto/platforms/media_backends/gst/gstlibvpx.c normal x86_64 c com.apple.compilers.llvm.clang.1_0.compiler (in target 'OperaFramework' from project 'Opera')
+    cd /Users/khoi/Desktop/presto/platforms/mac
+    
+    Using response file: /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/7187679823f38a2a940e0043cdf9d637-common-args.resp
+    
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x c -ivfsstatcache /var/folders/k6/htjs68f94cl9yjrnc8nhp_2w0000gn/C/com.apple.DeveloperTools/16.1-16B40/Xcode/SDKStatCaches.noindex/macosx15.1-24B75-26c8390a7c93c703a57fb2538426748e.sdkstatcache -fmessage-length\=0 -fdiagnostics-show-note-include-stack -fmacro-backtrace-limit\=0 -fno-color-diagnostics -Wno-trigraphs -Wno-missing-field-initializers -Wno-missing-prototypes -Wno-return-type -Wno-format -Wno-missing-braces -Wno-parentheses -Wno-switch -Wno-unused-function -Wno-unused-label -Wno-unused-parameter -Wno-unused-variable -Wno-unused-value -Wno-empty-body -Wno-uninitialized -Wno-unknown-pragmas -Wno-shadow -Wno-four-char-constants -Wno-conversion -Wno-constant-conversion -Wno-int-conversion -Wno-bool-conversion -Wno-enum-conversion -Wno-float-conversion -Wno-non-literal-null-conversion -Wno-objc-literal-conversion -Wshorten-64-to-32 -Wno-pointer-sign -Wno-newline-eof -Wno-implicit-fallthrough -fstrict-aliasing -Wno-deprecated-declarations -Wno-sign-conversion -Wno-infinite-recursion -Wno-comma -Wno-block-capture-autoreleasing -Wno-strict-prototypes -Wno-semicolon-before-method-body -Wall -Wno-switch -Wno-unused-parameter -Wno-format-y2k -Wno-parentheses -Wno-newline-eof @/Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/7187679823f38a2a940e0043cdf9d637-common-args.resp -include /Users/khoi/Desktop/presto/build/SharedPrecompiledHeaders/SharedPrecompiledHeaders/7024521178363195339/OperaFramework.pch -MMD -MT dependencies -MF /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/gstlibvpx.d --serialize-diagnostics /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/gstlibvpx.dia -c /Users/khoi/Desktop/presto/platforms/media_backends/gst/gstlibvpx.c -o /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/gstlibvpx.o
+
+CompileC /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/MachOCFMGlue.o /Users/khoi/Desktop/presto/platforms/mac/MachOGlue/MachOCFMGlue.c normal x86_64 c com.apple.compilers.llvm.clang.1_0.compiler (in target 'OperaFramework' from project 'Opera')
+    cd /Users/khoi/Desktop/presto/platforms/mac
+    
+    Using response file: /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/7187679823f38a2a940e0043cdf9d637-common-args.resp
+    
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x c -ivfsstatcache /var/folders/k6/htjs68f94cl9yjrnc8nhp_2w0000gn/C/com.apple.DeveloperTools/16.1-16B40/Xcode/SDKStatCaches.noindex/macosx15.1-24B75-26c8390a7c93c703a57fb2538426748e.sdkstatcache -fmessage-length\=0 -fdiagnostics-show-note-include-stack -fmacro-backtrace-limit\=0 -fno-color-diagnostics -Wno-trigraphs -Wno-missing-field-initializers -Wno-missing-prototypes -Wno-return-type -Wno-format -Wno-missing-braces -Wno-parentheses -Wno-switch -Wno-unused-function -Wno-unused-label -Wno-unused-parameter -Wno-unused-variable -Wno-unused-value -Wno-empty-body -Wno-uninitialized -Wno-unknown-pragmas -Wno-shadow -Wno-four-char-constants -Wno-conversion -Wno-constant-conversion -Wno-int-conversion -Wno-bool-conversion -Wno-enum-conversion -Wno-float-conversion -Wno-non-literal-null-conversion -Wno-objc-literal-conversion -Wshorten-64-to-32 -Wno-pointer-sign -Wno-newline-eof -Wno-implicit-fallthrough -fstrict-aliasing -Wno-deprecated-declarations -Wno-sign-conversion -Wno-infinite-recursion -Wno-comma -Wno-block-capture-autoreleasing -Wno-strict-prototypes -Wno-semicolon-before-method-body -Wall -Wno-switch -Wno-unused-parameter -Wno-format-y2k -Wno-parentheses -Wno-newline-eof @/Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/7187679823f38a2a940e0043cdf9d637-common-args.resp -include /Users/khoi/Desktop/presto/build/SharedPrecompiledHeaders/SharedPrecompiledHeaders/7024521178363195339/OperaFramework.pch -MMD -MT dependencies -MF /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/MachOCFMGlue.d --serialize-diagnostics /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/MachOCFMGlue.dia -c /Users/khoi/Desktop/presto/platforms/mac/MachOGlue/MachOCFMGlue.c -o /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/MachOCFMGlue.o
+/Users/khoi/Desktop/presto/platforms/mac/MachOGlue/MachOCFMGlue.c:43:43: warning: cast to smaller integer type 'UInt32' (aka 'unsigned int') from 'void *' [-Wvoid-pointer-to-int-cast]
+   43 |     vMachProcPtr[0] = gGlueTemplate[0] | ((UInt32)inCfmProcPtr >> 16);
+      |                                           ^~~~~~~~~~~~~~~~~~~~
+/Users/khoi/Desktop/presto/platforms/mac/MachOGlue/MachOCFMGlue.c:44:43: warning: cast to smaller integer type 'UInt32' (aka 'unsigned int') from 'void *' [-Wvoid-pointer-to-int-cast]
+   44 |     vMachProcPtr[1] = gGlueTemplate[1] | ((UInt32)inCfmProcPtr & 0xFFFF);
+      |                                           ^~~~~~~~~~~~~~~~~~~~
+2 warnings generated.
+
+CompileC /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/yaml_loader.o /Users/khoi/Desktop/presto/adjunct/ui_parser/yaml/src/yaml_loader.c normal x86_64 c com.apple.compilers.llvm.clang.1_0.compiler (in target 'OperaFramework' from project 'Opera')
+    cd /Users/khoi/Desktop/presto/platforms/mac
+    
+    Using response file: /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/7187679823f38a2a940e0043cdf9d637-common-args.resp
+    
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x c -ivfsstatcache /var/folders/k6/htjs68f94cl9yjrnc8nhp_2w0000gn/C/com.apple.DeveloperTools/16.1-16B40/Xcode/SDKStatCaches.noindex/macosx15.1-24B75-26c8390a7c93c703a57fb2538426748e.sdkstatcache -fmessage-length\=0 -fdiagnostics-show-note-include-stack -fmacro-backtrace-limit\=0 -fno-color-diagnostics -Wno-trigraphs -Wno-missing-field-initializers -Wno-missing-prototypes -Wno-return-type -Wno-format -Wno-missing-braces -Wno-parentheses -Wno-switch -Wno-unused-function -Wno-unused-label -Wno-unused-parameter -Wno-unused-variable -Wno-unused-value -Wno-empty-body -Wno-uninitialized -Wno-unknown-pragmas -Wno-shadow -Wno-four-char-constants -Wno-conversion -Wno-constant-conversion -Wno-int-conversion -Wno-bool-conversion -Wno-enum-conversion -Wno-float-conversion -Wno-non-literal-null-conversion -Wno-objc-literal-conversion -Wshorten-64-to-32 -Wno-pointer-sign -Wno-newline-eof -Wno-implicit-fallthrough -fstrict-aliasing -Wno-deprecated-declarations -Wno-sign-conversion -Wno-infinite-recursion -Wno-comma -Wno-block-capture-autoreleasing -Wno-strict-prototypes -Wno-semicolon-before-method-body -Wall -Wno-switch -Wno-unused-parameter -Wno-format-y2k -Wno-parentheses -Wno-newline-eof @/Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/7187679823f38a2a940e0043cdf9d637-common-args.resp -include /Users/khoi/Desktop/presto/build/SharedPrecompiledHeaders/SharedPrecompiledHeaders/7024521178363195339/OperaFramework.pch -MMD -MT dependencies -MF /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/yaml_loader.d --serialize-diagnostics /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/yaml_loader.dia -c /Users/khoi/Desktop/presto/adjunct/ui_parser/yaml/src/yaml_loader.c -o /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/yaml_loader.o
+/Users/khoi/Desktop/presto/adjunct/ui_parser/yaml/src/yaml_loader.c:296:37: warning: implicit conversion loses integer precision: 'long' to 'int' [-Wshorten-64-to-32]
+  296 |         return parser->document->nodes.top - parser->document->nodes.start;
+      |         ~~~~~~ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/khoi/Desktop/presto/adjunct/ui_parser/yaml/src/yaml_loader.c:326:41: warning: implicit conversion loses integer precision: 'long' to 'int' [-Wshorten-64-to-32]
+  326 |     index = parser->document->nodes.top - parser->document->nodes.start;
+      |           ~ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/khoi/Desktop/presto/adjunct/ui_parser/yaml/src/yaml_loader.c:371:41: warning: implicit conversion loses integer precision: 'long' to 'int' [-Wshorten-64-to-32]
+  371 |     index = parser->document->nodes.top - parser->document->nodes.start;
+      |           ~ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/khoi/Desktop/presto/adjunct/ui_parser/yaml/src/yaml_loader.c:429:41: warning: implicit conversion loses integer precision: 'long' to 'int' [-Wshorten-64-to-32]
+  429 |     index = parser->document->nodes.top - parser->document->nodes.start;
+      |           ~ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+4 warnings generated.
+
+ProcessPCH++ /Users/khoi/Desktop/presto/build/SharedPrecompiledHeaders/SharedPrecompiledHeaders/3147791805196070675/OperaFramework.pch.gch /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch normal x86_64 c++ com.apple.compilers.llvm.clang.1_0.compiler (in target 'OperaFramework' from project 'Opera')
+    cd /Users/khoi/Desktop/presto/platforms/mac
+    
+    Precompile of '/Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch' required by '/Users/khoi/Desktop/presto/adjunct/autoupdate/additionchecker.cpp'
+    Using response file: /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/82b82416624d2658e5098eb0a28c15c5-common-args.resp
+    
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x c++-header -fmessage-length\=0 -fdiagnostics-show-note-include-stack -fmacro-backtrace-limit\=0 -fno-color-diagnostics -Wno-trigraphs -Wno-missing-field-initializers -Wno-missing-prototypes -Wno-return-type -Wno-non-virtual-dtor -Wno-overloaded-virtual -Wno-exit-time-destructors -Wno-format -Wno-missing-braces -Wno-parentheses -Wno-switch -Wno-unused-function -Wno-unused-label -Wno-unused-parameter -Wno-unused-variable -Wno-unused-value -Wno-empty-body -Wno-uninitialized -Wno-unknown-pragmas -Wno-shadow -Wno-four-char-constants -Wno-conversion -Wno-constant-conversion -Wno-int-conversion -Wno-bool-conversion -Wno-enum-conversion -Wno-float-conversion -Wno-non-literal-null-conversion -Wno-objc-literal-conversion -Wshorten-64-to-32 -Wno-newline-eof -Wno-c++11-extensions -Wno-implicit-fallthrough -fstrict-aliasing -Wno-deprecated-declarations -Wno-invalid-offsetof -Wno-sign-conversion -Wno-infinite-recursion -Wno-move -Wno-comma -Wno-block-capture-autoreleasing -Wno-strict-prototypes -Wno-range-loop-analysis -Wno-semicolon-before-method-body -Wall -Wno-switch -Wno-unused-parameter -Wno-format-y2k -Wno-parentheses -Wno-newline-eof -Wno-non-virtual-dtor -Wno-write-strings -Wno-overloaded-virtual @/Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/82b82416624d2658e5098eb0a28c15c5-common-args.resp -c /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch -MD -MT dependencies -MF /Users/khoi/Desktop/presto/build/SharedPrecompiledHeaders/SharedPrecompiledHeaders/3147791805196070675/OperaFramework.pch.d -I/Users/khoi/Desktop/presto/output/Release/include -I/Users/khoi/Desktop/presto -I/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/usr/include -I/Users/khoi/Desktop/presto/modules/ns4plugins/src/plug-inc -I/Users/khoi/Desktop/presto/platforms/mac/Resources -I/Users/khoi/Desktop/presto/modules/libopeay -I/Users/khoi/Desktop/presto/platforms/mac/MachOGlue -I/Users/khoi/Desktop/presto/platforms/media_backends/gst/include -I/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/PrintCore.framework/Versions/A/Headers -I/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/OpenGL.framework/Versions/A/Headers -I/Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/DerivedSources-normal/x86_64 -I/Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/DerivedSources/x86_64 -I/Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/DerivedSources -o /Users/khoi/Desktop/presto/build/SharedPrecompiledHeaders/SharedPrecompiledHeaders/3147791805196070675/OperaFramework.pch.gch --serialize-diagnostics /Users/khoi/Desktop/presto/build/SharedPrecompiledHeaders/SharedPrecompiledHeaders/3147791805196070675/OperaFramework.pch.dia
+In file included from /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch:5:
+In file included from /Users/khoi/Desktop/presto/core/pch.h:18:
+/Users/khoi/Desktop/presto/core/stashed_defines.h:14:9: warning: '_MACINTOSH_' macro redefined [-Wmacro-redefined]
+   14 | #define _MACINTOSH_
+      |         ^
+In file included from <built-in>:409:
+<command line>:1:9: note: previous definition is here
+    1 | #define _MACINTOSH_ 1
+      |         ^
+In file included from /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch:5:
+In file included from /Users/khoi/Desktop/presto/core/pch.h:25:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/baseincludes.h:16:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/system.h:28:
+In file included from /Users/khoi/Desktop/presto/platforms/mac/system.h:87:
+/Users/khoi/Desktop/presto/platforms/posix/sys/posix_declare.h:37:9: warning: 'MIN' macro redefined [-Wmacro-redefined]
+   37 | #define MIN(a,b) (((a) < (b)) ? (a) : (b))
+      |         ^
+In file included from /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch:5:
+In file included from /Users/khoi/Desktop/presto/core/pch.h:25:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/baseincludes.h:16:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/system.h:28:
+In file included from /Users/khoi/Desktop/presto/platforms/mac/system.h:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/ApplicationServices.framework/Headers/ApplicationServices.h:23:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/CoreServices.framework/Headers/CoreServices.h:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Headers/LaunchServices.h:23:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Headers/IconsCore.h:23:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/CoreServices.framework/Frameworks/OSServices.framework/Headers/OSServices.h:29:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/CoreServices.framework/Frameworks/OSServices.framework/Headers/CSIdentity.h:43:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/Security.framework/Headers/Security.h:87:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/Security.framework/Headers/SecCode.h:35:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/usr/include/xpc/xpc.h:11:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/usr/include/bsm/audit.h:35:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/usr/include/sys/param.h:215:9: note: previous definition is here
+  215 | #define MIN(a, b) (((a)<(b))?(a):(b))
+      |         ^
+In file included from /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch:5:
+In file included from /Users/khoi/Desktop/presto/core/pch.h:25:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/baseincludes.h:16:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/system.h:28:
+In file included from /Users/khoi/Desktop/presto/platforms/mac/system.h:87:
+/Users/khoi/Desktop/presto/platforms/posix/sys/posix_declare.h:38:9: warning: 'MAX' macro redefined [-Wmacro-redefined]
+   38 | #define MAX(a,b) (((a) > (b)) ? (a) : (b))
+      |         ^
+In file included from /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch:5:
+In file included from /Users/khoi/Desktop/presto/core/pch.h:25:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/baseincludes.h:16:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/system.h:28:
+In file included from /Users/khoi/Desktop/presto/platforms/mac/system.h:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/ApplicationServices.framework/Headers/ApplicationServices.h:23:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/CoreServices.framework/Headers/CoreServices.h:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Headers/LaunchServices.h:23:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Headers/IconsCore.h:23:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/CoreServices.framework/Frameworks/OSServices.framework/Headers/OSServices.h:29:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/CoreServices.framework/Frameworks/OSServices.framework/Headers/CSIdentity.h:43:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/Security.framework/Headers/Security.h:87:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/Security.framework/Headers/SecCode.h:35:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/usr/include/xpc/xpc.h:11:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/usr/include/bsm/audit.h:35:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/usr/include/sys/param.h:218:9: note: previous definition is here
+  218 | #define MAX(a, b) (((a)>(b))?(a):(b))
+      |         ^
+In file included from /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch:5:
+In file included from /Users/khoi/Desktop/presto/core/pch.h:25:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/baseincludes.h:51:
+/Users/khoi/Desktop/presto/modules/memory/memory_fundamentals.h:1524:1: warning: replacement function 'operator new' cannot be declared 'inline' [-Winline-new-delete]
+ 1524 | inline void* operator new(size_t size)
+      | ^
+/Users/khoi/Desktop/presto/modules/memory/memory_fundamentals.h:1529:1: warning: replacement function 'operator new[]' cannot be declared 'inline' [-Winline-new-delete]
+ 1529 | inline void* operator new[](size_t size)
+      | ^
+/Users/khoi/Desktop/presto/modules/memory/memory_fundamentals.h:1952:1: warning: replacement function 'operator delete' cannot be declared 'inline' [-Winline-new-delete]
+ 1952 | inline void operator delete(void* ptr)
+      | ^
+/Users/khoi/Desktop/presto/modules/memory/memory_fundamentals.h:1965:1: warning: replacement function 'operator delete[]' cannot be declared 'inline' [-Winline-new-delete]
+ 1965 | inline void operator delete[](void* ptr)
+      | ^
+In file included from /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch:5:
+In file included from /Users/khoi/Desktop/presto/core/pch.h:25:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/baseincludes.h:64:
+/Users/khoi/Desktop/presto/modules/util/opstring.h:58:56: warning: implicit conversion loses integer precision: 'size_t' (aka 'unsigned long') to 'int' [-Wshorten-64-to-32]
+   58 |         static int Length(const char* aCStr) { return aCStr ? op_strlen(aCStr) : 0; }
+      |                                                ~~~~~~         ^~~~~~~~~~~~~~~~
+In file included from /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch:5:
+In file included from /Users/khoi/Desktop/presto/core/pch.h:25:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/baseincludes.h:16:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/system.h:28:
+In file included from /Users/khoi/Desktop/presto/platforms/mac/system.h:87:
+In file included from /Users/khoi/Desktop/presto/platforms/posix/sys/posix_declare.h:26:
+/Users/khoi/Desktop/presto/platforms/posix/sys/declare_libc.h:184:25: note: expanded from macro 'op_strlen'
+  184 | #define op_strlen(s)                            strlen(s)
+      |                                                 ^~~~~~~~~
+In file included from /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch:5:
+In file included from /Users/khoi/Desktop/presto/core/pch.h:25:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/baseincludes.h:64:
+/Users/khoi/Desktop/presto/modules/util/opstring.h:154:40: warning: implicit conversion loses integer precision: 'size_t' (aka 'unsigned long') to 'int' [-Wshorten-64-to-32]
+  154 |         int Length() const { return iBuffer ? op_strlen(iBuffer) : 0; }
+      |                              ~~~~~~           ^~~~~~~~~~~~~~~~~~
+In file included from /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch:5:
+In file included from /Users/khoi/Desktop/presto/core/pch.h:25:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/baseincludes.h:16:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/system.h:28:
+In file included from /Users/khoi/Desktop/presto/platforms/mac/system.h:87:
+In file included from /Users/khoi/Desktop/presto/platforms/posix/sys/posix_declare.h:26:
+/Users/khoi/Desktop/presto/platforms/posix/sys/declare_libc.h:184:25: note: expanded from macro 'op_strlen'
+  184 | #define op_strlen(s)                            strlen(s)
+      |                                                 ^~~~~~~~~
+In file included from /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch:5:
+In file included from /Users/khoi/Desktop/presto/core/pch.h:25:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/baseincludes.h:64:
+/Users/khoi/Desktop/presto/modules/util/opstring.h:824:13: warning: implicit conversion loses integer precision: 'size_t' (aka 'unsigned long') to 'int' [-Wshorten-64-to-32]
+  824 |                 iSize = d.Length();
+      |                       ~ ~~^~~~~~~~
+/Users/khoi/Desktop/presto/modules/util/opstring.h:998:52: warning: implicit conversion loses integer precision: 'size_t' (aka 'unsigned long') to 'int' [-Wshorten-64-to-32]
+  998 |         int Length() const { return iBuffer == NULL ? 0 : uni_strlen(iBuffer); }
+      |                              ~~~~~~                       ^~~~~~~~~~~~~~~~~~~
+/Users/khoi/Desktop/presto/modules/util/opstring.h:1827:13: warning: implicit conversion loses integer precision: 'size_t' (aka 'unsigned long') to 'int' [-Wshorten-64-to-32]
+ 1827 |                 iSize = d.Length();
+      |                       ~ ~~^~~~~~~~
+In file included from /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch:5:
+In file included from /Users/khoi/Desktop/presto/core/pch.h:25:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/baseincludes.h:66:
+/Users/khoi/Desktop/presto/modules/hardcore/base/op_rect.h:36:12: warning: implicit conversion loses integer precision: 'const long' to 'INT32' (aka 'int') [-Wshorten-64-to-32]
+   36 |                 : x(sys->left), y(sys->top), width(sys->right - sys->left), height(sys->bottom - sys->top) {}
+      |                    ~~~~~~^~~~
+/Users/khoi/Desktop/presto/modules/hardcore/base/op_rect.h:36:26: warning: implicit conversion loses integer precision: 'const long' to 'INT32' (aka 'int') [-Wshorten-64-to-32]
+   36 |                 : x(sys->left), y(sys->top), width(sys->right - sys->left), height(sys->bottom - sys->top) {}
+      |                                  ~~~~~~^~~
+/Users/khoi/Desktop/presto/modules/hardcore/base/op_rect.h:36:49: warning: implicit conversion loses integer precision: 'long' to 'INT32' (aka 'int') [-Wshorten-64-to-32]
+   36 |                 : x(sys->left), y(sys->top), width(sys->right - sys->left), height(sys->bottom - sys->top) {}
+      |                                                   ~~~~~~~~~~~~^~~~~~~~~~~
+/Users/khoi/Desktop/presto/modules/hardcore/base/op_rect.h:36:82: warning: implicit conversion loses integer precision: 'long' to 'INT32' (aka 'int') [-Wshorten-64-to-32]
+   36 |                 : x(sys->left), y(sys->top), width(sys->right - sys->left), height(sys->bottom - sys->top) {}
+      |                                                                                   ~~~~~~~~~~~~~^~~~~~~~~~
+In file included from /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch:5:
+In file included from /Users/khoi/Desktop/presto/core/pch.h:25:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/baseincludes.h:69:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/opera/opera.h:16:
+In file included from /Users/khoi/Desktop/presto/modules/stdlib/stdlib_module.h:16:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/opera/module.h:12:
+In file included from /Users/khoi/Desktop/presto/modules/util/opfile/opfolder.h:204:
+/Users/khoi/Desktop/presto/modules/util/adt/opvector.h:129:54: warning: implicit conversion loses integer precision: 'INTPTR' (aka 'long') to 'INT32' (aka 'int') [-Wshorten-64-to-32]
+  129 |         INT32 Remove(UINT32 idx, UINT32 count = 1) { return (INTPTR)(OpGenericVector::Remove(idx, count)); }
+      |                                                      ~~~~~~ ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/khoi/Desktop/presto/modules/util/adt/opvector.h:140:39: warning: implicit conversion loses integer precision: 'INTPTR' (aka 'long') to 'INT32' (aka 'int') [-Wshorten-64-to-32]
+  140 |         INT32 Get(UINT32 idx) const { return (INTPTR)(OpGenericVector::Get(idx)); }
+      |                                       ~~~~~~ ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch:5:
+In file included from /Users/khoi/Desktop/presto/core/pch.h:25:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/baseincludes.h:69:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/opera/opera.h:26:
+In file included from /Users/khoi/Desktop/presto/modules/display/display_module.h:15:
+In file included from /Users/khoi/Desktop/presto/modules/display/fontcache.h:22:
+In file included from /Users/khoi/Desktop/presto/modules/pi/OpFont.h:13:
+In file included from /Users/khoi/Desktop/presto/modules/display/fontdb.h:13:
+/Users/khoi/Desktop/presto/modules/util/str.h:311:61: warning: implicit conversion loses integer precision: 'size_t' (aka 'unsigned long') to 'int' [-Wshorten-64-to-32]
+  311 | inline int                      StrLen                                  (const uni_char *psz) {return psz ? uni_strlen(psz) : 0 ;}
+      |                                                                                                ~~~~~~       ^~~~~~~~~~~~~~~
+In file included from /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch:5:
+In file included from /Users/khoi/Desktop/presto/core/pch.h:25:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/baseincludes.h:69:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/opera/opera.h:26:
+In file included from /Users/khoi/Desktop/presto/modules/display/display_module.h:16:
+In file included from /Users/khoi/Desktop/presto/modules/display/styl_man.h:18:
+In file included from /Users/khoi/Desktop/presto/modules/display/webfont_manager.h:14:
+In file included from /Users/khoi/Desktop/presto/modules/url/url2.h:2248:
+In file included from /Users/khoi/Desktop/presto/modules/url/url_rep.h:48:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/mem/mem_man.h:19:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/src/generated/g_message_hardcore_legacy.h:20:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/src/generated/g_proto_hardcore_legacy.h:22:
+In file included from /Users/khoi/Desktop/presto/modules/protobuf/src/protobuf.h:16:
+/Users/khoi/Desktop/presto/modules/protobuf/src/protobuf_wireformat.h:177:13: warning: implicit conversion loses integer precision: 'long' to 'int' [-Wshorten-64-to-32]
+  177 |                         len = it - start;
+      |                             ~ ~~~^~~~~~~
+/Users/khoi/Desktop/presto/modules/protobuf/src/protobuf_wireformat.h:190:13: warning: implicit conversion loses integer precision: 'long' to 'int' [-Wshorten-64-to-32]
+  190 |                         len = it - start;
+      |                             ~ ~~~^~~~~~~
+/Users/khoi/Desktop/presto/modules/protobuf/src/protobuf_wireformat.h:194:11: warning: implicit conversion loses integer precision: 'long' to 'int' [-Wshorten-64-to-32]
+  194 |         len = it - start;
+      |             ~ ~~~^~~~~~~
+/Users/khoi/Desktop/presto/modules/protobuf/src/protobuf_wireformat.h:234:13: warning: implicit conversion loses integer precision: 'long' to 'int' [-Wshorten-64-to-32]
+  234 |                         len = it - start;
+      |                             ~ ~~~^~~~~~~
+/Users/khoi/Desktop/presto/modules/protobuf/src/protobuf_wireformat.h:238:11: warning: implicit conversion loses integer precision: 'long' to 'int' [-Wshorten-64-to-32]
+  238 |         len = it - start;
+      |             ~ ~~~^~~~~~~
+In file included from /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch:5:
+In file included from /Users/khoi/Desktop/presto/core/pch.h:25:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/baseincludes.h:69:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/opera/opera.h:26:
+In file included from /Users/khoi/Desktop/presto/modules/display/display_module.h:16:
+In file included from /Users/khoi/Desktop/presto/modules/display/styl_man.h:18:
+In file included from /Users/khoi/Desktop/presto/modules/display/webfont_manager.h:14:
+In file included from /Users/khoi/Desktop/presto/modules/url/url2.h:2248:
+In file included from /Users/khoi/Desktop/presto/modules/url/url_rep.h:51:
+In file included from /Users/khoi/Desktop/presto/modules/url/url_name.h:20:
+In file included from /Users/khoi/Desktop/presto/modules/url/url_sn.h:31:
+/Users/khoi/Desktop/presto/modules/util/adt/bytebuffer.h:156:38: warning: implicit conversion loses integer precision: 'size_t' (aka 'unsigned long') to 'unsigned int' [-Wshorten-64-to-32]
+  156 |         return AppendBytes( s, op_strlen(s) + (terminate ? 1 : 0) );
+      |                ~~~~~~~~~~~     ~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~
+25 warnings generated.
+
+ProcessPCH++ /Users/khoi/Desktop/presto/build/SharedPrecompiledHeaders/SharedPrecompiledHeaders/13955069755930601522/OperaFramework.pch.gch /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch normal x86_64 objective-c++ com.apple.compilers.llvm.clang.1_0.compiler (in target 'OperaFramework' from project 'Opera')
+    cd /Users/khoi/Desktop/presto/platforms/mac
+    
+    Precompile of '/Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch' required by '/Users/khoi/Desktop/presto/platforms/mac/QuickOperaApp/macauinstaller.mm'
+    Using response file: /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/af3fcb34312c57c0f52879cdce924b91-common-args.resp
+    
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x objective-c++-header -fmessage-length\=0 -fdiagnostics-show-note-include-stack -fmacro-backtrace-limit\=0 -fno-color-diagnostics -Wno-trigraphs -Wno-missing-field-initializers -Wno-missing-prototypes -Wno-return-type -Wno-implicit-atomic-properties -Wno-objc-interface-ivars -Wno-arc-repeated-use-of-weak -Wno-non-virtual-dtor -Wno-overloaded-virtual -Wno-exit-time-destructors -Wno-format -Wno-missing-braces -Wno-parentheses -Wno-switch -Wno-unused-function -Wno-unused-label -Wno-unused-parameter -Wno-unused-variable -Wno-unused-value -Wno-empty-body -Wno-uninitialized -Wno-unknown-pragmas -Wno-shadow -Wno-four-char-constants -Wno-conversion -Wno-constant-conversion -Wno-int-conversion -Wno-bool-conversion -Wno-enum-conversion -Wno-float-conversion -Wno-non-literal-null-conversion -Wno-objc-literal-conversion -Wshorten-64-to-32 -Wno-newline-eof -Wno-selector -Wno-strict-selector-match -Wno-undeclared-selector -Wno-deprecated-implementations -Wno-c++11-extensions -Wno-implicit-fallthrough -fstrict-aliasing -Wno-protocol -Wno-deprecated-declarations -Wno-invalid-offsetof -Wno-sign-conversion -Wno-infinite-recursion -Wno-move -Wno-comma -Wno-block-capture-autoreleasing -Wno-strict-prototypes -Wno-range-loop-analysis -Wno-semicolon-before-method-body -Wall -Wno-switch -Wno-unused-parameter -Wno-format-y2k -Wno-parentheses -Wno-newline-eof -Wno-non-virtual-dtor -Wno-write-strings -Wno-overloaded-virtual @/Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/af3fcb34312c57c0f52879cdce924b91-common-args.resp -c /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch -MD -MT dependencies -MF /Users/khoi/Desktop/presto/build/SharedPrecompiledHeaders/SharedPrecompiledHeaders/13955069755930601522/OperaFramework.pch.d -I/Users/khoi/Desktop/presto/output/Release/include -I/Users/khoi/Desktop/presto -I/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/usr/include -I/Users/khoi/Desktop/presto/modules/ns4plugins/src/plug-inc -I/Users/khoi/Desktop/presto/platforms/mac/Resources -I/Users/khoi/Desktop/presto/modules/libopeay -I/Users/khoi/Desktop/presto/platforms/mac/MachOGlue -I/Users/khoi/Desktop/presto/platforms/media_backends/gst/include -I/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/PrintCore.framework/Versions/A/Headers -I/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/OpenGL.framework/Versions/A/Headers -I/Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/DerivedSources-normal/x86_64 -I/Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/DerivedSources/x86_64 -I/Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/DerivedSources -o /Users/khoi/Desktop/presto/build/SharedPrecompiledHeaders/SharedPrecompiledHeaders/13955069755930601522/OperaFramework.pch.gch --serialize-diagnostics /Users/khoi/Desktop/presto/build/SharedPrecompiledHeaders/SharedPrecompiledHeaders/13955069755930601522/OperaFramework.pch.dia
+In file included from /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch:5:
+In file included from /Users/khoi/Desktop/presto/core/pch.h:18:
+/Users/khoi/Desktop/presto/core/stashed_defines.h:14:9: warning: '_MACINTOSH_' macro redefined [-Wmacro-redefined]
+   14 | #define _MACINTOSH_
+      |         ^
+In file included from <built-in>:421:
+<command line>:1:9: note: previous definition is here
+    1 | #define _MACINTOSH_ 1
+      |         ^
+In file included from /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch:5:
+In file included from /Users/khoi/Desktop/presto/core/pch.h:25:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/baseincludes.h:16:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/system.h:28:
+In file included from /Users/khoi/Desktop/presto/platforms/mac/system.h:87:
+In file included from /Users/khoi/Desktop/presto/platforms/posix/sys/posix_declare.h:32:
+/Users/khoi/Desktop/presto/platforms/posix/sys/declare_bool.h:168:13: error: typedef redefinition with different types ('int' vs 'signed char')
+  168 | typedef int BOOL;
+      |             ^
+In file included from /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch:5:
+In file included from /Users/khoi/Desktop/presto/core/pch.h:25:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/baseincludes.h:16:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/system.h:28:
+In file included from /Users/khoi/Desktop/presto/platforms/mac/system.h:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/ApplicationServices.framework/Headers/ApplicationServices.h:23:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/CoreServices.framework/Headers/CoreServices.h:19:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/CoreFoundation.framework/Headers/CoreFoundation.h:76:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/CoreFoundation.framework/Headers/CFPropertyList.h:18:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/CoreFoundation.framework/Headers/CFStream.h:20:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/usr/include/dispatch/dispatch.h:63:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/usr/include/os/object.h:114:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/usr/include/objc/NSObject.h:10:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/usr/include/objc/objc.h:88:25: note: previous definition is here
+   88 |     typedef signed char BOOL; 
+      |                         ^
+In file included from /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch:5:
+In file included from /Users/khoi/Desktop/presto/core/pch.h:25:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/baseincludes.h:16:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/system.h:28:
+In file included from /Users/khoi/Desktop/presto/platforms/mac/system.h:87:
+/Users/khoi/Desktop/presto/platforms/posix/sys/posix_declare.h:37:9: warning: 'MIN' macro redefined [-Wmacro-redefined]
+   37 | #define MIN(a,b) (((a) < (b)) ? (a) : (b))
+      |         ^
+In file included from /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch:5:
+In file included from /Users/khoi/Desktop/presto/core/pch.h:25:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/baseincludes.h:16:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/system.h:28:
+In file included from /Users/khoi/Desktop/presto/platforms/mac/system.h:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/ApplicationServices.framework/Headers/ApplicationServices.h:23:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/CoreServices.framework/Headers/CoreServices.h:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Headers/LaunchServices.h:23:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Headers/IconsCore.h:23:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/CoreServices.framework/Frameworks/OSServices.framework/Headers/OSServices.h:29:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/CoreServices.framework/Frameworks/OSServices.framework/Headers/CSIdentity.h:43:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/Security.framework/Headers/Security.h:87:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/Security.framework/Headers/SecCode.h:35:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/usr/include/xpc/xpc.h:11:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/usr/include/bsm/audit.h:35:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/usr/include/sys/param.h:215:9: note: previous definition is here
+  215 | #define MIN(a, b) (((a)<(b))?(a):(b))
+      |         ^
+In file included from /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch:5:
+In file included from /Users/khoi/Desktop/presto/core/pch.h:25:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/baseincludes.h:16:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/system.h:28:
+In file included from /Users/khoi/Desktop/presto/platforms/mac/system.h:87:
+/Users/khoi/Desktop/presto/platforms/posix/sys/posix_declare.h:38:9: warning: 'MAX' macro redefined [-Wmacro-redefined]
+   38 | #define MAX(a,b) (((a) > (b)) ? (a) : (b))
+      |         ^
+In file included from /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch:5:
+In file included from /Users/khoi/Desktop/presto/core/pch.h:25:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/baseincludes.h:16:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/system.h:28:
+In file included from /Users/khoi/Desktop/presto/platforms/mac/system.h:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/ApplicationServices.framework/Headers/ApplicationServices.h:23:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/CoreServices.framework/Headers/CoreServices.h:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Headers/LaunchServices.h:23:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Headers/IconsCore.h:23:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/CoreServices.framework/Frameworks/OSServices.framework/Headers/OSServices.h:29:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/CoreServices.framework/Frameworks/OSServices.framework/Headers/CSIdentity.h:43:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/Security.framework/Headers/Security.h:87:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/Security.framework/Headers/SecCode.h:35:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/usr/include/xpc/xpc.h:11:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/usr/include/bsm/audit.h:35:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/usr/include/sys/param.h:218:9: note: previous definition is here
+  218 | #define MAX(a, b) (((a)>(b))?(a):(b))
+      |         ^
+In file included from /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch:5:
+In file included from /Users/khoi/Desktop/presto/core/pch.h:25:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/baseincludes.h:16:
+/Users/khoi/Desktop/presto/modules/hardcore/base/system.h:1777:3: error: "SYSTEM_INT64_LITERAL depends on SYSTEM_INT64."
+ 1777 | #       error "SYSTEM_INT64_LITERAL depends on SYSTEM_INT64."
+      |         ^
+/Users/khoi/Desktop/presto/modules/hardcore/base/system.h:1782:3: error: "SYSTEM_LEAVE_WITH_JMP depends on SYSTEM_SETJMP."
+ 1782 | #       error "SYSTEM_LEAVE_WITH_JMP depends on SYSTEM_SETJMP."
+      |         ^
+/Users/khoi/Desktop/presto/modules/hardcore/base/system.h:1787:3: error: "SYSTEM_MULTIPLE_DRIVES depends on SYSTEM_DRIVES."
+ 1787 | #       error "SYSTEM_MULTIPLE_DRIVES depends on SYSTEM_DRIVES."
+      |         ^
+/Users/khoi/Desktop/presto/modules/hardcore/base/system.h:1792:3: error: "SYSTEM_UINT64_LITERAL depends on SYSTEM_UINT64."
+ 1792 | #       error "SYSTEM_UINT64_LITERAL depends on SYSTEM_UINT64."
+      |         ^
+/Users/khoi/Desktop/presto/modules/hardcore/base/system.h:4773:4: error: "Macro op_strlwr not defined."
+ 4773 | #               error "Macro op_strlwr not defined."
+      |                 ^
+/Users/khoi/Desktop/presto/modules/hardcore/base/system.h:4984:4: error: "Macro op_strupr not defined."
+ 4984 | #               error "Macro op_strupr not defined."
+      |                 ^
+/Users/khoi/Desktop/presto/modules/hardcore/base/system.h:5081:4: error: "Macro op_yield not defined."
+ 5081 | #               error "Macro op_yield not defined."
+      |                 ^
+In file included from /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch:5:
+In file included from /Users/khoi/Desktop/presto/core/pch.h:25:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/baseincludes.h:36:
+/Users/khoi/Desktop/presto/modules/hardcore/base/opstatus.h:126:26: error: use of undeclared identifier 'OP_STATUS_ERR'
+  126 |                 ERR                  = OP_STATUS_ERR,                                   // Generic failure
+      |                                        ^
+/Users/khoi/Desktop/presto/modules/hardcore/base/opstatus.h:127:26: error: use of undeclared identifier 'OP_STATUS_ERR_NO_MEMORY'
+  127 |                 ERR_NO_MEMORY        = OP_STATUS_ERR_NO_MEMORY,                 // No memory to complete operation
+      |                                        ^
+/Users/khoi/Desktop/presto/modules/hardcore/base/opstatus.h:128:26: error: use of undeclared identifier 'OP_STATUS_ERR_NULL_POINTER'
+  128 |                 ERR_NULL_POINTER     = OP_STATUS_ERR_NULL_POINTER,              // Null pointer detected where none allowed
+      |                                        ^
+/Users/khoi/Desktop/presto/modules/hardcore/base/opstatus.h:129:26: error: use of undeclared identifier 'OP_STATUS_ERR_OUT_OF_RANGE'
+  129 |                 ERR_OUT_OF_RANGE     = OP_STATUS_ERR_OUT_OF_RANGE,              // Parameter out of permitted range
+      |                                        ^
+/Users/khoi/Desktop/presto/modules/hardcore/base/opstatus.h:130:26: error: use of undeclared identifier 'OP_STATUS_ERR_NO_ACCESS'
+  130 |                 ERR_NO_ACCESS        = OP_STATUS_ERR_NO_ACCESS,                 // Attempting to write a read-only entity
+      |                                        ^
+/Users/khoi/Desktop/presto/modules/hardcore/base/opstatus.h:131:26: error: use of undeclared identifier 'OP_STATUS_ERR_NOT_DELAYED'; did you mean 'IPP_STATUS_ERROR_DEVICE'?
+  131 |                 ERR_NOT_DELAYED      = OP_STATUS_ERR_NOT_DELAYED,               // Posted message was not delayed
+      |                                        ^~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                        IPP_STATUS_ERROR_DEVICE
+In file included from /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch:5:
+In file included from /Users/khoi/Desktop/presto/core/pch.h:25:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/baseincludes.h:16:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/system.h:28:
+In file included from /Users/khoi/Desktop/presto/platforms/mac/system.h:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/ApplicationServices.framework/Headers/ApplicationServices.h:62:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/ApplicationServices.framework/Frameworks/PrintCore.framework/Headers/PrintCore.h:26:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/ApplicationServices.framework/Frameworks/PrintCore.framework/Headers/PDEPluginInterface.h:24:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/usr/include/cups/ppd.h:24:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/usr/include/cups/cups.h:27:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/usr/include/cups/ipp.h:601:3: note: 'IPP_STATUS_ERROR_DEVICE' declared here
+  601 |   IPP_STATUS_ERROR_DEVICE,              /* server-error-device-error */
+      |   ^
+In file included from /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch:5:
+In file included from /Users/khoi/Desktop/presto/core/pch.h:25:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/baseincludes.h:36:
+/Users/khoi/Desktop/presto/modules/hardcore/base/opstatus.h:132:26: error: use of undeclared identifier 'OP_STATUS_ERR_FILE_NOT_FOUND'; did you mean 'IPP_STATUS_ERROR_NOT_FOUND'?
+  132 |                 ERR_FILE_NOT_FOUND   = OP_STATUS_ERR_FILE_NOT_FOUND,    // File not found or could not be opened
+      |                                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                        IPP_STATUS_ERROR_NOT_FOUND
+In file included from /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch:5:
+In file included from /Users/khoi/Desktop/presto/core/pch.h:25:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/baseincludes.h:16:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/system.h:28:
+In file included from /Users/khoi/Desktop/presto/platforms/mac/system.h:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/ApplicationServices.framework/Headers/ApplicationServices.h:62:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/ApplicationServices.framework/Frameworks/PrintCore.framework/Headers/PrintCore.h:26:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/ApplicationServices.framework/Frameworks/PrintCore.framework/Headers/PDEPluginInterface.h:24:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/usr/include/cups/ppd.h:24:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/usr/include/cups/cups.h:27:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/usr/include/cups/ipp.h:548:3: note: 'IPP_STATUS_ERROR_NOT_FOUND' declared here
+  548 |   IPP_STATUS_ERROR_NOT_FOUND,           /* client-error-not-found */
+      |   ^
+In file included from /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch:5:
+In file included from /Users/khoi/Desktop/presto/core/pch.h:25:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/baseincludes.h:36:
+/Users/khoi/Desktop/presto/modules/hardcore/base/opstatus.h:133:26: error: use of undeclared identifier 'OP_STATUS_ERR_NO_DISK'
+  133 |                 ERR_NO_DISK          = OP_STATUS_ERR_NO_DISK,                   // Disk is full
+      |                                        ^
+/Users/khoi/Desktop/presto/modules/hardcore/base/opstatus.h:134:26: error: use of undeclared identifier 'OP_STATUS_ERR_NOT_SUPPORTED'; did you mean 'HTTP_STATUS_NOT_SUPPORTED'?
+  134 |                 ERR_NOT_SUPPORTED    = OP_STATUS_ERR_NOT_SUPPORTED,             // The call is not supported for this module/object/platform
+      |                                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                        HTTP_STATUS_NOT_SUPPORTED
+In file included from /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch:5:
+In file included from /Users/khoi/Desktop/presto/core/pch.h:25:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/baseincludes.h:16:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/system.h:28:
+In file included from /Users/khoi/Desktop/presto/platforms/mac/system.h:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/ApplicationServices.framework/Headers/ApplicationServices.h:62:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/ApplicationServices.framework/Frameworks/PrintCore.framework/Headers/PrintCore.h:26:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/System/Library/Frameworks/ApplicationServices.framework/Frameworks/PrintCore.framework/Headers/PDEPluginInterface.h:24:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/usr/include/cups/ppd.h:24:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/usr/include/cups/cups.h:27:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/usr/include/cups/ipp.h:18:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.1.sdk/usr/include/cups/http.h:278:3: note: 'HTTP_STATUS_NOT_SUPPORTED' declared here
+  278 |   HTTP_STATUS_NOT_SUPPORTED,            /* HTTP version not supported */
+      |   ^
+In file included from /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch:5:
+In file included from /Users/khoi/Desktop/presto/core/pch.h:25:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/baseincludes.h:36:
+/Users/khoi/Desktop/presto/modules/hardcore/base/opstatus.h:135:26: error: use of undeclared identifier 'OP_STATUS_ERR_PARSING_FAILED'
+  135 |                 ERR_PARSING_FAILED   = OP_STATUS_ERR_PARSING_FAILED,    // A parsing operation failed
+      |                                        ^
+/Users/khoi/Desktop/presto/modules/hardcore/base/opstatus.h:136:26: error: use of undeclared identifier 'OP_STATUS_ERR_NO_SUCH_RESOURCE'
+  136 |                 ERR_NO_SUCH_RESOURCE = OP_STATUS_ERR_NO_SUCH_RESOURCE,  // Resource not available (like not assigned listener)
+      |                                        ^
+fatal error: too many errors emitted, stopping now [-ferror-limit=]
+3 warnings and 20 errors generated.
+
+CompileC /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/vegagltexture.o /Users/khoi/Desktop/presto/platforms/vega_backends/opengl/vegagltexture.cpp normal x86_64 c++ com.apple.compilers.llvm.clang.1_0.compiler (in target 'OperaFramework' from project 'Opera')
+    cd /Users/khoi/Desktop/presto/platforms/mac
+    
+    Using response file: /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/82b82416624d2658e5098eb0a28c15c5-common-args.resp
+    
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x c++ -ivfsstatcache /var/folders/k6/htjs68f94cl9yjrnc8nhp_2w0000gn/C/com.apple.DeveloperTools/16.1-16B40/Xcode/SDKStatCaches.noindex/macosx15.1-24B75-26c8390a7c93c703a57fb2538426748e.sdkstatcache -fmessage-length\=0 -fdiagnostics-show-note-include-stack -fmacro-backtrace-limit\=0 -fno-color-diagnostics -Wno-trigraphs -Wno-missing-field-initializers -Wno-missing-prototypes -Wno-return-type -Wno-non-virtual-dtor -Wno-overloaded-virtual -Wno-exit-time-destructors -Wno-format -Wno-missing-braces -Wno-parentheses -Wno-switch -Wno-unused-function -Wno-unused-label -Wno-unused-parameter -Wno-unused-variable -Wno-unused-value -Wno-empty-body -Wno-uninitialized -Wno-unknown-pragmas -Wno-shadow -Wno-four-char-constants -Wno-conversion -Wno-constant-conversion -Wno-int-conversion -Wno-bool-conversion -Wno-enum-conversion -Wno-float-conversion -Wno-non-literal-null-conversion -Wno-objc-literal-conversion -Wshorten-64-to-32 -Wno-newline-eof -Wno-c++11-extensions -Wno-implicit-fallthrough -fstrict-aliasing -Wno-deprecated-declarations -Wno-invalid-offsetof -Wno-sign-conversion -Wno-infinite-recursion -Wno-move -Wno-comma -Wno-block-capture-autoreleasing -Wno-strict-prototypes -Wno-range-loop-analysis -Wno-semicolon-before-method-body -Wall -Wno-switch -Wno-unused-parameter -Wno-format-y2k -Wno-parentheses -Wno-newline-eof -Wno-non-virtual-dtor -Wno-write-strings -Wno-overloaded-virtual @/Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/82b82416624d2658e5098eb0a28c15c5-common-args.resp -include /Users/khoi/Desktop/presto/build/SharedPrecompiledHeaders/SharedPrecompiledHeaders/3147791805196070675/OperaFramework.pch -MMD -MT dependencies -MF /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/vegagltexture.d --serialize-diagnostics /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/vegagltexture.dia -c /Users/khoi/Desktop/presto/platforms/vega_backends/opengl/vegagltexture.cpp -o /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/vegagltexture.o
+/Users/khoi/Desktop/presto/platforms/vega_backends/opengl/vegagltexture.cpp:170:12: warning: unused variable 'err' [-Wunused-variable]
+  170 |         OP_STATUS err = CheckGLError();
+      |                   ^~~
+In file included from /Users/khoi/Desktop/presto/platforms/vega_backends/opengl/vegagltexture.cpp:1:
+In file included from /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch:5:
+In file included from /Users/khoi/Desktop/presto/core/pch.h:25:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/baseincludes.h:69:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/opera/opera.h:22:
+In file included from /Users/khoi/Desktop/presto/modules/util/util_module.h:13:
+/Users/khoi/Desktop/presto/modules/util/OpHashTable.h:651:3: warning: unused typedef 'op_static_assert_0_on_line_652' [-Wunused-local-typedef]
+  651 |                 OP_STATIC_ASSERT(sizeof(KeyType)   <= sizeof(void*) &&
+      |                 ^
+In file included from /Users/khoi/Desktop/presto/platforms/vega_backends/opengl/vegagltexture.cpp:1:
+In file included from /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch:5:
+In file included from /Users/khoi/Desktop/presto/core/pch.h:25:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/baseincludes.h:61:
+In file included from /Users/khoi/Desktop/presto/modules/unicode/unicode.h:12:
+In file included from /Users/khoi/Desktop/presto/modules/debug/debug.h:28:
+In file included from /Users/khoi/Desktop/presto/modules/debug/src/debug_internal.h:21:
+/Users/khoi/Desktop/presto/modules/debug/src/debug_macros.h:200:45: note: expanded from macro 'OP_STATIC_ASSERT'
+  200 | #define OP_STATIC_ASSERT(expr) typedef char OP_STATIC_ASSERT_NAME(__COUNTER__, __LINE__)[ (expr) ? 1 : -1 ];
+      |                                             ^
+/Users/khoi/Desktop/presto/modules/debug/src/debug_macros.h:196:37: note: expanded from macro 'OP_STATIC_ASSERT_NAME'
+  196 | #define OP_STATIC_ASSERT_NAME(a, b) OP_STATIC_ASSERT_NAME_(a, b)
+      |                                     ^
+/Users/khoi/Desktop/presto/modules/debug/src/debug_macros.h:195:38: note: expanded from macro 'OP_STATIC_ASSERT_NAME_'
+  195 | #define OP_STATIC_ASSERT_NAME_(a, b) op_static_assert_ ## a ## _on_line_ ## b
+      |                                      ^
+<scratch space>:21:1: note: expanded from here
+   21 | op_static_assert_0_on_line_652
+      | ^
+2 warnings generated.
+
+CompileC /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/x11api_module.o /Users/khoi/Desktop/presto/platforms/x11api/x11api_module.cpp normal x86_64 c++ com.apple.compilers.llvm.clang.1_0.compiler (in target 'OperaFramework' from project 'Opera')
+    cd /Users/khoi/Desktop/presto/platforms/mac
+    
+    Using response file: /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/82b82416624d2658e5098eb0a28c15c5-common-args.resp
+    
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x c++ -ivfsstatcache /var/folders/k6/htjs68f94cl9yjrnc8nhp_2w0000gn/C/com.apple.DeveloperTools/16.1-16B40/Xcode/SDKStatCaches.noindex/macosx15.1-24B75-26c8390a7c93c703a57fb2538426748e.sdkstatcache -fmessage-length\=0 -fdiagnostics-show-note-include-stack -fmacro-backtrace-limit\=0 -fno-color-diagnostics -Wno-trigraphs -Wno-missing-field-initializers -Wno-missing-prototypes -Wno-return-type -Wno-non-virtual-dtor -Wno-overloaded-virtual -Wno-exit-time-destructors -Wno-format -Wno-missing-braces -Wno-parentheses -Wno-switch -Wno-unused-function -Wno-unused-label -Wno-unused-parameter -Wno-unused-variable -Wno-unused-value -Wno-empty-body -Wno-uninitialized -Wno-unknown-pragmas -Wno-shadow -Wno-four-char-constants -Wno-conversion -Wno-constant-conversion -Wno-int-conversion -Wno-bool-conversion -Wno-enum-conversion -Wno-float-conversion -Wno-non-literal-null-conversion -Wno-objc-literal-conversion -Wshorten-64-to-32 -Wno-newline-eof -Wno-c++11-extensions -Wno-implicit-fallthrough -fstrict-aliasing -Wno-deprecated-declarations -Wno-invalid-offsetof -Wno-sign-conversion -Wno-infinite-recursion -Wno-move -Wno-comma -Wno-block-capture-autoreleasing -Wno-strict-prototypes -Wno-range-loop-analysis -Wno-semicolon-before-method-body -Wall -Wno-switch -Wno-unused-parameter -Wno-format-y2k -Wno-parentheses -Wno-newline-eof -Wno-non-virtual-dtor -Wno-write-strings -Wno-overloaded-virtual @/Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/82b82416624d2658e5098eb0a28c15c5-common-args.resp -include /Users/khoi/Desktop/presto/build/SharedPrecompiledHeaders/SharedPrecompiledHeaders/3147791805196070675/OperaFramework.pch -MMD -MT dependencies -MF /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/x11api_module.d --serialize-diagnostics /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/x11api_module.dia -c /Users/khoi/Desktop/presto/platforms/x11api/x11api_module.cpp -o /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/x11api_module.o
+In file included from /Users/khoi/Desktop/presto/platforms/x11api/x11api_module.cpp:1:
+In file included from /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch:5:
+In file included from /Users/khoi/Desktop/presto/core/pch.h:25:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/baseincludes.h:69:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/opera/opera.h:22:
+In file included from /Users/khoi/Desktop/presto/modules/util/util_module.h:13:
+/Users/khoi/Desktop/presto/modules/util/OpHashTable.h:651:3: warning: unused typedef 'op_static_assert_0_on_line_652' [-Wunused-local-typedef]
+  651 |                 OP_STATIC_ASSERT(sizeof(KeyType)   <= sizeof(void*) &&
+      |                 ^
+In file included from /Users/khoi/Desktop/presto/platforms/x11api/x11api_module.cpp:1:
+In file included from /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch:5:
+In file included from /Users/khoi/Desktop/presto/core/pch.h:25:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/baseincludes.h:61:
+In file included from /Users/khoi/Desktop/presto/modules/unicode/unicode.h:12:
+In file included from /Users/khoi/Desktop/presto/modules/debug/debug.h:28:
+In file included from /Users/khoi/Desktop/presto/modules/debug/src/debug_internal.h:21:
+/Users/khoi/Desktop/presto/modules/debug/src/debug_macros.h:200:45: note: expanded from macro 'OP_STATIC_ASSERT'
+  200 | #define OP_STATIC_ASSERT(expr) typedef char OP_STATIC_ASSERT_NAME(__COUNTER__, __LINE__)[ (expr) ? 1 : -1 ];
+      |                                             ^
+/Users/khoi/Desktop/presto/modules/debug/src/debug_macros.h:196:37: note: expanded from macro 'OP_STATIC_ASSERT_NAME'
+  196 | #define OP_STATIC_ASSERT_NAME(a, b) OP_STATIC_ASSERT_NAME_(a, b)
+      |                                     ^
+/Users/khoi/Desktop/presto/modules/debug/src/debug_macros.h:195:38: note: expanded from macro 'OP_STATIC_ASSERT_NAME_'
+  195 | #define OP_STATIC_ASSERT_NAME_(a, b) op_static_assert_ ## a ## _on_line_ ## b
+      |                                      ^
+<scratch space>:21:1: note: expanded from here
+   21 | op_static_assert_0_on_line_652
+      | ^
+1 warning generated.
+
+CompileC /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/vegaglshader.o /Users/khoi/Desktop/presto/platforms/vega_backends/opengl/vegaglshader.cpp normal x86_64 c++ com.apple.compilers.llvm.clang.1_0.compiler (in target 'OperaFramework' from project 'Opera')
+    cd /Users/khoi/Desktop/presto/platforms/mac
+    
+    Using response file: /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/82b82416624d2658e5098eb0a28c15c5-common-args.resp
+    
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x c++ -ivfsstatcache /var/folders/k6/htjs68f94cl9yjrnc8nhp_2w0000gn/C/com.apple.DeveloperTools/16.1-16B40/Xcode/SDKStatCaches.noindex/macosx15.1-24B75-26c8390a7c93c703a57fb2538426748e.sdkstatcache -fmessage-length\=0 -fdiagnostics-show-note-include-stack -fmacro-backtrace-limit\=0 -fno-color-diagnostics -Wno-trigraphs -Wno-missing-field-initializers -Wno-missing-prototypes -Wno-return-type -Wno-non-virtual-dtor -Wno-overloaded-virtual -Wno-exit-time-destructors -Wno-format -Wno-missing-braces -Wno-parentheses -Wno-switch -Wno-unused-function -Wno-unused-label -Wno-unused-parameter -Wno-unused-variable -Wno-unused-value -Wno-empty-body -Wno-uninitialized -Wno-unknown-pragmas -Wno-shadow -Wno-four-char-constants -Wno-conversion -Wno-constant-conversion -Wno-int-conversion -Wno-bool-conversion -Wno-enum-conversion -Wno-float-conversion -Wno-non-literal-null-conversion -Wno-objc-literal-conversion -Wshorten-64-to-32 -Wno-newline-eof -Wno-c++11-extensions -Wno-implicit-fallthrough -fstrict-aliasing -Wno-deprecated-declarations -Wno-invalid-offsetof -Wno-sign-conversion -Wno-infinite-recursion -Wno-move -Wno-comma -Wno-block-capture-autoreleasing -Wno-strict-prototypes -Wno-range-loop-analysis -Wno-semicolon-before-method-body -Wall -Wno-switch -Wno-unused-parameter -Wno-format-y2k -Wno-parentheses -Wno-newline-eof -Wno-non-virtual-dtor -Wno-write-strings -Wno-overloaded-virtual @/Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/82b82416624d2658e5098eb0a28c15c5-common-args.resp -include /Users/khoi/Desktop/presto/build/SharedPrecompiledHeaders/SharedPrecompiledHeaders/3147791805196070675/OperaFramework.pch -MMD -MT dependencies -MF /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/vegaglshader.d --serialize-diagnostics /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/vegaglshader.dia -c /Users/khoi/Desktop/presto/platforms/vega_backends/opengl/vegaglshader.cpp -o /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/vegaglshader.o
+In file included from /Users/khoi/Desktop/presto/platforms/vega_backends/opengl/vegaglshader.cpp:1:
+In file included from /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch:5:
+In file included from /Users/khoi/Desktop/presto/core/pch.h:25:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/baseincludes.h:69:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/opera/opera.h:22:
+In file included from /Users/khoi/Desktop/presto/modules/util/util_module.h:13:
+/Users/khoi/Desktop/presto/modules/util/OpHashTable.h:651:3: warning: unused typedef 'op_static_assert_0_on_line_652' [-Wunused-local-typedef]
+  651 |                 OP_STATIC_ASSERT(sizeof(KeyType)   <= sizeof(void*) &&
+      |                 ^
+In file included from /Users/khoi/Desktop/presto/platforms/vega_backends/opengl/vegaglshader.cpp:1:
+In file included from /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch:5:
+In file included from /Users/khoi/Desktop/presto/core/pch.h:25:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/baseincludes.h:61:
+In file included from /Users/khoi/Desktop/presto/modules/unicode/unicode.h:12:
+In file included from /Users/khoi/Desktop/presto/modules/debug/debug.h:28:
+In file included from /Users/khoi/Desktop/presto/modules/debug/src/debug_internal.h:21:
+/Users/khoi/Desktop/presto/modules/debug/src/debug_macros.h:200:45: note: expanded from macro 'OP_STATIC_ASSERT'
+  200 | #define OP_STATIC_ASSERT(expr) typedef char OP_STATIC_ASSERT_NAME(__COUNTER__, __LINE__)[ (expr) ? 1 : -1 ];
+      |                                             ^
+/Users/khoi/Desktop/presto/modules/debug/src/debug_macros.h:196:37: note: expanded from macro 'OP_STATIC_ASSERT_NAME'
+  196 | #define OP_STATIC_ASSERT_NAME(a, b) OP_STATIC_ASSERT_NAME_(a, b)
+      |                                     ^
+/Users/khoi/Desktop/presto/modules/debug/src/debug_macros.h:195:38: note: expanded from macro 'OP_STATIC_ASSERT_NAME_'
+  195 | #define OP_STATIC_ASSERT_NAME_(a, b) op_static_assert_ ## a ## _on_line_ ## b
+      |                                      ^
+<scratch space>:21:1: note: expanded from here
+   21 | op_static_assert_0_on_line_652
+      | ^
+In file included from /Users/khoi/Desktop/presto/platforms/vega_backends/opengl/vegaglshader.cpp:16:
+/Users/khoi/Desktop/presto/platforms/vega_backends/opengl/vegaglshader.h:111:8: warning: private field 'm_maxUniformIndex' is not used [-Wunused-private-field]
+  111 |         GLint m_maxUniformIndex;                // Num active uniforms, including each array index.
+      |               ^
+2 warnings generated.
+
+CompileC /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/vegaglfbo.o /Users/khoi/Desktop/presto/platforms/vega_backends/opengl/vegaglfbo.cpp normal x86_64 c++ com.apple.compilers.llvm.clang.1_0.compiler (in target 'OperaFramework' from project 'Opera')
+    cd /Users/khoi/Desktop/presto/platforms/mac
+    
+    Using response file: /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/82b82416624d2658e5098eb0a28c15c5-common-args.resp
+    
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x c++ -ivfsstatcache /var/folders/k6/htjs68f94cl9yjrnc8nhp_2w0000gn/C/com.apple.DeveloperTools/16.1-16B40/Xcode/SDKStatCaches.noindex/macosx15.1-24B75-26c8390a7c93c703a57fb2538426748e.sdkstatcache -fmessage-length\=0 -fdiagnostics-show-note-include-stack -fmacro-backtrace-limit\=0 -fno-color-diagnostics -Wno-trigraphs -Wno-missing-field-initializers -Wno-missing-prototypes -Wno-return-type -Wno-non-virtual-dtor -Wno-overloaded-virtual -Wno-exit-time-destructors -Wno-format -Wno-missing-braces -Wno-parentheses -Wno-switch -Wno-unused-function -Wno-unused-label -Wno-unused-parameter -Wno-unused-variable -Wno-unused-value -Wno-empty-body -Wno-uninitialized -Wno-unknown-pragmas -Wno-shadow -Wno-four-char-constants -Wno-conversion -Wno-constant-conversion -Wno-int-conversion -Wno-bool-conversion -Wno-enum-conversion -Wno-float-conversion -Wno-non-literal-null-conversion -Wno-objc-literal-conversion -Wshorten-64-to-32 -Wno-newline-eof -Wno-c++11-extensions -Wno-implicit-fallthrough -fstrict-aliasing -Wno-deprecated-declarations -Wno-invalid-offsetof -Wno-sign-conversion -Wno-infinite-recursion -Wno-move -Wno-comma -Wno-block-capture-autoreleasing -Wno-strict-prototypes -Wno-range-loop-analysis -Wno-semicolon-before-method-body -Wall -Wno-switch -Wno-unused-parameter -Wno-format-y2k -Wno-parentheses -Wno-newline-eof -Wno-non-virtual-dtor -Wno-write-strings -Wno-overloaded-virtual @/Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/82b82416624d2658e5098eb0a28c15c5-common-args.resp -include /Users/khoi/Desktop/presto/build/SharedPrecompiledHeaders/SharedPrecompiledHeaders/3147791805196070675/OperaFramework.pch -MMD -MT dependencies -MF /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/vegaglfbo.d --serialize-diagnostics /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/vegaglfbo.dia -c /Users/khoi/Desktop/presto/platforms/vega_backends/opengl/vegaglfbo.cpp -o /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/vegaglfbo.o
+In file included from /Users/khoi/Desktop/presto/platforms/vega_backends/opengl/vegaglfbo.cpp:1:
+In file included from /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch:5:
+In file included from /Users/khoi/Desktop/presto/core/pch.h:25:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/baseincludes.h:69:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/opera/opera.h:22:
+In file included from /Users/khoi/Desktop/presto/modules/util/util_module.h:13:
+/Users/khoi/Desktop/presto/modules/util/OpHashTable.h:651:3: warning: unused typedef 'op_static_assert_0_on_line_652' [-Wunused-local-typedef]
+  651 |                 OP_STATIC_ASSERT(sizeof(KeyType)   <= sizeof(void*) &&
+      |                 ^
+In file included from /Users/khoi/Desktop/presto/platforms/vega_backends/opengl/vegaglfbo.cpp:1:
+In file included from /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch:5:
+In file included from /Users/khoi/Desktop/presto/core/pch.h:25:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/baseincludes.h:61:
+In file included from /Users/khoi/Desktop/presto/modules/unicode/unicode.h:12:
+In file included from /Users/khoi/Desktop/presto/modules/debug/debug.h:28:
+In file included from /Users/khoi/Desktop/presto/modules/debug/src/debug_internal.h:21:
+/Users/khoi/Desktop/presto/modules/debug/src/debug_macros.h:200:45: note: expanded from macro 'OP_STATIC_ASSERT'
+  200 | #define OP_STATIC_ASSERT(expr) typedef char OP_STATIC_ASSERT_NAME(__COUNTER__, __LINE__)[ (expr) ? 1 : -1 ];
+      |                                             ^
+/Users/khoi/Desktop/presto/modules/debug/src/debug_macros.h:196:37: note: expanded from macro 'OP_STATIC_ASSERT_NAME'
+  196 | #define OP_STATIC_ASSERT_NAME(a, b) OP_STATIC_ASSERT_NAME_(a, b)
+      |                                     ^
+/Users/khoi/Desktop/presto/modules/debug/src/debug_macros.h:195:38: note: expanded from macro 'OP_STATIC_ASSERT_NAME_'
+  195 | #define OP_STATIC_ASSERT_NAME_(a, b) op_static_assert_ ## a ## _on_line_ ## b
+      |                                      ^
+<scratch space>:21:1: note: expanded from here
+   21 | op_static_assert_0_on_line_652
+      | ^
+
+CompileC /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/vega_blocklist_file.o /Users/khoi/Desktop/presto/platforms/vega_backends/vega_blocklist_file.cpp normal x86_64 c++ com.apple.compilers.llvm.clang.1_0.compiler (in target 'OperaFramework' from project 'Opera')
+    cd /Users/khoi/Desktop/presto/platforms/mac
+    
+    Using response file: /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/82b82416624d2658e5098eb0a28c15c5-common-args.resp
+    
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x c++ -ivfsstatcache /var/folders/k6/htjs68f94cl9yjrnc8nhp_2w0000gn/C/com.apple.DeveloperTools/16.1-16B40/Xcode/SDKStatCaches.noindex/macosx15.1-24B75-26c8390a7c93c703a57fb2538426748e.sdkstatcache -fmessage-length\=0 -fdiagnostics-show-note-include-stack -fmacro-backtrace-limit\=0 -fno-color-diagnostics -Wno-trigraphs -Wno-missing-field-initializers -Wno-missing-prototypes -Wno-return-type -Wno-non-virtual-dtor -Wno-overloaded-virtual -Wno-exit-time-destructors -Wno-format -Wno-missing-braces -Wno-parentheses -Wno-switch -Wno-unused-function -Wno-unused-label -Wno-unused-parameter -Wno-unused-variable -Wno-unused-value -Wno-empty-body -Wno-uninitialized -Wno-unknown-pragmas -Wno-shadow -Wno-four-char-constants -Wno-conversion -Wno-constant-conversion -Wno-int-conversion -Wno-bool-conversion -Wno-enum-conversion -Wno-float-conversion -Wno-non-literal-null-conversion -Wno-objc-literal-conversion -Wshorten-64-to-32 -Wno-newline-eof -Wno-c++11-extensions -Wno-implicit-fallthrough -fstrict-aliasing -Wno-deprecated-declarations -Wno-invalid-offsetof -Wno-sign-conversion -Wno-infinite-recursion -Wno-move -Wno-comma -Wno-block-capture-autoreleasing -Wno-strict-prototypes -Wno-range-loop-analysis -Wno-semicolon-before-method-body -Wall -Wno-switch -Wno-unused-parameter -Wno-format-y2k -Wno-parentheses -Wno-newline-eof -Wno-non-virtual-dtor -Wno-write-strings -Wno-overloaded-virtual @/Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/82b82416624d2658e5098eb0a28c15c5-common-args.resp -include /Users/khoi/Desktop/presto/build/SharedPrecompiledHeaders/SharedPrecompiledHeaders/3147791805196070675/OperaFramework.pch -MMD -MT dependencies -MF /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/vega_blocklist_file.d --serialize-diagnostics /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/vega_blocklist_file.dia -c /Users/khoi/Desktop/presto/platforms/vega_backends/vega_blocklist_file.cpp -o /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/vega_blocklist_file.o
+In file included from /Users/khoi/Desktop/presto/platforms/vega_backends/vega_blocklist_file.cpp:1:
+In file included from /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch:5:
+In file included from /Users/khoi/Desktop/presto/core/pch.h:25:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/baseincludes.h:69:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/opera/opera.h:22:
+In file included from /Users/khoi/Desktop/presto/modules/util/util_module.h:13:
+/Users/khoi/Desktop/presto/modules/util/OpHashTable.h:651:3: warning: unused typedef 'op_static_assert_0_on_line_652' [-Wunused-local-typedef]
+  651 |                 OP_STATIC_ASSERT(sizeof(KeyType)   <= sizeof(void*) &&
+      |                 ^
+In file included from /Users/khoi/Desktop/presto/platforms/vega_backends/vega_blocklist_file.cpp:1:
+In file included from /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch:5:
+In file included from /Users/khoi/Desktop/presto/core/pch.h:25:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/baseincludes.h:61:
+In file included from /Users/khoi/Desktop/presto/modules/unicode/unicode.h:12:
+In file included from /Users/khoi/Desktop/presto/modules/debug/debug.h:28:
+In file included from /Users/khoi/Desktop/presto/modules/debug/src/debug_internal.h:21:
+/Users/khoi/Desktop/presto/modules/debug/src/debug_macros.h:200:45: note: expanded from macro 'OP_STATIC_ASSERT'
+  200 | #define OP_STATIC_ASSERT(expr) typedef char OP_STATIC_ASSERT_NAME(__COUNTER__, __LINE__)[ (expr) ? 1 : -1 ];
+      |                                             ^
+/Users/khoi/Desktop/presto/modules/debug/src/debug_macros.h:196:37: note: expanded from macro 'OP_STATIC_ASSERT_NAME'
+  196 | #define OP_STATIC_ASSERT_NAME(a, b) OP_STATIC_ASSERT_NAME_(a, b)
+      |                                     ^
+/Users/khoi/Desktop/presto/modules/debug/src/debug_macros.h:195:38: note: expanded from macro 'OP_STATIC_ASSERT_NAME_'
+  195 | #define OP_STATIC_ASSERT_NAME_(a, b) op_static_assert_ ## a ## _on_line_ ## b
+      |                                      ^
+<scratch space>:21:1: note: expanded from here
+   21 | op_static_assert_0_on_line_652
+      | ^
+
+CompileC /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/vega_blocklist_device.o /Users/khoi/Desktop/presto/platforms/vega_backends/vega_blocklist_device.cpp normal x86_64 c++ com.apple.compilers.llvm.clang.1_0.compiler (in target 'OperaFramework' from project 'Opera')
+    cd /Users/khoi/Desktop/presto/platforms/mac
+    
+    Using response file: /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/82b82416624d2658e5098eb0a28c15c5-common-args.resp
+    
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x c++ -ivfsstatcache /var/folders/k6/htjs68f94cl9yjrnc8nhp_2w0000gn/C/com.apple.DeveloperTools/16.1-16B40/Xcode/SDKStatCaches.noindex/macosx15.1-24B75-26c8390a7c93c703a57fb2538426748e.sdkstatcache -fmessage-length\=0 -fdiagnostics-show-note-include-stack -fmacro-backtrace-limit\=0 -fno-color-diagnostics -Wno-trigraphs -Wno-missing-field-initializers -Wno-missing-prototypes -Wno-return-type -Wno-non-virtual-dtor -Wno-overloaded-virtual -Wno-exit-time-destructors -Wno-format -Wno-missing-braces -Wno-parentheses -Wno-switch -Wno-unused-function -Wno-unused-label -Wno-unused-parameter -Wno-unused-variable -Wno-unused-value -Wno-empty-body -Wno-uninitialized -Wno-unknown-pragmas -Wno-shadow -Wno-four-char-constants -Wno-conversion -Wno-constant-conversion -Wno-int-conversion -Wno-bool-conversion -Wno-enum-conversion -Wno-float-conversion -Wno-non-literal-null-conversion -Wno-objc-literal-conversion -Wshorten-64-to-32 -Wno-newline-eof -Wno-c++11-extensions -Wno-implicit-fallthrough -fstrict-aliasing -Wno-deprecated-declarations -Wno-invalid-offsetof -Wno-sign-conversion -Wno-infinite-recursion -Wno-move -Wno-comma -Wno-block-capture-autoreleasing -Wno-strict-prototypes -Wno-range-loop-analysis -Wno-semicolon-before-method-body -Wall -Wno-switch -Wno-unused-parameter -Wno-format-y2k -Wno-parentheses -Wno-newline-eof -Wno-non-virtual-dtor -Wno-write-strings -Wno-overloaded-virtual @/Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/82b82416624d2658e5098eb0a28c15c5-common-args.resp -include /Users/khoi/Desktop/presto/build/SharedPrecompiledHeaders/SharedPrecompiledHeaders/3147791805196070675/OperaFramework.pch -MMD -MT dependencies -MF /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/vega_blocklist_device.d --serialize-diagnostics /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/vega_blocklist_device.dia -c /Users/khoi/Desktop/presto/platforms/vega_backends/vega_blocklist_device.cpp -o /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/vega_blocklist_device.o
+In file included from /Users/khoi/Desktop/presto/platforms/vega_backends/vega_blocklist_device.cpp:1:
+In file included from /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch:5:
+In file included from /Users/khoi/Desktop/presto/core/pch.h:25:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/baseincludes.h:69:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/opera/opera.h:22:
+In file included from /Users/khoi/Desktop/presto/modules/util/util_module.h:13:
+/Users/khoi/Desktop/presto/modules/util/OpHashTable.h:651:3: warning: unused typedef 'op_static_assert_0_on_line_652' [-Wunused-local-typedef]
+  651 |                 OP_STATIC_ASSERT(sizeof(KeyType)   <= sizeof(void*) &&
+      |                 ^
+In file included from /Users/khoi/Desktop/presto/platforms/vega_backends/vega_blocklist_device.cpp:1:
+In file included from /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch:5:
+In file included from /Users/khoi/Desktop/presto/core/pch.h:25:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/baseincludes.h:61:
+In file included from /Users/khoi/Desktop/presto/modules/unicode/unicode.h:12:
+In file included from /Users/khoi/Desktop/presto/modules/debug/debug.h:28:
+In file included from /Users/khoi/Desktop/presto/modules/debug/src/debug_internal.h:21:
+/Users/khoi/Desktop/presto/modules/debug/src/debug_macros.h:200:45: note: expanded from macro 'OP_STATIC_ASSERT'
+  200 | #define OP_STATIC_ASSERT(expr) typedef char OP_STATIC_ASSERT_NAME(__COUNTER__, __LINE__)[ (expr) ? 1 : -1 ];
+      |                                             ^
+/Users/khoi/Desktop/presto/modules/debug/src/debug_macros.h:196:37: note: expanded from macro 'OP_STATIC_ASSERT_NAME'
+  196 | #define OP_STATIC_ASSERT_NAME(a, b) OP_STATIC_ASSERT_NAME_(a, b)
+      |                                     ^
+/Users/khoi/Desktop/presto/modules/debug/src/debug_macros.h:195:38: note: expanded from macro 'OP_STATIC_ASSERT_NAME_'
+  195 | #define OP_STATIC_ASSERT_NAME_(a, b) op_static_assert_ ## a ## _on_line_ ## b
+      |                                      ^
+<scratch space>:21:1: note: expanded from here
+   21 | op_static_assert_0_on_line_652
+      | ^
+1 warning generated.
+
+CompileC /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/zlib_transceive_socket.o /Users/khoi/Desktop/presto/modules/url/protocols/ebo/zlib_transceive_socket.cpp normal x86_64 c++ com.apple.compilers.llvm.clang.1_0.compiler (in target 'OperaFramework' from project 'Opera')
+    cd /Users/khoi/Desktop/presto/platforms/mac
+    
+    Using response file: /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/82b82416624d2658e5098eb0a28c15c5-common-args.resp
+    
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x c++ -ivfsstatcache /var/folders/k6/htjs68f94cl9yjrnc8nhp_2w0000gn/C/com.apple.DeveloperTools/16.1-16B40/Xcode/SDKStatCaches.noindex/macosx15.1-24B75-26c8390a7c93c703a57fb2538426748e.sdkstatcache -fmessage-length\=0 -fdiagnostics-show-note-include-stack -fmacro-backtrace-limit\=0 -fno-color-diagnostics -Wno-trigraphs -Wno-missing-field-initializers -Wno-missing-prototypes -Wno-return-type -Wno-non-virtual-dtor -Wno-overloaded-virtual -Wno-exit-time-destructors -Wno-format -Wno-missing-braces -Wno-parentheses -Wno-switch -Wno-unused-function -Wno-unused-label -Wno-unused-parameter -Wno-unused-variable -Wno-unused-value -Wno-empty-body -Wno-uninitialized -Wno-unknown-pragmas -Wno-shadow -Wno-four-char-constants -Wno-conversion -Wno-constant-conversion -Wno-int-conversion -Wno-bool-conversion -Wno-enum-conversion -Wno-float-conversion -Wno-non-literal-null-conversion -Wno-objc-literal-conversion -Wshorten-64-to-32 -Wno-newline-eof -Wno-c++11-extensions -Wno-implicit-fallthrough -fstrict-aliasing -Wno-deprecated-declarations -Wno-invalid-offsetof -Wno-sign-conversion -Wno-infinite-recursion -Wno-move -Wno-comma -Wno-block-capture-autoreleasing -Wno-strict-prototypes -Wno-range-loop-analysis -Wno-semicolon-before-method-body -Wall -Wno-switch -Wno-unused-parameter -Wno-format-y2k -Wno-parentheses -Wno-newline-eof -Wno-non-virtual-dtor -Wno-write-strings -Wno-overloaded-virtual @/Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/82b82416624d2658e5098eb0a28c15c5-common-args.resp -include /Users/khoi/Desktop/presto/build/SharedPrecompiledHeaders/SharedPrecompiledHeaders/3147791805196070675/OperaFramework.pch -MMD -MT dependencies -MF /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/zlib_transceive_socket.d --serialize-diagnostics /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/zlib_transceive_socket.dia -c /Users/khoi/Desktop/presto/modules/url/protocols/ebo/zlib_transceive_socket.cpp -o /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/zlib_transceive_socket.o
+In file included from /Users/khoi/Desktop/presto/modules/url/protocols/ebo/zlib_transceive_socket.cpp:1:
+In file included from /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch:5:
+In file included from /Users/khoi/Desktop/presto/core/pch.h:25:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/baseincludes.h:69:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/opera/opera.h:22:
+In file included from /Users/khoi/Desktop/presto/modules/util/util_module.h:13:
+/Users/khoi/Desktop/presto/modules/util/OpHashTable.h:651:3: warning: unused typedef 'op_static_assert_0_on_line_652' [-Wunused-local-typedef]
+  651 |                 OP_STATIC_ASSERT(sizeof(KeyType)   <= sizeof(void*) &&
+      |                 ^
+In file included from /Users/khoi/Desktop/presto/modules/url/protocols/ebo/zlib_transceive_socket.cpp:1:
+In file included from /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch:5:
+In file included from /Users/khoi/Desktop/presto/core/pch.h:25:
+In file included from /Users/khoi/Desktop/presto/modules/hardcore/base/baseincludes.h:61:
+In file included from /Users/khoi/Desktop/presto/modules/unicode/unicode.h:12:
+In file included from /Users/khoi/Desktop/presto/modules/debug/debug.h:28:
+In file included from /Users/khoi/Desktop/presto/modules/debug/src/debug_internal.h:21:
+/Users/khoi/Desktop/presto/modules/debug/src/debug_macros.h:200:45: note: expanded from macro 'OP_STATIC_ASSERT'
+  200 | #define OP_STATIC_ASSERT(expr) typedef char OP_STATIC_ASSERT_NAME(__COUNTER__, __LINE__)[ (expr) ? 1 : -1 ];
+      |                                             ^
+/Users/khoi/Desktop/presto/modules/debug/src/debug_macros.h:196:37: note: expanded from macro 'OP_STATIC_ASSERT_NAME'
+  196 | #define OP_STATIC_ASSERT_NAME(a, b) OP_STATIC_ASSERT_NAME_(a, b)
+      |                                     ^
+/Users/khoi/Desktop/presto/modules/debug/src/debug_macros.h:195:38: note: expanded from macro 'OP_STATIC_ASSERT_NAME_'
+  195 | #define OP_STATIC_ASSERT_NAME_(a, b) op_static_assert_ ## a ## _on_line_ ## b
+      |                                      ^
+<scratch space>:21:1: note: expanded from here
+   21 | op_static_assert_0_on_line_652
+      | ^
+1 warning generated.
+
+CompileC /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/zlib_module.o /Users/khoi/Desktop/presto/modules/zlib/zlib_module.cpp normal x86_64 c++ com.apple.compilers.llvm.clang.1_0.compiler (in target 'OperaFramework' from project 'Opera')
+    cd /Users/khoi/Desktop/presto/platforms/mac
+    
+    Using response file: /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/82b82416624d2658e5098eb0a28c15c5-common-args.resp
+    
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x c++ -ivfsstatcache /var/folders/k6/htjs68f94cl9yjrnc8nhp_2w0000gn/C/com.apple.DeveloperTools/16.1-16B40/Xcode/SDKStatCaches.noindex/macosx15.1-24B75-26c8390a7c93c703a57fb2538426748e.sdkstatcache -fmessage-length\=0 -fdiagnostics-show-note-include-stack -fmacro-backtrace-limit\=0 -fno-color-diagnostics -Wno-trigraphs -Wno-missing-field-initializers -Wno-missing-prototypes -Wno-return-type -Wno-non-virtual-dtor -Wno-overloaded-virtual -Wno-exit-time-destructors -Wno-format -Wno-missing-braces -Wno-parentheses -Wno-switch -Wno-unused-function -Wno-unused-label -Wno-unused-parameter -Wno-unused-variable -Wno-unused-value -Wno-empty-body -Wno-uninitialized -Wno-unknown-pragmas -Wno-shadow -Wno-four-char-constants -Wno-conversion -Wno-constant-conversion -Wno-int-conversion -Wno-bool-conversion -Wno-enum-conversion -Wno-float-conversion -Wno-non-literal-null-conversion -Wno-objc-literal-conversion -Wshorten-64-to-32 -Wno-newline-eof -Wno-c++11-extensions -Wno-implicit-fallthrough -fstrict-aliasing -Wno-deprecated-declarations -Wno-invalid-offsetof -Wno-sign-conversion -Wno-infinite-recursion -Wno-move -Wno-comma -Wno-block-capture-autoreleasing -Wno-strict-prototypes -Wno-range-loop-analysis -Wno-semicolon-before-method-body -Wall -Wno-switch -Wno-unused-parameter -Wno-format-y2k -Wno-parentheses -Wno-newline-eof -Wno-non-virtual-dtor -Wno-write-strings -Wno-overloaded-virtual @/Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/82b82416624d2658e5098eb0a28c15c5-common-args.resp -include /Users/khoi/Desktop/presto/build/SharedPrecompiledHeaders/SharedPrecompiledHeaders/3147791805196070675/OperaFramework.pch -MMD -MT dependencies -MF /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/zlib_module.d --serialize-diagnostics /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/zlib_module.dia -c /Users/khoi/Desktop/presto/modules/zlib/zlib_module.cpp -o /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/zlib_module.o
+
+CompileC /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/zlib.o /Users/khoi/Desktop/presto/modules/zlib/zlib.cpp normal x86_64 c++ com.apple.compilers.llvm.clang.1_0.compiler (in target 'OperaFramework' from project 'Opera')
+    cd /Users/khoi/Desktop/presto/platforms/mac
+    
+    Using response file: /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/82b82416624d2658e5098eb0a28c15c5-common-args.resp
+    
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x c++ -ivfsstatcache /var/folders/k6/htjs68f94cl9yjrnc8nhp_2w0000gn/C/com.apple.DeveloperTools/16.1-16B40/Xcode/SDKStatCaches.noindex/macosx15.1-24B75-26c8390a7c93c703a57fb2538426748e.sdkstatcache -fmessage-length\=0 -fdiagnostics-show-note-include-stack -fmacro-backtrace-limit\=0 -fno-color-diagnostics -Wno-trigraphs -Wno-missing-field-initializers -Wno-missing-prototypes -Wno-return-type -Wno-non-virtual-dtor -Wno-overloaded-virtual -Wno-exit-time-destructors -Wno-format -Wno-missing-braces -Wno-parentheses -Wno-switch -Wno-unused-function -Wno-unused-label -Wno-unused-parameter -Wno-unused-variable -Wno-unused-value -Wno-empty-body -Wno-uninitialized -Wno-unknown-pragmas -Wno-shadow -Wno-four-char-constants -Wno-conversion -Wno-constant-conversion -Wno-int-conversion -Wno-bool-conversion -Wno-enum-conversion -Wno-float-conversion -Wno-non-literal-null-conversion -Wno-objc-literal-conversion -Wshorten-64-to-32 -Wno-newline-eof -Wno-c++11-extensions -Wno-implicit-fallthrough -fstrict-aliasing -Wno-deprecated-declarations -Wno-invalid-offsetof -Wno-sign-conversion -Wno-infinite-recursion -Wno-move -Wno-comma -Wno-block-capture-autoreleasing -Wno-strict-prototypes -Wno-range-loop-analysis -Wno-semicolon-before-method-body -Wall -Wno-switch -Wno-unused-parameter -Wno-format-y2k -Wno-parentheses -Wno-newline-eof -Wno-non-virtual-dtor -Wno-write-strings -Wno-overloaded-virtual @/Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/82b82416624d2658e5098eb0a28c15c5-common-args.resp -include /Users/khoi/Desktop/presto/build/SharedPrecompiledHeaders/SharedPrecompiledHeaders/3147791805196070675/OperaFramework.pch -MMD -MT dependencies -MF /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/zlib.d --serialize-diagnostics /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/zlib.dia -c /Users/khoi/Desktop/presto/modules/zlib/zlib.cpp -o /Users/khoi/Desktop/presto/build/Opera.build/Release/OperaFramework.build/Objects-normal/x86_64/zlib.o
+
+warning: Traditional headermap style is no longer supported; please migrate to using separate headermaps and set 'ALWAYS_SEARCH_USER_PATHS' to NO. (in target 'Update' from project 'Opera')
+warning: Build Carbon Resources build phases are no longer supported.  Rez source files should be moved to the Copy Bundle Resources build phase. (in target 'OperaApp' from project 'Opera')
+warning: Run script build phase 'Run Script' will be run during every build because it does not specify any outputs. To address this issue, either add output dependencies to the script phase, or configure it to run in every build by unchecking "Based on dependency analysis" in the script phase. (in target 'OperaApp' from project 'Opera')
+warning: Traditional headermap style is no longer supported; please migrate to using separate headermaps and set 'ALWAYS_SEARCH_USER_PATHS' to NO. (in target 'OperaApp' from project 'Opera')
+** BUILD FAILED **
+
+
+The following build commands failed:
+	ProcessPCH++ /Users/khoi/Desktop/presto/build/SharedPrecompiledHeaders/SharedPrecompiledHeaders/13955069755930601522/OperaFramework.pch.gch /Users/khoi/Desktop/presto/platforms/mac/../../platforms/mac/prefix/OperaFramework.pch normal x86_64 objective-c++ com.apple.compilers.llvm.clang.1_0.compiler (in target 'OperaFramework' from project 'Opera')
+(1 failure)

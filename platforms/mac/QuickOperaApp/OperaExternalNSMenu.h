@@ -8,7 +8,6 @@
 #ifndef OPERAEXTERNALNSMENU_H
 #define OPERAEXTERNALNSMENU_H
 
-#define BOOL NSBOOL
 #import <AppKit/AppKit.h>
 #undef BOOL 
 

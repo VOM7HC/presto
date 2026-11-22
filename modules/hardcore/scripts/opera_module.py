@@ -5,11 +5,14 @@ import time
 
 # import modules from modules/hardcore/scripts/
 import util
+import py2compat
+from py2compat import cmp
 from util import WarningsAndErrors
 import module_sources
 import basesetup
 import errno
 
+@py2compat.py2_ordering
 class Module:
     def __init__(self, sourceRoot, outputRoot, type, name, version=None):
         """
@@ -368,16 +371,16 @@ class ModuleSet(WarningsAndErrors):
         sources = ['all', 'nocph', 'pch', 'pch_system_includes', 'pch_jumbo']
         changed = self.__plain_sources.generateSourcesListFiles(plainDir) or changed
         util.updateModuleGenerated(hardcoreDir,
-                                   map(lambda s: '/'.join(['setup', 'plain', 'sources', "sources.%s" % s]), sources))
+                                   ['/'.join(['setup', 'plain', 'sources', "sources.%s" % s]) for s in sources])
         changed = self.__jumbo_sources.generateSourcesListFiles(jumboDir) or changed
         util.updateModuleGenerated(hardcoreDir,
-                                   map(lambda s: '/'.join(['setup', 'jumbo', 'sources', "sources.%s" % s]), sources))
+                                   ['/'.join(['setup', 'jumbo', 'sources', "sources.%s" % s]) for s in sources])
 
         return changed
 
 def modules(root, type=["modules", "adjunct", "platforms", "data"]):
     if isinstance(type, str): types = [type]
-    else: types = map(str, type)
+    else: types = list(map(str, type))
 
     module_set = ModuleSet(root, root, types)
     module_set.load()
@@ -407,21 +410,21 @@ def generateSourcesSetup(sourceRoot, quiet=True, outputRoot=None, verify_sources
     @param outputRoot is the path for output files
     @param quiet is ignored by this method
     """
-    outputStart = time.clock()
+    outputStart = time.perf_counter()
     module_set = ModuleSet(sourceRoot, outputRoot or sourceRoot)
     module_set.load()
     changed = module_set.generateSourcesSetup(verify_sources=verify_sources)
-    outputEnd = time.clock()
+    outputEnd = time.perf_counter()
     timing = "%.2gs" % (outputEnd - outputStart)
     if module_set.printWarningsAndErrors():
         sys.exit(1)
 
     elif changed:
-        print "Sources setup system modified (%s)." % timing
+        print("Sources setup system modified (%s)." % timing)
         return 3
 
     else:
-        print "No changes to the sources setup system (%s)." % timing
+        print("No changes to the sources setup system (%s)." % timing)
         return 0
 
 def generatePchFiles(sourceRoot, outputRoot, platform_product_config=None, pch_template=None):
@@ -529,9 +532,8 @@ def generatePchFiles(sourceRoot, outputRoot, platform_product_config=None, pch_t
     if match:
         base = match.group(1).replace(os.sep, '/')
         util.updateModuleGenerated(os.path.join(sourceRoot, 'modules', 'hardcore'),
-                                   map(lambda h: '/'.join([base, 'core', h]),
-                                       ['pch.h', 'pch_jumbo.h',
-                                        'pch_system_includes.h']))
+                                   ['/'.join([base, 'core', h]) for h in ['pch.h', 'pch_jumbo.h',
+                                        'pch_system_includes.h']])
     return changed
 
 class GeneratePchSetup(basesetup.SetupOperation):

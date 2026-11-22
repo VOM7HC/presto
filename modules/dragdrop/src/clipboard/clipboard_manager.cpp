@@ -412,6 +412,6 @@ ClipboardManager::ForceEnablingClipboardAction(OpInputAction::Action action, Fra
 		return FALSE;
 
 	DOM_EventType event = (action == OpInputAction::ACTION_COPY) ? ONCOPY: (action == OpInputAction::ACTION_CUT ? ONCUT : ONPASTE);
-	return target->HasEventHandler(doc, event, FALSE);
+	return target->HasEventHandler(doc, event, (BOOL)FALSE);
 }
 #endif // USE_OP_CLIPBOARD

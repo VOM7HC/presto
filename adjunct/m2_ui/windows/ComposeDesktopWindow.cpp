@@ -250,7 +250,9 @@ OP_STATUS ComposeDesktopWindow::Init()
 	QuickEdit* subject = m_widgets->Get<QuickEdit>("cw_SubjectEdit");
 	RETURN_IF_ERROR(subject->AddChangeDelegate(MAKE_DELEGATE(*this, &ComposeDesktopWindow::StartSaveTimer)));
 	RETURN_IF_ERROR(subject->AddChangeDelegate(MAKE_DELEGATE(*this, &ComposeDesktopWindow::OnSubjectChanged)));
+#ifdef INTERNAL_SPELLCHECK_SUPPORT
 	subject->GetOpWidget()->EnableSpellcheck();
+#endif
 
 	m_content->SetContainer(this);
 	m_content->SetParentOpWidget(root_widget);

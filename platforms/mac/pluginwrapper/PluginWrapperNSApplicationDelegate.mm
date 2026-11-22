@@ -15,12 +15,10 @@
 #include "platforms/mac/pi/plugins/MacOpPluginTranslator.h"
 #include "platforms/mac/util/macutils_mincore.h"
 
-#define BOOL NSBOOL
 #import <AppKit/NSApplication.h>
 #import <Appkit/NSWindow.h>
 #import <Foundation/NSString.h>
 #import <Foundation/NSArray.h>
-#undef BOOL
 
 @interface PluginWrapperNSApplicationDelegate : NSObject
 {

@@ -51,7 +51,7 @@ def parseInstructions():
     elif os.path.isdir(os.path.join("modules", "ecmascript")):
         path = os.path.join("modules", "ecmascript", "carakan", "src", "compiler", "es_instructions.txt")
     else:
-        print >>sys.stderr, "don't know where to find es_instructions.txt! (current path: " , os.getcwd() , ")"
+        print("don't know where to find es_instructions.txt! (current path: " , os.getcwd() , ")", file=sys.stderr)
         sys.exit(1)
 
     lines = open(path)
@@ -65,7 +65,7 @@ def parseInstructions():
         match = re.match("^(ESI_[A-Z0-9_]+)\\s*(<trivial>\\s*)?(?:\\[(alias|ifdef)\\s+(.+)\\])?\\s*$", line.strip())
         if match:
             if name is not None:
-                instructions.append(Instruction(len(instructions), name, trivial, condition, map(" ".join, filter(None, doc)), operands, implicit_boolean, alias))
+                instructions.append(Instruction(len(instructions), name, trivial, condition, list(map(" ".join, [_f for _f in doc if _f])), operands, implicit_boolean, alias))
 
             name = match.group(1)
             trivial = match.group(2) is not None
@@ -86,7 +86,7 @@ def parseInstructions():
         if name is None:
             if not line.strip(): continue
             else:
-                print >>sys.stderr, "parse error!"
+                print("parse error!", file=sys.stderr)
                 sys.exit(1)
 
         if not line.strip():
@@ -131,11 +131,11 @@ def parseInstructions():
             implicit_boolean = True
             continue
 
-        print >>sys.stderr, "unrecognized line: %r" % line
+        print("unrecognized line: %r" % line, file=sys.stderr)
         sys.exit(1)
     else:
         if name is not None:
-            instructions.append(Instruction(len(instructions), name, trivial, condition, map(" ".join, filter(None, doc)), operands, implicit_boolean, alias))
+            instructions.append(Instruction(len(instructions), name, trivial, condition, list(map(" ".join, [_f for _f in doc if _f])), operands, implicit_boolean, alias))
 
     global documentation
 
@@ -148,21 +148,21 @@ def parseInstructions():
         elif documentation[-1]:
             documentation.append([])
 
-    documentation = map(" ".join, filter(None, documentation))
+    documentation = list(map(" ".join, [_f for _f in documentation if _f]))
 
 parseInstructions()
 
 if __name__ == "__main__":
-    print "parsed %d instructions:" % len(instructions)
+    print("parsed %d instructions:" % len(instructions))
 
     for instruction in instructions:
         if instruction.condition: condition = " [%s]" % instruction.condition
         else: condition = ""
-        print "%s%s" % (instruction.name, condition)
-        print "  %r" % instruction.documentation
+        print("%s%s" % (instruction.name, condition))
+        print("  %r" % instruction.documentation)
 
         for operand in instruction.operands:
             if operand.valuetype:
                 extra = " <%s>" % operand.valuetype
             else: extra = ""
-            print "  %s: %s%s" % (operand.name, operand.operandtype, extra)
+            print("  %s: %s%s" % (operand.name, operand.operandtype, extra))

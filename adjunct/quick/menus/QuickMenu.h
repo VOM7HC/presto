@@ -24,7 +24,7 @@ class OpSession;
 class OpWidgetImage;
 class PrefsSection;
 class OpPopupMenuRequestMessage;
-class OpWindowcommanderMessages_MessageSet::PopupMenuRequest_MenuItemList;
+#include "modules/windowcommander/src/generated/g_proto_windowcommander_messages.h" // nested message class; a forward declaration is not allowed
 
 /**
  * Implements menu populating.

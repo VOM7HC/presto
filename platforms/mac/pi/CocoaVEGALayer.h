@@ -12,10 +12,8 @@
 
 #include "modules/libvega/vegalayer.h"
 
-#define BOOL NSBOOL
 #import <AppKit/NSView.h>
 @class CanvasCALayer;
-#undef BOOL
 
 class CocoaVEGALayer : public VEGALayer
 {

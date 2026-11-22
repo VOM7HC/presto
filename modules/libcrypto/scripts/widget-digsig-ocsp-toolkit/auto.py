@@ -12,7 +12,7 @@ class Main:
     def __init__(self, widget = False, body = False, background = False, signatures = False, www = False, single = False):
         self._pwd = "/home/fuyara/projects/core/tasks/CORE-34031/testcases"
         
-        print "Actions: widget [%s], body [%s], background [%s], signatures [%s], www [%s]" % (widget, body, background, signatures, www)
+        print("Actions: widget [%s], body [%s], background [%s], signatures [%s], www [%s]" % (widget, body, background, signatures, www))
         
         fp      = open("combiantions.txt", "r")
         i       = 0
@@ -28,12 +28,12 @@ class Main:
             
             d = "%02d-%s" % (i, line)
             
-            print "processing: %s" % (d)
+            print("processing: %s" % (d))
             
             if (widget):        self.widget(d)
             
             if not (os.path.exists("test-cases/ocsp-1/%s" % (d))):
-                print " - doesn't exist!"
+                print(" - doesn't exist!")
                 continue
             # if
             
@@ -72,7 +72,7 @@ class Main:
         
         LOGFP.write("-------------------- done --------------------\n")
         LOGFP.close()
-        print " - created widget [returncode: %d]" % (handle.returncode)
+        print(" - created widget [returncode: %d]" % (handle.returncode))
     # def
     
     def body(self, d):
@@ -92,7 +92,7 @@ class Main:
         fp      = open("test-cases/ocsp-1/%s/index.html" % (d), "w")
         fp.write(content)
         fp.close()
-        print " - added body"
+        print(" - added body")
     # def body
     
     def background(self, d):
@@ -108,11 +108,11 @@ class Main:
         fp      = open("test-cases/ocsp-1/%s/index.html" % (d), "w")
         fp.write(content)
         fp.close()
-        print " - changed background"
+        print(" - changed background")
     # def background
     
     def signatures(self, d):
-        print " - signing:"
+        print(" - signing:")
         cert  = {"g":"good", "r":"revoked", "u":"unknown"}
         
         if (os.path.exists("test-cases/ocsp-1/%s/author-signature.xml"  % (d   ))): os.remove("test-cases/ocsp-1/%s/author-signature.xml"   % (d   ))
@@ -170,7 +170,7 @@ class Main:
         
         LOGFP.write("-------------------- done --------------------\n")
         LOGFP.close()
-        print "   - %s [returncode: %d]" % (f, handle.returncode)
+        print("   - %s [returncode: %d]" % (f, handle.returncode))
      # def _sign
     
     def _repack(self, d):
@@ -199,7 +199,7 @@ class Main:
         
         LOGFP.write("-------------------- done --------------------\n")
         LOGFP.close()
-        print "   - repack widget [returncode: %d]" % (handle.returncode)
+        print("   - repack widget [returncode: %d]" % (handle.returncode))
     # def _sign
     
     def www(self, d):
@@ -207,7 +207,7 @@ class Main:
             os.mkdir("%s/test-cases/ocsp-1-www/" % (self._pwd))
         
         os.rename("%s/test-cases/ocsp-1/%s/%s.wgt" % (self._pwd, d, d), "%s/test-cases/ocsp-1-www/%s.wgt" % (self._pwd, d))
-        print " - moved to www folder"
+        print(" - moved to www folder")
     # def www
 # class Main
 

@@ -31,14 +31,14 @@ def main():
     # Join the languages specified
     langs = sorted(args.languages)
     db = args.db
-    print 'Joining', len(langs), 'language(s):', ', '.join(langs)
+    print('Joining', len(langs), 'language(s):', ', '.join(langs))
 
     # lists for storing languages which succeed and fail
     success = []
     error = []
 
     for lang in langs:
-        print lang + '...merging ' + lang + '_db' + str(db) + '.po into ' + lang + '/' + lang + '.po'
+        print(lang + '...merging ' + lang + '_db' + str(db) + '.po into ' + lang + '/' + lang + '.po')
         try:
             # Make sure both files are available
             with open(update_dir + lang + '_db' + str(db) + '.po') as f:
@@ -46,7 +46,7 @@ def main():
         except IOError as e:
             error.append(lang)
             # Print error message in red
-            print '\x1b[31mFAILED: File(s) missing.\x1b[0m'
+            print('\x1b[31mFAILED: File(s) missing.\x1b[0m')
             continue
 
         subprocess.call('./sjoin.pl ' + update_dir + lang + '_db' + str(db) + '.po ' + lang + '/' + lang + '.po ' + lang + '/' + lang + '_new.po', shell=True)
@@ -57,7 +57,7 @@ def main():
         except IOError as e:
             error.append(lang)
             # Print error message in red
-            print '\x1b[31mFAILED: New PO file was not generated correctly.\x1b[0m'
+            print('\x1b[31mFAILED: New PO file was not generated correctly.\x1b[0m')
             continue
 
         # Remove the old PO file and replace it with the new one.
@@ -66,15 +66,15 @@ def main():
         success.append(lang)
 
     # Print out a summary with all of the successes and failures
-    print '----------'
-    print 'Summary'
-    print '----------'
+    print('----------')
+    print('Summary')
+    print('----------')
     total = len(success) + len(error)
-    print total, 'language(s) processed in total.'
+    print(total, 'language(s) processed in total.')
     # Print successes in green
-    print '\x1b[32m' + str(len(success)), 'language(s) successfully joined:', ', '.join(success), '\x1b[0m'
+    print('\x1b[32m' + str(len(success)), 'language(s) successfully joined:', ', '.join(success), '\x1b[0m')
     # Print failures in red
-    print '\x1b[31m' + str(len(error)), 'language(s) failed:', ', '.join(error), '\x1b[0m'
+    print('\x1b[31m' + str(len(error)), 'language(s) failed:', ', '.join(error), '\x1b[0m')
 
 if __name__ == '__main__':
     main()

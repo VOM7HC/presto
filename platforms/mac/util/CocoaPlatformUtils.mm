@@ -7,9 +7,7 @@
  */
 #include "core/pch.h"
 
-#define BOOL NSBOOL
 #import <AppKit/AppKit.h>
-#undef BOOL
 #include "platforms/mac/util/CocoaPlatformUtils.h"
 #include "platforms/mac/File/FileUtils_Mac.h"
 #include "platforms/mac/util/systemcapabilities.h"

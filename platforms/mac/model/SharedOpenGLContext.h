@@ -8,9 +8,7 @@
 #ifndef MAC_COCOA_OPENGL_CONTEXT_H__
 #define MAC_COCOA_OPENGL_CONTEXT_H__
 
-#define BOOL NSBOOL
 #import <AppKit/NSOpenGL.h>
-#undef BOOL
 
 @interface SharedOpenGLContext : NSObject
 {

@@ -25,9 +25,9 @@ def get_words(string, fuzzy_dict=None, thesaurus=None, XML=True, PYTHON= True, M
     """
     if XML:
         try:
-            text = ur'<text>' + string + ur'</text>'
+            text = r'<text>' + string + r'</text>'
             text_element = etree.fromstring(text)
-            string = etree.tostring(text_element, encoding=unicode, method='text')
+            string = etree.tostring(text_element, encoding=str, method='text')
         except:
             pass
 
@@ -96,7 +96,7 @@ def serial_search(string, pofile, by='msgid', n=None):
     Good at finding strings with known keywords
     """
     word_list = get_words(string, fuzzy_dict=dict_en.fuzzy, XML=False, PYTHON=False, MOMAIL=False)
-    pattern = ur'(?isum)' + ur'\b' + ur'.*?\b'.join(word_list)
+    pattern = r'(?isum)' + r'\b' + r'.*?\b'.join(word_list)
     entries = [entry for entry in pofile.findall(pattern, by) if entry.translated()]
 
     def ordering(match):
@@ -297,23 +297,23 @@ def english_suffixes(dictionary):
 
     # Do reduce 'copying' to 'cop' if 'copies' or 'copied' exists
     truncated_y = set(ied_y.values()) | set(ies_y.values())
-    ying_y = dict((k, v) for k,v in ying_y.items() if v in truncated_y)
+    ying_y = dict((k, v) for k,v in list(ying_y.items()) if v in truncated_y)
 
     # Don't reduce 'devices' to 'devic'
     truncated_e = set(ed_e.values()) | set(ing_e.values())
-    es_e = dict((k, v) for k,v in es_e.items() if v in truncated_e)
+    es_e = dict((k, v) for k,v in list(es_e.items()) if v in truncated_e)
 
     for each in [ly, ed, ed_e, ied_y, ing, ing_e, ying_y, apos, s, es, es_e, ies_y]:
         suffix.update(each)
 
-    for value in suffix.values():
+    for value in list(suffix.values()):
         if value not in dictionary:
             if value + 'e' in dictionary:
                 suffix[value + 'e'] = value
             if value + 'y' in dictionary:
                 suffix[value + 'y'] = value
 
-    return dict((k, v) for k,v in suffix.items())
+    return dict((k, v) for k,v in list(suffix.items()))
 
 
 def word_to_phoneme(word):

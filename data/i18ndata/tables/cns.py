@@ -30,19 +30,20 @@ class cnsTable (sparseTable, textTable):
 
             try:
                 for plane in (1, 2, 0xe):
-                    self.blockout(out, range(0x21, 0x7f), range(0x21, 0x7e),
+                    self.blockout(out, list(range(0x21, 0x7f)), list(range(0x21, 0x7e)),
                                   fwd.get, plane << 16)
             finally: out.close()
 
-        def euctw2short((cp, v)):
+        def euctw2short(xxx_todo_changeme):
             # --- Pack EUC-TW codepoint into a 16-bit value
             # also reverse the (sourcepoint, codepoint) pair in the process
+            (cp, v) = xxx_todo_changeme
             plane, row, cell = (cp >> 16) & 0xf, (cp >> 8) & 0xff, cp & 0xff
             assert not ((row | cell) & 0x80), 'I hoped they were 7-bit !'
             if plane == 0xe: plane = 3
             return v, cell + (row << 7) + (plane << 14)
 
-        return map(euctw2short, fwd.items())
+        return list(map(euctw2short, list(fwd.items())))
 
     # Because of the empty areas in the EUC-TW mapping, we make two mapping
     # tables (as for all other DBCS reverse mappings).

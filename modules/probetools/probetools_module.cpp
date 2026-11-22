@@ -44,7 +44,8 @@ void ProbetoolsModule::InitL(const OperaInitInfo& info)
 
 void ProbetoolsModule::Destroy()
 {
-	if (m_probehelper->get_probe_graph())
+	// The report needs the folder manager, which is already gone at shutdown; skip it then.
+	if (m_probehelper->get_probe_graph() && g_folder_manager)
 	{
 		//Take probe snapshot and write the report.
 		OpProbeSnapshot* probe_report_snapshot = OpProbeSnapshotBuilder::build_probetools_snapshot(m_probehelper->get_probe_graph());

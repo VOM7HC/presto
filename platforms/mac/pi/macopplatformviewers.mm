@@ -14,9 +14,7 @@
 #include "MacOpPlatformViewers.h"
 #include "platforms/mac/util/macutils.h"
 
-#define BOOL NSBOOL
 #import <AppKit/AppKit.h>
-#undef BOOL
 
 
 OP_STATUS OpPlatformViewers::Create(OpPlatformViewers** new_platformviewers)

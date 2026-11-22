@@ -45,9 +45,9 @@ def parsetest(testspec, deftimeout):
         raise Exception("Syntax error in test specification: %s" % testspec)
 
 def report(tests, results, output):
-    for i in xrange(len(tests)):
+    for i in range(len(tests)):
         if results[i] != None:
-            print >> output, "%.3f, %s" % (results[i], tests[i].name)
+            print("%.3f, %s" % (results[i], tests[i].name), file=output)
 
 op = optparse.OptionParser(
     usage="%prog [options] TEST...",
@@ -134,7 +134,7 @@ else:
     height = 768
 
 if options.headlessmode:
-    for cols in xrange(int(math.sqrt(options.jobs)), 0, -1):
+    for cols in range(int(math.sqrt(options.jobs)), 0, -1):
         if options.jobs % cols == 0:
             rows = options.jobs / cols
             break

@@ -3,7 +3,7 @@ import sys
 import re
 
 def error(message):
-	print >>sys.stderr, message
+	print(message, file=sys.stderr)
 	sys.exit(1)
 
 pattern = re.compile('([\d\.A-Fa-f]+)[^;]*; ([^ ]*)')
@@ -35,5 +35,5 @@ for line in file.readlines():
 # Write the requested table
 # Write table used by idna selftest
 for t in table:
-	print "0x%.4x\t%s" % (t[0], t[1])
+	print("0x%.4x\t%s" % (t[0], t[1]))
 

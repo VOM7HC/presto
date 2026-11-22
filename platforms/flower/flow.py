@@ -147,11 +147,11 @@ def flow(_priority=0, **kwargs):
     @param **kwargs Pattern matchers for named node parameters.
     """
     def decorating(f, priority, patterns):
-        if f.func_name in f.func_globals:
-            group = f.func_globals[f.func_name]
+        if f.__name__ in f.__globals__:
+            group = f.__globals__[f.__name__]
             assert isinstance(group, _FlowGroup)
         else:
-            group = _FlowGroup(f.func_name)
+            group = _FlowGroup(f.__name__)
         group.add(_Flow(f, patterns), priority)
         return group
     if callable(_priority):
@@ -281,7 +281,7 @@ class Node(object):
             if util.takesArgument(function, key):
                 kwargs[key] = self._attrs[key]
             elif not chained and key not in flow.patterns:
-                raise TypeError("{f}() got an unexpected keyword argument '{arg}'".format(f=function.func_name, arg=key))
+                raise TypeError("{f}() got an unexpected keyword argument '{arg}'".format(f=function.__name__, arg=key))
         with self:
             return function(self, **kwargs)
 
@@ -311,7 +311,7 @@ class Node(object):
         try:
             self._state = Node.RUNNING
             with self:
-                yielded = self._generator.next()
+                yielded = next(self._generator)
             if yielded is self:
                 self._generator.close()
                 self._generator = self._startgen(True)
@@ -354,7 +354,7 @@ class Node(object):
             if 'target' in self:
                 try:
                     os.unlink(self['target'])
-                except EnvironmentError, e:
+                except EnvironmentError as e:
                     if e.errno != errno.ENOENT:
                         raise
 
@@ -414,10 +414,10 @@ class Process(object):
         if self.cwd:
             cmd += "cd {0} && ".format(util.shellEscape(self.cwd))
         if self.env:
-            for k, v in self.env.iteritems():
+            for k, v in self.env.items():
                 if v != os.env.get(k):
                     cmd += "{0}={1} ".format(k, util.shellEscape(v))
-            for k, v in os.env.iteritems():
+            for k, v in os.env.items():
                 if v and k not in self.env:
                     cmd += "{0}='' ".format(k)
         if self.shell:
@@ -696,7 +696,7 @@ def make(goal, logger, quota=1, failEarly=True):
             else: # we have to wait
                 try:
                     pid, returncode = os.wait()
-                except EnvironmentError, e:
+                except EnvironmentError as e:
                     if e.errno == errno.EINTR:
                         if interrupted:
                             pending = []

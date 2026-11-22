@@ -32,7 +32,7 @@
 **
 *****************************************************************************/
 
-AccountPropertiesDialog::AccountPropertiesDialog(BOOL modality = FALSE)
+AccountPropertiesDialog::AccountPropertiesDialog(BOOL modality)
 	: m_modality(modality)
 {
 }

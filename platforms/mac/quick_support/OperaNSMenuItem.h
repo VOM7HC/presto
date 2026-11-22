@@ -8,7 +8,6 @@
 #ifndef OPERANSMENUITEM_H
 #define OPERANSMENUITEM_H
 
-#define BOOL NSBOOL
 #import <AppKit/AppKit.h>
 #undef BOOL 
 

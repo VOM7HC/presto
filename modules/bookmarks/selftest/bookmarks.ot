@@ -587,7 +587,7 @@ require success "Init bookmark manager and storage provider";
 
 	verify(create_bookmark(UNI_L("00000000000000000000000000000021"), UNI_L("T21"), manager->GetRootFolder(), bookmark));
 
-	OP_STATUS res = manager->MoveBookmark(bookmark, folder, FALSE, TRUE);
+	OP_STATUS res = manager->MoveBookmark(bookmark, folder, (BOOL)FALSE, TRUE);
 	verify(OpStatus::IsSuccess(res));
 
 	verify(bookmark->GetParentFolder() == folder);

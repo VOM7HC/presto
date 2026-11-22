@@ -12,7 +12,7 @@ try:
 	changelog_text = file.read();
 	file.close()
 except IOError:
-	print "Changelog not present"
+	print("Changelog not present")
 
 readme_text = """\
 The Opera XML Public Suffix List v1.1

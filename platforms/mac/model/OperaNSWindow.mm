@@ -23,10 +23,8 @@
 // Last due to YES/NO type redefining.
 #include "platforms/mac/model/OperaNSWindow.h"
 
-#define BOOL NSBOOL
 #import <AppKit/NSPasteboard.h>
 #import <AppKit/NSApplication.h>
-#undef BOOL
 
 #if defined(SUPPORT_OSX_SERVICES) && defined(NO_CARBON)
 // Handlers for mac services

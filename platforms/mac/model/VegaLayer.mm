@@ -20,9 +20,7 @@
 
 #if defined(VEGA_3DDEVICE) && defined(VEGA_BACKEND_OPENGL)
 
-#define BOOL NSBOOL
 # include "platforms/mac/model/SharedOpenGLContext.h"
-#undef BOOL
 
 @implementation VegaCGLLayer
 @synthesize screen=_screen, background=_background;

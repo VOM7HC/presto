@@ -6,7 +6,7 @@ import difflib
 def compareOutput(out_decl, expect_decl):
     if out_decl != expect_decl:
         for line in difflib.unified_diff(expect_decl.splitlines(True), out_decl.splitlines(True), "a", "b"):
-            print line,
+            print(line, end=' ')
     assert out_decl == expect_decl
 
 def test_requiredFields():

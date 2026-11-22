@@ -16,7 +16,7 @@ def add_tld(tld_record, name, not_a_tld):
 	#print name
 	#print "not TLD = ", not_a_tld
 	if(name[-1] != "*"):
-		domain = encodings.idna.ToASCII(unicode(name[-1], "utf8"))
+		domain = encodings.idna.ToASCII(str(name[-1], "utf8"))
 	else :
 		domain = name[-1]
 	if len(name) == 1 :
@@ -127,7 +127,7 @@ def handle_tld_line(registry, line, check_exceptions):
 		domainlist[0] = domainlist[0][1:]
 		#print "  !  ", domainlist[0]
 
-	tld = encodings.idna.ToASCII(unicode(domainlist[-1], "utf8"))
+	tld = encodings.idna.ToASCII(str(domainlist[-1], "utf8"))
 	
 	#print tld
 	
@@ -170,7 +170,7 @@ def output_lists(registry, target_path, body_prefix, license_text, post_process_
 		os.makedirs(target_path)
 		
 	for domain in sorted(registry):
-		print domain
+		print(domain)
 		#print registry[domain]
 		domain_file_body = license_text
 		#domain_file.write('<tld xmlns="http://xmlns.opera.com/tlds" name="'+domain+'"')
@@ -213,12 +213,12 @@ def output_list(sub_registry, domain, level):
 	domain_file_body = ""
 	if "*" in sub_registry["is-tld"]:
 		if have_wildcard_overrides(sub_registry["is-tld"]["*"]):
-			print "  "*level, ("*"+'.'+domain), " type all"
+			print("  "*level, ("*"+'.'+domain), " type all")
 			domain_file_body += '  '*level + '<registry all="true" >\n'
 			domain_file_body += output_list(sub_registry["is-tld"]["*"], ("*"+'.'+domain), level+1) 
 			domain_file_body += '  '*level + '</registry>\n'
 		elif level >1:
-			print "  "*level, ("*"+'.'+domain), " type registory"
+			print("  "*level, ("*"+'.'+domain), " type registory")
 			domain_file_body += '  '*level + '<registry name="'+domain+'"'
 			levels = count_levels(sub_registry["is-tld"]["*"])
 			if(levels > 0):
@@ -231,7 +231,7 @@ def output_list(sub_registry, domain, level):
 		if sub_domain == "*" :
 			continue
 
-		print "  "*level, (sub_domain+'.'+domain)
+		print("  "*level, (sub_domain+'.'+domain))
 		domain_file_body += '  '*level + '<registry name="'+sub_domain+'"'
 		levels = 0
 		overrides = have_wildcard_overrides(sub_registry["is-tld"][sub_domain])
@@ -248,7 +248,7 @@ def output_list(sub_registry, domain, level):
 			domain_file_body += '  '*level + '</registry>\n'
 
 	for sub_domain in sorted(sub_registry["not-tld"]):
-		print "  "*level, ('!'+sub_domain+'.'+domain)
+		print("  "*level, ('!'+sub_domain+'.'+domain))
 		domain_file_body += '  '*level + '<domain name="'+sub_domain+'" />\n'
 
 	return domain_file_body
@@ -269,18 +269,18 @@ def GenerateFiles(input_file, target_dir, configuration):
 		if not line:
 			continue
 		if '\t' in line:
-			print "error |"+ line +"|"
+			print("error |"+ line +"|")
 		if re.search(r"^//", line) :
 			continue
 
 		#print line
 		handle_tld_line(registry, line, True)
 
-	print "finished readings\n"
+	print("finished readings\n")
 
 	for x in configuration:
 		output_lists(registry, os.path.join(target_dir ,x['version']), x['body_prefix'], 
 					x['license'], x['post_processor'])
 		shutil.copyfile(input_file, os.path.join(target_dir ,x['version'], os.path.basename(input_file)))
 
-	print "finished\n"
+	print("finished\n")

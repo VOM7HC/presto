@@ -23,7 +23,7 @@ def gstreamerPlugins(self):
                        'GStreamerTopIncludeDir=' + os.path.abspath('.'),
                        'GStreamerOutputDir=' + os.path.abspath(binaryDir),
                        'GStreamerTempDir=' + os.path.abspath(tempDir),
-                       'OPERA_BUILD_DEFINES=' + ' '.join(["{0}={1}".format(key, value) if value else key for key, value in config.defines.iteritems()])] +
+                       'OPERA_BUILD_DEFINES=' + ' '.join(["{0}={1}".format(key, value) if value else key for key, value in config.defines.items()])] +
                       [os.path.abspath(p) for p in plugins])
         util.touch(self)
         self['result'] = "Produced GStreamer plugins " + ' '.join(plugins)

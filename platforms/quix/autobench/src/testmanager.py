@@ -24,7 +24,7 @@ class TestManager(object):
     def start(self, spawner):
         self.running = min(self.repetitions * len(self.tests), len(self.processes))
         self.feedbackServer = feedback.FeedbackServer(self.running)
-        for i in xrange(self.running):
+        for i in range(self.running):
             self.processes[i] = spawner(i, self, self.feedbackServer)
             self.processes[i].start()
 

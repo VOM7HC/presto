@@ -4,6 +4,7 @@
 # Copyright Opera software ASA, 2003-2004.  Written by Eddy.
 from basetable import Table
 import string
+from functools import cmp_to_key
 
 def charset_order(left, right,
                   tests=[(9, lambda x: x[:8] == 'iso-8859'),
@@ -21,6 +22,8 @@ def charset_order(left, right,
     # Everything else: lexical order
     return cmp(left, right)
 
+def cmp(a, b): return (a > b) - (a < b)
+
 class charsetsTable (Table):
     """Special pseudo-table for the file listing all supported encodings."""
 
@@ -29,11 +32,11 @@ class charsetsTable (Table):
         assert self.name == 'charsets' and want(self.name)
         outs, date = self.prepare(dir, want, force, self.name)
         # ignore date; always rebuild
-        assert outs.keys() == [ self.name ]
+        assert list(outs.keys()) == [ self.name ]
         out = outs[self.name]
 
         out.open(endian) # ignore endian
-        try: out.write(string.join(self.__tables, '\0'), '\0')
+        try: out.write('\0'.join(self.__tables), '\0')
         finally: out.close()
 
         del self.__tables
@@ -61,8 +64,8 @@ class charsetsTable (Table):
         # Other encodings, where table names do not correspond to charset tags:
         if test('jis-0208'):
             bok.update({'iso-2022-jp': None, 'shift_jis': None, 'euc-jp': None})
-	    if test('jis-0212'):
-		bok.update({'iso-2022-jp-1': None})
+            if test('jis-0212'):
+                bok.update({'iso-2022-jp-1': None})
         if test('ksc5601-table'):
             bok['euc-kr'] = None
             if version >= 8: bok['iso-2022-kr'] = None
@@ -81,5 +84,5 @@ class charsetsTable (Table):
 
         # Used a dictionary so as to avoid duplicates; now convert to
         # custom-sorted list:
-        self.__tables = bok.keys()
-        self.__tables.sort(charset_order)
+        self.__tables = list(bok.keys())
+        self.__tables.sort(key=cmp_to_key(charset_order))

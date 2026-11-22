@@ -65,7 +65,7 @@ class APIImport(module_parser.DependentItem):
         Returns True iff this item shall always be imported.
         """
         return ((len(self.__import_if_strings) == 0) or
-                ("always" in map(str.lower, self.__import_if_strings)))
+                ("always" in list(map(str.lower, self.__import_if_strings))))
 
     def importIfStrings(self):
         """
@@ -79,7 +79,7 @@ class APIImport(module_parser.DependentItem):
         Adds another "import if" string. Mutiple "import if" statements will
         be OR-combined in the importIf() Expression.
         """
-        string = ", ".join(filter(None, map(str.strip, string.split(","))))
+        string = ", ".join([_f for _f in map(str.strip, string.split(",")) if _f])
         if string and string not in self.__import_if_strings:
             self.__import_if_strings.append(string)
 
@@ -843,7 +843,7 @@ class TweaksParser(ModuleParser):
         try:
             api_import.setImportIf(self.parseExpression(
                     api_import.line(), api_import.importIfStrings()))
-        except module_parser.ParseExpressionException, error:
+        except module_parser.ParseExpressionException as error:
             self.addParserError(api_import.line(), "%s: while parsing import if: %s" % (api_import.name(), error))
 
     def parseAPIExportDefinition(self, line, current_api, what, value):
@@ -859,7 +859,7 @@ class TweaksParser(ModuleParser):
         """
         value = value.replace(" and ", ", ")
         if what in "defines":
-            current_api.addDefines(filter(None, [d.strip() for d in value.split(",")]))
+            current_api.addDefines([_f for _f in [d.strip() for d in value.split(",")] if _f])
         elif what == "depends on":
             current_api.addDependsOnString(value)
         else:
@@ -905,7 +905,7 @@ class TweaksParser(ModuleParser):
         if not api_export.hasDescription():
             self.addParserError(api_export.line(), "the API export %s has no description" % api_export.name())
 
-        if self.__api_export_by_name.has_key(api_export.name()):
+        if api_export.name() in self.__api_export_by_name:
             self.addParserError(api_export.line(), "the API export %s is specified multiple times" % api_export.name())
 
         if not api_export.isDeprecated():
@@ -981,10 +981,10 @@ class TweaksParser(ModuleParser):
         try:
             mode = os.stat(localTweaks)[ST_MODE]
             #no need to do more; file exists
-        except Exception, err:
+        except Exception as err:
             #file does not exist, create it
             localTweaksFile = open(localTweaks,'w')
-            print >> localTweaksFile, """\
+            print("""\
 /* -*- Mode: c++; tab-width: 4; indent-tabs-mode: t; c-basic-offset: 4 -*-
 **
 ** Copyright Opera Software ASA.  All rights reserved.
@@ -997,7 +997,7 @@ class TweaksParser(ModuleParser):
 ** is not under verison control.
 */
 
-"""
+""", file=localTweaksFile)
             localTweaksFile.close()
 
         # Don't update 'changed' for this.  If it has changed, but
@@ -1075,27 +1075,27 @@ class GenerateTweaksAndApis(basesetup.SetupOperation):
 
     def __call__(self, sourceRoot, feature_def, outputRoot=None, quiet=True):
         self.startTiming()
-        parseStart = time.clock()
+        parseStart = time.perf_counter()
         tweaks_parser = TweaksParser(feature_def, sourceRoot)
         tweaks_parser.parseModuleTweaksAndApis()
-        parse_time = "%.2gs" % (time.clock() - parseStart)
+        parse_time = "%.2gs" % (time.perf_counter() - parseStart)
 
         if not quiet:
             for warning in tweaks_parser.warnings():
-                print warning
+                print(warning)
 
-        dependStart = time.clock()
+        dependStart = time.perf_counter()
         tweaks_parser.resolveDependencies()
-        depend_time = "%.2gs" % (time.clock() - dependStart)
+        depend_time = "%.2gs" % (time.perf_counter() - dependStart)
 
         output_time = "none"
 
         if tweaks_parser.printErrors():
             result = 1
         else:
-            outputStart = time.clock()
+            outputStart = time.perf_counter()
             changed = tweaks_parser.writeOutputFiles(sourceRoot, outputRoot)
-            output_time = "%.2gs" % (time.clock() - outputStart)
+            output_time = "%.2gs" % (time.perf_counter() - outputStart)
 
             if changed: result = 2
             else: result = 0
@@ -1137,6 +1137,6 @@ if __name__ == "__main__":
             util.fileTracker.finalize(options.timestampfile)
         if options.make and result == 2: sys.exit(0)
         else: sys.exit(result)
-    except util.UtilError, e:
-        print >>sys.stderr, e.value
+    except util.UtilError as e:
+        print(e.value, file=sys.stderr)
         sys.exit(1)

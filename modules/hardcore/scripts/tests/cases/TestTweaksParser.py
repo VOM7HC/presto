@@ -6,8 +6,7 @@ import os.path
 import os
 import unittest
 import sys
-import StringIO
-
+from io import StringIO
 import tweaks_and_apis
 import util
 

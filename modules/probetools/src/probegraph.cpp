@@ -207,7 +207,7 @@ OpProbeEdge* OpProbeEdgeHash::get_oom_edge(){
 
 unsigned int OpProbeEdgeHash::hash_edge(OpProbeEdgeIdentifier& edge_id){
 	return
-		op_abs(
+		op_abs(static_cast<int>(
 			(
 				(
 					(edge_id.get_edge_location() * 379)
@@ -217,7 +217,7 @@ unsigned int OpProbeEdgeHash::hash_edge(OpProbeEdgeIdentifier& edge_id){
 				+ edge_id.get_child_index_parameter()
 				+ 13
 			) * 7
-		) % edgeArraySize;
+		)) % edgeArraySize;
 }
 
 /*==================================================

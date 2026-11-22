@@ -28,7 +28,7 @@ class PrefsCollectionTemplateActionHandler:
         Filters and returns a list of all PrefItem instances that have the
         specified type. The returned list may be empty.
         """
-        return sorted(filter(lambda x: x.isType(dotype), self.__items),
+        return sorted([x for x in self.__items if x.isType(dotype)],
                       key=lambda item: item.identifier())
 
     def typeFor(self, dotype):
@@ -566,11 +566,11 @@ def find_prefs_files(opera_root):
                     prefs_entry = os.path.join(path, line)
                     (base, ext) = prefs_entry.rsplit(".", 1)
                     if not ext == "txt":
-                        print "warning: %s:%d: '%s' does not have a .txt suffix, ignored" % (prefs_index, nr+1, line)
+                        print("warning: %s:%d: '%s' does not have a .txt suffix, ignored" % (prefs_index, nr+1, line))
                     elif os.path.exists(prefs_entry):
                         yield base
                     else:
-                        print "error: %s:%d: The file '%s' does not exist" % (prefs_index, nr+1, line)
+                        print("error: %s:%d: The file '%s' does not exist" % (prefs_index, nr+1, line))
                         sys.exit(1)
         finally:
             if f is not None: f.close()
@@ -638,7 +638,7 @@ class GeneratePrefs(basesetup.SetupOperation):
                     return self.endTiming(1, quiet=quiet)
 
                 handler = PrefsCollectionTemplateActionHandler(
-                    parser.header(), parser.items())
+                    parser.header(), list(parser.items()))
 
                 stem = os.path.relpath(filename, sourceRoot)
 

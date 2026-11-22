@@ -25,7 +25,7 @@ class AccountPropertiesDialog : public Dialog
 {
 	public:
 			
-								AccountPropertiesDialog(BOOL modality);
+								AccountPropertiesDialog(BOOL modality = FALSE);
 		virtual					~AccountPropertiesDialog() {};
 
 		virtual OP_STATUS		Init(UINT16 account_id, DesktopWindow* parent_window);

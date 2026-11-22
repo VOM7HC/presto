@@ -9,6 +9,7 @@
 #include "core/pch.h"
 
 #include "modules/forms/pi_forms_listeners.h"
+#include "modules/widgets/OpButton.h"
 #include "modules/widgets/OpWidget.h"
 #include "modules/widgets/OpFileChooserEdit.h"
 #include "modules/dochand/win.h"

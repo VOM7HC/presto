@@ -43,7 +43,7 @@ _runcommand("ln -fs \"Versions/A/Headers\" \"".$target_build_dir."/Opera.app/Con
 
 _runcommand("cp -f \"".$project_dir."/embrowser/EmBrowserInit.h\" \"".$target_build_dir."/Opera.app/Contents/Frameworks/Opera.framework/Versions/A/Headers/\"");
 
-my $cmd = "cd \"".$target_build_dir."\"; python -W ignore ../../modules/hardcore/scripts/operasetup.py -D_MACINTOSH_ -DSIXTY_FOUR_BIT";
+my $cmd = "cd \"".$target_build_dir."\"; python -W ignore ../../modules/hardcore/scripts/operasetup.py -I\"".$root_folder."\" --platform_product_config=\"platforms/mac/product_config.h\" -D_MACINTOSH_";
 if ($build_type =~ m/^debug$/i)
 {
 	$cmd .= " -D_DEBUG -DFEATURE_SELFTEST=YES";

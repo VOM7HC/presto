@@ -317,9 +317,9 @@ void TLS_Version_1_MAC::CalculateRecordMAC_L(const uint64 &seqence_number,
 	
 	uint16 len = payload.GetLength();
 	pad.WriteIntegerL(seqence_number, SSL_SIZE_UINT_64, TRUE);
-	pad.WriteIntegerL(type, SSL_SIZE_CONTENT_TYPE, TRUE, FALSE);
+	pad.WriteIntegerL(type, SSL_SIZE_CONTENT_TYPE, (BOOL)TRUE, (BOOL)FALSE);
 	version.WriteRecordL(&pad);
-	pad.WriteIntegerL(len, SSL_SIZE_UINT_16, TRUE, FALSE);
+	pad.WriteIntegerL(len, SSL_SIZE_UINT_16, (BOOL)TRUE, (BOOL)FALSE);
 
 #ifdef SSL_VERIFIER
 	DumpTofile(pad,pad.GetLength(),"TLS 1.0 MAC Input 1","sslcrypt.txt");

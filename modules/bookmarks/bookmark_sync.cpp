@@ -238,7 +238,7 @@ OP_STATUS BookmarkSync::NewItem(OpSyncItem *item)
 				if (m_manager->IsBusy())
 					return m_manager->PlaceInBusyQueue(bookmark, new_parent, BookmarkOperation::OPERATION_MOVE, NULL, FALSE, TRUE);
 				else
-					RETURN_IF_ERROR(m_manager->MoveBookmark(bookmark, new_parent, FALSE, TRUE));
+					RETURN_IF_ERROR(m_manager->MoveBookmark(bookmark, new_parent, (BOOL)FALSE, TRUE));
 			}
 		}
 
@@ -313,7 +313,7 @@ OP_STATUS BookmarkSync::NewItem(OpSyncItem *item)
 				if (bookmark->GetFolderType() == FOLDER_SEPARATOR_FOLDER)
 					RETURN_IF_ERROR(m_manager->AddSeparator(bookmark, prev_bookmark, parent, FALSE));
 				else
-					RETURN_IF_ERROR(m_manager->AddBookmark(bookmark, parent, FALSE));
+					RETURN_IF_ERROR(m_manager->AddBookmark(bookmark, parent, (BOOL)FALSE));
 			}
 		}
 		else
@@ -322,7 +322,7 @@ OP_STATUS BookmarkSync::NewItem(OpSyncItem *item)
 			if (bookmark->GetFolderType() == FOLDER_SEPARATOR_FOLDER)
 				RETURN_IF_ERROR(m_manager->AddSeparator(bookmark, prev_bookmark, m_manager->GetRootFolder(), FALSE));
 			else
-				RETURN_IF_ERROR(m_manager->AddBookmark(bookmark, m_manager->GetRootFolder(), FALSE));
+				RETURN_IF_ERROR(m_manager->AddBookmark(bookmark, m_manager->GetRootFolder(), (BOOL)FALSE));
 		}
 
 		if (!m_added.HasLink(bookmark))
@@ -429,7 +429,7 @@ static BOOL AddFromList(BookmarkItem *first, BOOL root_folder, BookmarkManager *
 			if (manager->IsBusy())
 				res = manager->PlaceInBusyQueue(bookmark, folder, BookmarkOperation::OPERATION_ADD, NULL, FALSE, TRUE);
 			else
-				res = manager->AddBookmark(bookmark, folder, FALSE);
+				res = manager->AddBookmark(bookmark, folder, (BOOL)FALSE);
 			OP_DELETEA(bookmark->GetParentUniqueId());
 			bookmark->SetParentUniqueId(NULL);
 			if (OpStatus::IsError(res))

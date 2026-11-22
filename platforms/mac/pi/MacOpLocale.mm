@@ -10,10 +10,8 @@
 
 #include "platforms/mac/pi/MacOpLocale.h"
 
-#define BOOL NSBOOL
 #import <Foundation/NSUserDefaults.h>
 #import <Foundation/NSCalendar.h>
-#undef BOOL
 
 OP_STATUS MacOpLocale::GetFirstDayOfWeek(int& day)
 {

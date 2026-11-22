@@ -10,17 +10,8 @@
 #define COCOA_OPCAMERA_H
 
 #ifdef PI_CAMERA
-#define BOOL NSBOOL
 #import <Cocoa/Cocoa.h>
-#ifndef __LP64__
-#define TLP64
-#define __LP64__ 1
-#endif
-#import <QTKit/QTKit.h>
-#ifdef TLP64
-#undef __LP64__
-#endif
-#undef BOOL
+#import <AVFoundation/AVFoundation.h>
 #include "modules/pi/device_api/OpCamera.h"
 
 #include <CoreFoundation/CoreFoundation.h>
@@ -33,7 +24,7 @@
 class CocoaOpCamera;
 class CocoaOpCameraManager;
 
-@interface CameraPreviewListener : NSObject
+@interface CameraPreviewListener : NSObject <AVCaptureVideoDataOutputSampleBufferDelegate>
 {
 	OpCameraPreviewListener* _preview_listener;
 	CocoaOpCamera* _camera;
@@ -46,7 +37,7 @@ class CocoaOpCameraManager;
 @end
 
 #ifdef PI_CAMERA_CAPTURE
-@interface CameraCaptureListener : NSObject
+@interface CameraCaptureListener : NSObject <AVCaptureFileOutputRecordingDelegate>
 {
 	OpCameraCaptureListener* _capture_listener;
 	CocoaOpCamera* _camera;
@@ -68,7 +59,7 @@ class CocoaOpCameraManager;
 class CocoaOpCamera : public OpCamera, public MessageObject
 {
 public:
-	CocoaOpCamera(QTCaptureDevice* device, CocoaOpCameraManager* parent);
+	CocoaOpCamera(AVCaptureDevice* device, CocoaOpCameraManager* parent);
 	~CocoaOpCamera();
 	OP_STATUS Init();
 	virtual OP_CAMERA_STATUS Enable(OpCameraPreviewListener* preview_listener);
@@ -89,16 +80,18 @@ public:
     //Parent API
 
     bool IsConnected() { return m_device && [m_device isConnected]; }
-    bool Contains(QTCaptureDevice* device);
+    bool Contains(AVCaptureDevice* device);
     void OnConnectedChange(CocoaOpCameraManager* parent);
 private:
     
-	QTCaptureDevice* m_device;
-	QTCaptureSession *m_captureSession;
-	QTCaptureMovieFileOutput *m_captureFile;
-	QTCaptureVideoPreviewOutput *m_capturePreview;
-	QTCaptureDeviceInput *m_captureDevice;
+	AVCaptureDevice* m_device;
+	AVCaptureSession *m_captureSession;
+	AVCaptureMovieFileOutput *m_captureFile;
+	AVCaptureVideoDataOutput *m_capturePreview;
+	AVCaptureDeviceInput *m_captureDevice;
     CameraConnectedObserver* m_connectedObserver;
+	id m_previewDelegate;
+	id m_captureFileDelegate;
 	OpCameraPreviewListener* m_preview_listener;
     bool m_wasConnected;
 };

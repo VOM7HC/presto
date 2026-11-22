@@ -401,7 +401,7 @@ class JITStackFrame(StackFrame):
     def is_native(self):
         return True
 
-    def next(self):
+    def __next__(self):
         next_frame = JITStackFrame(self.__ptr.cast(self.__ptr.type.pointer()).dereference())
         if next_frame.final(): return None
         else: return next_frame
@@ -415,7 +415,7 @@ def frame_stack(context):
 
         while frame:
             yield frame
-            frame = frame.next()
+            frame = next(frame)
     else:
         yield BCStackFrame(context)
 
@@ -433,7 +433,7 @@ def frame_stack(context):
             if native_frame is not None:
                 while native_frame:
                     yield native_frame
-                    native_frame = native_frame.next()
+                    native_frame = next(native_frame)
             else:
                 yield frame
 
@@ -462,7 +462,7 @@ class JITWhere(ESCommand):
         super(JITWhere, self).__init__("jwhere", gdb.COMMAND_OBSCURE)
 
     def invoke(self, arguments, from_tty):
-        print JITStackFrame(self.context()["native_stack_frame"])
+        print(JITStackFrame(self.context()["native_stack_frame"]))
 
 class ESBacktrace(ESCommand):
     def __init__(self):
@@ -480,7 +480,7 @@ class ESBacktrace(ESCommand):
         level = 0
 
         for frame in frame_stack(self.context(override)):
-            print "%-3s %s%s" % ("#%d" % level, frame.is_native() and "[JIT] " or "", frame)
+            print("%-3s %s%s" % ("#%d" % level, frame.is_native() and "[JIT] " or "", frame))
             level += 1
 
             if level >= count: break
@@ -494,7 +494,7 @@ class ESNativeDisassemble(ESCommand):
         ncblock = code["native_code_block"]
 
         if not is_valid_pointer(ncblock):
-            print "current function not JIT:ed"
+            print("current function not JIT:ed")
             return
 
         block = ncblock["block"]
@@ -557,4 +557,4 @@ def jit_lookup_pretty_printer(value):
 
 gdb.current_objfile().pretty_printers.append(jit_lookup_pretty_printer)
 
-print "jsshell-gbb.py loaded"
+print("jsshell-gbb.py loaded")

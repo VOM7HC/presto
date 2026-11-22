@@ -11,6 +11,7 @@
 #include "../includes/ipcimpl.h"
 #include <string.h>
 #include <errno.h>
+#include <unistd.h>
 
 using namespace opera_update_checker::ipc;
 using namespace opera_update_checker::status;

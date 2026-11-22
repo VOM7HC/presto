@@ -75,7 +75,7 @@ while True:
 			sys.stdout.write(term.RIGHT)
 
 
-	key = raw_input()
+	key = input()
 
 	if key == "1":
 		folders_found = 0

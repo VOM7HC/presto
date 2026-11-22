@@ -39,7 +39,7 @@ global
 
 	BookmarkManager *manager = NULL;
 	BookmarkIniStorage *ini_storage = NULL;
-	SpeedDialManager *sd_manager = NULL;
+	CoreSpeedDialManager *sd_manager = NULL;
 	BookmarkTestListener *listener = NULL;
 
 	// Cache the real global bookmark manager that we will replace
@@ -59,7 +59,7 @@ test("Set up loading test")
 	g_bookmark_manager = manager;
 
 	// Create a local speed dial manager
-	verify(sd_manager = OP_NEW(SpeedDialManager, ()));
+	verify(sd_manager = OP_NEW(CoreSpeedDialManager, ()));
 	verify_success(sd_manager->Init());
 
 	// Create test listener

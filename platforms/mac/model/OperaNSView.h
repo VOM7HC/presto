@@ -12,7 +12,6 @@
 #include "modules/pi/OpWindow.h"
 #include "modules/pi/OpInputMethod.h"
 
-#define BOOL NSBOOL
 #import <AppKit/NSView.h>
 #import <QuartzCore/CALayer.h>
 #if defined(VEGA_3DDEVICE) && defined(VEGA_BACKEND_OPENGL)
@@ -21,7 +20,6 @@
 #import <AppKit/NSInputManager.h>
 #import <AppKit/NSDragging.h>
 #import <AppKit/NSAccessibility.h>
-#undef BOOL
 
 // Ugly but nessecary to avoid warnings.
 #undef YES

@@ -10,13 +10,13 @@ import util
 
 def logmessage(quiet, message):
     if not quiet:
-        print message
+        print(message)
 
 def error(message):
-    print >>sys.stderr, "error:", message
+    print("error:", message, file=sys.stderr)
 
 def warning(message):
-    print >>sys.stderr, "warning:", message
+    print("warning:", message, file=sys.stderr)
 
 class GenerateProtobuf(basesetup.SetupOperation):
     """

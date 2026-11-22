@@ -14,9 +14,7 @@
 #include "modules/util/path.h"
 #include "adjunct/widgetruntime/GadgetUtils.h"
 #include "modules/pi/OpBitmap.h"
-#define BOOL NSBOOL
 #import <AppKit/AppKit.h>
-#undef BOOL
 
 //
 // This code is required to build an ICNS file out of raw bitmap

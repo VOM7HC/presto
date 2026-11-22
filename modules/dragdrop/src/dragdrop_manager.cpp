@@ -1199,7 +1199,7 @@ DragDropManager::HandleOnDragEnterEvent(HTML_Element* this_elm, HTML_Document* d
 			// set as the target. Both Chrome and Firefox behave like this.
 			if (!handled)
 			{
-				handled = this_elm->HasEventHandler(frames_doc, ONDRAGOVER, FALSE);
+				handled = this_elm->HasEventHandler(frames_doc, ONDRAGOVER, (BOOL)FALSE);
 				if (handled)
 					SetDropTarget(doc, this_elm, drag_object, offset_x, offset_y);
 			}

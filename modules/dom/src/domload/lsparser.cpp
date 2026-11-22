@@ -503,7 +503,7 @@ DOM_LSParser::Start(URL url, const uni_char *uri_, const uni_char *string_, DOM_
 		}
 
 		if (uri)
-			url = g_url_api->GetURL(ref_url, uri, FALSE);
+			url = g_url_api->GetURL(ref_url, uri, (BOOL)FALSE);
 
 #if defined(CORS_SUPPORT) && defined(DOM_HTTP_SUPPORT)
 		if (xmlhttprequest && xmlhttprequest->WantCrossOriginRequest() && !xmlhttprequest->GetCrossOriginRequest())

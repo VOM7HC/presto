@@ -8,9 +8,7 @@
 #include "platforms/mac/model/MacFontIntern.h"
 
 #ifdef __OBJC__
-#define BOOL NSBOOL
 #import <Foundation/NSDictionary.h>
-#undef BOOL
 #else
 class NSDictionary;
 #endif

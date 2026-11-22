@@ -22,14 +22,12 @@
 #include "platforms/mac/pi/MacVegaPrinterListener.h"
 #include "modules/prefs/prefsmanager/collections/pc_print.h"
 
-#define BOOL NSBOOL
 #import <Foundation/NSString.h>
 #import <AppKit/NSPrintInfo.h>
 #import <AppKit/NSPrintOperation.h>
 #import <AppKit/NSPrintPanel.h>
 #import <AppKit/NSView.h>
 #import <AppKit/NSButton.h>
-#undef BOOL
 
 #define kPrinterScaleFactor (1.4)
 

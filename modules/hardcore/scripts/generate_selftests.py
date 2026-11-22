@@ -9,13 +9,13 @@ import basesetup
 
 def logmessage(quiet, message):
     if not quiet:
-        print message
+        print(message)
 
 def error(message):
-    print >>sys.stderr, "error:", message
+    print("error:", message, file=sys.stderr)
 
 def warning(message):
-    print >>sys.stderr, "warning:", message
+    print("warning:", message, file=sys.stderr)
 
 class GenerateSelftests(basesetup.SetupOperation):
     """
@@ -63,7 +63,7 @@ class GenerateSelftests(basesetup.SetupOperation):
                     pathSeparator = ":"
 
                 path_env = os.environ.get("PATH", "")
-                for path in filter(None, map(str.strip, path_env.split(pathSeparator))):
+                for path in [_f for _f in map(str.strip, path_env.split(pathSeparator)) if _f]:
                     if os.access(os.path.join(path, pike_executable), os.F_OK | os.X_OK):
                         logmessage(quiet, "found pike in path '%s'" % path)
                         self.__pike = os.path.join(path, pike_executable)

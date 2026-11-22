@@ -299,7 +299,7 @@ const uni_char* TransferItem::GetUrlString()
 void TransferItem::SetUrl(const uni_char* url)
 {
 	URL empty;
-	URL temp_url = g_url_api->GetURL(empty, url, FALSE);
+	URL temp_url = g_url_api->GetURL(empty, url, (BOOL)FALSE);
 	m_url.SetURL(temp_url);
 	if (!temp_url.GetAttribute(URL::KMultimedia))
 		urlManager->MakeUnique(m_url.GetURL().GetRep());

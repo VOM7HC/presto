@@ -6423,9 +6423,7 @@ void DocumentManager::OpenURL(URL url, DocumentReferrer referrer, BOOL check_if_
 		&& !(url_load_on_command == current_url && url_load_on_command.RelName()))
 		return;
 
-#ifdef SUPPORT_VERIZON_EXTENSIONS
-    url.SetAttribute( URL::KStoreAllHeaders, TRUE);
-#endif //SUPPORT_VERIZON_EXTENSIONS
+// URL::KStoreAllHeaders (SUPPORT_VERIZON_EXTENSIONS) is not implemented in this tree.
 
 	if (security_check_callback && security_check_callback->m_suspended && !security_check_callback->m_done)
 	{

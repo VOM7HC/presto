@@ -12,9 +12,7 @@
 #include "platforms/mac/bundledefines.h"
 #include "platforms/mac/util/macutils.h"
 
-#define BOOL NSBOOL
 #import <AppKit/AppKit.h>
-#undef BOOL
 
 
 #ifdef NO_CARBON

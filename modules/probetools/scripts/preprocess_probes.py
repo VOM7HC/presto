@@ -2,7 +2,7 @@
 
 import os
 import sys
-import StringIO
+import io
 import optparse
 import datetime
 
@@ -35,7 +35,7 @@ class ProbeParser:
 
         #print probe
         if not quiet:
-            print "\t%s:%s" % (modulename, probename)
+            print("\t%s:%s" % (modulename, probename))
 
     def parseProbefile(self, module, quiet=True):
         filename = module.getModuleFile("probes")
@@ -63,14 +63,14 @@ class ProbeParser:
 
     def loadProbes(self, sourceRoot, quiet=True):
         if not quiet:
-            print "Reading module.probes files from all modules:"
+            print("Reading module.probes files from all modules:")
         for module in opera_module.modules(sourceRoot):
             self.parseProbefile(module, quiet)
         return True
 
     def generateProbeCode(self, sourceRoot, quiet=True):
         if not quiet:
-            print "Generate probe code:"
+            print("Generate probe code:")
 
         #-------------------------------------------------------------------------------
         #generate header file
@@ -80,7 +80,7 @@ class ProbeParser:
         headerTmp = os.path.join(headerDir, 'temp_probedefines.h')
 
         if not quiet:
-            print headerOrg
+            print(headerOrg)
 
         headerFile = open(headerTmp, "w")
         headerFile.write("//%s\n" % (datetime.datetime.now()))
@@ -148,14 +148,14 @@ class ProbeParser:
 
         if diff == 1:
             if not quiet:
-                print "Found diff in new header file!"
+                print("Found diff in new header file!")
             if os.path.exists(headerOrg):
                 os.remove(headerOrg)
             os.rename(headerTmp, headerOrg)
             changes = True
         else:
             if not quiet:
-                print "No changes in new header file!"
+                print("No changes in new header file!")
             os.remove(headerTmp)
 
         #-------------------------------------------------------------------------------
@@ -164,7 +164,7 @@ class ProbeParser:
         codeTmp = os.path.join(sourceRoot, 'modules', 'probetools', 'generated', 'temp_probedefines.cpp')
 
         if not quiet:
-            print codeOrg
+            print(codeOrg)
 
         codeFile = open(codeTmp, "w")
         codeFile.write("//%s\n" % (datetime.datetime.now()))
@@ -220,14 +220,14 @@ class ProbeParser:
 
         if diff == 1:
             if not quiet:
-                print "Found diff in new header file!"
+                print("Found diff in new header file!")
             if os.path.exists(codeOrg):
                 os.remove(codeOrg)
             os.rename(codeTmp, codeOrg)
             changes = True
         else:
             if not quiet:
-                print "No changes in new header file!"
+                print("No changes in new header file!")
             os.remove(codeTmp)
 
         return 2 if changes else 0
@@ -238,17 +238,17 @@ def main(sourceRoot, feature_def=None, outputRoot=None, quiet=True):
         result = parser.generateProbeCode(outputRoot or sourceRoot, "yes")
         if result == 2:
             if not quiet:
-                print "Probetools script executed successfully with changes."
+                print("Probetools script executed successfully with changes.")
         elif result == 1:
             if not quiet:
-                print "Probetools script executed successfully without changes."
+                print("Probetools script executed successfully without changes.")
         else:
             if not quiet:
-                print "Probetools could not generate code."
+                print("Probetools could not generate code.")
         return result
     else:
         if not quiet:
-            print "Errors encountered while reading probe files from modules."
+            print("Errors encountered while reading probe files from modules.")
         return 1
 
 if __name__ == "__main__":

@@ -97,7 +97,7 @@ class _OutputStream(object):
                             else:
                                 self._logger.realtimeStdout(self._process, self._buf)
                         self._sink.addLines([OutputLine(self._buf, self._stderr)])
-        except EnvironmentError, e:
+        except EnvironmentError as e:
             if e.errno not in (errno.EAGAIN, errno.EWOULDBLOCK):
                 raise
 
@@ -461,7 +461,7 @@ class FileLogger(Logger):
         files are kept, and the log file is truncated when logging is
         started.
         """
-        for i in xrange(keep, 1, -1):
+        for i in range(keep, 1, -1):
             try:
                 os.rename("{0}.{1}".format(filename, i - 1), "{0}.{1}".format(filename, i))
             except EnvironmentError:

@@ -48,7 +48,7 @@ class Breakpoint:
         self.__eventType = (namespaceURI, eventType)
 
     def setUserType(self):
-	self.__type = Breakpoint.TYPE_USER
+        self.__type = Breakpoint.TYPE_USER
 
     def enable(self):
         if not self.__enabled:

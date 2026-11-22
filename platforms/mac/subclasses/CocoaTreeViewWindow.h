@@ -13,7 +13,6 @@
 
 #include "adjunct/quick_toolkit/widgets/OpTreeViewDropdown.h"
 #include "modules/hardcore/timer/optimer.h"
-#define BOOL NSBOOL
 #import <AppKit/AppKit.h>
 #import <Foundation/NSDate.h>
 #undef BOOL 

@@ -12,12 +12,10 @@
 #include "platforms/mac/pi/CocoaOpColorChooser.h"
 #include "platforms/mac/model/CocoaOperaListener.h"
 
-#define BOOL NSBOOL
 #import <AppKit/NSColor.h>
 #import <AppKit/NSColorPanel.h>
 #import <AppKit/NSApplication.h>
 #import <Foundation/NSRunLoop.h>
-#undef BOOL
 
 @interface ColorPanelDelegate : NSObject
 {

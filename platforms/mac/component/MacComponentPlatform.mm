@@ -17,12 +17,10 @@
 
 #include "platforms/posix_ipc/posix_ipc.h"
 
-#define BOOL NSBOOL
 #import <AppKit/NSApplication.h>
 #import <Foundation/NSTimer.h>
 #import <Foundation/NSRunLoop.h>
 #import <Foundation/NSAutoreleasePool.h>
-#undef BOOL
 
 extern OpThreadTools* g_thread_tools;
 

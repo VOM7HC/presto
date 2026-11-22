@@ -15,11 +15,9 @@
 #include "platforms/mac/QuickOperaApp/OperaExternalNSMenu.h"
 #include "platforms/mac/quick_support/CocoaInternalQuickMenu.h"
 
-#define BOOL NSBOOL
 #import <AppKit/NSApplication.h>
 #import <AppKit/NSMenu.h>
 #import <AppKit/NSMenuItem.h>
-#undef BOOL
 
 #ifdef NO_CARBON
 

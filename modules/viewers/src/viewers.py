@@ -32,11 +32,11 @@ class Viewer(object):
 
     def CreateIf(self, f):
         if 'Depends on' in self.prop and self.prop['Depends on'] != 'nothing':
-            print >> f, "#if %s" % self.prop['Depends on']
+            print("#if %s" % self.prop['Depends on'], file=f)
 
     def CreateEndif(self, f):
         if 'Depends on' in self.prop and self.prop['Depends on'] != 'nothing':
-            print >> f, "#endif // %s" % self.prop['Depends on']
+            print("#endif // %s" % self.prop['Depends on'], file=f)
 
 #
 # The Viewers object is used to hold a collection of Viewer objects, and
@@ -66,20 +66,20 @@ class Viewers(object):
                 prp = m.group(1)
                 val = m.group(2)
                 if not current:
-                    print >> sys.stderr, "Property %s needs viewer" % prp
+                    print("Property %s needs viewer" % prp, file=sys.stderr)
                     sys.exit(1)
                 if val.strip() == "VIEWER_REDIRECT":
-                    print >> sys.stderr, "Invalid Action: %s\n" % val.strip()
+                    print("Invalid Action: %s\n" % val.strip(), file=sys.stderr)
                     sys.exit(1)
                 if prp.strip() == "Web handler allowed" and val.strip() != '0' and val.strip() != '1':
-                    print >> sys.stderr, "Invalid Web handler allowed value: %s\n" % val.strip()
+                    print("Invalid Web handler allowed value: %s\n" % val.strip(), file=sys.stderr)
                     sys.exit(1)
                 if prp.strip() == "Allow any extension" and val.strip() != '0' and val.strip() != '1':
-                    print >> sys.stderr, "Invalid Allow any extension value: %s\n" % val.strip()
+                    print("Invalid Allow any extension value: %s\n" % val.strip(), file=sys.stderr)
                     sys.exit(1)
                 current.prop[prp] = val.strip()
                 continue
-            print >> sys.stderr, "Invalid line:\n", line
+            print("Invalid line:\n", line, file=sys.stderr)
             sys.exit(1)
             break
         f.close()
@@ -87,7 +87,7 @@ class Viewers(object):
     def CreateEnums(self, file, macro):
         now = datetime.datetime.now()
         f = open(file, "w")
-        print >> f, '''/*
+        print('''/*
  * Copyright (C) 1995-%s Opera Software ASA.  All rights reserved.
  *
  * This file is part of the Opera web browser.
@@ -106,20 +106,20 @@ class Viewers(object):
 #ifndef %s
 #define %s
 
-enum ViewersEnum {''' % (now.year, macro, macro)
+enum ViewersEnum {''' % (now.year, macro, macro), file=f)
 
         for v in self.viewers:
             v.CreateIf(f)
-            print >> f, "\t%s," % v.name
+            print("\t%s," % v.name, file=f)
             v.CreateEndif(f)
-        print >> f, "\tVIEWER_LAST"
-        print >> f, "};\n\n#endif // %s" % macro
+        print("\tVIEWER_LAST", file=f)
+        print("};\n\n#endif // %s" % macro, file=f)
         f.close()
 
     def CreateData(self, file):
         now = datetime.datetime.now()
         f = open(file, "w")
-        print >> f, '''/*
+        print('''/*
  * Copyright (C) 1995-%s Opera Software ASA.  All rights reserved.
  *
  * This file is part of the Opera web browser.
@@ -139,31 +139,31 @@ enum ViewersEnum {''' % (now.year, macro, macro)
 
 const ViewerTypes Viewers::defaultOperaViewerTypes[] =
 {
-''' % (now.year)
+''' % (now.year), file=f)
         for v in self.viewers:
             if not 'Type' in v.prop:
-                print >> sys.stderr, "Viewer %s has no Type" % v.name
+                print("Viewer %s has no Type" % v.name, file=sys.stderr)
                 sys.exit(1)
             if not 'Ext' in v.prop:
-                print >> sys.stderr, "Viewer %s has no Ext" % v.name
+                print("Viewer %s has no Ext" % v.name, file=sys.stderr)
                 sys.exit(1)
             if not 'Action' in v.prop:
-                print >> sys.stderr, "Viewer %s has no Action" % v.name
+                print("Viewer %s has no Action" % v.name, file=sys.stderr)
                 sys.exit(1)
             if not 'CType' in v.prop:
-                print >> sys.stderr, "Viewer %s has no CType" % v.name
+                print("Viewer %s has no CType" % v.name, file=sys.stderr)
                 sys.exit(1)
             if not 'Web handler allowed' in v.prop:
-                print >> sys.stderr, "Viewer %s has no Web handler allowed" % v.name
+                print("Viewer %s has no Web handler allowed" % v.name, file=sys.stderr)
                 sys.exit(1)
             if not 'Allow any extension' in v.prop:
-                print >> sys.stderr, "Viewer %s has no Allow any extension" % v.name
+                print("Viewer %s has no Allow any extension" % v.name, file=sys.stderr)
                 sys.edit(1)
             if v.prop['Web handler allowed'] == '0' and v.prop['Action'] == 'VIEWER_WEB_APPLICATION':
-                print >> sys.stderr, "Viewer %s has contradictory configuration of \'Action\' and \'Web handler allowed\' settings" % v.name
+                print("Viewer %s has contradictory configuration of \'Action\' and \'Web handler allowed\' settings" % v.name, file=sys.stderr)
                 sys.exit(1)
             if not 'Container type' in v.prop:
-                print >> sys.stderr, "Viewer %s has no Container type" % v.name
+                print("Viewer %s has no Container type" % v.name, file=sys.stderr)
                 sys.exit(1)
             if v.prop['Container type'] == 'none':
                 container = 'VIEWER_NULL'
@@ -183,9 +183,9 @@ const ViewerTypes Viewers::defaultOperaViewerTypes[] =
             else:
                 decl += "false"
             decl += " },"
-            print >> f, decl
+            print(decl, file=f)
             v.CreateEndif(f)
-        print >> f, '''};
+        print('''};
 
 #else //HAS_COMPLEX_GLOBALS
 
@@ -193,7 +193,7 @@ void Viewers::init_defaultOperaViewerTypes()
 {
 	ViewerTypes *local = defaultOperaViewerTypes;
 	int i = 0;
-'''
+''', file=f)
         for v in self.viewers:
             v.CreateIf(f)
             decl = "\tlocal[i].type=" + v.prop['Type'] + ", "
@@ -211,13 +211,13 @@ void Viewers::init_defaultOperaViewerTypes()
                 decl += "true;"
             else:
                 decl += "false;"
-            print >> f, decl
+            print(decl, file=f)
             v.CreateEndif(f)
-        print >> f, '''
+        print('''
 	OP_ASSERT(i == defaultOperaViewerTypes_SIZE);
 }
 
-#endif //HAS_COMPLEX_GLOBALS'''
+#endif //HAS_COMPLEX_GLOBALS''', file=f)
         f.close()
 
 #

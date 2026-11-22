@@ -13,7 +13,7 @@ import basesetup
 
 def error(errors):
     for msg in errors:
-        print >>sys.stderr, msg
+        print(msg, file=sys.stderr)
 
 def fixDescription(description):
     description = repr(description)[1:-1].replace(r'"', r'\"')
@@ -39,7 +39,7 @@ class ProfileTemplateActionHandler:
             return True
 
         elif action == "enable profile features":
-            longest = max(*map(len, map(util.FeatureOrSystem.name, self.__features)))
+            longest = max(*list(map(len, list(map(util.FeatureOrSystem.name, self.__features)))))
 
             for feature in self.__features:
                 if feature.enabledFor(self.__profile):
@@ -270,11 +270,11 @@ class HandleTemplateAction:
             return True
 
         elif action == "GetFeatureCount":
-            output.write("\treturn %d;\n" % len(filter(lambda feature: not feature.isDeprecated(), self.__feature_def.features())))
+            output.write("\treturn %d;\n" % len([feature for feature in self.__feature_def.features() if not feature.isDeprecated()]))
             return True
 
         elif action == "GetFeature":
-            for index, feature in enumerate(filter(lambda feature: not feature.isDeprecated(), self.__feature_def.features())):
+            for index, feature in enumerate([feature for feature in self.__feature_def.features() if not feature.isDeprecated()]):
                 if not feature.isDeprecated():
                     output.write("\tcase %d:\n" % index)
                     output.write("\t\tf.name = UNI_L(\"%s\");\n" % feature.name())
@@ -423,6 +423,6 @@ if __name__ == "__main__":
             util.fileTracker.finalize(options.timestampfile)
         if options.make and result == 2: sys.exit(0)
         else: sys.exit(result)
-    except util.UtilError, e:
-        print >>sys.stderr, e.value
+    except util.UtilError as e:
+        print(e.value, file=sys.stderr)
         sys.exit(1)

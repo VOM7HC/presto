@@ -13,11 +13,9 @@
 #include "platforms/mac/util/macutils.h"
 #include "platforms/mac/util/MachOCompatibility.h"
 
-#define BOOL NSBOOL
 #import <AppKit/NSArrayController.h>
 #import <AppKit/NSScreen.h>
 #import <Foundation/NSDictionary.h>
-#undef BOOL
 
 #define FAKE_RESOLUTIION
 // FIXME: Just return 72 dpi. Ugly, but the CGDisplayScreenSize is horrendously slow.

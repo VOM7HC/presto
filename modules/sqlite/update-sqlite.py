@@ -12,24 +12,24 @@ import shutil
 import string
 import sys
 import tempfile
-import urllib
-import urllib2
-import urlparse
+import urllib.request, urllib.parse, urllib.error
+import urllib.request, urllib.error, urllib.parse
+import urllib.parse
 import zipfile
 
 download_page = "http://sqlite.org/download.html"
 download_link_re = '<a[^>]+href=["\'](sqlite-amalgamation-[^"\']+)'
 
-class URLRetreiver(urllib.FancyURLopener):
+class URLRetreiver(urllib.request.FancyURLopener):
 	def http_error_default(self, url, fp, errcode, errmsg, headers):
 		if 400 <= errcode:
-			raise urllib2.URLError(str(errcode) + " " + errmsg)
+			raise urllib.error.URLError(str(errcode) + " " + errmsg)
 
 def request(url, filename = None):
-	print "Requesting {0}".format(url)
+	print("Requesting {0}".format(url))
 	try:
 		if filename is None:
-			response = urllib2.urlopen(url, None, 10)
+			response = urllib.request.urlopen(url, None, 10)
 			return response.read()
 		else:
 			URLRetreiver().retrieve(url, filename)
@@ -46,9 +46,9 @@ def get_amalgamation_link():
 		if link is None:
 			raise IndexError()
 		## resolve url: base + url
-		return urlparse.urljoin(download_page, link)
+		return urllib.parse.urljoin(download_page, link)
 	except IndexError:
-		print download_link
+		print(download_link)
 		sys.exit("Can't find sqlite-amalgamation-xxxxxxxx.zip link")
 
 def rm(*paths):
@@ -64,7 +64,7 @@ def rm(*paths):
 def read_file(path, fail_gracefully=False, firstchar=None, regexp=None):
 	try:
 		contents = ""
-		fh = open(path, "rU")
+		fh = open(path, "r")
 		if regexp is None:
 			contents = fh.read().strip()
 		else:
@@ -101,8 +101,8 @@ def to_int(s):
 		return 0
 
 def is_version_higher(old, new):
-	old = map(to_int, old.split("."))
-	new = map(to_int, new.split("."))
+	old = list(map(to_int, old.split(".")))
+	new = list(map(to_int, new.split(".")))
 
 	old_len = len(old)
 	new_len = len(new)
@@ -151,7 +151,7 @@ if not zipfile.is_zipfile(localfilename):
 
 current_sqlite_version = read_file(sqlite_version_file, True)
 if current_sqlite_version:
-	print "Current SQLite version: '"+current_sqlite_version+"'"
+	print("Current SQLite version: '"+current_sqlite_version+"'")
 else:
 	sys.stderr.write("Warning: Could not read current SQLite version\n")
 	current_sqlite_version = ""
@@ -167,15 +167,15 @@ for file in localarchive.infolist():
 		new_sqlite_version = read_file(headerpath, False, '#', '#define\s+SQLITE_VERSION\s+"').split('"')[1]
 		if new_sqlite_version:
 			if cmd_options.check_version:
-				print "Upstream SQLite version: '"+new_sqlite_version+"'"
+				print("Upstream SQLite version: '"+new_sqlite_version+"'")
 				rm(localfilename, localextractfld)
 				sys.exit(0)
 			elif is_version_higher(current_sqlite_version, new_sqlite_version):
-				print "New SQLite version: '"+new_sqlite_version+"'. To revert do 'git checkout modules/sqlite/src'"
+				print("New SQLite version: '"+new_sqlite_version+"'. To revert do 'git checkout modules/sqlite/src'")
 			elif cmd_options.force_update:
-				print "Upstream SQLite version is the same as the local, update forced"
+				print("Upstream SQLite version is the same as the local, update forced")
 			else:
-				print "Upstream SQLite version is the same as the local, quiting"
+				print("Upstream SQLite version is the same as the local, quiting")
 				rm(localfilename, localextractfld)
 				sys.exit(0)
 		else:
@@ -197,4 +197,4 @@ for file in localarchive.infolist():
 rm(localfilename, localextractfld)
 write_file(sqlite_version_file, new_sqlite_version + "\n")
 
-print "Update complete. Don't forget to apply the outstanding patch. See modules/sqlite/documentation/index.html"
+print("Update complete. Don't forget to apply the outstanding patch. See modules/sqlite/documentation/index.html")

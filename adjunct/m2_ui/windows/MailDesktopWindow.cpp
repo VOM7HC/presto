@@ -2450,7 +2450,7 @@ BOOL MailDesktopWindow::OnInputAction(OpInputAction* action)
 				}
 				case OpInputAction::ACTION_REDO:
 				{
-					child_action->SetEnabled(UndoRedo(FALSE, TRUE));
+					child_action->SetEnabled(UndoRedo((BOOL)FALSE, (BOOL)TRUE));
 					return TRUE;
 				}
 				case OpInputAction::ACTION_CUT:
@@ -3515,7 +3515,7 @@ BOOL MailDesktopWindow::OnInputAction(OpInputAction* action)
 		}
 		case OpInputAction::ACTION_REDO:
 		{
-			return UndoRedo(FALSE, FALSE);
+			return UndoRedo((BOOL)FALSE, (BOOL)FALSE);
 		}
 		case OpInputAction::ACTION_RELOAD:
 		{

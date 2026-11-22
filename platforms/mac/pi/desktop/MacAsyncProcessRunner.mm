@@ -20,7 +20,6 @@
 #include "adjunct/desktop_util/string/string_convert.h"
 #include "platforms/mac/pi/desktop/MacAsyncProcessRunner.h"
 
-#define BOOL NSBOOL
 #import <Foundation/NSArray.h>
 #import <Foundation/NSAutoreleasePool.h>
 #import <Foundation/NSBundle.h>
@@ -29,7 +28,6 @@
 #import <Foundation/NSString.h>
 #import <Foundation/NSTask.h>
 #import <Security/Authorization.h>
-#undef BOOL
 
 class PosixProcessObserver: public PIM_MacAsyncProcessRunner::ProcessObserver
 {

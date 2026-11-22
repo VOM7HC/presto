@@ -96,9 +96,10 @@ private:
 	LogdocXMLErrorDataProvider* xml_errordataprovider;
 # endif // XML_ERRORS
 	BOOL				is_xml;
-# ifndef USE_HTML_PARSER_FOR_XML
-    BOOL				xml_finished;
+	// Used by the XML parser path only; kept unconditional so the shared code compiles.
+	BOOL				xml_finished;
 	BOOL				xml_parsing_failed;
+# ifndef USE_HTML_PARSER_FOR_XML
 #  ifdef XML_DEGRADATION_IGNORE_LEADING_WHITESPACE
 	// This is set to TRUE once there are no more leading whitespace.
 	BOOL				xml_parser_seen_content;

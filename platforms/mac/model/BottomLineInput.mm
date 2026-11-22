@@ -17,11 +17,9 @@
 #include "modules/hardcore/src/generated/g_message_hardcore_messages.h"
 #include "platforms/mac/src/generated/g_message_mac_messages.h"
 
-#define BOOL NSBOOL
 #import <AppKit/NSScreen.h>
 #import <AppKit/NSScrollView.h>
 #import <AppKit/NSTextInputContext.h>
-#undef BOOL
 
 @implementation BottomLineInput
 

@@ -95,7 +95,7 @@ class Module(object):
         path = self.fullname + '/' + name
         try:
             return open(path)
-        except EnvironmentError, e:
+        except EnvironmentError as e:
             if e.errno == errno.ENOENT:
                 return None
             else:

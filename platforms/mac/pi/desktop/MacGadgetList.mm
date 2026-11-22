@@ -16,9 +16,7 @@
 #include "adjunct/widgetruntime/GadgetInstallerContext.h"
 #include "modules/gadgets/OpGadgetManager.h"
 
-#define BOOL NSBOOL
 #import <AppKit/AppKit.h>
-#undef BOOL
 
 /*
  * Installed gadgets are kept in config plist file as a dictionary keyed with bundle id

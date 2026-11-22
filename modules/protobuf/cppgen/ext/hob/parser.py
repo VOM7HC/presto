@@ -74,7 +74,7 @@ class Token(object):
     def __eq__(self, o):
         if isinstance(o, Token):
             return self.name == o.name
-        elif isinstance(o, (str, unicode)):
+        elif isinstance(o, str):
             return self.name == o
         else:
             raise TypeError("Cannot compare Token object with %s" % type(o))
@@ -332,7 +332,7 @@ class Parser(object):
         self.matcher.on_package_open()
         try:
             self.program()
-        except StopIteration, e:
+        except StopIteration as e:
             self.matcher.on_package_close()
             return
 
@@ -344,7 +344,7 @@ class Parser(object):
             if offset < len(self._lookahead):
                 token = self._lookahead[offset]
             else:
-                token = self.tokens.next()
+                token = next(self.tokens)
                 self._lookahead.append(token)
             if token.ignore and not with_ignored:
                 offset += 1
@@ -373,7 +373,7 @@ class Parser(object):
             if offset < len(self._lookahead):
                 token = self._lookahead[offset]
             else:
-                token = self.tokens.next()
+                token = next(self.tokens)
                 self._lookahead.append(token)
             if token.ignore and not with_ignored:
                 offset += 1

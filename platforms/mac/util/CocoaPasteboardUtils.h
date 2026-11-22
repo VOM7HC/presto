@@ -1,12 +1,10 @@
 #ifndef COCOAPASTEBOARDUTILS_H
 #define COCOAPASTEBOARDUTILS_H
 
-#define BOOL NSBOOL
 #import <Foundation/NSArray.h>
 #import <Foundation/NSString.h>
 #import <Foundation/NSData.h>
 #import <AppKit/NSPasteboard.h>
-#undef BOOL
 
 extern NSString* kOperaDragType;
 

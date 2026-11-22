@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 
 import os
-import cStringIO
+import io
 import time
 import zipfile
 
@@ -60,7 +60,7 @@ class Node:
             self.uni_char_index = set_replacement_char(final_uni_char)
         else:
             next = name[0]
-            if self.children.has_key(next):
+            if next in self.children:
                 n = self.children[next]
             else:
                 n = Node(next)
@@ -68,14 +68,14 @@ class Node:
             n.insert(name[1:], final_uni_char)
 
     def __str__(self):
-        chlds = [str(n.nodeid) for n in self.children.values()]
+        chlds = [str(n.nodeid) for n in list(self.children.values())]
         repl_char = None
         if self.uni_char_index != -1:
             repl_char = replacement_chars[self.uni_char_index]
         return '%d %s %s %s [%s]' % (self.nodeid, self.char,  repl_char, self.children_index, ', '.join(chlds))
 
     def count(self):
-        return 1 + sum([c.count() for c in self.children.values()])
+        return 1 + sum([c.count() for c in list(self.children.values())])
 
     def write_init_line(self, f):
         nchildren = len(self.children)
@@ -88,7 +88,7 @@ class Node:
                     nchildren,
                     self.children_index))
         else:
-            children = self.children.values()
+            children = list(self.children.values())
             child2 = child1 = 0
 
             if nchildren > 0:
@@ -128,7 +128,7 @@ def generate_children_table():
     for node in nodes:
         if len(node.children) > 2:
             node.children_index = len(table)
-            table.extend(child.nodeid for child in node.children.values())
+            table.extend(child.nodeid for child in list(node.children.values()))
 
     return table
 
@@ -163,7 +163,7 @@ def write_c_code(filename):
     f.close()
 
 def write_init_file(filename):
-    data = cStringIO.StringIO()
+    data = io.StringIO()
 
     data.write("# File automatically generated, don't edit!\n")
     data.write('%d\n' % len(nodes))
@@ -188,5 +188,5 @@ replacement_chars
 write_c_code(c_file)
 write_init_file(init_file)
 
-print 'Number of entities:', len(replacement_chars)
-print 'Number of nodes:', len(nodes)
+print('Number of entities:', len(replacement_chars))
+print('Number of nodes:', len(nodes))

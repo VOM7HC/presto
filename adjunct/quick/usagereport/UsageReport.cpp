@@ -1030,8 +1030,10 @@ OP_STATUS PreferencesReport::GenerateReport(PrefsFile *prefs_file)
 	RETURN_IF_ERROR(ReportValue(figs_expiry, UNI_L("PreferencesHistory"), UNI_L("ImageExpiry"), REPLACE, prefs_file));
 
 	// Spellcheck
+#ifdef INTERNAL_SPELLCHECK_SUPPORT
 	INT32 spellcheck_enabled = g_pccore->GetIntegerPref(PrefsCollectionCore::SpellcheckEnabledByDefault);
 	RETURN_IF_ERROR(ReportValue(spellcheck_enabled, UNI_L("SpellCheck"), UNI_L("SpellcheckEnabled"), REPLACE, prefs_file));
+#endif
 
 	/**** User JS ***/
 

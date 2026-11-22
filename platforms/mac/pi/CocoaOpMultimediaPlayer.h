@@ -14,11 +14,9 @@
 
 #include "adjunct/desktop_pi/DesktopMultimediaPlayer.h"
 
-#define BOOL NSBOOL
 #import <AppKit/NSSound.h>
 #import <Foundation/NSArray.h>
 #import <Foundation/NSString.h>
-#undef BOOL
 
 class CocoaOpMultimediaPlayer : public OpMultimediaPlayer
 {

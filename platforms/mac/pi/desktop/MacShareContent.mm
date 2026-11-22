@@ -23,13 +23,11 @@
 #include "platforms/mac/quick_support/CocoaQuickSupport.h"
 #include "platforms/mac/quick_support/OperaNSMenuItem.h"
 
-#define BOOL NSBOOL
 #import <Foundation/Foundation.h>
 #import <Foundation/NSString.h>
 #import <AppKit/NSImage.h>
 #import <AppKit/NSMenu.h>
 #import <AppKit/NSMenuItem.h>
-#undef BOOL
 
 #if !defined(MAC_OS_X_VERSION_10_8) || MAC_OS_X_VERSION_MAX_ALLOWED < MAC_OS_X_VERSION_10_8
 @protocol NSSharingServiceDelegate

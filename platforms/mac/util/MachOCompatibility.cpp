@@ -424,7 +424,7 @@ CFB_DECLARE_PTR(IOSurfaceGetHeight);
 CFB_DECLARE_PTR(IOSurfaceGetID);
 
 
-CFB_DECLARE_PTR(CGLTexImageIOSurface2D);
+// CGLTexImageIOSurface2D is declared by the SDK (see MachOCompatibility.h).
 
 
 void InitializeIOSurface()
@@ -467,8 +467,6 @@ void InitializeIOSurface()
 	LoadFrameworkBundle(CFSTR("OpenGL.framework"), &sysBundle);
 	if (sysBundle)
 	{
-#undef CGLTexImageIOSurface2D
-		CFB_INIT_PRIVATE_FUNCTION(CGLTexImageIOSurface2D);
 	}
 }
 

@@ -120,17 +120,17 @@ flowSpace = {'config': config,
              'errors': errors,
              'output': output}
 
-for m, module in otree.modules.iteritems():
+for m, module in otree.modules.items():
     for name in module.glob('module.build/flow.py') + module.glob('module.build/*.flow.py'):
         with module.file(name) as f:
-            exec f in flowSpace
+            exec(f.read(), flowSpace)
 
 # Adding config files, starting from lowest priority
 with open('platforms/flower/default.py') as f:
     config += f
 
 confFiles = []
-for m, module in otree.modules.iteritems():
+for m, module in otree.modules.items():
     confFiles += [(f, m) for f in module.glob('module.build/conf.py') + module.glob('module.build/*.conf.py')]
 for name, m in sorted(confFiles):
     with otree.modules[m].file(name) as f:
@@ -158,7 +158,7 @@ if not args:
 
 try:
     goal = flow.goalParser.parse(args)
-except errors.CommandLineError, e:
+except errors.CommandLineError as e:
     parser.error(e)
 
 output.log += output.ConsoleLogger(colorize=config.colorizeOutput,

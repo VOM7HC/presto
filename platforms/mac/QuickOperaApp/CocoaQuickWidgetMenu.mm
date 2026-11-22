@@ -17,7 +17,6 @@
 #include "platforms/mac/util/MachOCompatibility.h"
 #include "platforms/mac/model/OperaNSWindow.h"
 
-#define BOOL NSBOOL
 #import <AppKit/AppKit.h>
 #undef BOOL 
 

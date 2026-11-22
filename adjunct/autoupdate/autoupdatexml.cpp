@@ -139,6 +139,7 @@ OP_STATUS AutoUpdateXML::CheckResourceFiles()
 		}
 	}
 
+#if defined(FEATURE_INTERNAL_SPELLCHECK) && FEATURE_INTERNAL_SPELLCHECK
 	// Check if dictionaries file exists.
 	OpFile dictionaries;
 	if(OpStatus::IsSuccess(dictionaries.Construct(UNI_L("dictionaries.xml"), OPFILE_DICTIONARY_FOLDER)))
@@ -151,6 +152,7 @@ OP_STATUS AutoUpdateXML::CheckResourceFiles()
 		}
 	}
 
+#endif // FEATURE_INTERNAL_SPELLCHECK-style guard for dictionaries
 	// Check if hardware blocklist files exist.
 	const VEGABlocklistDevice::BlocklistType hardware_blocklist_types[] = {
 #if defined(MSWIN)

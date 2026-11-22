@@ -1,7 +1,7 @@
 import os.path
 import sys
 import re
-import StringIO
+import io
 from copy import deepcopy
 
 # import modules from modules/hardcore/scripts/
@@ -130,9 +130,9 @@ class SourcesSet:
           the files have changed.
         """
         def updateFile(list, filename):
-            content = StringIO.StringIO()
+            content = io.StringIO()
             for f in list:
-                print >>content, f
+                print(f, file=content)
             return util.updateFile(content, filename)
 
         changed = updateFile(self.all(), os.path.join(output_root, 'sources.all'))
@@ -202,7 +202,7 @@ class JumboCompileUnit:
     def system_includes(self): return self.__system_includes
     def source_files(self): return self.__source_files
     def source_file_options(self, source_file):
-        if self.__source_file_options.has_key(source_file):
+        if source_file in self.__source_file_options:
             return self.__source_file_options[source_file]
         return []
 
@@ -247,18 +247,18 @@ class JumboCompileUnit:
             if action == "include pch":
                 # the pch header file depends on the option system_includes
                 if self.__jumbo_compile_unit.system_includes():
-                    print >>output, "#include \"core/pch_system_includes.h\""
+                    print("#include \"core/pch_system_includes.h\"", file=output)
                 else:
-                    print >>output, "#include \"core/pch_jumbo.h\""
+                    print("#include \"core/pch_jumbo.h\"", file=output)
                 return True
 
             elif action == "include files":
                 # include all source files of this compilation unit
                 for include_file in self.__jumbo_compile_unit.source_files():
-                    print >>output, "#include \"%s/%s/%s\"" % (
+                    print("#include \"%s/%s/%s\"" % (
                         self.__jumbo_compile_unit.type(),
                         self.__jumbo_compile_unit.module(),
-                        include_file)
+                        include_file), file=output)
                 return True
 
             else: return False
@@ -326,7 +326,7 @@ class ModuleSources(WarningsAndErrors):
         Returns the list of all jumbo-compile-units, i.e. a list of
         JumboCompileUnit instances.
         """
-        return self.__jumbo_compile_units.values()
+        return list(self.__jumbo_compile_units.values())
 
     def addJumboCompileUnit(self, unit):
         name = unit.name()
@@ -539,7 +539,7 @@ class ModuleSources(WarningsAndErrors):
         self.__plain_sources.extend(module_source.__plain_sources)
         self.__jumbo_sources.extend(module_source.__jumbo_sources)
         self.__source_options.update(module_source.__source_options)
-        for unit in module_source.__jumbo_compile_units.itervalues():
+        for unit in module_source.__jumbo_compile_units.values():
             self.addJumboCompileUnit(unit)
 
     def load(self, filename):
@@ -553,7 +553,7 @@ class ModuleSources(WarningsAndErrors):
         self.__jumbo_compile_units = {}
         try:
             f = None
-            f = open(filename, "rU")
+            f = open(filename, "r")
             util.fileTracker.addInput(filename)
             current_options = None
             # regular expression to match a single line which only
@@ -669,14 +669,13 @@ class ModuleSources(WarningsAndErrors):
         pch_jumbo = set(self.__plain_sources.pch_jumbo())
 
         jumbo_units = self.__jumbo_compile_units
-        for jumbo_unit in jumbo_units.itervalues():
+        for jumbo_unit in jumbo_units.values():
             out += "# [pch=%d;system_includes=%d;jumbo=%s]\n" % (int(jumbo_unit.pch()), int(jumbo_unit.system_includes()), jumbo_unit.name())
             for fname in jumbo_unit.source_files():
                 options = ""
                 if jumbo_unit.source_file_options(fname):
-                    options = " # [%s]" % ",".join(map(lambda (k, v): '%s=%s' % (k, v),
-                                                       zip(jumbo_unit.source_file_options(fname).keys(),
-                                                           jumbo_unit.source_file_options(fname).values())))
+                    options = " # [%s]" % ",".join(['%s=%s' % (k_v[0], k_v[1]) for k_v in zip(list(jumbo_unit.source_file_options(fname).keys()),
+                                                           list(jumbo_unit.source_file_options(fname).values()))])
                 out += make_relative(fname) + options + "\n"
                 for src_set in (all, pch, nopch, pch_system_includes, pch_jumbo):
                     src_set.discard(fname)
@@ -704,7 +703,7 @@ class ModuleSources(WarningsAndErrors):
             for fname in plain:
                 out += make_relative(fname) + "\n"
 
-        output = StringIO.StringIO()
+        output = io.StringIO()
         output.write(out)
         return util.updateFile(output, filename)
 
@@ -717,6 +716,6 @@ class ModuleSources(WarningsAndErrors):
           changed and False if none has changed.
         """
         changed = False
-        for jumbo_unit in self.__jumbo_compile_units.values():
+        for jumbo_unit in list(self.__jumbo_compile_units.values()):
             changed = jumbo_unit.generateSourceFile(sourceRoot, outputRoot) or changed
         return changed

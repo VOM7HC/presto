@@ -224,9 +224,16 @@ class ChainIterator : public  SearchIterator<VisitedSearch::Result>
 {
 public:
 	ChainIterator(void) :
-	  m_words(&PtrDescriptor<uni_char>::DestructArray), m_chain(&PtrDescriptor<FastPrefixIterator>::Destruct)
+	  m_words(&PtrDescriptor<uni_char>::DestructArray), m_chain(&PtrDescriptor<SearchIterator<VisitedSearch::Result> >::Destruct)
 	{
 		m_current_iterator = 0;
+	}
+
+	~ChainIterator(void)
+	{
+		// DBGCHAIN temporary: show what the chain holds before it is destroyed
+		for (UINT32 i = 0; i < m_chain.GetCount(); i++)
+			fprintf(stderr, "DBGCHAIN chain dtor this=%p i=%u/%u elem=%p\n", (void*)this, i, m_chain.GetCount(), (void*)m_chain[i]);
 	}
 
 	CHECK_RESULT(OP_STATUS Init(TVector<uni_char *> &words, const TVector<RankIndex *> &indexes, SearchIterator<VisitedSearch::Result> *cache_iterator, BOOL prefix_search));

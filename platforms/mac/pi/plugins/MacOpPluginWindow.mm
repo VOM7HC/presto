@@ -29,13 +29,11 @@
 #include "platforms/mac/model/BottomLineInput.h"
 #include "platforms/mac/quick_support/CocoaQuickSupport.h"
 
-#define BOOL NSBOOL
 #import <AppKit/NSEvent.h>
 #import <AppKit/NSMenu.h>
 #import <AppKit/NSScreen.h>
 #import <AppKit/NSWindow.h>
 #import <QuartzCore/CATransaction.h>
-#undef BOOL
 
 // Set to turn on all the printfs to debug the PluginWrapper
 // #define MAC_PLUGIN_WRAPPER_DEBUG

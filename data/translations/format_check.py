@@ -220,13 +220,13 @@ def find_mismatched(pofile, args):
         entry = pofile.find(string, by='msgctxt')
         if entry:
             if entry.flags and 'fuzzy' in entry.flags:
-                print color('33', '%s: %s %s' % (pofile.fpath, string, 'fuzzy'))
+                print(color('33', '%s: %s %s' % (pofile.fpath, string, 'fuzzy')))
             elif not entry.translated():
-                print color('33', '%s: %s %s' % (pofile.fpath, string, 'untranslated'))
+                print(color('33', '%s: %s %s' % (pofile.fpath, string, 'untranslated')))
             elif entry.msgid == entry.msgstr and language not in ['en', 'en-GB']:
-                print color('33', '%s: %s %s' % (pofile.fpath, string, 'msgid = msgstr'))
+                print(color('33', '%s: %s %s' % (pofile.fpath, string, 'msgid = msgstr')))
         else:
-            print color('31', '%s: %s %s' % (pofile.fpath, string, 'missing'))
+            print(color('31', '%s: %s %s' % (pofile.fpath, string, 'missing')))
 
     for check in [extensions, filenames, html, products, python, urls]:
         if getattr(args, check.name):
@@ -248,10 +248,10 @@ def find_mismatched(pofile, args):
             else:
                 mismatched = pofile.mismatched_entries(check.pattern, check.ordering)
             for entry in mismatched:
-                print color('33', '%s: %s' % (pofile.fpath, check.message))
-                print color('32', 'msgid:  ' + str(re.findall(check.pattern, entry.msgid)))
-                print color('31', 'msgstr: ' + str(re.findall(check.pattern, entry.msgstr)))
-                print entry
+                print(color('33', '%s: %s' % (pofile.fpath, check.message)))
+                print(color('32', 'msgid:  ' + str(re.findall(check.pattern, entry.msgid))))
+                print(color('31', 'msgstr: ' + str(re.findall(check.pattern, entry.msgstr))))
+                print(entry)
 
     if args.momail:
         momail_general_pattern = re.compile(r'(?sum)\[.*?_\d.*?\]')
@@ -267,24 +267,24 @@ def find_mismatched(pofile, args):
             momail_variables = re.compile(r'''(?sum) (\[\*) \d\w?, (_\d) .*? (%n|n%) .*? (\])''', re.X)
             if entry.mismatched(momail_variables, ordering='set'):
                 print_entry = True
-                print color('33', '%s: Mismatched My Opera Mail variables' % pofile.fpath)
-                print color('32', 'msgid:  ' + str(sorted(set(re.findall(momail_variables, entry.msgid)))))
-                print color('31', 'msgstr: ' + str(sorted(set(re.findall(momail_variables, entry.msgstr)))))
+                print(color('33', '%s: Mismatched My Opera Mail variables' % pofile.fpath))
+                print(color('32', 'msgid:  ' + str(sorted(set(re.findall(momail_variables, entry.msgid))))))
+                print(color('31', 'msgstr: ' + str(sorted(set(re.findall(momail_variables, entry.msgstr))))))
             general_set = set(re.findall(momail_general_pattern, entry.msgstr))
             specific_set = set(re.findall(momail_specific_pattern, entry.msgstr))
             if general_set != specific_set:
                 print_entry = True
                 # https://volunteers.opera.com/node/4794
                 if language in plural_form:
-                    print color('33', '%s: My Opera Mail plural format type "%s"' % (pofile.fpath,
-                          '*' + str(plural_form[language][0]) + plural_form[language][1]))
+                    print(color('33', '%s: My Opera Mail plural format type "%s"' % (pofile.fpath,
+                          '*' + str(plural_form[language][0]) + plural_form[language][1])))
                 else:
-                    print color('33', '%s: My Opera Mail plural format type "%s"' % (pofile.fpath,
-                          '*' + str(plural_form['en'][0]) + plural_form['en'][1]))
+                    print(color('33', '%s: My Opera Mail plural format type "%s"' % (pofile.fpath,
+                          '*' + str(plural_form['en'][0]) + plural_form['en'][1])))
                 for element in sorted(general_set - specific_set):
-                    print color('31', 'FIX: %s' % element)
+                    print(color('31', 'FIX: %s' % element))
             if print_entry:
-                print entry
+                print(entry)
         return None
 
 

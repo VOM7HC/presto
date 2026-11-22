@@ -1,15 +1,15 @@
-from commands import CommandError
+from subprocess import CommandError
 from configuration import configuration
 from session import Session
 
 def getBooleanValue(name, value):
     if value in ("true", "on", "yes", "1"): return True
     elif value in ("false", "off", "no", "0"): return False
-    else: raise CommandError, "%s: invalid boolean value: %s" % (name, value)
+    else: raise CommandError("%s: invalid boolean value: %s" % (name, value))
 
 def getNumberValue(name, value):
     try: return int(value)
-    except ValueError: raise CommandError, "%s: invalid number value: %s" % (name, value)
+    except ValueError: raise CommandError("%s: invalid number value: %s" % (name, value))
 
 def setStopAt(session, when, value):
     if session: session.setStopAt(when, value)
@@ -37,7 +37,7 @@ def cmdSet(invoker):
         if len(words) == 1:
             for name, value in variables:
                 if name == words[0]: return ["%s: %s" % (name, value)]
-            else: raise CommandError, "%s: unknown variable: %s" % (invoker.getName(), words[0])
+            else: raise CommandError("%s: unknown variable: %s" % (invoker.getName(), words[0]))
         else:
             for name, value in variables:
                 if name == words[0]:
@@ -48,6 +48,6 @@ def cmdSet(invoker):
                     elif name == "stop-at-gc": setStopAt(session, "gc", getBooleanValue(invoker.getName(), words[1]))
                     elif name == "listsize": configuration['listsize'] = getNumberValue(invoker.getName(), words[1])
                     return
-            else: raise CommandError, "%s: unknown variable: %s" % (invoker.getName(), words[0])
+            else: raise CommandError("%s: unknown variable: %s" % (invoker.getName(), words[0]))
 
 __commands__ = { "set": cmdSet }

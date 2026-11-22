@@ -126,12 +126,18 @@ void BrowserMenuHandler::AddMenuItems(void* platform_handle,
 
 void BrowserMenuHandler::SetSpellSessionID(int id)
 {
+#ifdef INTERNAL_SPELLCHECK_SUPPORT
 	m_spell_check_context->SetSpellSessionID(id);
+#endif
 }
 
 int BrowserMenuHandler::GetSpellSessionID()	 const
 {
+#ifdef INTERNAL_SPELLCHECK_SUPPORT
 	return m_spell_check_context->GetSpellSessionID();
+#else
+	return 0;
+#endif
 }
 
 

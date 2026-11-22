@@ -72,18 +72,18 @@ def loadSystem(sourceRoot):
 
     if warnings:
         for warning in sorted(warnings):
-            print >>sys.stderr, warning
+            print(warning, file=sys.stderr)
 
     if errors:
         for error in sorted(errors):
-            print >>sys.stderr, error
+            print(error, file=sys.stderr)
         return False
     else:
         items.sort(key=util.FeatureOrSystem.name)
 
-        systems = filter(lambda item: item.type() == "system", items)
-        macros = filter(lambda item: item.type() == "macro", items)
-        types = filter(lambda item: item.type() == "type", items)
+        systems = [item for item in items if item.type() == "system"]
+        macros = [item for item in items if item.type() == "macro"]
+        types = [item for item in items if item.type() == "type"]
 
         systemsByName = dict([(system.name(), system) for system in systems])
         return True

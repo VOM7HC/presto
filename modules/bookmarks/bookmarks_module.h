@@ -15,7 +15,7 @@
 
 class BookmarkManager;
 #ifdef CORE_SPEED_DIAL_SUPPORT
-class SpeedDialManager;
+class CoreSpeedDialManager;
 #endif // CORE_SPEED_DIAL_SUPPORT
 
 class BookmarksModule : public OperaModule
@@ -27,7 +27,7 @@ public:
 	virtual void Destroy();
 	BookmarkManager *m_bookmark_manager;
 #ifdef CORE_SPEED_DIAL_SUPPORT
-	SpeedDialManager *m_speed_dial_manager;
+	CoreSpeedDialManager *m_speed_dial_manager;
 #endif // CORE_SPEED_DIAL_SUPPORT
 };
 

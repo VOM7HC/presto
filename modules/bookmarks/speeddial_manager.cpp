@@ -14,13 +14,13 @@
 #include "modules/bookmarks/speeddial_manager.h"
 #include "modules/prefs/prefsmanager/collections/pc_core.h"
 
-SpeedDialManager::SpeedDialManager() :
+CoreSpeedDialManager::CoreSpeedDialManager() :
 	m_speed_dial_folder(NULL), m_speed_dial_pages(0)
 {
 	g_bookmark_manager->RegisterBookmarkManagerListener(this);
 }
 
-OP_STATUS SpeedDialManager::Init()
+OP_STATUS CoreSpeedDialManager::Init()
 {
 #ifdef OPERASPEEDDIAL_URL
 	RETURN_IF_ERROR(m_url_generator.Construct("speeddial", FALSE));
@@ -43,13 +43,13 @@ OP_STATUS SpeedDialManager::Init()
 	return OpStatus::OK;
 }
 	
-SpeedDialManager::~SpeedDialManager()
+CoreSpeedDialManager::~CoreSpeedDialManager()
 {
 	g_bookmark_manager->UnregisterBookmarkManagerListener(this);
 }
 
 
-OP_STATUS SpeedDialManager::SetSpeedDial(int index, const uni_char* url)
+OP_STATUS CoreSpeedDialManager::SetSpeedDial(int index, const uni_char* url)
 {
 	if (!g_pccore->GetIntegerPref(PrefsCollectionCore::EnableSpeedDial))
 		return OpStatus::ERR;
@@ -60,7 +60,7 @@ OP_STATUS SpeedDialManager::SetSpeedDial(int index, const uni_char* url)
 	return OpStatus::OK;
 }
 
-OP_STATUS SpeedDialManager::ReloadSpeedDial(int index)
+OP_STATUS CoreSpeedDialManager::ReloadSpeedDial(int index)
 {
 	if (!g_pccore->GetIntegerPref(PrefsCollectionCore::EnableSpeedDial))
 		return OpStatus::ERR;
@@ -73,14 +73,14 @@ OP_STATUS SpeedDialManager::ReloadSpeedDial(int index)
 	return OpStatus::OK;
 }
 
-OP_STATUS SpeedDialManager::SetSpeedDialReloadInterval(int index, int seconds)
+OP_STATUS CoreSpeedDialManager::SetSpeedDialReloadInterval(int index, int seconds)
 {
 	SpeedDial* sd = m_speed_dials.Get(index);
 
 	return sd->SetReload(seconds ? TRUE : FALSE, seconds);
 }
 
-OP_STATUS SpeedDialManager::SwapSpeedDials(int id1, int id2)
+OP_STATUS CoreSpeedDialManager::SwapSpeedDials(int id1, int id2)
 {
 	if (!g_pccore->GetIntegerPref(PrefsCollectionCore::EnableSpeedDial))
 		return OpStatus::ERR;
@@ -163,7 +163,7 @@ OP_STATUS SpeedDialManager::SwapSpeedDials(int id1, int id2)
 	return OpStatus::OK;
 }
 
-OP_STATUS SpeedDialManager::AddSpeedDialListener(OpSpeedDialListener *listener)
+OP_STATUS CoreSpeedDialManager::AddSpeedDialListener(OpSpeedDialListener *listener)
 {
 	if (!g_pccore->GetIntegerPref(PrefsCollectionCore::EnableSpeedDial))
 		return OpStatus::ERR;
@@ -188,7 +188,7 @@ OP_STATUS SpeedDialManager::AddSpeedDialListener(OpSpeedDialListener *listener)
 	return OpStatus::OK;
 }
 
-void SpeedDialManager::RemoveSpeedDialListener(OpSpeedDialListener *listener)
+void CoreSpeedDialManager::RemoveSpeedDialListener(OpSpeedDialListener *listener)
 {
 	if (!g_pccore->GetIntegerPref(PrefsCollectionCore::EnableSpeedDial))
 		return;
@@ -206,12 +206,12 @@ void SpeedDialManager::RemoveSpeedDialListener(OpSpeedDialListener *listener)
 	}
 }
 
-void SpeedDialManager::OnBookmarksSaved(OP_STATUS ret, UINT32 operation_count)
+void CoreSpeedDialManager::OnBookmarksSaved(OP_STATUS ret, UINT32 operation_count)
 {
 	// Nothing to do
 }
 
-void SpeedDialManager::OnBookmarksLoaded(OP_STATUS ret, UINT32 operation_count)
+void CoreSpeedDialManager::OnBookmarksLoaded(OP_STATUS ret, UINT32 operation_count)
 {
 	if (OpStatus::IsError(ret))
 		return;
@@ -270,7 +270,7 @@ void SpeedDialManager::OnBookmarksLoaded(OP_STATUS ret, UINT32 operation_count)
 #endif
 }
 
-int SpeedDialManager::GetSpeedDialPosition(BookmarkItem *speed_dial) const
+int CoreSpeedDialManager::GetSpeedDialPosition(BookmarkItem *speed_dial) const
 {
 	int i=0;
 	for (; i < NUM_SPEEDDIALS; i++)
@@ -279,7 +279,7 @@ int SpeedDialManager::GetSpeedDialPosition(BookmarkItem *speed_dial) const
 	return -1;
 }
 
-SpeedDial* SpeedDialManager::GetSpeedDial(int position) const
+SpeedDial* CoreSpeedDialManager::GetSpeedDial(int position) const
 {
 	if (!g_pccore->GetIntegerPref(PrefsCollectionCore::EnableSpeedDial))
 		return NULL;
@@ -289,13 +289,13 @@ SpeedDial* SpeedDialManager::GetSpeedDial(int position) const
 }
 
 #ifdef SUPPORT_DATA_SYNC
-void SpeedDialManager::OnBookmarksSynced(OP_STATUS ret)
+void CoreSpeedDialManager::OnBookmarksSynced(OP_STATUS ret)
 {
 //	OP_ASSERT(!"Implement me!");
 }
 #endif // SUPPORT_DATA_SYNC
 
-OP_STATUS SpeedDialManager::InitBookmarkStorage()
+OP_STATUS CoreSpeedDialManager::InitBookmarkStorage()
 {	
 	m_speed_dial_folder = g_bookmark_manager->GetSpeedDialFolder();
 

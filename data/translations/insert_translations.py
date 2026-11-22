@@ -20,7 +20,7 @@ def remove_fuzzy(entry):
     Post-translation clean-up
     """
     if 'fuzzy' in entry.flags:
-        print entry.msgctxt + color('33', ' fuzzy')
+        print(entry.msgctxt + color('33', ' fuzzy'))
         index = entry.flags.index('fuzzy')
         del entry.flags[index]
     if entry.previous_msgctxt:
@@ -43,7 +43,7 @@ def insert_translations(args):
         target_entry = target.find(string, by='msgctxt')
         if source_entry and target_entry:
             if not target_entry.msgstr:
-                print string + color('31', ' untranslated')
+                print(string + color('31', ' untranslated'))
             target_entry.msgstr = source_entry.msgstr
             target_entry = remove_fuzzy(target_entry)
             continue
@@ -51,7 +51,7 @@ def insert_translations(args):
         target_entry = target.find(string, by='msgid')
         if source_entry and target_entry:
             if not target_entry.msgstr:
-                print string + color('31', ' untranslated')
+                print(string + color('31', ' untranslated'))
             target_entry.msgstr = source_entry.msgstr
             target_entry = remove_fuzzy(target_entry)
             continue

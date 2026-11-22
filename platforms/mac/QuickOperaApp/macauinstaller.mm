@@ -27,14 +27,12 @@
 #include "adjunct/desktop_util/string/OpBasicString.h"
 
 #ifdef NO_CARBON
-#define BOOL NSBOOL
 #import <AppKit/NSAlert.h>
 #import <AppKit/NSApplication.h>
 #import <AppKit/NSButton.h>
 #import <AppKit/NSWindow.h>
 #import <Foundation/NSString.h>
 #import <Foundation/NSAutoreleasePool.h>
-#undef BOOL
 #endif // NO_CARBON
 
 /////////////////////////////////////////////////////////////////////////////////////////

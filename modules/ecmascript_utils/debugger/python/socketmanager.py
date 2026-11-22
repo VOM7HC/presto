@@ -84,7 +84,8 @@ class SocketManager(Thread):
                 try:
                     ready = pollobject.poll(timeout)
                     break
-                except error, (code, msg):
+                except error as xxx_todo_changeme:
+                    (code, msg) = xxx_todo_changeme.args
                     if code != EINTR: raise
 
             self.__lock.acquire()

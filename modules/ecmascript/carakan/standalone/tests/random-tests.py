@@ -165,14 +165,14 @@ def readSkipList():
 readSkipList()
 
 def runTest(executable, id):
-    if skipList.has_key(id): return "skipped: " + skipList[id]
+    if id in skipList: return "skipped: " + skipList[id]
 
     try: test = generateTest(id, options.mode)
     except: return "passed"
 
     filename = "%s-%s.js" % (options.mode, id)
     file = open(filename, "w")
-    print >>file, test
+    print(test, file=file)
 
     file.close()
 
@@ -194,34 +194,34 @@ def runTest(executable, id):
 
 if options.id:
     if options.printTest:
-        print generateTest(options.id, options.mode)
+        print(generateTest(options.id, options.mode))
     else:
-        print options.id + ": " + runTest(options.executable, options.id)
+        print(options.id + ": " + runTest(options.executable, options.id))
 elif options.printTest:
-    print generateTest(getTestId(), options.mode)
+    print(generateTest(getTestId(), options.mode))
 else:
     failed = 0
     tested = 0
 
     try:
-        print "|",
+        print("|", end=' ')
         stdout.flush()
         while True:
             id = getTestId()
             result = runTest(options.executable, id)
             tested += 1
             if result.startswith("fail") or result == "crashed":
-                print "\r%d: %s: %s" % (tested, id, result)
+                print("\r%d: %s: %s" % (tested, id, result))
                 failed += 1
                 if options.limit != -1 and failed == options.limit:
                     break
             elif result != "passed":
-                print "\r" + id + ": " + result
+                print("\r" + id + ": " + result)
                 
             if (tested % 100) == 0:
-                print "\r%s" % "|/-\\"[tested / 100 % 4],
+                print("\r%s" % "|/-\\"[tested / 100 % 4], end=' ')
                 stdout.flush()
     except KeyboardInterrupt:
         pass
 
-    print "\ntests run: %d" % tested
+    print("\ntests run: %d" % tested)

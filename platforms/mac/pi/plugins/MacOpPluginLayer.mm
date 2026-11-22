@@ -11,7 +11,6 @@
 #include "platforms/mac/pi/plugins/MacOpPluginWindow.h"
 #include "platforms/mac/pi/plugins/MacOpPluginLayer.h"
 
-#define BOOL NSBOOL
 #import <AppKit/NSEvent.h>
 #import <AppKit/NSMenu.h>
 #import <AppKit/NSScreen.h>
@@ -21,7 +20,6 @@
 #import <QuartzCore/CATransaction.h>
 #import <QuartzCore/CAOpenGLLayer.h>
 #import <AppKit/NSOpenGLView.h>
-#undef BOOL
 
 // Set to turn on all the printfs to debug the PluginWrapper
 //#define MAC_PLUGIN_WRAPPER_DEBUG

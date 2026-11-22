@@ -10,7 +10,7 @@
 #ifndef DOM_TIMEEVENT_H
 #define DOM_TIMEEVENT_H
 
-# ifdef SVG_TINY_12
+# ifdef SVG_DOM
 
 #include "modules/dom/src/domevents/domevent.h"
 

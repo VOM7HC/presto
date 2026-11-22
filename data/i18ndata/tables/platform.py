@@ -27,7 +27,7 @@ class Platform:
         self.log, self.err = log, err
 
     def parse(self, file,
-              strip=string.strip, find=string.find):
+              strip=str.strip, find=str.find):
         """Parses a table-list file.
 
         Single argument is the name of the file to be parsed.\n"""
@@ -79,7 +79,7 @@ class Platform:
     def generate(self, filename, endian, force=None, verbose=0, tempdir=None,
                  # transcribe imports so we can del them below
                  table=table, known=known, describe=describe,
-                 mkdir=os.mkdir, exists=os.path.isdir, join=string.join):
+                 mkdir=os.mkdir, exists=os.path.isdir, join=lambda seq, sep: sep.join(seq)):
         """Generates the chartables file.
 
         Required arguments:
@@ -114,22 +114,22 @@ class Platform:
 
         # Build all the tables:
         for key in self.tables.keys():
-            if bok.has_key(key): continue # handled by an earlier table
+            if key in bok: continue # handled by an earlier table
             tbl = table(key, self.emojis) # pass in version as well ?
             if tbl.name == 'charsets': # special case ...
-                tbl.enlist(known(), self.tables.has_key, self.version)
+                tbl.enlist(known(), (lambda k: k in self.tables), self.version)
 
             if verbose > 1:
                 self.log.write('Generating %s ...' % key) # no dangling '\n'
 
-            bok.update(tbl.build(endian, dirname, force, self.tables.has_key))
+            bok.update(tbl.build(endian, dirname, force, (lambda k: k in self.tables)))
 
-            assert bok.has_key(key), \
+            assert key in bok, \
                    ('mismatch between tables named and created',
                     key, tbl.name, bok.keys())
 
             if verbose > 1:
-                new = filter(lambda x, o=old: x not in o, bok.keys())
+                new = list(filter(lambda x, o=old: x not in o, bok.keys()))
                 old = old + new
                 assert new
                 new.sort()
@@ -145,7 +145,7 @@ class Platform:
         if verbose > 1: self.log.write('Done.\n')
         elif verbose: self.log.write('\n')
 
-        row = bok.items()
+        row = list(bok.items())
         # each entry is (charset-name, tableFile())
         del bok # free up some more memory
         row.sort() # by charset name

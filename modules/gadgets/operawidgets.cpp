@@ -428,7 +428,9 @@ OP_STATUS OperaWidgets::GenerateData()
 	RETURN_IF_ERROR(line.Append("			<input id='update_url' type='text'"));
 	RETURN_IF_ERROR(line.Append(" value='Enter update description document URL here...' style=\"width:60%\"></input>\n"));
 	RETURN_IF_ERROR(line.Append("			<button id='btn_update_url'>"));
+#ifdef GADGETS_OPERAWIDGETS_UPDATE_BUTTON
 	RETURN_IF_ERROR(line.Append(widget_check_update));
+#endif // GADGETS_OPERAWIDGETS_UPDATE_BUTTON
 	RETURN_IF_ERROR(line.Append("			</button>\n"));
 	RETURN_IF_ERROR(line.Append("		</div>\n"));
 

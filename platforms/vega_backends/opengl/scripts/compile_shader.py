@@ -27,7 +27,7 @@ def CompileShader(source):
     glGetShaderInfoLog(shader_object, compile_log_length, byref(compile_log_length), compile_log);
 
     if compile_log_length.value > 1:
-        print compile_log.value    
+        print(compile_log.value)    
 
     if compile_status.value == 0:
         return
@@ -47,7 +47,7 @@ def CompileShader(source):
     glGetProgramInfoLog(program_object, link_log_length, byref(link_log_length), link_log);
 
     if link_log_length.value > 1:
-        print link_log.value
+        print(link_log.value)
 
 glutInit(sys.argv)
 glutCreateWindow('sc')
@@ -65,6 +65,6 @@ for fn in sys.argv[1:]:
     shader_source = f.read()
     f.close()
 
-    print fn + ":"
+    print(fn + ":")
 
     CompileShader(shader_source)

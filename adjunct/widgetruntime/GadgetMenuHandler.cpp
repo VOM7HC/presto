@@ -62,13 +62,19 @@ void GadgetMenuHandler::AddMenuItems(void* platform_handle,
 
 void GadgetMenuHandler::SetSpellSessionID(int id)
 {
+#ifdef INTERNAL_SPELLCHECK_SUPPORT
 	m_spell_check_context->SetSpellSessionID(id);
+#endif
 }
 
 int GadgetMenuHandler::GetSpellSessionID() const
 {
 	OP_ASSERT(NULL != m_spell_check_context);
+#ifdef INTERNAL_SPELLCHECK_SUPPORT
 	return m_spell_check_context->GetSpellSessionID();
+#else
+	return 0;
+#endif
 }
 
 #endif // WIDGET_RUNTIME_SUPPORT

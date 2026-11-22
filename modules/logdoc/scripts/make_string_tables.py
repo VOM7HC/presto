@@ -23,7 +23,7 @@ module_globals_file_name = "string_globals.h"
 def verbose(s, level = 0):
 	global verbosity
 	if verbosity >= level:
-		print s
+		print(s)
 
 # String table entry
 class StringEntry:

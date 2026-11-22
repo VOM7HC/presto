@@ -10,7 +10,7 @@
 # define NETWORK_IMPL_H
 
 # include "adjunct/autoupdate/autoupdate_checker/common/common.h"
-# include "adjunct/autoupdate/autoupdate_checker/platforms/universal_adaptation_layer/network/curl/include/curl/curl.h"
+# include <curl/curl.h>
 # include "adjunct/autoupdate/autoupdate_checker/adaptation_layer/network.h"
 
 class OAUCNetworkImpl : public opera_update_checker::network::Network

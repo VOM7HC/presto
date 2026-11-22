@@ -20,9 +20,7 @@
 #include "adjunct/quick/application.h"
 #include "adjunct/quick/managers/CommandLineManager.h"
 
-#define BOOL NSBOOL
 #import <AppKit/AppKit.h>
-#undef BOOL
 
 OpString g_widgetPath;
 

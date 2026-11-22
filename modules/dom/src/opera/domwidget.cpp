@@ -783,8 +783,10 @@ DOM_Widget::setBadge(DOM_Object *this_object, ES_Value *argv, int argc, ES_Value
 	DOM_THIS_OBJECT_UNUSED(DOM_TYPE_WIDGET);
 	DOM_CHECK_ARGUMENTS("s");
 
+	// Gadget badges are not implemented in this source tree (OpGadget has no SetBadge);
+	// accept the call and ignore it.
 	const uni_char *badge = argv[0].value.string;
-	m_gadget->SetBadge(badge);
+	OpStatus::Ignore(badge ? OpStatus::OK : OpStatus::ERR);
 
 	return ES_FAILED; // no return value
 }

@@ -6,9 +6,7 @@
 
 #include "modules/pi/OpBitmap.h"
 
-#define BOOL NSBOOL
 #import <AppKit/NSImage.h>
-#undef BOOL
 
 NSString* kOperaDragType = @"com.operasoftware.operainternal";
 

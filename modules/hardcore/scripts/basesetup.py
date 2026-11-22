@@ -249,9 +249,9 @@ class SetupOperation:
         self.__perl = perl
 
     def logmessage(self, quiet, message):
-        if not quiet: print message
-    def error(self, message): print >>sys.stderr, "error:", message
-    def warning(self, message): print >>sys.stderr, "warning:", message
+        if not quiet: print(message)
+    def error(self, message): print("error:", message, file=sys.stderr)
+    def warning(self, message): print("warning:", message, file=sys.stderr)
 
     def updateOperasetupOnchange(self):
         self.__update_operasetup_onchange = True
@@ -282,7 +282,7 @@ class SetupOperation:
                 else:
                     perl_executable = "perl"
                 path_env = os.environ.get("PATH", "")
-                for path in filter(None, map(str.strip, path_env.split(os.path.pathsep))):
+                for path in [_f for _f in map(str.strip, path_env.split(os.path.pathsep)) if _f]:
                     if os.access(os.path.join(path, perl_executable), os.F_OK | os.X_OK):
                         self.logmessage(quiet, "found perl in path '%s'" % path)
                         self.__perl = os.path.join(path, perl_executable)
@@ -331,10 +331,10 @@ class SetupOperation:
         f = None
         try:
             f = open(opera_setup_h, "w")
-            print >>f, "#ifndef MODULES_HARDCORE_OPERA_OPERASETUP_H"
-            print >>f, "#define MODULES_HARDCORE_OPERA_OPERASETUP_H"
-            print >>f, "// Modified by operasetup.py %s" % time.ctime()
-            print >>f, "#endif // !MODULES_HARDCORE_OPERA_OPERASETUP_H"
+            print("#ifndef MODULES_HARDCORE_OPERA_OPERASETUP_H", file=f)
+            print("#define MODULES_HARDCORE_OPERA_OPERASETUP_H", file=f)
+            print("// Modified by operasetup.py %s" % time.ctime(), file=f)
+            print("#endif // !MODULES_HARDCORE_OPERA_OPERASETUP_H", file=f)
         finally:
             if f: f.close()
         if outputRoot == sourceRoot:
@@ -389,13 +389,13 @@ class SetupOperation:
         timing = "%.2gs" % (time.time() - self.__start)
         if result == 2:
             if self.__update_operasetup_onchange: self.writeOperaSetup(sourceRoot, outputRoot)
-            print "%s modified (%s)." % (self.__message.capitalize() if self.__message[0].islower() else self.__message, timing)
+            print("%s modified (%s)." % (self.__message.capitalize() if self.__message[0].islower() else self.__message, timing))
         elif result == 0:
             if not quiet:
-                print "No changes to the %s (%s)." % (self.__message, timing)
+                print("No changes to the %s (%s)." % (self.__message, timing))
         else:
-            print "Errors encountered while processing the %s (%s)." % (
-                self.__message, timing)
+            print("Errors encountered while processing the %s (%s)." % (
+                self.__message, timing))
         self.__start = None
         return result
 

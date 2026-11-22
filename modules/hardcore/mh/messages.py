@@ -1,4 +1,6 @@
 import os
+import py2compat
+from py2compat import cmp
 import os.path
 import re
 import sys
@@ -15,6 +17,7 @@ import basesetup
 
 from module_parser import DependentItem
 
+@py2compat.py2_ordering
 class Message(module_parser.DependentItem):
     def __init__(self, filename, linenr, name, owners):
         DependentItem.__init__(self, filename, linenr, name, owners)
@@ -219,6 +222,6 @@ if __name__ == "__main__":
             util.fileTracker.finalize(options.timestampfile)
         if options.make and result == 2: sys.exit(0)
         else: sys.exit(result)
-    except util.UtilError, e:
-        print >>sys.stderr, e.value
+    except util.UtilError as e:
+        print(e.value, file=sys.stderr)
         sys.exit(1)

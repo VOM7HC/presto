@@ -146,6 +146,8 @@ public:
 	virtual OP_STATUS GetSocketOption(OpSocketBoolOption option, BOOL& out_value) { OP_ASSERT(!"NOT IMPLEMENTED"); return OpStatus::ERR; }
 #endif // OPSOCKET_OPTIONS
 
+	// Socket timeouts are not used for rendezvous connections.
+	virtual void SetTimeOutInterval(unsigned int seconds, BOOL restore_default = FALSE) { }
 #ifdef _EXTERNAL_SSL_SUPPORT_
 	/** Start secure session. */
 	virtual OP_STATUS UpgradeToSecure(){ OP_ASSERT(!"NOT IMPLEMENTED"); return OpStatus::ERR; };

@@ -11,12 +11,10 @@
 
 #include "platforms/mac/pluginwrapper/pi/CocoaOpMainThread.h"
 
-#define BOOL NSBOOL
 #import <Foundation/NSObject.h>
 #import <Foundation/NSLock.h>
 #import <Foundation/NSArray.h>
 #import <Foundation/NSThread.h>
-#undef BOOL
 
 @interface CocoaOpTypedMessage : NSObject {
 @private

@@ -121,6 +121,10 @@ class BitmapOpWindow : public  MDE_OpWindow,
 
 	private:
 		BitmapMDE_Screen*   m_screen;		
+	// Window animations are not supported for bitmap windows.
+	virtual void SetWindowAnimationListener(OpWindowAnimationListener *listener) {}
+	virtual void AnimateWindow(const OpWindowAnimation& animation) {}
+	virtual void CancelAnimation() {}
 };
 #endif // MDE_BITMAP_WINDOW_SUPPORT
 #endif // BITMAP_MDE_SCREEN

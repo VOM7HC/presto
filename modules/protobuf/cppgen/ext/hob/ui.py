@@ -47,7 +47,7 @@ class UserInterface(object):
             # stderr may be buffered under win32 when redirected to files,
             # including stdout.
             if not sys.stderr.closed: sys.stderr.flush()
-        except IOError, inst:
+        except IOError as inst:
             if inst.errno != errno.EPIPE:
                 raise
 

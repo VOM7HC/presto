@@ -1575,3 +1575,28 @@ unsigned int MacOpSystemInfo::GetCPUFeatures()
 	return capabilities;
 }
 #endif
+
+
+/* Mac platform stubs for device APIs without a Mac implementation yet.
+ * Each factory reports ERR_NOT_SUPPORTED so callers take their normal error path. */
+#include "modules/pi/device_api/OpTelephonyNetworkInfo.h"
+#include "modules/pi/device_api/OpSubscriberInfo.h"
+#include "modules/pi/device_api/OpAccelerometer.h"
+#include "modules/pi/device_api/OpAddressBook.h"
+#include "modules/pi/device_api/OpCalendarService.h"
+#include "modules/pi/device_api/OpDeviceStateInfo.h"
+#include "modules/pi/device_api/OpTelephony.h"
+#include "modules/pi/device_api/OpMessaging.h"
+#include "modules/pi/device_api/OpSensor.h"
+#include "modules/pi/device_api/OpStorageMonitor.h"
+
+OP_STATUS OpTelephonyNetworkInfo::Create(OpTelephonyNetworkInfo** p) { if (p) *p = NULL; return OpStatus::ERR_NOT_SUPPORTED; }
+OP_STATUS OpSubscriberInfo::Create(OpSubscriberInfo** p) { if (p) *p = NULL; return OpStatus::ERR_NOT_SUPPORTED; }
+OP_STATUS OpAccelerometer::Create(OpAccelerometer** p) { if (p) *p = NULL; return OpStatus::ERR_NOT_SUPPORTED; }
+OP_STATUS OpAddressBook::Create(OpAddressBook** p, AddressBookType) { if (p) *p = NULL; return OpStatus::ERR_NOT_SUPPORTED; }
+OP_STATUS OpCalendarService::Create(OpCalendarService** p, OpCalendarServiceListener*) { if (p) *p = NULL; return OpStatus::ERR_NOT_SUPPORTED; }
+OP_STATUS OpDeviceStateInfo::Create(OpDeviceStateInfo** p) { if (p) *p = NULL; return OpStatus::ERR_NOT_SUPPORTED; }
+OP_STATUS OpTelephony::Create(OpTelephony** p, OpTelephonyListener*) { if (p) *p = NULL; return OpStatus::ERR_NOT_SUPPORTED; }
+OP_STATUS OpMessaging::Create(OpMessaging** p, OpMessagingListener*, OpMessaging::EmailAccount&) { if (p) *p = NULL; return OpStatus::ERR_NOT_SUPPORTED; }
+OP_STATUS OpSensor::Create(OpSensor** p, OpSensorType) { if (p) *p = NULL; return OpStatus::ERR_NOT_SUPPORTED; }
+OP_STATUS OpStorageMonitor::Create(OpStorageMonitor** p, OpStorageListener*) { if (p) *p = NULL; return OpStatus::ERR_NOT_SUPPORTED; }

@@ -38,7 +38,6 @@
 #include "platforms/mac/model/OperaNSView.h"
 #include "platforms/mac/util/systemcapabilities.h"
 
-#define BOOL NSBOOL
 #import <AppKit/AppKit.h>
 #import <AppKit/NSMenuItem.h>
 #import <Foundation/NSDate.h>

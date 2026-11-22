@@ -10,7 +10,6 @@
 
 #include "platforms/mac/QuickOperaApp/OperaExternalNSMenuItem.h"
 
-#define BOOL NSBOOL
 #import <AppKit/AppKit.h>
 #undef BOOL 
 

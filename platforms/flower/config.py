@@ -82,7 +82,9 @@ class _ConfigLayer(object):
         if callable(source):
             source(self._dict)
         else:
-            exec source in self._dict
+            if hasattr(source, "read"):
+                source = source.read()
+            exec(source, self._dict)
 
     def __getattr__(self, name):
         """
@@ -101,7 +103,7 @@ class _ConfigLayer(object):
         if self._parent:
             return getattr(self._parent, name)
         else:
-            raise AttributeError, name
+            raise AttributeError(name)
 
     def __call__(self, **kwargs):
         """
@@ -356,7 +358,7 @@ class _Option(object):
         elif isinstance(default, int):
             parser.add_option(*self.opt, action='store', type='int', dest=self.name,
                               help=self._help(self.default or default), metavar=self.metavar or 'N')
-        elif isinstance(default, basestring):
+        elif isinstance(default, str):
             parser.add_option(*self.opt, action='store', type='string', dest=self.name,
                               help=self._help(self.default or default), metavar=self.metavar or 'STRING')
         elif isinstance(default, dict):
@@ -436,7 +438,7 @@ class _Option(object):
         if isinstance(default, str):
             d = " Default{0}: {1}".format(noneSpecified, default)
         elif default:
-            d = " Default{0}: {1}".format(noneSpecified, ' '.join(["{0}={1}".format(key, value) if value != None else key for key, value in default.iteritems()]))
+            d = " Default{0}: {1}".format(noneSpecified, ' '.join(["{0}={1}".format(key, value) if value != None else key for key, value in default.items()]))
         else:
             d = ''
         text += " Can be repeated." + d

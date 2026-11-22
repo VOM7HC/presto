@@ -39,7 +39,14 @@ JILFSMgr::Construct()
 {
 	OpStatus::Ignore(ParseMappingFile()); // Mapping file parsing failed - ignore the error as mapping might be added later with proper API
 
-	RETURN_IF_ERROR(OpStorageMonitor::Create(&m_drive_monitor, this));
+	OP_STATUS status = OpStorageMonitor::Create(&m_drive_monitor, this);
+	if (status == OpStatus::ERR_NOT_SUPPORTED)
+	{
+		// The platform has no storage monitor; the filesystem API stays usable without it.
+		m_drive_monitor = NULL;
+		return OpStatus::OK;
+	}
+	RETURN_IF_ERROR(status);
 
 	m_drive_monitor->StartMonitoring();
 
@@ -570,6 +577,9 @@ JILFSMgr::GetFileSystemSize(const uni_char *fs, UINT64 *size)
 
 	StorageInfo info;
 	info.mountpoint = mount_point;
+
+	if (!m_drive_monitor)
+		return OpStatus::ERR_NOT_SUPPORTED;
 
 	*size = m_drive_monitor->GetTotalSize(&info);
 

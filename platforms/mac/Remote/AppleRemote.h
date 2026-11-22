@@ -6,7 +6,6 @@
 //  Copyright 2006 martinkahr.com. All rights reserved.
 //
 
-#define BOOL NSBOOL
 #import <Cocoa/Cocoa.h>
 #import <mach/mach.h>
 #import <mach/mach_error.h>
@@ -14,7 +13,6 @@
 #import <IOKit/IOCFPlugIn.h>
 #import <IOKit/hid/IOHIDLib.h>
 #import <IOKit/hid/IOHIDKeys.h>
-#undef BOOL
 
 #define AppleRemoteDeviceName "AppleIRController"
 #define NUMBER_OF_APPLE_REMOTE_ACTIONS 9

@@ -118,7 +118,7 @@ def includePaths(binary=None):
 
 def preprocessorFlags():
     flags = []
-    for sym, value in config.defines.iteritems():
+    for sym, value in config.defines.items():
         if value:
             flags.append("-D{0}={1}".format(sym, value))
         else:

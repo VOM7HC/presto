@@ -21,7 +21,6 @@
 /* End PBXAggregateTarget section */
 
 /* Begin PBXBuildFile section */
-		48445F8E0864222800B1C22D /* QuickTime.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 48445F890864222800B1C22D /* QuickTime.framework */; };
 		9AE64666101F5BA300D85AF5 /* AppKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 486F38C2087BB57D00FDEA50 /* AppKit.framework */; };
 		9AED42B2101F742E003E8AF1 /* AppKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 486F38C2087BB57D00FDEA50 /* AppKit.framework */; };
 		4883BE2E1099D6EE00A07AB9 /* Growl.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4883BE2D1099D6EE00A07AB9 /* Growl.framework */; };
@@ -117,7 +116,6 @@ $PBXBuildFile
 		4843CB0709E146F2006ECFA6 /* IOKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = IOKit.framework; path = /System/Library/Frameworks/IOKit.framework; sourceTree = "<absolute>"; };
 		48445F6E0864215200B1C22D /* CoreServices.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreServices.framework; path = /System/Library/Frameworks/CoreServices.framework; sourceTree = "<absolute>"; };
 		48445F870864222800B1C22D /* CoreFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreFoundation.framework; path = /System/Library/Frameworks/CoreFoundation.framework; sourceTree = "<absolute>"; };
-		48445F890864222800B1C22D /* QuickTime.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuickTime.framework; path = /System/Library/Frameworks/QuickTime.framework; sourceTree = "<absolute>"; };
 		48445F8B0864222800B1C22D /* SystemConfiguration.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SystemConfiguration.framework; path = /System/Library/Frameworks/SystemConfiguration.framework; sourceTree = "<absolute>"; };
 		484462380864512A00B1C22D /* Opera.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = .app; sourceTree = BUILT_PRODUCTS_DIR; };
 		486F38C2087BB57D00FDEA50 /* AppKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppKit.framework; path = /System/Library/Frameworks/AppKit.framework; sourceTree = "<absolute>"; };
@@ -165,7 +163,6 @@ $PBXFileReference
 			buildActionMask = 2147483647;
 			files = (
 				E51396ED15EF898500CB1506 /* libvpx.a in Frameworks */,
-				48445F8E0864222800B1C22D /* QuickTime.framework in Frameworks */,
 				9A4A9AAF09E29A390041D683 /* IOKit.framework in Frameworks */,
 				9AAC30EE0A55504B00BEB9FD /* AddressBook.framework in Frameworks */,
 				9A851A810D744F4F00891CC1 /* SystemConfiguration.framework in Frameworks */,
@@ -245,7 +242,6 @@ $PBXFileReference
 				4843CB0709E146F2006ECFA6 /* IOKit.framework */,
 				9A484F380CDA301C000B9CD8 /* OpenGL.framework */,
 				9A136D9A13C48E2000B6E275 /* QuartzCore.framework */,
-				48445F890864222800B1C22D /* QuickTime.framework */,
 				C17810A00F5C2E6600417FD4 /* Security.framework */,
 				48445F8B0864222800B1C22D /* SystemConfiguration.framework */,
 				4883BE2D1099D6EE00A07AB9 /* Growl.framework */,
@@ -312,7 +308,7 @@ $HeaderFiles
 		};
 		E513971115F0873700CB1506 /* libvpx */ = {
 			isa = PBXLegacyTarget;
-			buildArgumentsString = "PATH=\"/usr/bin/:/usr/local/bin:/opt/local/bin:$PATH\" VPX_TARGET_OPTION=\"--target=universal-darwin9-gcc --universal-archs=x86_64,x86\" EXTRA_CFLAGS_OPTION=\"\" $(ACTION)";
+			buildArgumentsString = "PATH=\"/usr/bin/:/usr/local/bin:/opt/local/bin:$PATH\" VPX_TARGET_OPTION=\"--target=x86_64-darwin12-gcc\" EXTRA_CFLAGS_OPTION=\"\" $(ACTION)";
 			buildConfigurationList = E513971215F0873700CB1506 /* Build configuration list for PBXLegacyTarget "libvpx" */;
 			buildPhases = (
 			);

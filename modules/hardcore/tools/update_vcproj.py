@@ -7,12 +7,13 @@ import os
 import os.path
 import stat
 import sys
-import cStringIO
+import io
 import traceback
 import shutil
 import time
 import optparse
 import fnmatch
+from functools import reduce
 
 # The script is in sourceRoot/modules/hardcore/tools:
 sourceRoot = os.path.normpath(os.path.join(sys.path[0], "..", "..", ".."))
@@ -46,12 +47,12 @@ class Timing:
         return self
     def __exit__(self, exc_type, exc_value, traceback): self.stop()
 
-    def start(self): self.__start = time.clock()
-    def stop(self): self.__stop = time.clock()
+    def start(self): self.__start = time.perf_counter()
+    def stop(self): self.__stop = time.perf_counter()
 
     def time(self):
         if self.__start is None: return None
-        elif self.__stop is None: return time.clock() - self.__start
+        elif self.__stop is None: return time.perf_counter() - self.__start
         else: return self.__stop - self.__start
 
     def timestr(self):
@@ -60,7 +61,7 @@ class Timing:
         else: return "%.2gs" % time
 
 def error(message):
-    print >>sys.stderr, message
+    print(message, file=sys.stderr)
     sys.exit(1)
 
 def escapeattr(value):
@@ -172,7 +173,7 @@ class VCProjectUpdater:
         else: return None
 
     def progressMsg(self, msg):
-        if not self.__quiet: print >>sys.stdout, msg
+        if not self.__quiet: print(msg, file=sys.stdout)
 
     def sourceRoot(self): return self.__sourceRoot
     def root_node(self): return self.__root_node
@@ -270,7 +271,7 @@ class VCProjectUpdater:
             parent.appendChild(filter)
 
         if not self.getFirstChildNodeWithNameAttr(parent, "Filter", filter_name):
-            raise Exception, "Can not find added group\n"
+            raise Exception("Can not find added group\n")
         return filter
 
     def removeNodeAttributes(self, node, attributes):
@@ -328,7 +329,7 @@ class VCProjectUpdater:
                 current_order.append(child)
                 if not files_first: filters_first = True
                 filter_name = child.getAttribute("Name")
-                if not filter_name: raise Exception, "Null filter name?!?\n"
+                if not filter_name: raise Exception("Null filter name?!?\n")
 
                 # sort the Filter:
                 changed = self.sortNodeChildren(child) or changed
@@ -358,7 +359,7 @@ class VCProjectUpdater:
             file_node = file_children[file_name]
             sorted_children.append(file_node)
             if len(file_node.childNodes) == 0:
-                raise Exception, "Missing text in file node\n"
+                raise Exception("Missing text in file node\n")
 
         if files_first:
             for folder_name in sorted(folder_children.keys()):
@@ -383,7 +384,7 @@ class VCProjectUpdater:
             return files_node
         source_files = self.getFirstChildNodeWithNameAttr(files_node, "Filter", sources_filter)
         if not source_files:
-            raise Exception, "No \"Filter\" with name \"" + sources_filter + "\" in the vcproj file\n"
+            raise Exception("No \"Filter\" with name \"" + sources_filter + "\" in the vcproj file\n")
         return source_files
 
     def getModuleNode(self, branch_name, module_name):
@@ -437,9 +438,7 @@ class VCProjectUpdater:
             # List of configurations is requested the first time:
             vis_node = self.getFirstChildNode(self.root_node(), "VisualStudioProject")
             conf_node = self.getFirstChildNode(vis_node, "Configurations")
-            self.__configurations = map(
-                lambda c: c.getAttribute("Name"),
-                self.getChildNodes(conf_node, "Configuration"))
+            self.__configurations = [c.getAttribute("Name") for c in self.getChildNodes(conf_node, "Configuration")]
         return self.__configurations
 
     def loadSourcesFile(self, type, name):
@@ -632,7 +631,7 @@ class VCProjectUpdater:
 
         if n.nodeType == n.TEXT_NODE:
             if n.nodeValue.strip() != "":
-                raise Exception, "Project file contains text which wouldn't be preserved\n"
+                raise Exception("Project file contains text which wouldn't be preserved\n")
         elif n.nodeType == n.ELEMENT_NODE:
             data.write("%s<%s" % (indentation, n.nodeName))
             if n.nodeName == "Tool":
@@ -678,23 +677,23 @@ class VCProjectUpdater:
           True if a new file is installed.
         """
         if output_filename is None: output_filename = self.vcproj_file()
-        data = cStringIO.StringIO()
+        data = io.StringIO()
         try:
             self.vcproj_render_xml(data, self.root_node(), xml.sax.saxutils.escape, escapeattr, "")
         except:
-            print >>sys.stderr, "VCProjectUpdater::updateVCProjFile(): vcproj_render_xml() FAILED!\n"
+            print("VCProjectUpdater::updateVCProjFile(): vcproj_render_xml() FAILED!\n", file=sys.stderr)
             traceback.print_exc()
             sys.exit(1)
 
         try:
             f = None
             try:
-                f = open(os.path.join(output_filename + ".tmp"), "wct")
+                f = open(os.path.join(output_filename + ".tmp"), "w")
                 f.write(data.getvalue())
             finally:
                 if f: f.close()
         except:
-            print >>sys.stderr, "VCProjectUpdater::updateVCProjFile(): could not write to temporary file!\n"
+            print("VCProjectUpdater::updateVCProjFile(): could not write to temporary file!\n", file=sys.stderr)
             traceback.print_exc()
             sys.exit(1)
 
@@ -716,7 +715,7 @@ class VCProjectUpdater:
             else:
                 return False
         except:
-            print >>sys.stderr, "VCProjectUpdater::updateVCProjFile(): could not overwrite project file!\n"
+            print("VCProjectUpdater::updateVCProjFile(): could not overwrite project file!\n", file=sys.stderr)
             traceback.print_exc()
             sys.exit(1)
 
@@ -760,7 +759,7 @@ class VCProjectUpdater:
         if current_module_name:
             self.progressMsg("module %s/%s: %d changes" % (current_branch_name, current_module_name, module_changes[current_module_name]))
 
-        for branch_name in module_names.keys():
+        for branch_name in list(module_names.keys()):
             # remove all files that have not been marked as seen
             modules = self.getModulesNode(branch_name)
             for module_node in self.getChildNodes(modules, "Filter"):
@@ -812,7 +811,7 @@ class VCProjectUpdater:
                     module_changes[module_name] += cleaning_changes
                     self.progressMsg("cleaned module %s/%s: %d changes" % (branch_name, module_name, cleaning_changes))
 
-        changes = reduce(lambda x,y:x+y, module_changes.values(), 0)
+        changes = reduce(lambda x,y:x+y, list(module_changes.values()), 0)
         for branch_name in ["adjunct", "modules", "platforms"]:
             xml_node = self.getModulesNode(branch_name)
             if xml_node and self.sortNodeChildren(xml_node):
@@ -1259,7 +1258,7 @@ if __name__ == "__main__":
         for filename in projectfile_depends_on:
             if project_file_mtime < os.stat(filename)[stat.ST_MTIME]:
                 # there is a file which is newer than the project file
-                if not quiet: print >>sys.stdout, "file '%s' is newer than the project file, need to update the project file" % filename
+                if not quiet: print("file '%s' is newer than the project file, need to update the project file" % filename, file=sys.stdout)
                 return True
         # none of the dependencies are newer than the project file:
         return False
@@ -1291,16 +1290,16 @@ if __name__ == "__main__":
             if vcproj_updater.updateVCProjFile(project_file_output):
                 project_file_changed = True
             else:
-                print "The file '%s' was already up to date" % project_file_output
+                print("The file '%s' was already up to date" % project_file_output)
 
-        print "Time: %s total (%s parsing project file, %s updating xml, %s writing project file)." % (total_time.timestr(), parsing_time.timestr(), updating_time.timestr(), writing_time.timestr())
+        print("Time: %s total (%s parsing project file, %s updating xml, %s writing project file)." % (total_time.timestr(), parsing_time.timestr(), updating_time.timestr(), writing_time.timestr()))
 
         if project_file_changed:
-            print "ALERT: a new version of %s has been created and must be reloaded into Visual Studio" % project_file_output
+            print("ALERT: a new version of %s has been created and must be reloaded into Visual Studio" % project_file_output)
             if options.error_on_update: sys.exit(1)
 
     else:
-        print "The project file '%s' is not updated, because it is" % project_file_output
-        print "newer than the dependencies. If you want to force an update (e.g."
-        print "because you specified different commandline arguments than last"
-        print "time), you should call the script with argument '--force_update'."
+        print("The project file '%s' is not updated, because it is" % project_file_output)
+        print("newer than the dependencies. If you want to force an update (e.g.")
+        print("because you specified different commandline arguments than last")
+        print("time), you should call the script with argument '--force_update'.")

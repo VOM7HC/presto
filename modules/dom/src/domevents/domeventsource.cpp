@@ -931,7 +931,7 @@ DOM_EventSource_Constructor::Construct(ES_Value* argv, int argc, ES_Value* retur
 	if (argc >= 0)
 	{
 		DOM_CHECK_ARGUMENTS("s|o");
-		url = g_url_api->GetURL(origin_url, argv[0].value.string, FALSE);
+		url = g_url_api->GetURL(origin_url, argv[0].value.string, (BOOL)FALSE);
 
 		// Throw syntax error for badly formed urls, fake a network error for non-http ones.
 		if (DOM_Utils::IsOperaIllegalURL(url))

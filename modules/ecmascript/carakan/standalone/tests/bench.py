@@ -29,10 +29,10 @@ parser.add_option("-a", "--arguments", type="string", dest="arguments", default=
 (options, arguments) = parser.parse_args()
 
 if not access(options.executable, F_OK):
-    print >>stderr, "%s: no such file" % options.executable
+    print("%s: no such file" % options.executable, file=stderr)
     exit(1)
 elif not access(options.executable, X_OK):
-    print >>stderr, "%s: not an executable" % options.executable
+    print("%s: not an executable" % options.executable, file=stderr)
     exit(1)
 
 divisor = options.customdiv
@@ -47,19 +47,19 @@ if not pattern:
 
 if not options.sunspider and not options.sunspider_hq and not options.v8 and not options.v8_hq and not options.kraken and not options.kraken_hq:
     if options.file is None:
-        print >>stderr, "Use -f FILE or --file=FILE to specify a list of paths to testcases to run, one per line."
+        print("Use -f FILE or --file=FILE to specify a list of paths to testcases to run, one per line.", file=stderr)
         exit(1)
     elif not access(options.file, F_OK):
-        print >>stderr, "%s: no such file" % options.file
+        print("%s: no such file" % options.file, file=stderr)
         exit(1)
     elif not access(options.file, R_OK):
-        print >>stderr, "%s: not readable" % options.file
+        print("%s: not readable" % options.file, file=stderr)
         exit(1)
 
     if options.file.endswith(".js") or options.file.endswith(".es"):
         files = [options.file]
     else:
-        files = map(str.strip, open(options.file))
+        files = list(map(str.strip, open(options.file)))
         toremove = []
         for file in files:
             if file.startswith("#"):
@@ -69,10 +69,10 @@ if not options.sunspider and not options.sunspider_hq and not options.v8 and not
             if not (file.endswith(".js") or file.endswith(".es")):
                 file = os.path.join(options.path, file + ".js")
             if not access(file, F_OK):
-                print >>stderr, "%s: no such file" % file
+                print("%s: no such file" % file, file=stderr)
                 exit(1)
             elif not access(options.file, R_OK):
-                print >>stderr, "%s: not readable" % file
+                print("%s: not readable" % file, file=stderr)
                 exit(1)
         for file in toremove:
             files.remove(file)
@@ -100,7 +100,7 @@ def format(number):
 
 if options.sunspider or options.sunspider_hq or options.v8 or options.v8_hq or options.url_format or options.kraken or options.kraken_hq:
     if (options.sunspider or options.v8 or options.kraken) and iterations != 5:
-        print "Note: using --iterations=5 because of --sunspider/--v8/--kraken."
+        print("Note: using --iterations=5 because of --sunspider/--v8/--kraken.")
         iterations = 5
 
     sunspider_files = ["3d-cube", "3d-morph", "3d-raytrace",
@@ -136,20 +136,20 @@ if options.sunspider or options.sunspider_hq or options.v8 or options.v8_hq or o
         if input != "":
             input = os.path.join(options.path, input)
             if not access(input, F_OK) or not access(input, R_OK):
-                print "%s: file doesn't exist or isn't readable" % input
+                print("%s: file doesn't exist or isn't readable" % input)
         else:
             input = None
         native = False
-        if options.verbose: print file
+        if options.verbose: print(file)
         if options.native:      
             for n in range(iterations):
                 time = run(os.path.join(options.path, file + ".js"), ["-native-dispatcher"],input)
                 
                 if time == "failed":
-                    print "%s native failed" % file
+                    print("%s native failed" % file)
                     break
                 elif time == "crashed":
-                    print "%s native crashed" % file
+                    print("%s native crashed" % file)
                     break
                 else:
                     times.append(time)
@@ -163,11 +163,11 @@ if options.sunspider or options.sunspider_hq or options.v8 or options.v8_hq or o
         for n in range(iterations):
             time = run(os.path.join(options.path, file + ".js"), [], input)
             if time == "failed":
-                print "%s failed" % file
+                print("%s failed" % file)
                 results.append("%%22%s%%22:%%5B100,100,100,100,100%%5D" % file)
                 break
             elif time == "crashed":
-                print "%s crashed" % file
+                print("%s crashed" % file)
                 results.append("%%22%s%%22:%%5B100,100,100,100,100%%5D" % file)
                 break
             else:
@@ -176,9 +176,9 @@ if options.sunspider or options.sunspider_hq or options.v8 or options.v8_hq or o
             times = sorted(times)[:5]
             results.append("%%22%s%%22:%%5B%s%%5D" % (file, ",".join([format(t) for t in times])))
     if options.v8 or options.v8_hq:
-        print "http://keno.linkoping.osa/~danielsp/sunspider-v8/sunspider-results.html?%7B" + ",".join(results) + "%7D"
+        print("http://keno.linkoping.osa/~danielsp/sunspider-v8/sunspider-results.html?%7B" + ",".join(results) + "%7D")
     else:
-        print "http://keno.linkoping.osa/~danielsp/sunspider/sunspider-results.html?%7B" + ",".join(results) + "%7D"
+        print("http://keno.linkoping.osa/~danielsp/sunspider/sunspider-results.html?%7B" + ",".join(results) + "%7D")
 
 else:
     if options.native: extra_arguments = ["-native-dispatcher"]
@@ -189,21 +189,21 @@ else:
     total = 0
 
     for file in files:
-        if options.verbose: print file
+        if options.verbose: print(file)
         file, sep, input = file.partition(" ")
         if input != "":
             if not access(input, F_OK) or not access(input, R_OK):
-                print "%s: file doesn't exist or isn't readable" % input
+                print("%s: file doesn't exist or isn't readable" % input)
         else:
             arg = None
         results = []
         for n in range(options.iterations):
             result = run(file, extra_arguments, arg)
             if result == "failed":
-                print "%s:%s failed" % (file, " " * (60 - len(file)))
+                print("%s:%s failed" % (file, " " * (60 - len(file))))
                 break
             elif result == "crashed":
-                print "%s:%s crashed" % (file, " " * (60 - len(file)))
+                print("%s:%s crashed" % (file, " " * (60 - len(file))))
                 break
             else:
                 results.append(result)
@@ -220,7 +220,7 @@ else:
                 average = sum(results) / len(results)
                 diffdown = (average - min(results)) / average
                 diffup = (max(results) - average) / average
-                print "%s:%s %.2f ms (+/- %.2f %%)" % (file, " " * (60 - len(file)), average, 100 * max(diffdown, diffup))
+                print("%s:%s %.2f ms (+/- %.2f %%)" % (file, " " * (60 - len(file)), average, 100 * max(diffdown, diffup)))
     else:
         if options.total:
-            print total
+            print(total)

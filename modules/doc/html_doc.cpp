@@ -3435,16 +3435,16 @@ OP_STATUS HTML_Document::FindNearbyInteractiveItems(const OpRect& rect, List<Int
 						}
 						else if (type == HE_AREA)
 							item_type = InteractiveItemInfo::INTERACTIVE_ITEM_TYPE_USEMAP_AREA;
-						else if (helm->HasEventHandler(frames_doc, ONCLICK, FALSE) ||
-								 helm->HasEventHandler(frames_doc, ONMOUSEDOWN, FALSE) ||
-								 helm->HasEventHandler(frames_doc, ONMOUSEUP, FALSE) ||
-								 helm->HasEventHandler(frames_doc, ONDBLCLICK, FALSE))
+						else if (helm->HasEventHandler(frames_doc, ONCLICK, (BOOL)FALSE) ||
+								 helm->HasEventHandler(frames_doc, ONMOUSEDOWN, (BOOL)FALSE) ||
+								 helm->HasEventHandler(frames_doc, ONMOUSEUP, (BOOL)FALSE) ||
+								 helm->HasEventHandler(frames_doc, ONDBLCLICK, (BOOL)FALSE))
 							item_type = InteractiveItemInfo::INTERACTIVE_ITEM_TYPE_CUSTOM_POINTER_ACTION;
 #ifdef TOUCH_EVENTS_SUPPORT
-						else if (helm->HasEventHandler(frames_doc, TOUCHSTART, FALSE) ||
-								 helm->HasEventHandler(frames_doc, TOUCHMOVE, FALSE) ||
-								 helm->HasEventHandler(frames_doc, TOUCHEND, FALSE) ||
-								 helm->HasEventHandler(frames_doc, TOUCHCANCEL, FALSE))
+						else if (helm->HasEventHandler(frames_doc, TOUCHSTART, (BOOL)FALSE) ||
+								 helm->HasEventHandler(frames_doc, TOUCHMOVE, (BOOL)FALSE) ||
+								 helm->HasEventHandler(frames_doc, TOUCHEND, (BOOL)FALSE) ||
+								 helm->HasEventHandler(frames_doc, TOUCHCANCEL, (BOOL)FALSE))
 							item_type = InteractiveItemInfo::INTERACTIVE_ITEM_TYPE_CUSTOM_TOUCH_ACTION;
 #endif // TOUCH_EVENTS_SUPPORT
 						else

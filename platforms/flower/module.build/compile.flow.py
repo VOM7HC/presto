@@ -131,12 +131,12 @@ def linkBinary(self, binary, pgo, module=None):
     scan = scanSources(binary=binary)
     yield scan
     if module:
-        sources = [compileSource(source=source, binary=binary, pgo=pgo, pch=pch) for source, pch in scan['byModule'][module].iteritems()]
+        sources = [compileSource(source=source, binary=binary, pgo=pgo, pch=pch) for source, pch in scan['byModule'][module].items()]
     elif binary == 'opera' and config.libPerModule:
         self['mainBinary'] = True
         sources = [linkBinary(binary=binary, pgo=pgo, module=m) for m in scan['byModule']]
     else:
-        sources = [compileSource(source=source, binary=binary, pgo=pgo, pch=pch) for source, pch in scan['sources'].iteritems()]
+        sources = [compileSource(source=source, binary=binary, pgo=pgo, pch=pch) for source, pch in scan['sources'].items()]
     if not module and  binary == 'opera':
         sources.append(libvpx())
     yield sources
@@ -176,13 +176,13 @@ def PGODataFile(self, source, binary):
         try:
             util.makeDirs(self)
             os.symlink(os.path.relpath(self['source'], os.path.dirname(self['target'])), self['target'])
-        except EnvironmentError, e:
+        except EnvironmentError as e:
             if e.errno != errno.EEXIST:
                 raise
     else:
         self['changed'] = False
         try:
             os.unlink(self['target'])
-        except EnvironmentError, e:
+        except EnvironmentError as e:
             if e.errno != errno.ENOENT:
                 raise

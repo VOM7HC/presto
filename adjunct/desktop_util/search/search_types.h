@@ -6,7 +6,7 @@
 ** under any circumstances.
 */
 
-#if !defined SEARCH_TYPES_H && !defined SEARCH_ENGINES
+#if !defined SEARCH_TYPES_H
 #define SEARCH_TYPES_H
 
 enum SearchType

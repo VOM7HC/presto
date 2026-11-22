@@ -68,7 +68,7 @@ def processComment(text, bindings):
                 elif word in constants:
                     bindings[currentIdentifier] = (-1, constants[word])
                 else:
-                    print >>stderr, "WARNING: unknown binding: '%s'" % word
+                    print("WARNING: unknown binding: '%s'" % word, file=stderr)
 
 def preprocess(source):
     re_comment = compile(r"^/\*(\*[^/]|[^*])*\*/")
@@ -126,14 +126,14 @@ def preprocess(source):
         source = source[1:]
 
     if len(bindings) != len(bindingsUsed):
-        for key in bindings.keys():
+        for key in list(bindings.keys()):
             if key not in bindingsUsed:
-                print >>stderr, "WARNING: binding '%s' not used." % key
+                print("WARNING: binding '%s' not used." % key, file=stderr)
 
     bindingsList = []
 
     for index in range(bindings[None]):
-        for key, value in bindings.items():
+        for key, value in list(bindings.items()):
             if key is not None:
                 if value[0] == index:
                     function = value[1]
@@ -145,9 +145,9 @@ def preprocess(source):
 if __name__ == "__main__":
     result, bindings = preprocess(open(argv[1], "r").read())
 
-    for binding in bindings: print "\t%s," % binding
+    for binding in bindings: print("\t%s," % binding)
 
     while result != "":
-        print "\t\"%s\"," % result[:72]
+        print("\t\"%s\"," % result[:72])
         result = result[72:]
 

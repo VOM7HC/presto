@@ -36,7 +36,7 @@ class ESRuntime:
 
     def getThread(self, id):
         if id != 0:
-            if not self.__threads.has_key(id):
+            if id not in self.__threads:
                 self.__threads[id] = ESThread(self, id)
             return self.__threads[id]
         else:
@@ -61,7 +61,7 @@ class ESRuntime:
     def threadFinished(self, thread):
         self.__condition.acquire()
         try:
-            if self.__threads.has_key(thread.getId()):
+            if thread.getId() in self.__threads:
                 self.__finishedThreads.append(thread)
                 del self.__threads[thread.getId()]
                 if thread in self.__currentThread: self.__currentThread.remove(thread)
@@ -106,7 +106,7 @@ class ESRuntime:
                     while self.getCurrentThread() and self.getCurrentThread().getStatus() == ESThread.STATUS_RUNNING and self.__waiting:
                         try: self.__condition.wait(0.1)
                         except KeyboardInterrupt:
-                            if broken: raise ContinueError, "thread still running"
+                            if broken: raise ContinueError("thread still running")
                             if not self.getSession().isSupportedMessage(Message.TYPE_BREAK): "breaking not supported by Opera"
 
                             broken = True

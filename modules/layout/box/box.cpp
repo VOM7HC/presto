@@ -4690,7 +4690,7 @@ Box::GetOffsetFromAncestor(LayoutCoord &x, LayoutCoord &y, HTML_Element* ancesto
 			if (containing_box->IsTableCell())
 			{
 				if (y_getstate == GET)
-					y += ((TableCellBox*)containing_box)->ComputeCellY(FALSE);
+					y += ((TableCellBox*)containing_box)->ComputeCellY((BOOL)FALSE);
 			}
 
 			if (containing_box->IsPositionedBox())

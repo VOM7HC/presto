@@ -12,11 +12,9 @@
 #include "platforms/mac/util/systemcapabilities.h"
 #include "adjunct/embrowser/EmBrowser_main.h"
 
-#define BOOL NSBOOL
 #import <AppKit/NSCursor.h>
 #import <AppKit/NSImage.h>
 #import <AppKit/NSBitmapImageRep.h>
-#undef BOOL
 
 extern EmBrowserAppNotification *gApplicationProcs;
 

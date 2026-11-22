@@ -127,7 +127,7 @@ class GenerateStrings(basesetup.SetupOperation):
 
         if result == 0:
             build_mtime = os.stat(buildStringsPath)[stat.ST_MTIME]
-            if generated_mtime < build_mtime:
+            if generated_mtime is None or generated_mtime < build_mtime:  # py2: None sorted first
                 self.logmessage(quiet, "Need to call makelang because build.strings is newer than the destination files: %s > %s" % (str(build_mtime), str(generated_mtime)))
                 needToRunStrings = True
 

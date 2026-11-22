@@ -9,6 +9,4 @@
 #include "core/pch.h"
 
 // This is ugly but it's for sharing the same implementation with the checker.
-#define BOOL NSBOOL
 #include "adjunct/autoupdate/autoupdate_checker/platforms/mac/impl/globalstorageimpl.mm"
-#undef BOOL

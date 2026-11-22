@@ -69,8 +69,8 @@ void SSL_Version_3_0_MAC::CalculateRecordMAC_L(const uint64 &seqence_number,
 	
 	uint16 len = payload.GetLength();
 	headers.WriteIntegerL(seqence_number, SSL_SIZE_UINT_64, TRUE);
-	headers.WriteIntegerL((byte) type, SSL_SIZE_CONTENT_TYPE, TRUE, FALSE) ;
-	headers.WriteIntegerL((uint16) len, SSL_SIZE_UINT_16, TRUE, FALSE) ;
+	headers.WriteIntegerL((byte) type, SSL_SIZE_CONTENT_TYPE, (BOOL)TRUE, (BOOL)FALSE) ;
+	headers.WriteIntegerL((uint16) len, SSL_SIZE_UINT_16, (BOOL)TRUE, (BOOL)FALSE) ;
 		
 #ifdef TST_DUMP
 	DumpTofile(headers, headers.GetLength(),"SSL 3.0 Calculating MAC : indata headers ","sslcrypt.txt"); 

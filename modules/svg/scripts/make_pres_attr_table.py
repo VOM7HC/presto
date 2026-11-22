@@ -1,4 +1,4 @@
-# -*- Mode: python; tab-width: 4; indent-tabs-mode: t; c-basic-offset: 4 -*-
+# -*- Mode: python; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*-
 
 import sys
 import os
@@ -19,100 +19,100 @@ class SVGPresentationAttrGenerator(util.WarningsAndErrors):
     """
     def __init__(self):
         util.WarningsAndErrors.__init__(self, sys.stderr)
-		self.debug_mode = False
+        self.debug_mode = False
 
-	def __call__(self, sourceRoot, outputRoot, quiet, debug=False, standalone=False):
-		global is_standalone
-		self.standalone = standalone or is_standalone
-		self.debug_mode = debug
-		presentation_attrs = {}
-		attributes = []
-		num_attributes = 0
+    def __call__(self, sourceRoot, outputRoot, quiet, debug=False, standalone=False):
+        global is_standalone
+        self.standalone = standalone or is_standalone
+        self.debug_mode = debug
+        presentation_attrs = {}
+        attributes = []
+        num_attributes = 0
 
-		if outputRoot is None:
-			outputRoot = sourceRoot
+        if outputRoot is None:
+            outputRoot = sourceRoot
 
-		attr_file_name = os.path.join(outputRoot, "modules", "logdoc", "src", "html5", "attrtypes.inl")
-		if debug:
-			attr_file_name = os.path.join(sourceRoot, "modules", "logdoc", "scripts", "attrtypes.debug.inl")
-		pres_attr_file_name = os.path.join(sourceRoot, "modules", "svg", "scripts", "presentation_attributes.txt")
-		template_file_name = os.path.join(sourceRoot, "modules", "svg", "scripts", "pres_attrs_template.h")
-		out_file_name = os.path.join(outputRoot, "modules", "svg", "presentation_attrs.h")
-		if debug:
-			out_file_name = os.path.join(sourceRoot, "modules", "svg", "scripts", "presentation_attrs.debug.h")
+        attr_file_name = os.path.join(outputRoot, "modules", "logdoc", "src", "html5", "attrtypes.inl")
+        if debug:
+            attr_file_name = os.path.join(sourceRoot, "modules", "logdoc", "scripts", "attrtypes.debug.inl")
+        pres_attr_file_name = os.path.join(sourceRoot, "modules", "svg", "scripts", "presentation_attributes.txt")
+        template_file_name = os.path.join(sourceRoot, "modules", "svg", "scripts", "pres_attrs_template.h")
+        out_file_name = os.path.join(outputRoot, "modules", "svg", "presentation_attrs.h")
+        if debug:
+            out_file_name = os.path.join(sourceRoot, "modules", "svg", "scripts", "presentation_attrs.debug.h")
 
-		# read the list of presentation attributes
-		self.logmessage("Reading: %s" % pres_attr_file_name)
-		pres_attr_file = open(pres_attr_file_name, "r")
-		for line in pres_attr_file:
-			new_attr_name = line.strip()[8:]
-			presentation_attrs[new_attr_name] = True
-		pres_attr_file.close()
+        # read the list of presentation attributes
+        self.logmessage("Reading: %s" % pres_attr_file_name)
+        pres_attr_file = open(pres_attr_file_name, "r")
+        for line in pres_attr_file:
+            new_attr_name = line.strip()[8:]
+            presentation_attrs[new_attr_name] = True
+        pres_attr_file.close()
 
-		# read the list of all attributes
-		self.logmessage("Reading: %s" % attr_file_name)
-		skip_next = False
-		current_placeholder = ""
-		attr_file = open(attr_file_name, "r")
-		for line in attr_file:
-			found = re.match("[\s,]+(\w+)(\s=\s(\w+))*", line)
-			if found:
-				if skip_next:
-					skip_next = False
-				else:
-					attr_name = found.group(1)
-					attr_value = found.group(3)
+        # read the list of all attributes
+        self.logmessage("Reading: %s" % attr_file_name)
+        skip_next = False
+        current_placeholder = ""
+        attr_file = open(attr_file_name, "r")
+        for line in attr_file:
+            found = re.match(r"[\s,]+(\w+)(\s=\s(\w+))*", line)
+            if found:
+                if skip_next:
+                    skip_next = False
+                else:
+                    attr_name = found.group(1)
+                    attr_value = found.group(3)
 
-					if attr_value:
-						if attr_value == current_placeholder:
-							attributes.append(attr_name) # put the real attribute name in the list
-							current_placeholder = ""
-						elif attr_name[0:5] == "SVGA_":
-							attributes.pop() # remove the already inserted non-svg entry...
-							attributes.append(attr_name) # ...and replace it with the svg one
-					else:
-						if attr_name[-13:] == "__PLACEHOLDER":
-							current_placeholder = attr_name # store the placeholder to check later
-						else:
-							attributes.append(attr_name)
-							current_placeholder = ""
+                    if attr_value:
+                        if attr_value == current_placeholder:
+                            attributes.append(attr_name)  # put the real attribute name in the list
+                            current_placeholder = ""
+                        elif attr_name[0:5] == "SVGA_":
+                            attributes.pop()  # remove the already inserted non-svg entry...
+                            attributes.append(attr_name)  # ...and replace it with the svg one
+                    else:
+                        if attr_name[-13:] == "__PLACEHOLDER":
+                            current_placeholder = attr_name  # store the placeholder to check later
+                        else:
+                            attributes.append(attr_name)
+                            current_placeholder = ""
 
-		self.logmessage("Generating: %s" % out_file_name)
+        self.logmessage("Generating: %s" % out_file_name)
         if util.readTemplate(template_file_name, out_file_name, self.BitsetAction(attributes, presentation_attrs)):
-			self.logmessage("Success")
+            self.logmessage("Success")
             return 2
 
-		self.logmessage("No change")
-		return 0
+        self.logmessage("No change")
+        return 0
 
-	def logmessage(self, s):
-		if self.debug_mode:
-			print >>sys.stdout, s
+    def logmessage(self, s):
+        if self.debug_mode:
+            print(s, file=sys.stdout)
 
-	class BitsetAction:
-		def __init__(self, attributes, presentation_attrs):
-			self.attributes = attributes
-			self.pres_attrs = presentation_attrs
+    class BitsetAction:
+        def __init__(self, attributes, presentation_attrs):
+            self.attributes = attributes
+            self.pres_attrs = presentation_attrs
 
-		def __call__(self, action, output):
-			if action == "bitset":
-				# write the file with the presentation attributes map
-				num_attributes = len(self.attributes)
-				num_ranges = int(math.ceil(num_attributes / 32.0))
+        def __call__(self, action, output):
+            if action == "bitset":
+                # write the file with the presentation attributes map
+                num_attributes = len(self.attributes)
+                num_ranges = int(math.ceil(num_attributes / 32.0))
 
-				for i in range(num_ranges):
-					bits = 0
-					base = i * 32
-					for j in range(32):
-						if base + j < num_attributes and self.attributes[base + j] in self.pres_attrs:
-							bits |= 1 << j;
+                for i in range(num_ranges):
+                    bits = 0
+                    base = i * 32
+                    for j in range(32):
+                        if base + j < num_attributes and self.attributes[base + j] in self.pres_attrs:
+                            bits |= 1 << j
 
-					if i == 0:
-						output.write("\t0x%08x /* bits %d - %d */\n" % (bits, base, base + 31))
-					else:
-						output.write("\t, 0x%08x /* bits %d - %d */\n" % (bits, base, base + 31))
-				return True
-			return False
+                    if i == 0:
+                        output.write("\t0x%08x /* bits %d - %d */\n" % (bits, base, base + 31))
+                    else:
+                        output.write("\t, 0x%08x /* bits %d - %d */\n" % (bits, base, base + 31))
+                return True
+            return False
 
 if is_standalone:
     sourceRoot = os.path.normpath(os.path.join(sys.path[0], "..", "..", ".."))

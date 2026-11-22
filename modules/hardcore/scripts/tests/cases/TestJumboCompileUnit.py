@@ -5,7 +5,7 @@
 import sys
 import os
 import os.path
-import StringIO
+import io
 import unittest
 
 import util
@@ -114,8 +114,8 @@ class TestCaseJumboCompileUnit_generateSourceFile(unittest.TestCase):
 
         # the file module.generated contains the name of the generated
         # jumbo compile unit:
-        module_generated = StringIO.StringIO()
-        print >>module_generated, "src/foo_jumbo.cpp"
+        module_generated = io.StringIO()
+        print("src/foo_jumbo.cpp", file=module_generated)
         self.assertTrue(module_generated, os.path.join(self.moduleDir(), 'module.generated'))
 
         jumbo_file = os.path.join(self.moduleDir(), 'src', 'foo_jumbo.cpp')

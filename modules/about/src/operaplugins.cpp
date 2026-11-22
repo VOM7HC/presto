@@ -42,12 +42,12 @@ OP_STATUS OperaPlugins::GenerateData()
 	RETURN_IF_ERROR(g_languageManager->GetString(Str::S_PLUGIN_LIST_PLUGIN_DESC, description));
 	RETURN_IF_ERROR(g_languageManager->GetString(Str::S_PLUGIN_REFRESH, refresh));
 	RETURN_IF_ERROR(g_languageManager->GetString(Str::DI_IDM_PLUGINS_TOGGLE, global_enable));
-#ifdef ABOUT_PLUGINS_SHOW_ARCHITECTURE
+#if defined(ABOUT_PLUGINS_SHOW_ARCHITECTURE) && defined(USE_ABOUT_FRAMEWORK) // strings are only collected with the framework
 	OpString arch_label, arch_native, arch_non_native;
 	RETURN_IF_ERROR(g_languageManager->GetString(Str::S_PLUGIN_LIST_ARCHITECTURE, arch_label));
 	RETURN_IF_ERROR(g_languageManager->GetString(Str::S_PLUGIN_LIST_ARCHITECTURE_NATIVE, arch_native));
 	RETURN_IF_ERROR(g_languageManager->GetString(Str::S_PLUGIN_LIST_ARCHITECTURE_NON_NATIVE, arch_non_native));
-#endif // ABOUT_PLUGINS_SHOW_ARCHITECTURE
+#endif // ABOUT_PLUGINS_SHOW_ARCHITECTURE (and USE_ABOUT_FRAMEWORK)
 
 	OpString js_code;
 	PluginViewers *plugin_viewer_list = g_plugin_viewers;	// Cache global
@@ -284,7 +284,7 @@ OP_STATUS OperaPlugins::GenerateData()
 			RETURN_IF_ERROR(m_url.WriteDocumentDataUniSprintf(UNI_L(": %s</div>\n"), desc.CStr()));
 		}
 
-#ifdef ABOUT_PLUGINS_SHOW_ARCHITECTURE
+#if defined(ABOUT_PLUGINS_SHOW_ARCHITECTURE) && defined(USE_ABOUT_FRAMEWORK) // strings are only collected with the framework
 		// Plugin architecture. Different from COMPONENT_PLUGIN means non-native.
 		RETURN_IF_ERROR(m_url.WriteDocumentData(URL::KNormal, UNI_L("<div>")));
 		RETURN_IF_ERROR(m_url.WriteDocumentData(URL::KHTMLify, arch_label.CStr()));
@@ -296,7 +296,7 @@ OP_STATUS OperaPlugins::GenerateData()
 			RETURN_IF_ERROR(m_url.WriteDocumentData(URL::KHTMLify, arch_non_native.CStr()));
 
 		RETURN_IF_ERROR(m_url.WriteDocumentData(URL::KNormal, UNI_L("</div>\n")));
-#endif // ABOUT_PLUGINS_SHOW_ARCHITECTURE
+#endif // ABOUT_PLUGINS_SHOW_ARCHITECTURE (and USE_ABOUT_FRAMEWORK)
 
 		// Path to the plug-in
 		RETURN_OOM_IF_NULL(tmp = HTMLify_string(plugin_path));

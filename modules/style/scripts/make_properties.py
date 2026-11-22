@@ -4,12 +4,15 @@
 # generate css_aliases.h, css_properties.h and css_property_strings.h based on
 # their respective templates, drawing information from css_properties.txt
 
+import functools
+
+def cmp(a, b):
+    return (a > b) - (a < b)
 import os
 import os.path
 import sys
 import re
-import StringIO
-
+from io import StringIO
 if __name__ == "__main__":
     sys.path.insert(1, os.path.join(sys.path[0], "..", "..", "hardcore", "scripts"))
 
@@ -50,7 +53,7 @@ class PropertyStringsTemplateActionHandler:
 
     def __call__(self, action, output):
         if action == "property size index":
-            lengths = map(lambda x : len(x), self.__props)
+            lengths = list(map(lambda x : len(x), self.__props))
             start = 0
             for i in range(lengths[-1]+1):
                 while i > lengths[start]:
@@ -76,7 +79,7 @@ class PropertiesTemplateActionHandler:
     def __call__(self, action, output):
         if action == "property names":
             all_props = self.__props + self.__internal_props
-            all_names = map(lambda x : "CSS_PROPERTY_%s" % re.sub("-", "_", x), all_props)
+            all_names = list(map(lambda x : "CSS_PROPERTY_%s" % re.sub("-", "_", x), all_props))
             output.write("\t%s\n" % ",\n\t".join(all_names))
             return True
         elif action == "properties length":
@@ -141,7 +144,7 @@ class GenerateProperties(basesetup.SetupOperation):
                             aliases.setdefault(name, []).append(a)
         finally:
             if f: f.close()
-        sorted_properties = sorted(properties, cmp=sort_properties)
+        sorted_properties = sorted(properties, key=functools.cmp_to_key(sort_properties))
 
         # Read internal property names from css_propertiesi_internal.txt into a
         # set
@@ -160,12 +163,12 @@ class GenerateProperties(basesetup.SetupOperation):
                         return self.endTiming(1, quiet=quiet)
         finally:
             if f: f.close()
-        sorted_internal_properties = sorted(internal_properties, cmp=sort_properties)
+        sorted_internal_properties = sorted(internal_properties, key=functools.cmp_to_key(sort_properties))
 
         # Regenerate css_properties.txt, with sorted non-alias properties each
         # followed by their alias to css_properties.txt,:
-        output = StringIO.StringIO()
-        for p in sorted(non_alias_properties, cmp=sort_properties):
+        output = StringIO()
+        for p in sorted(non_alias_properties, key=functools.cmp_to_key(sort_properties)):
             if p in aliases:
                 output.write("%s, %s\n" % (p, ", ".join(sorted(aliases[p]))) )
             else:

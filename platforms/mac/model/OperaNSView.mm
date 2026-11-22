@@ -48,7 +48,6 @@
 #include "modules/skin/OpSkinManager.h"
 #endif //USE_GRADIENT_SKIN
 
-#define BOOL NSBOOL
 #import <AppKit/NSApplication.h>
 #import <AppKit/NSColor.h>
 #import <AppKit/NSEvent.h>
@@ -65,7 +64,6 @@
 #import <Foundation/NSAttributedString.h>
 #import <objc/objc-class.h>
 #import <objc/runtime.h>
-#undef BOOL
 #define EVENT_OPPOINT_X [theEvent locationInWindow].x+[[self window] frame].origin.x
 #define EVENT_OPPOINT_Y [[[NSScreen screens] objectAtIndex:0] frame].size.height-([theEvent locationInWindow].y+[[self window] frame].origin.y
 

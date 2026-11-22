@@ -4,13 +4,20 @@ import sys
 import string
 import re
 import time
-import cPickle as pickle
+import pickle as pickle
 
 from hob.proto import Element, Request, Event, Proto, Quantifier, defaultMessage, iterTree, Target, Package, Service, Command, Message, Field, Enum, Option, DocBlock
 from hob import utils, proto
 import util
 
 # TODO: If the response message is Default the code should call the SendDefaultResponse instead of creating a Default object and sending that.
+
+
+def _mtime_max(a, b):
+    """max() with Python 2 ordering, where None sorts below any number."""
+    ka = (a is not None, a or 0)
+    kb = (b is not None, b or 0)
+    return a if ka >= kb else b
 
 class GeneratorError(Exception):
     pass
@@ -30,7 +37,7 @@ class MtimeCache(object):
     def load(self):
         try:
             self.times = pickle.load(open(self.path, "rb"))
-        except Exception, e:
+        except Exception as e:
             # If it fails to load the cache continue as normal, it just means
             # mtimes will be read from the file instead
             return False
@@ -63,7 +70,7 @@ class MtimeCache(object):
         if os.path.exists(abs_file_path):
             mtime = int(os.stat(abs_file_path).st_mtime)
             if file_path in self.times:
-                mtime = max(mtime, self.times[file_path])
+                mtime = _mtime_max(mtime, self.times[file_path])
         return mtime
 
     def updateTime(self, file_path, mtime=None):
@@ -94,7 +101,7 @@ def iterOpMessages(pkg):
 def memoize(fctn):
         memory = {}
         def memo(*args,**kwargs):
-                haxh = args + (pickle.dumps(sorted(kwargs.iteritems())), )
+                haxh = args + (pickle.dumps(sorted(kwargs.items())), )
 
                 if haxh not in memory:
                         memory[haxh] = fctn(*args,**kwargs)
@@ -105,8 +112,8 @@ def memoize(fctn):
         return memo
 
 def strQuote(string):
-    string = unicode(string)
-    return u'"' + string.replace(u"\\", u"\\\\").replace(u'"', u'\\"').replace(u'\0', u'\\0') + u'"'
+    string = str(string)
+    return '"' + string.replace("\\", "\\\\").replace('"', '\\"').replace('\0', '\\0') + '"'
 
 def commandName(name):
     """
@@ -154,7 +161,7 @@ def message_inlineClassName(message):
     return message.name
 
 def upfirst(name):
-    name = unicode(name)
+    name = str(name)
     return name[0].upper() + name[1:]
 
 def item_name(item, name):
@@ -194,7 +201,7 @@ def messageClassPath(message, class_path=None):
     names.reverse()
     if class_path:
         names.insert(0, class_path)
-    cpp_class_path = "::".join(map(unicode, names))
+    cpp_class_path = "::".join(map(str, names))
     return cpp_class_name, cpp_class_path
 
 def _member_name(name):
@@ -273,8 +280,8 @@ def dedent(text):
     return text
 
 def cleanup(text):
-    text = dedent(unicode(text))
-    text = text.replace(u"\r\n", u"\n").strip()
+    text = dedent(str(text))
+    text = text.replace("\r\n", "\n").strip()
     return text
 
 def render(tpl, args=None):
@@ -309,7 +316,7 @@ class TemplatedGenerator(object):
         out = []
         indent = self.indentation * levels
         if self.usetabs:
-            prefix = "\t"*(indent / self.tabsize) + " "*(indent % self.tabsize)
+            prefix = "\t"*(indent // self.tabsize) + " "*(indent % self.tabsize)
         else:
             prefix = " "*indent
         for line in text.splitlines(True):
@@ -798,7 +805,7 @@ class integrals(object):
     double = IntegralType("double")
 
 def toIntegral(text):
-    if isinstance(text, (str, unicode)) and text.lower() in ('true', 'false'):
+    if isinstance(text, str) and text.lower() in ('true', 'false'):
         return integrals.bool(text)
     else:
         return integrals.int(text)
@@ -998,7 +1005,9 @@ class PathDependency(Dependency):
 
     def isModified(self, mtime):
         # TODO: Should store md5/mtime and check if it has changed when target.mtime differs
-        return self.mtime() > mtime
+        # Python 2 ordered None below every number; keep that behaviour.
+        current = self.mtime()
+        return (current is not None, current or 0) > (mtime is not None, mtime or 0)
 
     @memoize
     def mtime(self):
@@ -1006,6 +1015,9 @@ class PathDependency(Dependency):
             return mtimeCache.getTime(self.path)
         else:
             return None
+
+    def __hash__(self):
+        return hash(self.path)
 
     def __eq__(self, other):
         if isinstance(other, PathDependency):
@@ -1043,7 +1055,7 @@ class Rule(object):
         self.dependencies.difference_update(dependencies)
 
     def mtime(self):
-        return max(self.targetMtime(), self.dependenciesMtime())
+        return _mtime_max(self.targetMtime(), self.dependenciesMtime())
 
     def customMtime(self):
         return self.custom_mtime
@@ -1056,7 +1068,7 @@ class Rule(object):
         return self._mtime
 
     def updateTargetMtime(self, mtime):
-        self._mtime = self.custom_mtime = max(mtime, self.custom_mtime)
+        self._mtime = self.custom_mtime = _mtime_max(mtime, self.custom_mtime)
 
     def needsUpdate(self):
         if self._check is None:
@@ -1079,7 +1091,7 @@ class Rule(object):
         for dep in self.dependencies.iterDependencies():
             _mtime = dep.mtime()
             if _mtime:
-                mtime = max(mtime, _mtime)
+                mtime = _mtime_max(mtime, _mtime)
         if not mtime:
             mtime = time.time()
         return mtime
@@ -1092,13 +1104,14 @@ class RuleDependency(Dependency):
         return "RuleDependency(%r)" % self.rules
 
     def isModified(self, mtime):
-        return self.mtime() > mtime
+        current = self.mtime()
+        return (current is not None, current or 0) > (mtime is not None, mtime or 0)
 
     @memoize
     def mtime(self):
         mtime = None
         for rule in self.rules:
-            mtime = max(mtime, rule.mtime())
+            mtime = _mtime_max(mtime, rule.mtime())
         return mtime
 
 def get_python_src(path):
@@ -1351,9 +1364,9 @@ class CppPackageBuilder(CppBuilder):
                 if "cpp_feature" in service.options:
                     defines.append(service.options["cpp_feature"].value)
                 if "cpp_defines" in service.options:
-                    defines += map(str.strip, service.options["cpp_defines"].value.split(","))
+                    defines += list(map(str.strip, service.options["cpp_defines"].value.split(",")))
         if "cpp_defines" in self.package.options:
-            defines += map(str.strip, self.package.options["cpp_defines"].value.split(","))
+            defines += list(map(str.strip, self.package.options["cpp_defines"].value.split(",")))
         return defines
 
     def includes(self):
@@ -1509,15 +1522,15 @@ class CppFieldBuilder(CppBuilder):
                     config = self.options.config
                     type = None
                     if config.has_option(section, "type"):
-                        type = CustomType(config.get(section, "type", True).strip())
+                        type = CustomType(config.get(section, "type", raw=True).strip())
                     kwargs = {}
                     for key, override in ("to", "convToExt"), ("from", "convFromExt"), ("return", "returnToExt"), ("assign", "assignFromExt"):
                         if config.has_option(section, key):
-                            kwargs[override] = Code(config.get(section, key, True).strip())
+                            kwargs[override] = Code(config.get(section, key, raw=True).strip())
                     # Parse comma-separated lists
                     for key, override in ("includes", "includes"), :
                         if config.has_option(section, key):
-                            kwargs[override] = [inc.strip() for inc in config.get(section, key, True).strip().split(",") if inc.strip()]
+                            kwargs[override] = [inc.strip() for inc in config.get(section, key, raw=True).strip().split(",") if inc.strip()]
                     self._ext = CppCustomType(name, type=type, **kwargs)
                 else:
                     self._ext = CppCustomType(name)
@@ -1739,7 +1752,7 @@ def applyOptions(pkg, pkg_name, base, cpp_config, build_options):
     def applyItemOptions(item):
         path = ".".join(item.path(relative=pkg))
         if type(item).__name__ in global_options:
-            for name, value in global_options[type(item).__name__].iteritems():
+            for name, value in global_options[type(item).__name__].items():
                 if name not in item.options:
                     item.options[name] = value
         options = None

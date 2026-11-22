@@ -25,7 +25,7 @@ def __run_unix_selftests(test=''):
 	assert( platform == 'unix' )
 	cmdline = "run/opera -pd profile_selftest %s" % test
 	if __options.verbose:
-		print ":: run %s" % cmdline
+		print(":: run %s" % cmdline)
 	os.system(cmdline)
 
 
@@ -34,7 +34,7 @@ def __run_windows_selftests(test=''):
 	# cygwin expects '/' after all
 	cmdline = os.path.join('Debug', 'opera.exe %s' % test)
 	if __options.verbose:
-		print ":: run %s" % cmdline
+		print(":: run %s" % cmdline)
 	os.system(cmdline)
 
 
@@ -42,7 +42,7 @@ def __run_mac_selftests(test=''):
 	assert( platform == 'mac' )
 	cmdline = "output/Debug/Opera.app/Contents/MacOS/Opera %s" % test
 	if __options.verbose:
-		print ":: run %s" % cmdline
+		print(":: run %s" % cmdline)
 	os.system(cmdline)
 
 def run_selftests(tests = []):
@@ -116,12 +116,12 @@ def main():
 	test_list = find_module(arg_module)
 	assert( test_list )
 	if __options.verbose:
-		print ":: run selftests from %s" % test_list
+		print(":: run selftests from %s" % test_list)
 	try:
 		test_groups = [ x for x in groupnames_iterator(test_list) ]
 		run_selftests( test_groups )
 	except IOError:
-		print 'ops! %s cannot be opened' % test_list
+		print('ops! %s cannot be opened' % test_list)
 
 
 if __name__=='__main__':

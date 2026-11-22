@@ -229,6 +229,15 @@ private:
 			return m_charset;
 		}
 
+		/** Drop a non-constant charset name without freeing it (used at shutdown,
+		 * where a corrupted name pointer must not be passed to op_free()). Leaks
+		 * the name, which is harmless while the process is exiting. */
+		void DetachCharsetName()
+		{
+			if (!isConstant())
+				m_charset = NULL;
+		}
+
 		const char *getCanonicalCharset () const
 		{
 #ifdef ENC_CSETMAN_STORE_CANONICAL

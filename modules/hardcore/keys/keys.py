@@ -64,7 +64,7 @@ class GenerateOpKeys(basesetup.SetupOperation):
                             next_offset = next_offset + 1
                         name = match.group(4)
                         if match.group(5):
-                            flags = map(str.strip, match.group(5).split(","))
+                            flags = list(map(str.strip, match.group(5).split(",")))
                         else: flags = []
 
                         if symbol in self.__keysBySymbol:
@@ -151,7 +151,7 @@ class GenerateOpKeys(basesetup.SetupOperation):
                   else:
                       off = ""
                   output.write(template % {"symbol": key.symbol, "offset": off})
-                  for k, value in key.values.iteritems():
+                  for k, value in key.values.items():
                     if k == "key_synonym":
                        template = "".join(
                             ["#ifdef %(symbol)s_ENABLED\n",
@@ -207,7 +207,7 @@ class GenerateOpKeys(basesetup.SetupOperation):
                            "\tif (uni_stri_eq(str, \"%(name)s\")) return %(symbol)s;\n",
                            "#endif // %(symbol)s_ENABLED\n"])
                       output.write(template % {"symbol": key.symbol, "name": key.name})
-                      for k, value in key.values.iteritems():
+                      for k, value in key.values.items():
                           if k == "synonym":
                               template = "".join(
                                   ["#ifdef %(symbol)s_ENABLED\n",
@@ -247,7 +247,7 @@ class GenerateOpKeys(basesetup.SetupOperation):
               return True
           elif action == "with char value":
               for key in self.__keys:
-                  for k, value in key.values.iteritems():
+                  for k, value in key.values.items():
                     if k == "char_value":
                        template = "".join(
                             ["#ifdef %(symbol)s_ENABLED\n",
@@ -292,7 +292,7 @@ class GenerateOpKeys(basesetup.SetupOperation):
 
         if errors:
             for error in sorted(errors):
-                print >>sys.stderr, error
+                print(error, file=sys.stderr)
 
             return False
         else:

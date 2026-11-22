@@ -10,12 +10,10 @@
 
 #ifdef NO_CARBON
 
-#define BOOL NSBOOL
 #import <Foundation/NSArray.h>
 #import <Foundation/NSString.h>
 #import <Foundation/NSData.h>
 #import <AppKit/NSPasteboard.h>
-#undef BOOL
 
 #include "adjunct/desktop_util/datastructures/StreamBuffer.h"
 #include "platforms/mac/pi/CocoaOpClipboard.h"

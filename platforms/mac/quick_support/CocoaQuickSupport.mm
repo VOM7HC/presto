@@ -12,10 +12,8 @@
 #include "platforms/mac/util/macutils.h"
 #include "platforms/mac/CocoaVegaDefines.h"
 
-#define BOOL NSBOOL
 #import <objc/objc-class.h>
 #import <AppKit/AppKit.h>
-#undef BOOL
 
 #if MAC_OS_X_VERSION_MIN_REQUIRED >= MAC_OS_X_VERSION_10_5
 #include <objc/runtime.h>
@@ -188,7 +186,7 @@ CFRunLoopRef GetNSCFRunLoop()
 	// mainRunLoop only available from Mac OS X 10.5
 	static Method method = class_getClassMethod([NSRunLoop class], @selector(mainRunLoop));
 	if (method && method_getImplementation(method)) {
-		NSRunLoop* loop = method_getImplementation(method)(nil, method_getName(method));
+		NSRunLoop* loop = ((NSRunLoop*(*)(id, SEL))method_getImplementation(method))([NSRunLoop class], method_getName(method));
 		return [loop getCFRunLoop];
 	}
 	return [[NSRunLoop currentRunLoop] getCFRunLoop];

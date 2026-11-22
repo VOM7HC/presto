@@ -94,7 +94,7 @@ static const uni_char *DecodeDateTime(WBXML_Parser *parser , char **buf)
 #endif // PROV_WBXML_SUPPORT
 
 #ifdef DRMREL_WBXML_SUPPORT
-# include "modules/doc/wbxml/drmrel_wbxml.cpp" // WBXML specific content handler for DRM Rights Expression Language
+# include "modules/logdoc/src/wbxml/drmrel_wbxml.cpp" // WBXML specific content handler for DRM Rights Expression Language
 #endif // DRMREL_WBXML_SUPPORT
 
 #ifdef CO_WBXML_SUPPORT

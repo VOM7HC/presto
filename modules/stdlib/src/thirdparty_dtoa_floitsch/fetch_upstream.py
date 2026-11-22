@@ -21,7 +21,7 @@
 # to this script, followed by a 'diff -ur' of the existing and
 # and new src/ directories.
 #
-import sys, os, re, urllib2
+import sys, os, re, urllib.request, urllib.error, urllib.parse
 
 upstream_base = "http://double-conversion.googlecode.com/git";
 upstream_src_base = os.path.join(upstream_base, 'src');
@@ -87,10 +87,10 @@ if not os.path.isdir(os.path.join(sys.path[0], local_upstream_dir_src)):
 for item in upstream_files:
     local_filename = os.path.join(sys.path[0], local_upstream_dir_src, item)
     upstream_file = os.path.join(upstream_src_base, item)
-    print upstream_file + '  ==>  ' + local_filename
+    print(upstream_file + '  ==>  ' + local_filename)
 
     with open(local_filename, 'wb') as local_file:
-        for line in urllib2.urlopen(upstream_file):
+        for line in urllib.request.urlopen(upstream_file):
             local_file.write(transform_line(line))
 
     if apply_patches:
@@ -100,8 +100,8 @@ for item in upstream_files:
 for item in upstream_project_files:
     local_filename = os.path.join(sys.path[0], local_upstream_dir, item)
     upstream_url = upstream_base + '/' + item
-    print upstream_url + '  ==>  ' + local_filename
+    print(upstream_url + '  ==>  ' + local_filename)
 
     with open(local_filename, 'wb') as local_file:
-        for line in urllib2.urlopen(upstream_url):
+        for line in urllib.request.urlopen(upstream_url):
             local_file.write(line)

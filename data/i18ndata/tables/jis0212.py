@@ -27,11 +27,11 @@ class jis0212Table (sparseTable, textTable):
         fwd = self.load({}) # but old-form did it by reversing.
         if out is not None:
             out.open(endian)
-            try: self.blockout(out, range(0x21, 0x7f), range(0x21, 0x98), fwd.get)
+            try: self.blockout(out, list(range(0x21, 0x7f)), list(range(0x21, 0x98)), fwd.get)
             finally: out.close()
 
         if 1: # faithful mimic of old code
-            fwd = fwd.items()
+            fwd = list(fwd.items())
             fwd.sort()
             bok = {}
             for k, v in fwd:
@@ -39,9 +39,9 @@ class jis0212Table (sparseTable, textTable):
                 except KeyError: bok[v] = k
                 # else: print 'ignored conflicting %x: ' % v, bok[v], k
 
-            return bok.items()
+            return list(bok.items())
         else: # this would give a fuller account of what's available.
-            return map(lambda (k,v): (v,k), fwd.items())
+            return [(k_v[1],k_v[0]) for k_v in list(fwd.items())]
 
     dbcs_bounds = 0x4e00, 0x9fa1
 

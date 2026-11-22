@@ -1,11 +1,11 @@
-from commands import CommandError
+from subprocess import CommandError
 
 def cmdShow(invoker):
     invoker.checkUnsupportedOptions()
 
     argument = invoker.getArguments().strip()
 
-    if not argument: raise CommandError, "%s: missing argument" % invoker.getName()
+    if not argument: raise CommandError("%s: missing argument" % invoker.getName())
 
     if argument == "sessions":
         sessions = invoker.getDebugger().getSessions()
@@ -14,7 +14,7 @@ def cmdShow(invoker):
         else: return ["#%-2d %s" % (index, session.getShortDescription()) for index, session in enumerate(sessions)]
     elif argument == "threads":
         session = invoker.getSession()
-        runtimes = filter(lambda runtime: runtime.getCurrentThread() is not None, session.getRuntimes())
+        runtimes = [runtime for runtime in session.getRuntimes() if runtime.getCurrentThread() is not None]
 
         if not runtimes: return ["No threads."]
         else:
@@ -46,32 +46,32 @@ def cmdShow(invoker):
                 else:
                     result.append("Breakpoint %d (disabled) at %s" % (breakpoint.getId(), str(breakpoint.getFunction())))
             return result
-    else: raise CommandError, "%s: invalid argument: %s" % (invoker.getName(), argument)
+    else: raise CommandError("%s: invalid argument: %s" % (invoker.getName(), argument))
 
 def cmdSelect(invoker):
     invoker.checkUnsupportedOptions()
 
     arguments = invoker.getArguments().strip().split(' ')
 
-    if not arguments: raise CommandError, "%s: missing argument" % invoker.getName()
-    if len(arguments) != 2: raise CommandError, "%s: invalid arguments: %s" % (invoker.getName(), invoker.getArguments())
+    if not arguments: raise CommandError("%s: missing argument" % invoker.getName())
+    if len(arguments) != 2: raise CommandError("%s: invalid arguments: %s" % (invoker.getName(), invoker.getArguments()))
 
     what = arguments[0]
-    if not what in ("session", "thread"): raise CommandError, "%s: invalid argument: %s (expected 'session' or 'thread')" % (invoker.getName(), what)
+    if not what in ("session", "thread"): raise CommandError("%s: invalid argument: %s (expected 'session' or 'thread')" % (invoker.getName(), what))
     
     try: which = int(arguments[1])
-    except ValueError: raise CommandError, "%s: invalid argument: %s (expected integer)" % (invoker.getName(), arguments[1])
+    except ValueError: raise CommandError("%s: invalid argument: %s (expected integer)" % (invoker.getName(), arguments[1]))
 
     if what == "session":
         sessions = invoker.getDebugger().getSessions()
 
-        if which < 0 or len(sessions) <= which: raise CommandError, "%s: no such session" % invoker.getName()
+        if which < 0 or len(sessions) <= which: raise CommandError("%s: no such session" % invoker.getName())
         else: invoker.getDebugger().setCurrentSession(sessions[which])
     elif what == "thread":
         session = invoker.getSession()
-        runtimes = filter(lambda runtime: runtime.getCurrentThread() is not None, session.getRuntimes())
+        runtimes = [runtime for runtime in session.getRuntimes() if runtime.getCurrentThread() is not None]
 
-        if which < 0 or len(runtimes) <= which: raise CommandError, "%s: no such thread" % invoker.getName()
+        if which < 0 or len(runtimes) <= which: raise CommandError("%s: no such thread" % invoker.getName())
         else: session.setCurrentRuntime(runtimes[which])
 
     thread = invoker.getSession().getCurrentThread()

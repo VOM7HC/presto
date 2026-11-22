@@ -23,7 +23,7 @@ class sbcsTable (byteTable, hexTable):
 
     def writemap(self, out, fwd):
         # over-ridden by viscii
-        apply(out.emit, ('128H',) + tuple(fwd[128:256]))
+        out.emit('128H', *tuple(fwd[128:256]))
 
     def build(self, endian, dir, force, want):
         outs, date = self.prepare(dir, want, force,
@@ -31,7 +31,7 @@ class sbcsTable (byteTable, hexTable):
         if date is None:
             # CORE-40886, CORE-43418: By default, map C0, G0 and C1 to
             # [U+0000,U+001F], [U+0020,U+007F] and [U+0080,U+009F].
-            fwd = self.load(range(0, 160))
+            fwd = self.load(list(range(0, 160)))
 
             # Write forward table:
             try: out = outs[self.name]
@@ -62,7 +62,7 @@ del byteTable, hexTable
 
 class visciiTable (sbcsTable):
     def writemap(self, out, fwd):
-        apply(out.emit, ('256H',) + tuple(fwd))
+        out.emit('256H', *tuple(fwd))
     def parse(self, row): return int(row[0]), unhex(row[2])
     __load = sbcsTable.load
-    def load(self, fwd=None): return self.__load(range(128))
+    def load(self, fwd=None): return self.__load(list(range(128)))

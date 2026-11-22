@@ -12,9 +12,7 @@
 #define CANVAS_CA_LAYER_H
 
 #include "platforms/vega_backends/opengl/vegaglapi.h"
-#define BOOL NSBOOL
 #import <AppKit/NSOpenGLLayer.h>
-#undef BOOL
 
 @interface CanvasCALayer : NSOpenGLLayer
 {

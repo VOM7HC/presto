@@ -114,10 +114,10 @@ def main(self, args, out, err):
 
         else:
             try: platform.parse(arg)
-            except ValueError, e:
+            except ValueError as e:
                 err.write('%s in %s\n' % (e.args[0], arg))
                 return 1
-            except IOError, e:
+            except IOError as e:
                 err.write('Error reading %s' % arg)
                 return 1
 

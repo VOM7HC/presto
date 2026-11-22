@@ -37,7 +37,7 @@ class Parameter:
         error          = (False, "")
         self._defaults = defaults
         
-        if (self._flags.has_key('pick')):
+        if ('pick' in self._flags):
             for i in range(len(self._defaults)):
                 self._defaults[i] = self._defaults[i].split(",")
             # for in
@@ -77,7 +77,7 @@ class Parameter:
                     # if else
                 # if
                 
-                if (self._flags.has_key('pick')):
+                if ('pick' in self._flags):
                     found  = False
                     params = ""
                     
@@ -180,7 +180,7 @@ class CommandLineParameters:
     def addParameter(self, short, name, descr, number, types, flags, defaults):
         error = (False, "")
         
-        if (self._argfull.has_key(name) or self._argshort.has_key(short)):
+        if (name in self._argfull or short in self._argshort):
             error = (True, "Parameter '%s' ('%s') already exists." % (name, short))
         else:
             if (number.isdigit()):
@@ -189,8 +189,8 @@ class CommandLineParameters:
                 
                 if  (not error[0]):                                         error = param.setFlags(flags)
                 if  (not error[0]):                                         error = param.setDefaults(defaults)
-                if ((not error[0]) and (param._flags.has_key('defaults')) and (param._flags.has_key('pick'))): defaults = [defaults[0][0]]
-                if ((not error[0]) and (param._flags.has_key('defaults'))): error = param.setValues(defaults)
+                if ((not error[0]) and ('defaults' in param._flags) and ('pick' in param._flags)): defaults = [defaults[0][0]]
+                if ((not error[0]) and ('defaults' in param._flags)): error = param.setValues(defaults)
             else:
                 error = (True, "Invalid number of arguments: is %s, should be numeric" % (number))
             # if else
@@ -227,11 +227,11 @@ class CommandLineParameters:
                 break
             # if
             
-            if (self._argfull.has_key(arg)):
+            if (arg in self._argfull):
                 error = self._argfull [arg].setValues(args[i+1:i+1 + self._argfull [arg]._number])
                 
                 if (error[0]): break
-            elif (self._argshort.has_key(arg)):
+            elif (arg in self._argshort):
                 error = self._argshort[arg].setValues(args[i+1:i+1 + self._argshort[arg]._number])
                 
                 if (error[0]): break
@@ -242,8 +242,8 @@ class CommandLineParameters:
         # for in
         
         if (not error[0]):
-            for name, arg in self._argfull.iteritems():
-                if ((arg._flags.has_key('mandatory')) and (arg._values == None)):
+            for name, arg in self._argfull.items():
+                if (('mandatory' in arg._flags) and (arg._values == None)):
                     error = (True, "Missing mandatory parameter: '%s'" % (name))
                     break
                 # if and
@@ -258,8 +258,8 @@ class CommandLineParameters:
     def getValue(self, arg, value_number = False):
         value = None
         
-        if (self._argfull.has_key (arg)): value = self._argfull [arg].getValue(value = value_number)
-        if (self._argshort.has_key(arg)): value = self._argshort[arg].getValue(value = value_number)
+        if (arg in self._argfull): value = self._argfull [arg].getValue(value = value_number)
+        if (arg in self._argshort): value = self._argshort[arg].getValue(value = value_number)
 
         return value
     # def getValue
@@ -276,11 +276,11 @@ class CommandLineParameters:
             default   = ""
             pick      = ""
             
-            if (arg._flags.has_key('mandatory')): mandatory += " (mandatory)"
-            if (arg._flags.has_key('defaults' )):
+            if ('mandatory' in arg._flags): mandatory += " (mandatory)"
+            if ('defaults' in arg._flags):
                 default += " [default: "
                 
-                if (arg._flags.has_key('pick')): defaults = [arg._defaults[0][0]]
+                if ('pick' in arg._flags): defaults = [arg._defaults[0][0]]
                 else:                            defaults = arg._defaults
                 
                 for value in defaults:
@@ -290,7 +290,7 @@ class CommandLineParameters:
                 default += "]"
             # if
             
-            if (arg._flags.has_key('pick'     )):
+            if ('pick' in arg._flags):
                 for values in arg._defaults:
                     pickstr = ""
                     
@@ -325,7 +325,7 @@ class CommandLineParameters:
             string += "\n"
         # for in
         
-        print string
+        print(string)
     # def _help
 # class CommandLineParameters
 

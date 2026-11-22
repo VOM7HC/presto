@@ -73,7 +73,7 @@ def main():
     file_list.sort()
 
     for f in file_list:
-        print f
+        print(f)
         # Run the validators for each file
         subprocess.call("msgfmt -c " + f, shell=True)
         subprocess.call("./format_check.py " + f, shell=True)

@@ -21,11 +21,11 @@
 #define SPEEDDIAL_COLS			3
 #define NUM_SPEEDDIALS			SPEEDDIAL_ROWS * SPEEDDIAL_COLS
 
-class SpeedDialManager : public BookmarkManagerListener
+class CoreSpeedDialManager : public BookmarkManagerListener
 {
 public:	
-	SpeedDialManager();
-	~SpeedDialManager();
+	CoreSpeedDialManager();
+	~CoreSpeedDialManager();
 	
 	OP_STATUS	Init();
 	

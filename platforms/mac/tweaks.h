@@ -11,6 +11,10 @@
 
 #include "adjunct/quick/quick-tweaks.h"
 
+/* Mac build: the virtual gogi cursor is needed by the watermark/cursor code. */
+#undef  TWEAK_LIBGOGI_CURSOR
+#define TWEAK_LIBGOGI_CURSOR YES
+
 
 #undef   TWEAK_ALL_PLUGINS_ARE_WINDOWLESS
 #define  TWEAK_ALL_PLUGINS_ARE_WINDOWLESS                                  YES

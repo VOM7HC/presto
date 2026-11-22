@@ -9,7 +9,7 @@ markup_debug = False
 def logmessage(s):
     global markup_debug
     if markup_debug:
-        print >>sys.stdout, s
+        print(s, file=sys.stdout)
 
 # is_standalon is True if the script is not called from the build script
 is_standalone = __name__ == "__main__"
@@ -169,13 +169,13 @@ class MarkupNameParser(util.WarningsAndErrors):
         for filename in self.markup_files:
             logmessage("  parsing: %s" % filename)
             self.current_file = filename
-            file = open(filename, "r")
+            file = open(filename, "rb")
             self.parser = xml.parsers.expat.ParserCreate()
             self.parser.StartElementHandler = self.startElmHandler
             self.parser.EndElementHandler = self.endElmHandler
             try:
                 self.parser.ParseFile(file)
-            except xml.parsers.expat.ExpatError, xe:
+            except xml.parsers.expat.ExpatError as xe:
                 raise MarkupParserError(filename, xe.lineno, xe.offset, xml.parsers.expat.ErrorString(xe.code))
             finally:
                 self.parser = None
@@ -297,7 +297,7 @@ class MarkupNameParser(util.WarningsAndErrors):
         nameMap = {}
         for entry in origList:
             nameMap[entry[0]] = 1
-        return nameMap.keys()
+        return list(nameMap.keys())
 
     def checkHashing(self):
         did_tuning = False
@@ -469,7 +469,7 @@ class MarkupNameParser(util.WarningsAndErrors):
             out_array.extend([0, 0])
 
             if add_flattened:
-		index_increment += str_len + 1
+                index_increment += str_len + 1
                 if self.bigendian:
                     for c in s:
                         out_array.extend([0, "'%s'" % c.lower()])
@@ -506,9 +506,9 @@ class MarkupNameParser(util.WarningsAndErrors):
         # the length of the longest name
         for [name, ns, prefix] in normals:
             if not name in name_map:
-		name_map[name] = [ns, prefix]
+                name_map[name] = [ns, prefix]
             if len(name) > max_name_len:
-		max_name_len = len(name)
+                max_name_len = len(name)
 
         type_template_file = os.path.join(self.template_file_path, type_filename % "_template")
         name_template_file = os.path.join(self.template_file_path, name_filename % "_template")
@@ -537,9 +537,9 @@ class MarkupNameParser(util.WarningsAndErrors):
         # the length of the longest name
         for [name, ns, prefix] in normals:
             if not name in name_map:
-		name_map[name] = [ns, prefix]
+                name_map[name] = [ns, prefix]
             if len(name) > max_name_len:
-		max_name_len = len(name)
+                max_name_len = len(name)
 
         type_template_file = os.path.join(self.template_file_path, type_filename % "_template")
         name_template_file = os.path.join(self.template_file_path, name_filename % "_template")
@@ -588,11 +588,11 @@ class MarkupNameParser(util.WarningsAndErrors):
 
             if self.regenerateSVGpresentationAttrs() == 2:
                 self.error_value = 2
-        except MarkupParserError, mpe:
+        except MarkupParserError as mpe:
             logmessage("  FATAL: bad markup at line %d, column %d! %s." % (mpe.line_num, mpe.col_num, mpe.error_msg))
             self.addError(util.Line(mpe.file_name, mpe.line_num), "FATAL: bad markup!\n%s" % mpe.error_msg)
             self.error_value = 1
-        except HashTestingError, hte:
+        except HashTestingError as hte:
             logmessage("  FATAL: testing hashing failed!%s" % hte.error_msg)
             self.addError(util.Line(hte.file_name, 1), "FATAL: hash tuning failed!\n%s" % hte.error_msg)
             self.error_value = 1

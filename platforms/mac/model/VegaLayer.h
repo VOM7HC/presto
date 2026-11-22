@@ -11,7 +11,6 @@
 
 class CocoaMDEScreen;
 
-#define BOOL NSBOOL
 #import <QuartzCore/CALayer.h>
 #import <QuartzCore/CATransaction.h>
 
@@ -25,7 +24,6 @@ class CocoaMDEScreen;
 - (void)setContentsScale:(CGFloat)scale;
 @end
 #endif // MAC_OS_X_VERSION_MAX_ALLOWED < MAC_OS_X_VERSION_10_7
-#undef BOOL
 
 #if defined(VEGA_3DDEVICE) && defined(VEGA_BACKEND_OPENGL)
 

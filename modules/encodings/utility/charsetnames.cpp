@@ -79,6 +79,14 @@ CharsetManager::CharsetManager()
 
 CharsetManager::~CharsetManager()
 {
+#ifndef ENCODINGS_REGTEST
+	// Shutdown: detach non-constant charset names so ~CharsetInfo does not
+	// free a name pointer that may have been corrupted by an earlier bug.
+	for (UINT32 i = 0; i < m_charset_info.GetCount(); i++)
+		if (CharsetInfo *ci = m_charset_info.Get(i))
+			ci->DetachCharsetName();
+#endif // !ENCODINGS_REGTEST
+
 #ifdef ENCODINGS_HAVE_TABLE_DRIVEN
 	// m_all_supported_charsets[0] points to start of the "charsets" table.
 	if (m_all_supported_charsets && m_all_supported_charsets[0])

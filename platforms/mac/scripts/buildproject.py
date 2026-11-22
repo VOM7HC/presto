@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 
 import sys
+import functools
 import os
 import re
 import hashlib
@@ -8,17 +9,17 @@ import tempfile
 import re
 
 if len(sys.argv) < 3:
-	print "Usage:", sys.argv[0], "rootdir skeletonfile"
+	print("Usage:", sys.argv[0], "rootdir skeletonfile")
 	sys.exit(0)
 
 rootdir = sys.argv[1]
 skeleton = sys.argv[2]
 use_jumbo = int(sys.argv[3])
-print "USE_JUMBO_COMPILE: ", use_jumbo
+print("USE_JUMBO_COMPILE: ", use_jumbo)
 
 def checkexists(path):
 	if not os.path.exists(path):
-		print "Error:", path, "does not exist"
+		print("Error:", path, "does not exist")
 		sys.exit(1)
 
 checkexists(rootdir)
@@ -82,11 +83,11 @@ pluginwrapperfilenames = []
 configfiles = []
 groups = {}
 
-modulesources = tempfile.TemporaryFile()
+modulesources = tempfile.TemporaryFile("w+", encoding="utf-8")
 
 class ProjectItem:
 	def createref(self, tohash):
-		self.ref = hashlib.sha256(tohash).hexdigest().upper()
+		self.ref = hashlib.sha256(tohash.encode("utf-8") if isinstance(tohash, str) else tohash).hexdigest().upper()
 
 	def fileref(self):
 		return self.ref[0:24]
@@ -183,8 +184,8 @@ def writeTopLevelGroups(projectfile):
 		projectfile.write("\t\t" + group.fileref() + " /* " + toplevelgroup + " */ = {\n")
 		projectfile.write("\t\t\tisa = PBXGroup;\n")
 		projectfile.write("\t\t\tchildren = (\n")
-		children = group.children.values()
-		children.sort(cmp=compareItems)
+		children = list(group.children.values())
+		children.sort(key=functools.cmp_to_key(compareItems))
 		for child in children:
 			projectfile.write("\t\t\t\t" + child.fileref() +" /* " + os.path.basename(child.filename) + " */,\n")
 		projectfile.write("\t\t\t);\n")
@@ -212,8 +213,8 @@ def writeGroups(projectfile):
 		projectfile.write("\t\t" + group.fileref() + " /* " + name + " */ = {\n")
 		projectfile.write("\t\t\tisa = PBXGroup;\n")
 		projectfile.write("\t\t\tchildren = (\n")
-		grs = group.children.values()
-		grs.sort(cmp=compareItems)
+		grs = list(group.children.values())
+		grs.sort(key=functools.cmp_to_key(compareItems))
 		for child in grs:
 			projectfile.write("\t\t\t\t" + child.fileref() +" /* " + os.path.basename(child.filename) + " */,\n")
 		projectfile.write("\t\t\t);\n")
@@ -224,11 +225,11 @@ def writeGroups(projectfile):
 def haschanged(projectfile):
 	modulesources.seek(0)
 	newhash = hashlib.sha1()
-	newhash.update(modulesources.read())
+	newhash.update(modulesources.read().encode("utf-8"))
 	if os.path.isfile(rootdir + "/platforms/mac/Opera.xcodeproj/module.sources"):
 		oldprojectfile = open(rootdir + "/platforms/mac/Opera.xcodeproj/module.sources")
 		oldhash = hashlib.sha1()
-		oldhash.update(oldprojectfile.read())
+		oldhash.update(oldprojectfile.read().encode("utf-8"))
 		oldprojectfile.close()
 
 		return newhash.hexdigest() != oldhash.hexdigest()
@@ -236,8 +237,8 @@ def haschanged(projectfile):
 		return True;
 
 def copyprojectfile(projectfile):
-	newprojectfile = open(rootdir + "/platforms/mac/Opera.xcodeproj/project.pbxproj", 'w')
-	newmodulesources = open(rootdir + "/platforms/mac/Opera.xcodeproj/module.sources", 'w')
+	newprojectfile = open(rootdir + "/platforms/mac/Opera.xcodeproj/project.pbxproj", "w", encoding="utf-8")
+	newmodulesources = open(rootdir + "/platforms/mac/Opera.xcodeproj/module.sources", "w", encoding="utf-8")
 	projectfile.seek(0)
 	for line in projectfile:
 		newprojectfile.write(line)
@@ -335,7 +336,7 @@ def addFile(root_dir, file_path, pch_name, compile_file):
 	if filename.endswith(".cpp") or filename.endswith(".c") or filename.endswith(".mm"):
 		filename = re.sub("[^.]*$", "h", filename)
 		if not os.path.exists(filename):
-			filename = re.sub("[^\/]*\/([^\/.]*)\.[^.]*$", r"\g<1>.h", filename);
+			filename = re.sub(r"[^/]*/([^/.]*)\.[^.]*$", r"\g<1>.h", filename);
 		if os.path.exists(filename):
 			projectheaderfile = ProjectFile(os.path.dirname(filename), os.path.basename(filename))
 			projectfiles.append(projectheaderfile)
@@ -429,7 +430,7 @@ def addallfiles(rootDir):
 
 def createprojectfile():
 	skeletonfile = open(skeleton, 'r')
-	projectfile = tempfile.TemporaryFile()
+	projectfile = tempfile.TemporaryFile("w+", encoding="utf-8")
 
 	for line in skeletonfile:
 		if line.startswith("$PBXBuildFile"):
@@ -461,7 +462,7 @@ def createprojectfile():
 		copyprojectfile(projectfile)
 		projectfile.close()
 		print("Project changed")
-		sys.exit(1)
+		sys.exit(0)
 	projectfile.close()
 	modulesources.close()
 

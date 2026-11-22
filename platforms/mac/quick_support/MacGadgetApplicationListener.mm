@@ -11,9 +11,7 @@
 
 #ifdef WIDGET_RUNTIME_SUPPORT
 #include "MacGadgetApplicationListener.h"
-#define BOOL NSBOOL
 #import <AppKit/AppKit.h>
-#undef BOOL
 #include "platforms/mac/quick_support/MacHostQuickMenu.h"
 #include "platforms/mac/quick_support/CocoaInternalQuickMenu.h"
 #include "adjunct/widgetruntime/GadgetStartup.h"

@@ -4,6 +4,9 @@ import sys
 
 # importing from modules/hardcore/scripts/:
 import util
+from py2compat import cmp
+from functools import cmp_to_key
+from functools import reduce
 
 
 #
@@ -399,7 +402,7 @@ class ModuleItem:
         Adds the specified owners to the set of owners of this item.
         @param owners is a comma separated list of owners.
         """
-        self.__owners |= set(filter(None, map(str.strip, owners.split(','))))
+        self.__owners |= set([_f for _f in map(str.strip, owners.split(',')) if _f])
 
     def owners(self):
         """
@@ -593,7 +596,7 @@ class ItemWithDependsOn:
         Returns True iff this item depends on nothing.
         """
         return ((len(self.__dependsOnStrings) == 0) or
-                ("nothing" in map(str.lower, self.__dependsOnStrings)))
+                ("nothing" in list(map(str.lower, self.__dependsOnStrings))))
 
     def dependsOnStrings(self):
         """
@@ -624,7 +627,7 @@ class ItemWithDependsOn:
         @param string is a comma separated list of conditions on which
           this item should depend on.
         """
-        string = ", ".join(filter(None, map(str.strip, string.split(","))))
+        string = ", ".join([_f for _f in map(str.strip, string.split(",")) if _f])
         if string and string not in self.__dependsOnStrings:
             self.__dependsOnStrings.append(string)
 
@@ -781,7 +784,7 @@ class DependentItemStore:
         """
         Returns a set of all items that were added.
         """
-        return self.__item_by_id.values()
+        return list(self.__item_by_id.values())
 
     def hasDependencyCacheFor(self, item):
         """
@@ -1128,7 +1131,7 @@ class ModuleParser(util.WarningsAndErrors):
                                        value.endswith("&&") or
                                        value.endswith("||") or 
                                        value.strip().endswith("\\")):
-                                    value += " " + str(lines.next()).strip()
+                                    value += " " + str(next(lines)).strip()
                             except StopIteration: pass
                             item_def.parseItemDefinition(line, item, what, value)
                             if what.lower() == "depends on":
@@ -1145,7 +1148,7 @@ class ModuleParser(util.WarningsAndErrors):
                     # if the first line of the group does not match
                     # the definition regexp, we add the full group to
                     # the item's description:
-                    item.appendToDescription(map(str, group))
+                    item.appendToDescription(list(map(str, group)))
 
         return result
 
@@ -1167,8 +1170,8 @@ class ModuleParser(util.WarningsAndErrors):
             item.setDependsOn(self.parseExpression(
                     item.line(), item.dependsOnStrings(),
                     allowed_types=allowed_types))
-        except ParseExpressionException, error:
-            print >>sys.stderr, error
+        except ParseExpressionException as error:
+            print(error, file=sys.stderr)
             self.addParserError(item.line(), "%s: while parsing dependencies: %s" % (item.name(), error))
         except AttributeError:
             # if the item is not derived from ItemWithDependsOn we get an
@@ -1205,10 +1208,9 @@ class ModuleParser(util.WarningsAndErrors):
 
         import clexer
         try:
-            tokens = clexer.group(filter(lambda token: not token.isspace(),
-                                         clexer.split(sources)))
-        except clexer.CLexerException, error:
-            raise ParseExpressionException, "failed to tokenize: %r\n%s" % (sources, error)
+            tokens = clexer.group([token for token in clexer.split(sources) if not token.isspace()])
+        except clexer.CLexerException as error:
+            raise ParseExpressionException("failed to tokenize: %r\n%s" % (sources, error))
 
         def splitTokenSequence(tokens, at):
             """
@@ -1251,11 +1253,11 @@ class ModuleParser(util.WarningsAndErrors):
 
             # or_expression: expression || expression
             if "||" in tokens:
-                return OrExpression(map(inner, splitTokenSequence(tokens, "||")))
+                return OrExpression(list(map(inner, splitTokenSequence(tokens, "||"))))
 
             # and_expression: expression && expression
             elif "&&" in tokens:
-                return AndExpression(map(inner, splitTokenSequence(tokens, "&&")))
+                return AndExpression(list(map(inner, splitTokenSequence(tokens, "&&"))))
 
             # not_expression: !expresion
             elif tokens[0] == "!": return NotExpression(inner(tokens[1:]))
@@ -1269,15 +1271,15 @@ class ModuleParser(util.WarningsAndErrors):
                 else: lhs, rhs = tokens[0], tokens[2]
 
                 if rhs not in ("YES", "NO"):
-                    raise ParseExpressionException, "confusing comparison expression ('%s%s%s'); please only compare things to YES or NO" % (lhs, operator, rhs)
+                    raise ParseExpressionException("confusing comparison expression ('%s%s%s'); please only compare things to YES or NO" % (lhs, operator, rhs))
 
                 item_type = lhs.split("_", 1)[0]
                 if item_type in ("FEATURE", "SYSTEM", "TWEAK", "API", "ACTION"):
                     if (allowed_types is not None and
                         item_type not in allowed_types):
-                        raise ParseExpressionException, "you are not allowed to use an item of type %s in this expression" % item_type
+                        raise ParseExpressionException("you are not allowed to use an item of type %s in this expression" % item_type)
                 else:
-                    raise ParseExpressionException, "confusing comparison expression ('%s'); please only compare features, systems, tweaks, APIs or actions to YES or NO" % lhs
+                    raise ParseExpressionException("confusing comparison expression ('%s'); please only compare features, systems, tweaks, APIs or actions to YES or NO" % lhs)
 
                 if (self.dependentItemStore().hasItem(lhs) and
                     self.dependentItemStore().getItem(lhs).isDeprecated()):
@@ -1293,12 +1295,12 @@ class ModuleParser(util.WarningsAndErrors):
                     if len(tokens[1]) == 3 and tokens[1][0] == "(" and tokens[1][2] == ")":
                         define = tokens[1][1]
                     else:
-                        raise ParseExpressionException, "syntax error: invalid defined: 'defined %s'" % (" ".join(tokens[1]))
+                        raise ParseExpressionException("syntax error: invalid defined: 'defined %s'" % (" ".join(tokens[1])))
                 else: define = tokens[1]
 
                 item_type = define.split("_", 1)[0]
                 if item_type in ("FEATURE", "SYSTEM", "TWEAK", "ACTION"):
-                    raise ParseExpressionException, "you don't want to check whether a %s is defined: %s" % (item_type, define)
+                    raise ParseExpressionException("you don't want to check whether a %s is defined: %s" % (item_type, define))
 
                 else: return ExpressionItem(define)
 
@@ -1307,14 +1309,14 @@ class ModuleParser(util.WarningsAndErrors):
                 if item_type in ("FEATURE", "SYSTEM", "TWEAK", "API", "ACTION"):
                     if (allowed_types is not None and
                         item_type not in allowed_types):
-                        raise ParseExpressionException, "you are not allowed to use an item of type %s in this expression" % item_type
+                        raise ParseExpressionException("you are not allowed to use an item of type %s in this expression" % item_type)
                     else: return inner([tokens[0], "==", "YES"])
                 else:
                     return inner(["defined", tokens[0]])
 
-            raise ParseExpressionException, "syntax error on %r" % tokens
+            raise ParseExpressionException("syntax error on %r" % tokens)
 
-        and_expressions = map(inner, splitTokenSequence(tokens, ","))
+        and_expressions = list(map(inner, splitTokenSequence(tokens, ",")))
         if and_expressions: return AndExpression(and_expressions)
         else: return inner(tokens)
 
@@ -1333,7 +1335,7 @@ class ModuleParser(util.WarningsAndErrors):
         dependent_items = []
         independent_items = []
         items = list(self.dependentItemStore().items())
-        items.sort(cmp=ModuleItem.sortByName)
+        items.sort(key=cmp_to_key(ModuleItem.sortByName))
         for item in items:
             if self.dependentItemStore().isIndependentItem(item):
                 independent_items.append(item)

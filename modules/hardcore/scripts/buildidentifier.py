@@ -20,13 +20,13 @@ import util
 
 def logmessage(quiet, message):
     if not quiet:
-        print message
+        print(message)
 
 def error(message):
-    print >>sys.stderr, "error:", message
+    print("error:", message, file=sys.stderr)
 
 def warning(message):
-    print >>sys.stderr, "warning:", message
+    print("warning:", message, file=sys.stderr)
 
 class HandleTemplateAction:
     """
@@ -113,7 +113,7 @@ class GenerateBuildIdentifierH(basesetup.SetupOperation):
                     pathSeparator = ":"
 
                 path_env = os.environ.get("PATH", "")
-                for path in filter(None, map(str.strip, path_env.split(pathSeparator))):
+                for path in [_f for _f in map(str.strip, path_env.split(pathSeparator)) if _f]:
                     for git_executable in git_executables:
                         if os.access(os.path.join(path, git_executable), os.F_OK | os.X_OK):
                             logmessage(quiet, "found git in path '%s'" % path)
@@ -274,7 +274,7 @@ if __name__ == "__main__":
                                                  output=options.output)
     if options.print_buildid:
         build_identifier = generate_build_id.getBuildIdentifier(sourceRoot=sourceRoot)
-        if build_identifier is not None: print build_identifier
+        if build_identifier is not None: print(build_identifier)
         else: sys.exit(1)
     else:
         result = generate_build_id(sourceRoot=sourceRoot, outputRoot=options.outputRoot, quiet=options.quiet)

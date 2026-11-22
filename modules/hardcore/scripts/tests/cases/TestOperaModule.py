@@ -7,7 +7,7 @@ import os
 import unittest
 import sys
 import tempfile
-import StringIO
+import io
 import shutil
 import re
 
@@ -184,9 +184,9 @@ class TestCaseModule_getModuleSources(unittest.TestCase):
         """
         Write a simple module.sources file and test loading it.
         """
-        output = StringIO.StringIO()
-        print >>output, "src/foo.cpp"
-        print >>output, "src/bar.cpp"
+        output = io.StringIO()
+        print("src/foo.cpp", file=output)
+        print("src/bar.cpp", file=output)
         self.writeModuleSources(output.getvalue())
         module = opera_module.Module(self.__tmpdir, self.__tmpdir, type='test', name='foo')
         self.assertTrue(module.hasSourcesFile())
@@ -223,42 +223,42 @@ class TestCaseModuleSet(unittest.TestCase):
         # and "bar" and each module has two source-files:
         os.mkdir(os.path.join(self.__tmpdir, 'test'))
         f = open(os.path.join(self.__tmpdir, 'test', 'readme.txt'), 'w')
-        print >>f, '# this file was generated to test opera_module.ModuleSet'
-        print >>f, 'foo'
-        print >>f, 'bar'
+        print('# this file was generated to test opera_module.ModuleSet', file=f)
+        print('foo', file=f)
+        print('bar', file=f)
         f.close()
         os.mkdir(os.path.join(self.__tmpdir, 'test', 'foo'))
         f = open(os.path.join(self.__tmpdir, 'test', 'foo', 'module.sources'), 'w')
-        print >>f, 'src/foo_1.cpp'
-        print >>f, 'src/foo_2.cpp'
+        print('src/foo_1.cpp', file=f)
+        print('src/foo_2.cpp', file=f)
         f.close()
         os.mkdir(os.path.join(self.__tmpdir, 'test', 'bar'))
         f = open(os.path.join(self.__tmpdir, 'test', 'bar', 'module.sources'), 'w')
-        print >>f, 'src/baz_1.cpp'
-        print >>f, 'src/baz_2.cpp'
+        print('src/baz_1.cpp', file=f)
+        print('src/baz_2.cpp', file=f)
         f.close()
         # create second "type" directory "mod" which has modules
         # "my_mod" and "yo_mod" and each module has two source-files:
         os.mkdir(os.path.join(self.__tmpdir, 'mod'))
         f = open(os.path.join(self.__tmpdir, 'mod', 'readme.txt'), 'w')
-        print >>f, '# this file was generated to test opera_module.ModuleSet'
-        print >>f, 'my_mod'
-        print >>f, 'yo_mod'
+        print('# this file was generated to test opera_module.ModuleSet', file=f)
+        print('my_mod', file=f)
+        print('yo_mod', file=f)
         f.close()
         os.mkdir(os.path.join(self.__tmpdir, 'mod', 'my_mod'))
         f = open(os.path.join(self.__tmpdir, 'mod', 'my_mod', 'module.sources'), 'w')
-        print >>f, 'MyA.cpp'
-        print >>f, 'MyB.cpp'
+        print('MyA.cpp', file=f)
+        print('MyB.cpp', file=f)
         f.close()
 
         f = open(os.path.join(self.__tmpdir, 'mod', 'my_mod', 'MyA.cpp'), 'w')
-        print >>f, "// This is MyA.cpp"
+        print("// This is MyA.cpp", file=f)
         f.close()
 
         os.mkdir(os.path.join(self.__tmpdir, 'mod', 'yo_mod'))
         f = open(os.path.join(self.__tmpdir, 'mod', 'yo_mod', 'module.sources'), 'w')
-        print >>f, 'Yo1.cpp'
-        print >>f, 'Yo2.cpp'
+        print('Yo1.cpp', file=f)
+        print('Yo2.cpp', file=f)
         f.close()
 
     def tearDown(self):
@@ -279,7 +279,7 @@ class TestCaseModuleSet(unittest.TestCase):
         setup = { 'test' : ['foo', 'bar'],
                   'mod' : ['my_mod', 'yo_mod'] }
         removeFile(os.path.join(self.__tmpdir, 'mod', 'my_mod', 'MyA.cpp'))
-        for type in setup.keys():
+        for type in list(setup.keys()):
             type_dir = os.path.join(self.__tmpdir, type)
             for module in setup[type]:
                 removeDir(os.path.join(type_dir, module),
@@ -311,7 +311,7 @@ class TestCaseModuleSet(unittest.TestCase):
                                             outputRoot=self.__tmpdir,
                                             types=['test', 'mod'])
         modules = module_set.load()
-        self.assertEqual(set(map(lambda m: m.name(), modules)), set(['foo', 'bar', 'my_mod', 'yo_mod']))
+        self.assertEqual(set([m.name() for m in modules]), set(['foo', 'bar', 'my_mod', 'yo_mod']))
 
     def testGenerateSourcesSetup(self):
         """
@@ -334,10 +334,10 @@ class TestCaseModuleSet(unittest.TestCase):
         re_FileNotfound = re.compile(".*file '(.*)' not found.*", re.I)
         files_not_found = []
         for error in module_set.errors():
-            print error
+            print(error)
             match = re_FileNotfound.match(str(error))
             if match: files_not_found.append(match.group(1))
-        print >>sys.stderr, files_not_found
+        print(files_not_found, file=sys.stderr)
         self.assertFalse('mod/my_mod/MyA.cpp' in files_not_found)
         self.assertTrue('mod/my_mod/MyB.cpp' in files_not_found)
 
@@ -364,9 +364,9 @@ class TestCaseModuleSet(unittest.TestCase):
         for name in ('plain', 'jumbo'):
             dir = os.path.join(setupDir, name, 'sources')
             for type in ('all', 'nopch', 'pch', 'pch_system_includes', 'pch_jumbo'):
-                expected = StringIO.StringIO()
+                expected = io.StringIO()
                 for file in expected_result[name][type]:
-                    print >>expected, file
+                    print(file, file=expected)
                 filename = os.path.join(setupDir, name, 'sources', 'sources.%s' % type)
                 f = open(filename)
                 result = f.read()

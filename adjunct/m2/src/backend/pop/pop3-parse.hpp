@@ -63,6 +63,8 @@
 
 
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
+// Keep YYSTYPE in POP3Parser so it does not clash with IMAPParser::YYSTYPE (DSK-221435).
+namespace POP3Parser {
 typedef union YYSTYPE
 {
 
@@ -77,6 +79,8 @@ typedef union YYSTYPE
 /* Line 1676 of yacc.c  */
 #line 79 "pop3-parse.hpp"
 } YYSTYPE;
+}
+using POP3Parser::YYSTYPE;
 # define YYSTYPE_IS_TRIVIAL 1
 # define yystype YYSTYPE /* obsolescent; will be withdrawn */
 # define YYSTYPE_IS_DECLARED 1

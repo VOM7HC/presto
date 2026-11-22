@@ -70,7 +70,10 @@ DeviceApiModule::InitL(const OperaInitInfo& info)
 #endif // DAPI_SYSTEM_RESOURCE_SETTER_SUPPORT
 
 #ifdef DAPI_ORIENTATION_MANAGER_SUPPORT
-	LEAVE_IF_ERROR(OrientationManager::Make(m_orientation_manager));
+	OP_STATUS orientation_status = OrientationManager::Make(m_orientation_manager);
+	// Platforms without a sensor implementation (e.g. Mac) report ERR_NOT_SUPPORTED; that is not fatal.
+	if (orientation_status != OpStatus::ERR_NOT_SUPPORTED)
+		LEAVE_IF_ERROR(orientation_status);
 #endif // DAPI_ORIENTATION_MANAGER_SUPPORT
 #ifdef DAPI_VCARD_SUPPORT
 	 m_v_card_globals = VCardGlobals::MakeL();

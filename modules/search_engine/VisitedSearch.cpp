@@ -2228,6 +2228,12 @@ SearchIterator<VisitedSearch::Result> *VisitedSearch::Search(const uni_char *tex
 
 SearchIterator<VisitedSearch::Result> *VisitedSearch::FastPrefixSearch(const uni_char *text, int phrase_flags)
 {
+	// TEMPORARY: history autocomplete is disabled. ChainIterator (below) frees a
+	// corrupted ACTPrefixIterator on this path, crashing the address bar. Remove
+	// this return once the corruption is fixed.
+	if (text)
+		return NULL;
+
 	WordSegmenter ws;
 	TVector<uni_char *> *parsed_text;
 	BOOL last_is_prefix, prefix_search = TRUE;

@@ -13,9 +13,7 @@
 #include "adjunct/widgetruntime/pi/PlatformGadgetInstallerDialog.h"
 #include "adjunct/widgetruntime/GenericGadgetInstallerDialog.h"
 
-#define BOOL NSBOOL
 #import <AppKit/AppKit.h>
-#undef BOOL
 
 OP_STATUS PlatformGadgetInstallerDialog::Create(GadgetInstaller installer,
 		PlatformGadgetInstallerDialog** dialog)

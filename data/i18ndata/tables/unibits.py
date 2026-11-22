@@ -21,14 +21,14 @@ class blockTable (Table):
     def digest(self, src, row):
         for line in src:
             try:
-                num, lo, hi, name = tuple(map(string.strip, string.split(line, ';')))
+                num, lo, hi, name = tuple(map(str.strip, str.split(line, ';')))
                 if num: num = int(num)
                 else: num = 128
                 lo, hi = unhex(lo), unhex(hi)
                 # Unicode values go up to 0x10ffff, we can encode up to 0xffffff
                 assert lo < 0xffffff > hi
             except (ValueError, IndexError, AssertionError):
-                print 'skipping bogus line:', line
+                print('skipping bogus line:', line)
                 pass
             else:
                 row.append((num, lo, hi))

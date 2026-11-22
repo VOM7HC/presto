@@ -11,10 +11,8 @@
 
 #if !defined(POSIX_OK_SIMPLE_SELECTOR)
 #include "platforms/posix/posix_selector.h"
-#define BOOL NSBOOL
 #import <Foundation/NSPort.h>
 #import <Foundation/NSRunLoop.h>
-#undef BOOL
 
 class CocoaPosixSelector : public PosixSelector
 {

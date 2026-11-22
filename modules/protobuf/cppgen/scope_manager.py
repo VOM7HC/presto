@@ -26,10 +26,10 @@ class ManagerOptions(object):
     def __init__(self, cpp_config):
         fields = ""
         if cpp_config.has_option("Manager", "shared_fields"):
-            fields = cpp_config.get("Manager", "shared_fields", "")
+            fields = cpp_config.get("Manager", "shared_fields", raw=False)
         includes = ""
         if cpp_config.has_option("Manager", "includes"):
-            includes = cpp_config.get("Manager", "includes", "")
+            includes = cpp_config.get("Manager", "includes", raw=False)
         self.shared_fields = [field.strip() for field in fields.split(";") if field.strip()]
         self.includes = [include.strip() for include in includes.split(";") if include.strip()]
 

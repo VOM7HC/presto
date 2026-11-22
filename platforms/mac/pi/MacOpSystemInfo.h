@@ -408,6 +408,25 @@ private:
 	BOOL m_use_event_shiftkey_state;
 	ShiftKeyState m_event_shiftkey_state;
 	BOOL m_screen_reader_running;
+	// Device, network and sound features not available on desktop Mac; report
+	// "not supported" so callers fall back to their defaults.
+	virtual BackChannelStatus GetBackChannelStatus() { return (BackChannelStatus)0; }
+	virtual OP_STATUS GetDeviceFirmware(OpString* firmware) { return OpStatus::ERR; }
+	virtual OP_STATUS GetDeviceManufacturer(OpString* manufacturer) { return OpStatus::ERR; }
+	virtual OP_STATUS GetDeviceModel(OpString* model) { return OpStatus::ERR; }
+	virtual OP_STATUS GetDeviceStockUA(OpString8* ua) { return OpStatus::ERR; }
+	virtual OP_STATUS GetDnsAddress(OpSocketAddress** dns_address, int number = 0) { return OpStatus::ERR; }
+	virtual OP_STATUS GetDnsSuffixes(OpString* result) { return OpStatus::ERR; }
+	virtual ResolveHostPolicy GetExternalResolvePolicy() { return (ResolveHostPolicy)0; }
+	virtual OpAutoVector<OpSocketAddress> *ResolveExternalHost(const uni_char* hostname) { return NULL; }
+	virtual double GetSoundVolumeL() { return 1.0; }
+	virtual void SetRingtone(const uni_char* path, SetRingtoneCallback* callback, BOOL is_temporary_file, const uni_char* addressbookitem_id) { if (callback) callback->OnFinished(OpStatus::ERR, FALSE); }
+	virtual OP_STATUS SetRingtoneVolume(RingtoneType ringtone_type, double volume) { return OpStatus::ERR; }
+	virtual OP_STATUS GetRingtoneVolume(RingtoneType ringtone_type, double* volume) { return OpStatus::ERR; }
+	virtual OP_STATUS SetVibrationEnabled(BOOL vibration) { return OpStatus::ERR; }
+	virtual OP_STATUS GetVibrationEnabled(BOOL *vibration) { return OpStatus::ERR; }
+	virtual OP_STATUS Vibrate(UINT32 miliseconds) { return OpStatus::ERR; }
+	virtual OP_STATUS GetProcessorUtilizationPercent(double* utilization_percent) { return OpStatus::ERR; }
 };
 
 enum SystemLanguage

@@ -20,7 +20,7 @@ class ACTPrefixIterator : public SearchIterator<ACT::PrefixResult>
 {
 public:
 	ACTPrefixIterator(void) {m_prefix = NULL; m_current_result.id = 0; m_current_result.utf8_word = NULL; m_status = OpBoolean::IS_FALSE; m_act = NULL;}
-	~ACTPrefixIterator(void) {op_free(m_prefix);}
+	~ACTPrefixIterator(void) { fprintf(stderr, "DBGCHAIN ACTPrefixIterator dtor this=%p prefix=%p\n", (void*)this, (void*)m_prefix); op_free(m_prefix);}
 
 	virtual BOOL Next(void)
 	{
@@ -47,6 +47,7 @@ protected:
 	CHECK_RESULT(virtual OP_STATUS Init(const char *prefix, ACT *act))
 	{
 		RETURN_OOM_IF_NULL(m_prefix = op_strdup(prefix));
+		fprintf(stderr, "DBGCHAIN ACTPrefixIterator init this=%p prefix=%p\n", (void*)this, (void*)m_prefix);
 		m_act = act;
 		m_status = m_act->FindFirst(m_current_result, m_prefix);
 		return OpStatus::IsError(m_status) ? m_status : OpStatus::OK;

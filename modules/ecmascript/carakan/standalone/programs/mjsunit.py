@@ -1,11 +1,11 @@
 # You need jsshell and mjsunit to be able to run this script
 
-import commands
+import subprocess
 import glob
 import sys
 
 def testFunction(jsengine, mjsunit, testscript):
-    a = commands.getstatusoutput(jsengine + " -q " +
+    a = subprocess.getstatusoutput(jsengine + " -q " +
                                  mjsunit + " " + testscript)
     return a[0] == 0, a[1]
 
@@ -18,28 +18,28 @@ def runTests(jsengine, mjsunit, dir):
     files = glob.glob(dir + "*.js")
     files.sort()
     for x in files:
-        print "calling " + x
+        print("calling " + x)
         b = testFunction(jsengine,
                          mjsunit,
                          x)
         if b[0]:
-            print "PASSED"
+            print("PASSED")
             passed += 1
             passed_tests += [x]
         else:
-            print "FAILED"
+            print("FAILED")
             failed += 1
             failed_tests += [[x, b[1]]]
-    print "------------------------- PASSED TESTS ------------------------"
+    print("------------------------- PASSED TESTS ------------------------")
     for x in passed_tests:
-        print x
-    print "------------------------- FAILED TESTS ------------------------"
+        print(x)
+    print("------------------------- FAILED TESTS ------------------------")
     for x in failed_tests:
-        print "---- " +  x[0] + " ----"
-        print x[1]
-    print "---------------------------------------------------------------"
-    print "number of tests passed: ", passed
-    print "number of tests failed: ", failed
+        print("---- " +  x[0] + " ----")
+        print(x[1])
+    print("---------------------------------------------------------------")
+    print("number of tests passed: ", passed)
+    print("number of tests failed: ", failed)
 
 def main():
     argv = sys.argv

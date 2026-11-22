@@ -1,0 +1,16 @@
+/Users/khoi/Desktop/presto/modules/hardcore/scripts/opera_module.py:312: SyntaxWarning: invalid escape sequence '\.'
+  "([\\w\.\/-]+)" +
+/Users/khoi/Desktop/presto/modules/hardcore/scripts/opera_module.py:314: SyntaxWarning: invalid escape sequence '\.'
+  "(?:\\s+([\\w\.-]+))?",
+/Users/khoi/Desktop/presto/modules/hardcore/scripts/module_parser.py:241: SyntaxWarning: invalid escape sequence '\w'
+  re_TYPE = type+"\\s+(\w+)"
+/Users/khoi/Desktop/presto/modules/hardcore/scripts/module_parser.py:244: SyntaxWarning: invalid escape sequence '\w'
+  re_TYPE = "([A-Za-z_]\w*)"
+/Users/khoi/Desktop/presto/modules/hardcore/scripts/module_parser.py:245: SyntaxWarning: invalid escape sequence '\w'
+  else: re_TYPE = "("+type.upper()+"_\w+)"
+/Users/khoi/Desktop/presto/modules/hardcore/scripts/module_parser.py:250: SyntaxWarning: invalid escape sequence '\S'
+  re_OWNERS = "(\S+.*?)"
+/Users/khoi/Desktop/presto/modules/hardcore/scripts/module_sources.py:561: SyntaxWarning: invalid escape sequence '\['
+  re_Options = re.compile("^\\s*#\\s*\[(.*?)\]")
+Sources setup system modified (0.06s).
+Sources setup modified (0.06s).

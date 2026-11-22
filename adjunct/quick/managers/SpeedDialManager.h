@@ -95,6 +95,8 @@ public:
 	// OpLoadingListener interface
 	virtual void OnUrlChanged(OpWindowCommander* commander, URL& url) {} // NOTE: This will be removed from OpLoadingListener soon (CORE-35579), don't add anything here!
 	virtual void OnUrlChanged(OpWindowCommander* commander, const uni_char* url) {}
+	virtual void OnUrlMoved(OpWindowCommander* commander, const uni_char* url) {}
+	virtual OP_STATUS OnAITDocument(OpWindowCommander* commander, AITData* ait_data) { return OpStatus::ERR; }
 	virtual void OnStartLoading(OpWindowCommander* commander) {}
 	virtual void OnLoadingProgress(OpWindowCommander* commander, const LoadingInformation* info) {}
 	virtual void OnLoadingFinished(OpWindowCommander* commander, LoadingFinishStatus status);

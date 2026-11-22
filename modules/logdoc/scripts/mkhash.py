@@ -22,7 +22,7 @@ hash_size = 4093
 def verbose(s, level = 0):
     global verbosity
     if verbosity >= level:
-        print s
+        print(s)
 
 def makeHashValue(s, base, size, factor):
 	val = base
@@ -108,7 +108,7 @@ for test_base in range(0, 10000):
 	if col >= 0:
 		if col == 0 or col < best_col:
 			accepted = True
-			for test_key in hash_map.keys():
+			for test_key in list(hash_map.keys()):
 				if len(hash_map[test_key]) > 2:
 					accepted = False
 					break
@@ -124,7 +124,7 @@ for test_base in range(0, 10000):
 
 # write the outline of the hash table to map.html
 if debug:
-	best_keys = best_map.keys()
+	best_keys = list(best_map.keys())
 	best_keys.sort()
 	out_file = open("map.html", "w")
 	out_file.write("<!DOCTYPE html>\n<html>\n<head>\n<style>td { width 20em }\n.collision { background-color: red }</style>\n</head>\n<body>\n<table>\n")

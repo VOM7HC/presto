@@ -253,7 +253,11 @@ ContextMenuResolver::ResolveWidgetContextMenu(const OpPoint &point, const Deskto
 	{
 		if (widget_context.m_packed.is_form_element)
 		{
+#ifdef INTERNAL_SPELLCHECK_SUPPORT
 			int spell_session_id = widget_context.m_spell_session_id;
+#else
+			int spell_session_id = 0; // spell checking is not built in
+#endif // INTERNAL_SPELLCHECK_SUPPORT
 			if (spell_session_id == 0)
 			{
 				menu_name = UNI_L("Edit Form Popup Menu");
@@ -279,7 +283,11 @@ ContextMenuResolver::ResolveWidgetContextMenu(const OpPoint &point, const Deskto
 			}
 			else
 			{
+#ifdef INTERNAL_SPELLCHECK_SUPPORT
 				int spell_session_id = widget_context.m_spell_session_id;
+#else
+				int spell_session_id = 0; // spell checking is not built in
+#endif // INTERNAL_SPELLCHECK_SUPPORT
 				if (spell_session_id == 0)
 				{
 					menu_name = UNI_L("Edit Widget Popup Menu");

@@ -633,6 +633,7 @@ BOOL MultiOrIterator::Beginning(void) const
 
 FastPrefixIterator::~FastPrefixIterator(void)
 {
+	fprintf(stderr, "DBGCHAIN FastPrefixIterator dtor this=%p prefixes=%p\n", (void*)this, (void*)m_prefixes);
 	OP_DELETE(m_prefixes);
 }
 
@@ -661,6 +662,7 @@ OP_STATUS FastPrefixIterator::AddWord(UINT32 u32_pos)
 void FastPrefixIterator::SetPrefix(SearchIterator<ACT::PrefixResult> *prefix_iterator)
 {
 	OP_ASSERT(m_prefixes == NULL);
+	fprintf(stderr, "DBGCHAIN SetPrefix this=%p prefix_it=%p\n", (void*)this, (void*)prefix_iterator);
 	m_prefixes = prefix_iterator;
 	m_status = OpStatus::OK;
 }

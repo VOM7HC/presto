@@ -24,10 +24,8 @@
 #include "platforms/mac/pi/MacOpNotifier.h"
 #include "platforms/mac/notifications/Headers/Growl.h"
 
-#define BOOL NSBOOL
 #import <AppKit/AppKit.h>
 #import <Foundation/NSDate.h>
-#undef BOOL
 
 #ifdef M2_SUPPORT
 #include "platforms/mac/prefs/PrefsCollectionMacOS.h"
@@ -277,7 +275,7 @@ void MacOpNotifier::StartShow()
     	    notification.userInfo = user_data;
 			if (m_timestamp)
 				notification.deliveryDate = [NSDate dateWithTimeIntervalSince1970:(double)m_timestamp];
-	        [center deliverNotification:notification];
+	        [center deliverNotification:(NSUserNotification*)notification];
     	}
 		else
 		{
@@ -306,7 +304,7 @@ void MacOpNotifier::OnTimeOut(OpTimer* timer)
 		NSDictionary* dict = notification.userInfo;
 		int notifier_id = *(int*)[(NSData*)[dict objectForKey:KEY_NOTIFIER_ID] bytes];
 		if (notifier_id == m_notifier_id) {
-			[center removeDeliveredNotification: notification];
+			[center removeDeliveredNotification: (NSUserNotification*)notification];
 			[[OperaNotifierDelegate getNotifierDelegate] deleteNotifier:m_notifier_id];
 			return;
 		}

@@ -57,7 +57,11 @@ public:
 	//--------------------
 	struct WidgetContext
 	{
+#ifdef INTERNAL_SPELLCHECK_SUPPORT
 		WidgetContext() : m_screen_pos(0, 0), m_packed_init(0), m_spell_session_id(0) {}
+#else
+		WidgetContext() : m_screen_pos(0, 0), m_packed_init(0) {}
+#endif // INTERNAL_SPELLCHECK_SUPPORT
 
 		OP_STATUS	Init(OpWidget * widget, const OpPoint & pos);
 		BOOL		IsInitialized() const { return m_packed.is_initialized; }

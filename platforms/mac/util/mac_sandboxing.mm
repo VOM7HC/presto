@@ -14,9 +14,7 @@
 #include "modules/pi/system/OpFolderLister.h"
 #include "modules/pi/system/OpLowLevelFile.h"
 #include <pwd.h>
-#define BOOL NSBOOL
 #import <Cocoa/Cocoa.h>
-#undef BOOL
 
 #define RETURN_IF_ERROR_CLEANUP(x, y) do { OP_STATUS err = x; if (OpStatus::IsError(err)) { OP_DELETE(y); return err; }} while(0)
 

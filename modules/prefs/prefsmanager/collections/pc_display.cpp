@@ -625,7 +625,9 @@ void PrefsCollectionDisplay::CheckConditionsL(int which, int *value, const uni_c
 	case FormatUnstyledXML:
 #endif //FORMAT_UNSTYLED_XML
 	case AltImageBorderEnabled:
+#ifndef USE_HTML_PARSER_FOR_XML
 	case ReparseFailedXHTML:
+#endif // USE_HTML_PARSER_FOR_XML
 #ifdef SKIN_HIGHLIGHTED_ELEMENT
 	case DisableHighlightUponOutline:
 #endif // SKIN_HIGHLIGHTED_ELEMENT

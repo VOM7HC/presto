@@ -165,7 +165,21 @@ typedef unsigned int BOOL;
 
 #else /* this is what we have traditionally used ... */
 
+#if defined(__OBJC__) || defined(__APPLE__)
+/* Apple builds (Objective-C++ and C++): the runtime already declares BOOL (signed char); a second
+ * typedef with a different type is an error, so use the runtime's. */
+#include <objc/objc.h>
+#ifndef NSBOOL
+#define NSBOOL BOOL /* Mac code spells the Objective-C BOOL as NSBOOL */
+#endif
+/* objc.h defines YES/NO as __objc_yes/__objc_no, which breaks the #if tests in system.h. */
+#undef YES
+#undef NO
+#define YES 1
+#define NO 0
+#else
 typedef int BOOL;
+#endif
 #define TRUE	1
 #define FALSE	0
 

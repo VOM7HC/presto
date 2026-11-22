@@ -19,6 +19,10 @@ class MacOpBitmap;
 class CocoaOpClipboard : public OpClipboard
 {
 private:
+public:
+	// macOS has no separate mouse (primary) selection buffer.
+	virtual void SetMouseSelectionMode(BOOL mode) {}
+	virtual BOOL GetMouseSelectionMode() { return FALSE; }
 	UINT32			m_owner_token;
 	NSPasteboard*	m_service_pboard;
 	NSArray*		m_service_types;

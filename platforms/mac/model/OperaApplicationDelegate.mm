@@ -16,10 +16,8 @@
 #include "adjunct/quick/Application.h"
 #include "adjunct/desktop_util/actions/delayed_action.h"
 
-#define BOOL NSBOOL
 #import <Foundation/NSArray.h>
 #import <AppKit/NSApplication.h>
-#undef BOOL
 
 extern CocoaInternalQuickMenu* gDockMenu;
 

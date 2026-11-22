@@ -233,7 +233,7 @@ public:
 		if (m_account_id)
 			g_m2_engine->FetchMessages(m_account_id, TRUE);
 		else
-			g_m2_engine->FetchMessages(TRUE, m_full_sync);
+			g_m2_engine->FetchMessages((BOOL)TRUE, m_full_sync);
 	}
 
 private:
@@ -3144,7 +3144,11 @@ BOOL ClassicGlobalUiContext::OnInputAction(OpInputAction* action)
 				{
 					menu_context = reinterpret_cast<DesktopMenuContext*>(action->GetActionData());
 					need_to_set_spell_session_id = true;
+#ifdef INTERNAL_SPELLCHECK_SUPPORT
 					spell_session_id = menu_context->GetSpellSessionID();
+#else
+					spell_session_id = 0;
+#endif
 				}
 
 				OpString8 menu_name;

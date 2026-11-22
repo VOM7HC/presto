@@ -60,7 +60,9 @@ SourceDesktopWindow::SourceDesktopWindow(OpWorkspace* parent_workspace, URL *url
 	m_source_editfield->SetListener(this);
 
 #ifdef WIDGETS_CAP_HAS_DISABLE_SPELLCHECK
+#ifdef INTERNAL_SPELLCHECK_SUPPORT
 	m_source_editfield->DisableSpellcheck();
+#endif
 #endif // WIDGETS_CAP_HAS_DISABLE_SPELLCHECK
 
 	status = OpToolbar::Construct(&m_toolbar);

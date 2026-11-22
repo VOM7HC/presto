@@ -11,10 +11,8 @@
 #include "platforms/mac/util/MacAsyncLoader.h"
 #include "platforms/mac/util/systemcapabilities.h"
 
-#define BOOL NSBOOL
 #import <Foundation/Foundation.h>
 #import <Foundation/NSString.h>
-#undef BOOL
 
 // static
 void* MacAsyncLoader::LoadElements(void*) {

@@ -318,7 +318,8 @@ EmBrowserStatus	StartupQuick(int argc, const char** argv)
 {
 	EM_BROWSER_FUNCTION_BEGIN
 
-	MacOpSkinElement::Init();
+	// MacOpSkinElement::Init() needs the core folder manager, which is created
+	// later; it is called from StartupQuickSecondPhase instead.
 
 	if (g_application)
 	{
@@ -335,6 +336,8 @@ EmBrowserStatus	StartupQuick(int argc, const char** argv)
 EmBrowserStatus StartupQuickSecondPhase(int argc, const char** argv)
 {
 	EM_BROWSER_FUNCTION_BEGIN
+
+	MacOpSkinElement::Init();
 
  	Application::RunType firstRun = g_application->DetermineFirstRunType();
 

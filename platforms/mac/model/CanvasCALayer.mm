@@ -16,9 +16,7 @@
 
 #import "platforms/mac/model/SharedOpenGLContext.h"
 
-#define BOOL NSBOOL
 #import <AppKit/NSOpenGL.h>
-#undef BOOL
 @implementation CanvasCALayer
 
 + (CanvasCALayer*) layer

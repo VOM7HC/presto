@@ -5,12 +5,10 @@
 #include "adjunct/desktop_util/actions/delayed_action.h"
 #include "modules/pi/OpDragManager.h"
 
-#define BOOL NSBOOL
 #import <Foundation/NSFileManager.h>
 #import <AppKit/NSImage.h>
 #import <AppKit/NSScreen.h>
 #import <AppKit/NSEvent.h>
-#undef BOOL
 
 #define DRAG_PREVIEW_SIZE_LIMIT	300000L
 

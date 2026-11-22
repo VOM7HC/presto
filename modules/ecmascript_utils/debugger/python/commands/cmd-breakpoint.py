@@ -1,6 +1,6 @@
 # -*- indent-tabs-mode: nil; tab-width: 4 -*-
 
-from commands import CommandError
+from subprocess import CommandError
 from position import Position
 
 # Valid forms:
@@ -24,7 +24,7 @@ def cmdBreak(invoker):
 
     if not arguments:
         if not position:
-            raise CommandError, "%s: no current position" % invoker.getName()
+            raise CommandError("%s: no current position" % invoker.getName())
         id = invoker.getSession().addBreakpointAtPosition(position)
         at = position.getShortDescription()
     else:
@@ -40,7 +40,7 @@ def cmdBreak(invoker):
                 if not script: 
                     raise ValueError
             except ValueError:
-                raise CommandError, "%s: invalid script index: %s" % (invoker.getName(), words[0][1:])
+                raise CommandError("%s: invalid script index: %s" % (invoker.getName(), words[0][1:]))
         else:
             linenr_string = words[0]
             script = False
@@ -49,20 +49,20 @@ def cmdBreak(invoker):
             linenr = int(linenr_string)
             if not script:
                 if not position: 
-                    raise CommandError, "%s: no current script" % invoker.getName()
+                    raise CommandError("%s: no current script" % invoker.getName())
                 script = position.getScript()
             position = Position(script, linenr)
             id = invoker.getSession().addBreakpointAtPosition(position)
             at = position.getShortDescription()
         except ValueError:
             if linenr_required:
-                raise CommandError, "%s: line number required" % invoker.getName()
+                raise CommandError("%s: line number required" % invoker.getName())
             try:
                 result = runtime.eval(words[0], True, preprocess)
             except KeyboardInterrupt: 
                 return []
             if not result.isObject() or not result.getValue().isFunction(): 
-                raise CommandError, "%s: not a function: %s" % (invoker.getName(), result)
+                raise CommandError("%s: not a function: %s" % (invoker.getName(), result))
             id = invoker.getSession().addBreakpointAtFunction(result.getValue())
             at = str(result)
 
@@ -74,10 +74,10 @@ def cmdDisableOrEnableOrDelete(invoker):
     argument = invoker.getArguments().strip()
     session = invoker.getSession()
 
-    if not argument: raise CommandError, "%s: missing argument" % invoker.getName()
+    if not argument: raise CommandError("%s: missing argument" % invoker.getName())
 
     try: id = int(argument)
-    except ValueError: raise CommandError, "%s: invalid argument: %s" % (invoker.getName(), argument)
+    except ValueError: raise CommandError("%s: invalid argument: %s" % (invoker.getName(), argument))
 
     breakpoint = session.getBreakpoint(id)
 

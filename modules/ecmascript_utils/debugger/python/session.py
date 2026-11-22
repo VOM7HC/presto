@@ -52,15 +52,15 @@ class Session:
     def getUI(self): return self.__debugger.getUI()
 
     def getRuntime(self, id):
-        if not self.__runtimes.has_key(id):
+        if id not in self.__runtimes:
             self.__runtimes[id] = ESRuntime(self, id)
         return self.__runtimes[id]
 
-    def getRuntimes(self): return self.__runtimes.values()
+    def getRuntimes(self): return list(self.__runtimes.values())
 
     def getObject(self, id):
         if id == 0: return None
-        if not self.__objects.has_key(id): self.__objects[id] = ESObject(self, id)
+        if id not in self.__objects: self.__objects[id] = ESObject(self, id)
         return self.__objects[id]
 
     def setCurrentRuntime(self, runtime):
@@ -100,9 +100,9 @@ class Session:
         if identical:
             lines = {}
             for bp in self.__breakpoints[:]:
-                if bp.getType() == Breakpoint.TYPE_POSITION and identical.has_key(bp.getPosition().getScript().getId()):
+                if bp.getType() == Breakpoint.TYPE_POSITION and bp.getPosition().getScript().getId() in identical:
                     linenr = bp.getPosition().getLineNr()
-                    if not lines.has_key(linenr):
+                    if linenr not in lines:
                         lines[linenr] = True
                         self.addBreakpointAtPosition(Position(script, linenr))
         identical[script.getId()] = True
@@ -206,7 +206,7 @@ class Session:
 
         runtime = self.getCurrentRuntime()
         if thread.getRuntime() == runtime and not runtime.getCurrentThread():
-            for runtime in self.__runtimes.values():
+            for runtime in list(self.__runtimes.values()):
                 if runtime.getCurrentThread():
                     self.setCurrentRuntime(runtime)
                     if runtime.getCurrentThread().getStatus() == ESThread.STATUS_STOPPED:
@@ -241,7 +241,7 @@ class Session:
     def connectionClosed(self):
         self.__debugger.sessionConnectionClosed(self)
 
-        for runtime in self.__runtimes.values():
+        for runtime in list(self.__runtimes.values()):
             for thread in runtime.getThreads():
                 try: thread.cancel()
                 except: logger.logException()
@@ -257,7 +257,7 @@ class Session:
             else:
                 threadIndexOffset = 1
                 for index in range(len(self.__runtimes)):
-                    runtime = self.__runtimes.values()[index]
+                    runtime = list(self.__runtimes.values())[index]
                     if runtime == self.__currentRuntime: active = " (active)"
                     else: active = ""
                     self.__ui.write("%d: Runtime: %s\n" % (index + 1, runtime.getShortDescription()))
@@ -278,7 +278,7 @@ class Session:
         self.__ui.open()
         try:
             index -= 1
-            for runtime in self.__runtimes.values():
+            for runtime in list(self.__runtimes.values()):
                 threads = runtime.getThreads()
                 if index < len(threads):
                     thread = threads[index]
@@ -296,7 +296,7 @@ class Session:
             self.__ui.close()
 
     def getNextThread(self):
-        for runtime in self.__runtimes.values():
+        for runtime in list(self.__runtimes.values()):
             threads = runtime.getThreads()
             for thread in threads:
                 if thread.getStatus() == ESThread.STATUS_STOPPED:
@@ -324,13 +324,13 @@ class Session:
             bp = Breakpoint(self)
             bp.setUserType()
             return bp
-	else:
+        else:
             return self.__breakpointTable.get(id)
 
     def getBreakpoints(self): return self.__breakpoints[:]
 
     def removeBreakpoint(self, id):
-        if self.__breakpointTable.has_key(id): del self.__breakpointTable[id]
+        if id in self.__breakpointTable: del self.__breakpointTable[id]
 
     def __getCurrentLine(self, frameIndex=None):
         if self.__currentRuntime: return self.__currentRuntime.getPosition(frameIndex).getLineForOutput()
@@ -389,22 +389,22 @@ class Session:
 
         variables = []
 
-        for valueid in values.keys():
+        for valueid in list(values.keys()):
             variables.append(("$" + valueid, self.__values.get(int(valueid))))
 
-        for objectid in objects.keys():
+        for objectid in list(objects.keys()):
             object = ESObject.getByPrintedId(int(objectid))
             if object: value = ESValue(ESValue.TYPE_OBJECT, object)
             else: value = None
             variables.append(("$$" + objectid, value))
 
         if specials:
-            if specials.has_key("n"): variables.append(("$n", ESValue(ESValue.TYPE_NULL)))
-            if specials.has_key("u"): variables.append(("$u", ESValue(ESValue.TYPE_UNDEFINED)))
-            if specials.has_key("t"): variables.append(("$t", ESValue(ESValue.TYPE_BOOLEAN, True)))
-            if specials.has_key("f"): variables.append(("$f", ESValue(ESValue.TYPE_BOOLEAN, False)))
-            if specials.has_key("z"): variables.append(("$z", ESValue(ESValue.TYPE_NUMBER, 0)))
-            if specials.has_key("e"): variables.append(("$e", ESValue(ESValue.TYPE_STRING, "")))
+            if "n" in specials: variables.append(("$n", ESValue(ESValue.TYPE_NULL)))
+            if "u" in specials: variables.append(("$u", ESValue(ESValue.TYPE_UNDEFINED)))
+            if "t" in specials: variables.append(("$t", ESValue(ESValue.TYPE_BOOLEAN, True)))
+            if "f" in specials: variables.append(("$f", ESValue(ESValue.TYPE_BOOLEAN, False)))
+            if "z" in specials: variables.append(("$z", ESValue(ESValue.TYPE_NUMBER, 0)))
+            if "e" in specials: variables.append(("$e", ESValue(ESValue.TYPE_STRING, "")))
 
         variables.sort()
 
@@ -447,7 +447,7 @@ class Session:
     getDefaultStopAt = staticmethod(getDefaultStopAt)
 
     def getScript(self, id):
-        if not self.__scriptsById.has_key(id):
+        if id not in self.__scriptsById:
             script = Script(self, id, Script.TYPE_OTHER, None, "")
             self.__scripts.append(script)
             self.__scriptsById[id] = script

@@ -1,13 +1,12 @@
 import os
 import re
 import sys
-import ConfigParser
-import StringIO
+import configparser
+import io
 import textwrap
 from copy import copy
 from itertools import chain
 
-from distutils.version import StrictVersion
 from hob.utils import dump_docblock, parse_docblock
 import util
 
@@ -293,7 +292,7 @@ class OptionValue(object):
             if not re.match('".*"$', value) and not re.match("[a-zA-Z0-9_-]+$", value):
                 value = '"' + value.replace("\n", "\\n").replace('"', '\\"') + '"'
         else:
-            if isinstance(value, (str, unicode)):
+            if isinstance(value, str):
                 if not re.match("[a-zA-Z0-9_-]+$", value):
                     value = '"' + value.replace("\n", "\\n").replace('"', '\\"') + '"'
             elif value is True:
@@ -316,7 +315,7 @@ class OptionGroup(dict):
     def getOption(self, option):
         if isinstance(option, int):
             return self.idMap[option]
-        elif isinstance(option, (str, unicode)):
+        elif isinstance(option, str):
             return self.nameMap[option]
         else:
             raise TypeError("Invalid type for getOption %r" % type(option))
@@ -324,7 +323,7 @@ class OptionGroup(dict):
     def __contains__(self, option):
         if isinstance(option, int):
             return option in self.idMap
-        elif isinstance(option, (str, unicode)):
+        elif isinstance(option, str):
             return option in self.nameMap
         else:
             return dict.__contains__(self, option)
@@ -332,7 +331,7 @@ class OptionGroup(dict):
     def __getitem__(self, option):
         if isinstance(option, int):
             option = self.idMap[option]
-        elif isinstance(option, (str, unicode)):
+        elif isinstance(option, str):
             option = self.nameMap[option]
         return dict.__getitem__(self, option)
 
@@ -346,7 +345,7 @@ class OptionGroup(dict):
     def __delitem__(self, option):
         if isinstance(option, int):
             option = self.idMap[option]
-        elif isinstance(option, (str, unicode)):
+        elif isinstance(option, str):
             option = self.nameMap[option]
         dict.__delitem__(self, option)
         del self.nameMap[option.name]
@@ -435,16 +434,16 @@ class Options(dict):
         self.ordered = []
         if args:
             if isinstance(args[0], Options):
-                for k, v in args[0].iteritems():
+                for k, v in args[0].items():
                     self[k] = v
             elif isinstance(args[0], dict):
-                for k, v in args[0].iteritems():
+                for k, v in args[0].items():
                     self[k] = OptionValue(v)
             else:
                 for k, v in args[0]:
                     self[k] = OptionValue(v)
         else:
-            for k, v in kwargs.iteritems():
+            for k, v in kwargs.items():
                 self[k] = OptionValue(v)
 
     def __setitem__(self, key, value):
@@ -920,24 +919,24 @@ class ValidationError(Exception):
         self.warnings = warnings
 
     def __unicode__(self):
-        return u"\n".join([unicode(error) for error in self.errors]) + u"\n".join([unicode(warning) for warning in self.warnings])
+        return "\n".join([str(error) for error in self.errors]) + "\n".join([str(warning) for warning in self.warnings])
 
     def __str__(self):
         return "\n".join([str(error) for error in self.errors]) + "\n".join([str(warning) for warning in self.warnings])
 
 class ErrorType(object):
     # errors
-    CommandIDInvalid   = u"command-id-invalid"
-    CommandIDConflict  = u"command-id-conflict"
-    CommandNameInvalid = u"command-name-invalid"
-    EventNameInvalid = u"event-name-invalid"
-    MessageNameInvalid = u"message-name-invalid"
-    FieldIDInvalid = u"field-id-invalid"
-    FieldNameInvalid = u"field-name-invalid"
+    CommandIDInvalid   = "command-id-invalid"
+    CommandIDConflict  = "command-id-conflict"
+    CommandNameInvalid = "command-name-invalid"
+    EventNameInvalid = "event-name-invalid"
+    MessageNameInvalid = "message-name-invalid"
+    FieldIDInvalid = "field-id-invalid"
+    FieldNameInvalid = "field-name-invalid"
 
     # warnings
-    FieldIDGap = u"field-id-gap"
-    FieldIDSequence = u"field-id-sequence"
+    FieldIDGap = "field-id-gap"
+    FieldIDSequence = "field-id-sequence"
 
     warnings = [FieldIDGap, FieldIDSequence]
 
@@ -954,13 +953,13 @@ class Error(object):
         self.path = path
 
     def __unicode__(self):
-        kind = u"error"
+        kind = "error"
         if self.error_type in ErrorType.warnings:
-            kind = u"warning"
-        name = u"%s: %s" % (kind, u":".join(map(unicode, self.names)))
+            kind = "warning"
+        name = "%s: %s" % (kind, ":".join(map(str, self.names)))
         if self.path:
-            name = self.path + u": " + unicode(name)
-        return name + u": " + self.description
+            name = self.path + ": " + str(name)
+        return name + ": " + self.description
 
     __str__ = __unicode__
 
@@ -978,7 +977,7 @@ class Validator(object):
 
     def enableWarning(self, warning):
         if warning == "all":
-            for warning in self.configuration.iterkeys():
+            for warning in self.configuration.keys():
                 self.configuration[warning] = True
             return
 
@@ -1045,17 +1044,17 @@ class OperaValidator(Validator):
             self.validateEvent(event, service, path)
 
     def validateCommand(self, command, service, path=None):
-        if not self.command_re.match(unicode(command.name)):
+        if not self.command_re.match(str(command.name)):
             self.reportError(ErrorType.CommandNameInvalid,
                              "Invalid command name: %s: Names of commands must be written with capital letters for each word" % command.name, [service.name], path)
 
     def validateEvent(self, event, service, path=None):
-        if not self.event_re.match(unicode(event.name)):
+        if not self.event_re.match(str(event.name)):
             self.reportError(ErrorType.EventNameInvalid,
                              "Invalid event name: %s: Names of event must be written with capital letters for each word and must start with 'On'" % event.name, [service.name], path)
 
     def validateMessage(self, message, service=None, path=None):
-        if not self.message_re.match(unicode(message.name)):
+        if not self.message_re.match(str(message.name)):
             self.reportError(ErrorType.MessageNameInvalid,
                              "Invalid message name: %s: Names of messages must be written with capital letters for each word" % message.name, [service.name], path)
         ids = [field.number for field in message.fields]
@@ -1081,10 +1080,10 @@ class OperaValidator(Validator):
                               % (field.number,
                                  field.name),
                                [service.name, message.name], path)
-        if not self.field_re.match(unicode(field.name)):
+        if not self.field_re.match(str(field.name)):
             self.reportError(ErrorType.FieldNameInvalid,
                              "Invalid field name: %s: Names of messages must be written with capital letters for each word, except for first word which must be all non-capital" % field.name, [service.name, message.name], path)
-        if field.q == Quantifier.Repeated and not unicode(field.name).endswith("List"):
+        if field.q == Quantifier.Repeated and not str(field.name).endswith("List"):
             self.reportError(ErrorType.FieldNameInvalid,
                              "Invalid field name: %s: Names of repeated field must always end with 'List'" % field.name, [service.name, message.name], path)
 
@@ -1110,9 +1109,9 @@ class ServiceManager(object):
             g = l = {}
             for n in Message, Proto, Field, Quantifier, Request, Event, Service:
                 g[n.__name__] = n
-            execfile(path, g, l)
+            exec(compile(open(path, "rb").read(), path, 'exec'), g, l)
             pkg = Package(path)
-            for item in g.itervalues():
+            for item in g.values():
                 if issubclass(type(item), Service):
                     pkg.addService(item)
                 elif issubclass(type(item), Message) and not isinstance(item.iparent, Message):
@@ -1148,7 +1147,7 @@ class ServiceManager(object):
                 raise self.validator.exception()
             if self.validator.warnings:
                 for warning in self.validator.warnings:
-                    print >> sys.stderr, warning
+                    print(warning, file=sys.stderr)
 
 class PackageManager(ServiceManager):
     pass
@@ -1186,7 +1185,7 @@ def loadService(path, name):
     name = name.lower()
     for pkg in manager.packages:
         for s in pkg.services:
-            service_name = unicode(s.name)
+            service_name = str(s.name)
             if service_name.lower() == name:
                 return s
     raise ProtoError("Could not find service named %r" % name)
@@ -1253,7 +1252,7 @@ class Config(object):
 
     The current config can be written to any file object
     >>> import StringIO
-    >>> conf.write(StringIO.StringIO())
+    >>> conf.write(StringIO())
 
     Alternatively the config can more be returned as a string
     >>> conf.tostring().splitlines()
@@ -1298,11 +1297,11 @@ class Config(object):
     base   = None
 
     def __init__(self):
-        self.parser = ConfigParser.SafeConfigParser()
+        self.parser = configparser.ConfigParser()
         self.files = []
 
     def reset(self):
-        self.parser = ConfigParser.SafeConfigParser()
+        self.parser = configparser.ConfigParser()
 
     def read(self, filenames):
         files = []
@@ -1313,14 +1312,14 @@ class Config(object):
         return self.parser.read(files)
 
     def reads(self, text):
-        return self.parser.readfp(StringIO.StringIO(text))
+        return self.parser.read_file(io.StringIO(text))
 
     def write(self, filename):
         return self.parser.write(filename)
 
     def tostring(self):
-        import StringIO
-        s = StringIO.StringIO()
+        import io
+        s = io.StringIO()
         self.parser.write(s)
         return s.getvalue()
 

@@ -139,6 +139,8 @@
 #   that preserves the line and column number of following tokens.
 
 import re
+import py2compat
+from py2compat import cmp
 import sys
 import itertools
 import traceback
@@ -187,10 +189,11 @@ def isppdirective(value): return str(value).lstrip(" \t").startswith("#")
 def split(input, include_ws=True, include_comments=True):
     if include_ws: expression = RE_CTOKENS_INCLUDE_WS
     else: expression = RE_CTOKENS
-    tokens = itertools.imap(lambda match: match.group(0), expression.finditer(input))
+    tokens = list(map(lambda match: match.group(0), expression.finditer(input)))
     if include_comments: return tokens
-    else: return itertools.ifilter(lambda token: not iscomment(token), tokens)
+    else: return filter(lambda token: not iscomment(token), tokens)
 
+@py2compat.py2_ordering
 class Token:
     def __init__(self, value, filename="<unknown>", line=0, column=0):
         self.__value = value
@@ -210,7 +213,7 @@ class Token:
     def __hash__(self):
         return hash(self.__value)
 
-    def __nonzero__(self):
+    def __bool__(self):
         return not (self.isspace() or self.iscomment())
 
     def filename(self): return self.__filename
@@ -281,7 +284,7 @@ def group(tokens, groups=None):
         groups = DEFAULT_GROUP
         reverse = DEFAULT_GROUP_REVERSE
     else:
-        reverse = dict([(end, start) for start, end in groups.items()])
+        reverse = dict([(end, start) for start, end in list(groups.items())])
 
     stack = [('<EOF>', [], -1)]
     currentEnd = stack[-1][0]
@@ -303,7 +306,7 @@ def group(tokens, groups=None):
                 line, column = token.line(), token.column()
             else:
                 line, column = locate(tokens, index)
-            raise CLexerException, "%d:%d: expected '%s', got '%s'" % (line, column, currentEnd, token)
+            raise CLexerException("%d:%d: expected '%s', got '%s'" % (line, column, currentEnd, token))
         else:
             currentList.append(token)
 
@@ -313,7 +316,7 @@ def group(tokens, groups=None):
             line, column = token.line(), token.column()
         else:
             line, column = locate(tokens, stack[-1][2])
-        raise CLexerException, "%d:%d: unmatched group opener '%s'" % (line, column, token)
+        raise CLexerException("%d:%d: unmatched group opener '%s'" % (line, column, token))
 
     return currentList
 
@@ -322,7 +325,7 @@ def group1(iterable, end, groups=None):
         groups = DEFAULT_GROUP
         reverse = DEFAULT_GROUP_REVERSE
     else:
-        reverse = dict([(end, start) for start, end in groups.items()])
+        reverse = dict([(end, start) for start, end in list(groups.items())])
 
     stack = [('<EOF>', [])]
     currentEnd = stack[-1][0]
@@ -342,12 +345,12 @@ def group1(iterable, end, groups=None):
             currentEnd = stack[-1][0]
             currentList = stack[-1][1]
         elif token in reverse:
-            raise CLexerException, "expected '%s', got '%s'" % (currentEnd, token)
+            raise CLexerException("expected '%s', got '%s'" % (currentEnd, token))
         else:
             currentList.append(token)
 
     token = stack[-1][1][0]
-    raise CLexerException, "unmatched group opener '%s'" % token
+    raise CLexerException("unmatched group opener '%s'" % token)
 
 def partition(tokens, separator):
     current = []
@@ -355,7 +358,7 @@ def partition(tokens, separator):
     try:
         tokens = iter(tokens)
         while True:
-            token = tokens.next()
+            token = next(tokens)
             if token == separator:
                 current = []
                 partitions.append(current)
@@ -370,7 +373,7 @@ def flatten(tokens):
 
     try:
         while True:
-            token = tokens.next()
+            token = next(tokens)
             if isinstance(token, list):
                 tokens = itertools.chain(token, tokens)
             else:
@@ -388,7 +391,7 @@ def join(tokens, insertSpaces=True):
             lastWasSpace = token.isspace()
         return result
     else:
-        return "".join(itertools.imap(str, flatten(tokens)))
+        return "".join(map(str, flatten(tokens)))
 
 # Run regression tests if we're the main script and not being imported as a module.
 if __name__ == "__main__":

@@ -50,6 +50,14 @@ enum { osEvt = 15 };
 #undef verify
 #undef TYPE_BOOL
 
+/* Apple headers (objc.h via Cocoa) define YES/NO as __objc_yes/__objc_no, which
+ * the SYSTEM_* #if tests cannot evaluate. Restore the integer values before
+ * the posix choice and declare headers are used. */
+#undef YES
+#undef NO
+#define YES 1
+#define NO 0
+
 #define XP_MAC 1
 #define XP_MACOSX 1
 
@@ -85,6 +93,14 @@ enum { osEvt = 15 };
 
 #define __FreeBSD__ /* reverse parameter order to qsort_r */
 #include "platforms/posix/sys/posix_declare.h" /* *after* fixing up SYSTEM_* defines. */
+
+/* Objective-C headers (pulled in via BOOL in posix_declare.h, and by the
+ * Cocoa headers above) redefine YES and NO as __objc_yes and __objc_no, which
+ * the #if tests in system.h cannot evaluate. Restore the integer values. */
+#undef YES
+#undef NO
+#define YES 1
+#define NO 0
 #undef __FreeBSD__
 
 /* Disable plugin options not available in 64-bit. */

@@ -1,4 +1,6 @@
 import platform
+import py2compat
+from py2compat import cmp
 import re
 import os.path
 import errno
@@ -77,6 +79,7 @@ class Line:
         return self.__text[0].isspace()
 
 
+@py2compat.py2_ordering
 class SystemMessage:
     """
     This class can be used as a base-class for a warning or error
@@ -197,7 +200,7 @@ class WarningsAndErrors:
           if there are no warnings.
         """
         if self.hasWarnings():
-            for msg in sorted(self.warnings()): print >>self.__stderr, msg
+            for msg in sorted(self.warnings()): print(msg, file=self.__stderr)
             return True
         else: return False
 
@@ -214,7 +217,7 @@ class WarningsAndErrors:
           there are no errors.
         """
         if self.hasErrors():
-            for msg in sorted(self.errors()): print >>self.__stderr, msg
+            for msg in sorted(self.errors()): print(msg, file=self.__stderr)
             return True
         else: return False
 
@@ -232,7 +235,7 @@ class WarningsAndErrors:
         """
         if self.hasWarningsOrErrors():
             for msg in sorted(self.errors()+self.warnings()):
-                print >>self.__stderr, msg
+                print(msg, file=self.__stderr)
             return True
         else: return False
 
@@ -443,9 +446,7 @@ class FeatureDefinition:
         value. This is the list of features which are not third party
         features and which are not deprecated.
         """
-        return filter(lambda feature:
-                          not feature.name().startswith("FEATURE_3P_") and not feature.isDeprecated(),
-                      self.__features)
+        return [feature for feature in self.__features if not feature.name().startswith("FEATURE_3P_") and not feature.isDeprecated()]
 
     def features(self):
         """
@@ -512,7 +513,7 @@ class FeatureDefinition:
 
         if warnings:
             for msg in warnings:
-                print >>sys.stderr, msg
+                print(msg, file=sys.stderr)
         if errors:
             self.__is_loaded = False
             raise UtilError(
@@ -566,6 +567,7 @@ import module_parser
 
 from module_parser import ModuleItem
 
+@py2compat.py2_ordering
 class FeatureOrSystem(module_parser.ModuleItem,
                       module_parser.ItemWithConflictWith):
     def __init__(self, type, filename, linenr, name, owners, thirdparty = False):
@@ -715,7 +717,7 @@ class FeatureOrSystem(module_parser.ModuleItem,
             result += "// %s\n" % self.name()
 
             if len(self.__dependsOn) == 1:
-                dependsOn = iter(self.__dependsOn).next()
+                dependsOn = next(iter(self.__dependsOn))
                 result += "#if %s == YES && %s == NO\n#\terror \"%s depends on %s.\"\n#endif // %s == YES && %s == NO\n\n" % (self.name(), dependsOn, self.name(), dependsOn, self.name(), dependsOn)
             else:
                 result += "#if %s == YES\n" % self.name()
@@ -734,7 +736,7 @@ class FeatureOrSystem(module_parser.ModuleItem,
             result += "// %s\n" % self.name()
 
             if len(self.conflictsWith()) == 1:
-                conflictsWith = iter(self.conflictsWith()).next()
+                conflictsWith = next(iter(self.conflictsWith()))
                 result += "#if %s == YES && %s == YES\n#\terror \"%s conflicts with %s.\"\n#\tendif // %s == YES && %s == YES\n\n" % (self.name(), conflictsWith, self.name(), conflictsWith, self.name(), conflictsWith)
             else:
                 result += "#if %s == YES\n" % self.name()
@@ -846,11 +848,11 @@ def parseFeaturesAndSystem(filenames, attributionfilename = None, items_by_defin
         if what == "defines":
             current.setDefines(value)
             if items_by_define is not None:
-                items_by_define.addItem(current.defines().keys(), current)
+                items_by_define.addItem(list(current.defines().keys()), current)
         elif what == "undefines":
             current.setUndefines(value)
             if items_by_define is not None:
-                items_by_define.addItem(current.undefines().keys(), current)
+                items_by_define.addItem(list(current.undefines().keys()), current)
         elif what in ("depends on", "required by", "conflicts with", "check if"):
             if not value:
                 parser.addParserError(line, "empty value; please use 'nothing' instead")
@@ -879,7 +881,7 @@ def parseFeaturesAndSystem(filenames, attributionfilename = None, items_by_defin
             if not value:
                 parser.addParserError(line, "empty value; please use 'none' instead")
             elif value != "none":
-                profiles = map(str.strip, value.split(","))
+                profiles = list(map(str.strip, value.split(",")))
                 for profile in profiles:
                     if profile not in PROFILES:
                         parser.addParserError(line, "unknown profile: %s" % profile)
@@ -1017,7 +1019,7 @@ def updateSetOfLinesInFile(filename, set_of_lines):
     if os.path.exists(filename):
         try:
             f = None
-            f = open(filename, "rU")
+            f = open(filename, "r")
             for line in f:
                 existing_lines.add(line.rstrip())
         finally:
@@ -1028,7 +1030,7 @@ def updateSetOfLinesInFile(filename, set_of_lines):
             f = None
             f = open(filename, "a")
             for line in new_lines:
-                print >>f, line
+                print(line, file=f)
         finally:
             if f: f.close()
 
@@ -1113,17 +1115,17 @@ def makedirs(path):
     try:
         os.makedirs(path)
         return True
-    except OSError, e:
+    except OSError as e:
         if e.errno == errno.EEXIST:
             return False
         else:
             raise
 
 def readTemplate(template_path, output_path, handler, module_generated_path=None, module_generated_line=None):
-    import StringIO
+    import io
     import os
 
-    output = StringIO.StringIO()
+    output = io.StringIO()
 
     fileTracker.addInput(template_path)
     try:
@@ -1187,7 +1189,7 @@ class FileTracker:
         @param filename The path to the timestamp file. (The
         dependency file has the same name + '.d'.)
         """
-        import StringIO
+        import io
         prefix = os.path.abspath(os.path.normpath(os.path.join(sys.modules['util'].__file__, '..', '..', '..')))
         for m in sys.modules:
             if sys.modules[m] and '__file__' in sys.modules[m].__dict__:
@@ -1196,7 +1198,7 @@ class FileTracker:
                     f = f[:-1]
                 if os.path.abspath(f).startswith(prefix):
                     self.addInput(f)
-        output = StringIO.StringIO()
+        output = io.StringIO()
         output.write(filename + ':')
         keys = sorted(self.__input_files.keys())
         for f in keys:

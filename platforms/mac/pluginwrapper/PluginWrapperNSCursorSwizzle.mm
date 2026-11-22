@@ -18,9 +18,7 @@
 #include "modules/ns4plugins/component/plugin_component.h"
 #include "modules/ns4plugins/component/plugin_component_instance.h"
 
-#define BOOL NSBOOL
 #import <AppKit/NSCursor.h>
-#undef BOOL
 
 //////////////////////////////////////////////////////////////////////
 

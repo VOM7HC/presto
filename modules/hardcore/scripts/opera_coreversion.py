@@ -1,7 +1,7 @@
 import os.path
 import sys
 # In Python 3.0 the module ConfigParser has been renamed to configparser:
-try: import ConfigParser
+try: import configparser
 except ImportError: import configparser
 
 import util
@@ -24,7 +24,7 @@ def getCoreVersion(sourceRoot, mainline_configuration):
     """
     version_ini = os.path.join(sourceRoot, 'modules', 'hardcore', 'version.ini')
     if util.fileTracker.addInput(version_ini):
-        config = ConfigParser.RawConfigParser()
+        config = configparser.RawConfigParser()
         config.read(version_ini);
         if mainline_configuration is None: mainline_configuration = 'current'
         core_version = config.get(mainline_configuration, 'coreversion')
@@ -50,7 +50,7 @@ def getOperaVersion(sourceRoot, mainline_configuration):
     """
     version_ini = os.path.join(sourceRoot, 'modules', 'hardcore', 'version.ini')
     if util.fileTracker.addInput(version_ini):
-        config = ConfigParser.RawConfigParser()
+        config = configparser.RawConfigParser()
         config.read(version_ini);
         if mainline_configuration is None: mainline_configuration = 'current'
         opera_version = config.get(mainline_configuration, 'operaversion')
@@ -102,12 +102,12 @@ if __name__ == "__main__":
     core_version, milestone = getCoreVersion(sourceRoot, options.mainline_configuration)
     opera_version, force_version = getOperaVersion(sourceRoot, options.mainline_configuration)
     if options.version == "core":
-        print core_version
+        print(core_version)
     elif options.version == "milestone":
-        print milestone
+        print(milestone)
     elif options.version == "opera":
-        print opera_version
+        print(opera_version)
     else:
-        print "CoreVersion:", core_version
-        print "Milestone:", milestone
-        print "OperaVersion:", opera_version
+        print("CoreVersion:", core_version)
+        print("Milestone:", milestone)
+        print("OperaVersion:", opera_version)

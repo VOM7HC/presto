@@ -30,7 +30,7 @@ def t_COMMENT(t):
 try:
 	import ply.lex as lex
 except ImportError:
-	print 'You need the module ply, available from http://www.dabeaz.com/ply/'
+	print('You need the module ply, available from http://www.dabeaz.com/ply/')
 	import sys
 	sys.exit()
 lex.lex()
@@ -77,12 +77,12 @@ class RuleAnd:
 		if all(valid):
 			return True
 		if any(r.__class__ != String for r in (self.rules[0], self.rules[-1])):
-			print "Rule %s not valid XML: does not start and end with a string" % prodname
+			print("Rule %s not valid XML: does not start and end with a string" % prodname)
 			return False
 		if self.rules[0].str.startswith('<') and self.rules[0].str.endswith('>'):
 			xmlname = self.rules[0].str[1:-1].split(' ',1)[0]
 			if xmlname.upper() != prodname:
-				print "Rule %s does not pass XML validation because xmlentity '%s' does not match production name '%s'" % (prodname, xmlname, prodname)
+				print("Rule %s does not pass XML validation because xmlentity '%s' does not match production name '%s'" % (prodname, xmlname, prodname))
 				return False
 			if self.rules[-1].str.startswith('</' + xmlname) and self.rules[-1].str.endswith('>'):
 				return True
@@ -147,7 +147,7 @@ class Production:
 		self.prod = prod
 		self.rule = rule
 		if prod in productions_defined:
-			print 'Redefinition of production %s' % prod
+			print('Redefinition of production %s' % prod)
 			import sys
 			sys.exit(1) # FIXME: Propagate error instead
 		productions_defined.add(prod)
@@ -230,13 +230,13 @@ def parsefile(file):
 	from ply.lex import LexError
 	try:
 		grammar = yacc.parse(data)
-	except LexError, err:
-		print "Could not parse %s" % file
+	except LexError as err:
+		print("Could not parse %s" % file)
 		if verbose: raise err
 		return False
 
 	if verbose:
-		print '\n'.join(['%s' % rul for rul in grammar])
+		print('\n'.join(['%s' % rul for rul in grammar]))
 
 	ok = True
 	invalid_xmls = [rul.prod for rul in grammar if not rul.is_valid_xml(rul.prod)]
@@ -244,13 +244,13 @@ def parsefile(file):
 	undefined_nonterminals = nonterminals_used - productions_defined
 
 	if verbose:
-		print
+		print()
 		if undefined_nonterminals:
-			print 'Undefined nonterminals: %s' % ', '.join(undefined_nonterminals)
+			print('Undefined nonterminals: %s' % ', '.join(undefined_nonterminals))
 		if unused_productions:
-			print 'Unused productions: %s' % ', '.join(unused_productions)
+			print('Unused productions: %s' % ', '.join(unused_productions))
 		if invalid_xmls:
-			print 'Invalid XML: %s' % ', '.join(rul.prod for rul in grammar if not rul.is_valid_xml(rul.prod))
+			print('Invalid XML: %s' % ', '.join(rul.prod for rul in grammar if not rul.is_valid_xml(rul.prod)))
 	return len(invalid_xmls) == 0 and len(unused_productions) == 1 and len(undefined_nonterminals) == 0
 
 def main():
@@ -258,12 +258,12 @@ def main():
 	global verbose
 
 	if len(argv) == 1:
-		print
-		print 'Usage: %s <documentation file in html> to analyse a file' % argv[0]
-		print 'This is the interactive console to write BNFs'
+		print()
+		print('Usage: %s <documentation file in html> to analyse a file' % argv[0])
+		print('This is the interactive console to write BNFs')
 		while 1:
 			try:
-				s = raw_input('rule > ')
+				s = input('rule > ')
 			except EOFError:
 				break
 			yacc.parse(s)
@@ -271,7 +271,7 @@ def main():
 		verbose = len(argv) <= 2
 		for file in argv[1:]:
 			res = parsefile(file)
-			print '%s: %s' % (file, ('passed' if res else 'failed'))
+			print('%s: %s' % (file, ('passed' if res else 'failed')))
 
 if __name__ == '__main__':
 	main()

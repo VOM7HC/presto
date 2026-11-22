@@ -1,4 +1,4 @@
-from commands import CommandError
+from subprocess import CommandError
 from os import access, R_OK
 from os.path import isfile
 
@@ -8,14 +8,14 @@ def cmdPrint(invoker):
     invoker.checkUnsupportedOptions()
 
     if invoker.getName() == "print":
-        if not invoker.getArguments(): raise CommandError, "%s: missing argument" % invoker.getName()
+        if not invoker.getArguments(): raise CommandError("%s: missing argument" % invoker.getName())
 
         script = invoker.getArguments().strip()
         expression = True
     elif invoker.getName() == "evaluate":
         if invoker.getArguments():
             argument = invoker.getArguments().strip()
-            if not argument.startswith("<<"): raise CommandError, "%s: unexpected argument: %s" % (invoker.getName(), argument)
+            if not argument.startswith("<<"): raise CommandError("%s: unexpected argument: %s" % (invoker.getName(), argument))
             delimiter = argument[2:]
         else: delimiter = None
 
@@ -30,12 +30,12 @@ def cmdPrint(invoker):
         script = "\n".join(lines) + "\n"
         expression = False
     else:
-        if not invoker.getArguments(): raise CommandError, "%s: missing argument" % invoker.getName()
+        if not invoker.getArguments(): raise CommandError("%s: missing argument" % invoker.getName())
 
         path = invoker.getArguments().strip()
 
-        if not isfile(path): raise CommandError, "%s: no such file: %s" % (invoker.getName(), path)
-        elif not access(path, R_OK): raise CommandError, "%s: file not readable: %s" % (invoker.getName(), path)
+        if not isfile(path): raise CommandError("%s: no such file: %s" % (invoker.getName(), path))
+        elif not access(path, R_OK): raise CommandError("%s: file not readable: %s" % (invoker.getName(), path))
 
         script = open(path, "r").read()
         expression = False

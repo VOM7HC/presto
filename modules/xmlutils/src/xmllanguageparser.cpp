@@ -137,7 +137,7 @@ XMLLanguageParserState::HandleAttribute(const XMLCompleteNameN &completename, co
 				URL baseurl = GetCurrentBaseUrl();
 
 				new_item->type = Item::TYPE_BASE;
-				new_item->baseurl = g_url_api->GetURL(baseurl, buffer.GetStorage(), FALSE);
+				new_item->baseurl = g_url_api->GetURL(baseurl, buffer.GetStorage(), (BOOL)FALSE);
 			}
 			else
 				goto discard;

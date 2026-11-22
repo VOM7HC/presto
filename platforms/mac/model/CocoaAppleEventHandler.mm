@@ -13,11 +13,9 @@
 
 #include "modules/inputmanager/inputmanager.h"
 
-#define BOOL NSBOOL
 #import <Foundation/NSAppleEventManager.h>
 #import <Foundation/NSAppleEventDescriptor.h>
 #import <AppKit/AppKit.h>
-#undef BOOL
 
 #include "adjunct/widgetruntime/GadgetStartup.h"
 

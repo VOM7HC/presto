@@ -18,6 +18,7 @@ __all__       = ['pofile', 'POFile', 'POEntry', 'mofile', 'MOFile', 'MOEntry',
                  'detect_encoding', 'escape', 'unescape', 'detect_encoding',]
 
 import array
+import py2compat
 import codecs
 import os
 import re
@@ -913,6 +914,7 @@ class _BaseEntry(object):
 # }}}
 # class POEntry {{{
 
+@py2compat.py2_ordering
 class POEntry(_BaseEntry):
     """
     Represents a po file entry.
@@ -1201,10 +1203,10 @@ class _POFileParser(object):
         enc = kwargs.get('encoding', default_encoding)
         if os.path.exists(pofile):
             try:
-                self.fhandle = codecs.open(pofile, 'rU', enc)
+                self.fhandle = codecs.open(pofile, 'r', enc)
             except LookupError:
                 enc = default_encoding
-                self.fhandle = codecs.open(pofile, 'rU', enc)
+                self.fhandle = codecs.open(pofile, 'r', enc)
         else:
             self.fhandle = pofile.splitlines()
 

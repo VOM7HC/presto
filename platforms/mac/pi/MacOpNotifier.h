@@ -4,11 +4,9 @@
 #include "adjunct/desktop_pi/desktop_notifier.h"
 #include "modules/hardcore/timer/optimer.h"
 
-#define BOOL NSBOOL
 #include "platforms/mac/notifications/Headers/Growl.h"
-#undef BOOL
 
-#if __objc__
+#ifdef __OBJC__
 @class NSString;
 #else
 class NSString;

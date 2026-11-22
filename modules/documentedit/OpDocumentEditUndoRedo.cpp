@@ -190,7 +190,7 @@ OP_STATUS OpDocumentEditUndoRedoEvent::Clone(HTML_Element* target, HTML_Element*
 	{
 		// Delete children
 		while(target->FirstChild())
-			m_edit->DeleteElement(target->FirstChild(), FALSE);
+			m_edit->DeleteElement(target->FirstChild(), (BOOL)FALSE);
 
 		// Clone with children
 		RETURN_IF_ERROR(target->DeepClone(hld_profile, source));
@@ -216,7 +216,7 @@ OP_STATUS OpDocumentEditUndoRedoEvent::Clone(HTML_Element* target, HTML_Element*
 		}
 		if (copy->Type() == HE_BODY)
 			hld_profile->SetBodyElm(copy);
-		m_edit->DeleteElement(target, FALSE);
+		m_edit->DeleteElement(target, (BOOL)FALSE);
 
 		m_edit->GetBody()->MarkDirty(fdoc, FALSE, TRUE);
 	}
@@ -278,7 +278,7 @@ void OpDocumentEditUndoRedoEvent::Action(int type)
 				if (!changed)
 					m_edit->ReportOOM();
 				Protect(changed);
-				m_edit->DeleteElement(to_remove, FALSE);
+				m_edit->DeleteElement(to_remove, (BOOL)FALSE);
 				Unprotect(element_changed);
 				tree_inserter.Insert(element_changed, m_edit->GetDoc(), changed_elm_nr_before);
 #ifdef _DOCEDIT_DEBUG

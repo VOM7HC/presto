@@ -491,7 +491,7 @@ DOM_JILWidget::EnsureStorageObject()
 
 	m_storage = storage;
 
-	return gadget->InitializePreferences();
+	return gadget->InitializePreferences(OpGadget::PREFS_APPLY_FIRST_ACCESS);
 }
 
 #include "modules/dom/src/domglobaldata.h"

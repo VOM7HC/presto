@@ -1,7 +1,7 @@
 #
 # This module defines unittest test-cases for the class util.WarningsAndErrors
 #
-import StringIO
+from io import StringIO
 import re
 import unittest
 
@@ -14,7 +14,7 @@ class TestCaseWarningsAndErrors(unittest.TestCase):
     """
 
     def testNoWarningsNoErrors(self):
-        err = StringIO.StringIO()
+        err = StringIO()
         w = util.WarningsAndErrors(stderr=err)
         self.assertEqual(w.warnings(), [])
         self.assertEqual(w.errors(), [])
@@ -26,7 +26,7 @@ class TestCaseWarningsAndErrors(unittest.TestCase):
         err.close()
 
     def testSingleWarnings(self):
-        err = StringIO.StringIO()
+        err = StringIO()
         w = util.WarningsAndErrors(stderr=err)
         w.addWarning(util.Line("foo.txt", 17), "This is a warning")
         self.assertEqual(len(w.warnings()), 1)
@@ -39,7 +39,7 @@ class TestCaseWarningsAndErrors(unittest.TestCase):
         err.close()
 
     def testSingleError(self):
-        err = StringIO.StringIO()
+        err = StringIO()
         w = util.WarningsAndErrors(stderr=err)
         w.addError(util.Line("bar.cpp", 33), "This is an error")
         self.assertEqual(w.warnings(), [])

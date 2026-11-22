@@ -173,7 +173,7 @@ class Function(object):
 		self.category = None                        # VERSION_x_y or extension name
 		self.version = None                         # core version
 		self.return_type = None                     # OpenGL type
-		self.params = map(Parameter, paramnames)    # [Parameter object]
+		self.params = list(map(Parameter, paramnames))    # [Parameter object]
 		self.alias = None                           # function name
 		self.alternatives = {}                      # extension-defined substitutes
 	# Check if function is call-compatible with another
@@ -182,7 +182,7 @@ class Function(object):
 			return True
 		if self.return_type != other.return_type or len(self.params) != len(other.params):
 			return False
-		for i in xrange(len(self.params)):
+		for i in range(len(self.params)):
 			if self.params[i].mode != other.params[i].mode or self.params[i].dir != other.params[i].dir:
 				return False
 		return True
@@ -247,7 +247,7 @@ def getTypedef(name, condition):
 
 # Read type map
 for line in strippedLines(file('registry/gl.tm')):
-	fields = map(string.strip, line.split(','))
+	fields = list(map(string.strip, line.split(',')))
 	if fields[3] != '*':
 		type_map[fields[0]] = fields[3]
 
@@ -327,7 +327,7 @@ for line in strippedLines(file('registry/gl.spec')):
 			else:
 				func_sets[words[1]].append(last_func.name)
 		elif words[0] == 'version':
-			last_func.version = map(int, words[1].split('.'))
+			last_func.version = list(map(int, words[1].split('.')))
 		elif words[0] == 'alias':
 			last_func.alias = words[1]
 	else:
@@ -335,7 +335,7 @@ for line in strippedLines(file('registry/gl.spec')):
 		if m:
 			if m.group(1) in functions:
 				sys.exit("Duplicate function in gl.spec: %s" % m.group(1))
-			last_func = Function(m.group(1), map(string.strip, m.group(2).split(',') if m.group(2) else []))
+			last_func = Function(m.group(1), list(map(string.strip, m.group(2).split(',') if m.group(2) else [])))
 			functions[m.group(1)] = last_func
 		else:
 			words = line.split()
@@ -350,7 +350,7 @@ for line in strippedLines(file('registry/gl.spec')):
 # Register aliases as alternatives to aliased functions
 for s in func_sets:
 	func_set = func_sets[s]
-	for i in xrange(len(func_set)):
+	for i in range(len(func_set)):
 		f = functions[func_set[i]]
 		if f.alias in functions:
 			if not functions[f.alias].compatible(f):
@@ -404,12 +404,12 @@ for line in strippedLines(file('glapi.txt')):
 			if alt in enum_sets:
 				enum_sets_used[alt] = True
 		if functions[words[1]].isCore() and functions[words[1]].version > min_version and not functions[words[1]].alternatives:
-			print 'Warning: %s has no extension-provided alternatives, raising minimum OpenGL version to %d.%d' % tuple([words[1]] + functions[words[1]].version)
+			print('Warning: %s has no extension-provided alternatives, raising minimum OpenGL version to %d.%d' % tuple([words[1]] + functions[words[1]].version))
 			min_version = functions[words[1]].version
 	elif words[0] == 'require':
 		ext_used.append(words[1:])
 		if len(words) == 2 and '.' in words[1]:
-			version = map(int, words[1].split('.'))
+			version = list(map(int, words[1].split('.')))
 			if min_version < version:
 				min_version = version
 		else:
@@ -419,7 +419,7 @@ for line in strippedLines(file('glapi.txt')):
 	elif words[0] == 'enum':
 		enum_sets_used[words[1]] = True
 	elif words[0] == 'glsl':
-		min_shader_version = map(int, words[1].split('.'))
+		min_shader_version = list(map(int, words[1].split('.')))
 	elif words[0] == 'non-gles':
 		non_gles_enum[words[1]] = True
 	elif words[0] == 'typedef':
@@ -437,7 +437,7 @@ pattern = re.compile(r'VERSION_(\d+)_(\d+)(_DEPRECATED)?')
 for s in enum_sets:
 	match = pattern.match(s)
 	if match:
-		ver = map(int, match.groups()[:2])
+		ver = list(map(int, match.groups()[:2]))
 		if ver <= min_version:
 			enum_sets_used[s] = True
 if min_version >= [1, 2]:
@@ -462,7 +462,7 @@ format_enum_code = []
 for alternatives in ext_used:
 	ver = alternatives[0].split('.')
 	if len(ver) > 1:
-		ver = map(int, ver)
+		ver = list(map(int, ver))
 		cond = comparison(('ver_major', 'ver_minor'), '<', ver)
 		if len(alternatives) > 1:
 			if ver > min_version:
@@ -744,6 +744,6 @@ generated_code = common_header + code_undefs + [
 
 # Write out generated code
 open('vegaglapi_h.inc', 'w').write(dumpCode(header_code))
-print 'Updated vegaglapi_h.inc'
+print('Updated vegaglapi_h.inc')
 open('vegaglapi_c.inc', 'w').write(dumpCode(generated_code))
-print 'Updated vegaglapi_c.inc'
+print('Updated vegaglapi_c.inc')

@@ -11,14 +11,12 @@
 #include "platforms/mac/model/CocoaOperaListener.h"
 #include "platforms/mac/pi/MacOpSystemInfo.h"
 #include "platforms/mac/util/OpenGLContextWrapper.h"
-#define BOOL NSBOOL
 #import <Foundation/NSTimer.h>
 #import <Foundation/NSDictionary.h>
 #import <Foundation/NSRunLoop.h>
 #import <Foundation/NSAutoreleasePool.h>
 #import <AppKit/NSEvent.h>
 #import <AppKit/NSApplication.h>
-#undef BOOL
 
 @interface TimerCallback : NSObject {
 	NSTimer *timer;

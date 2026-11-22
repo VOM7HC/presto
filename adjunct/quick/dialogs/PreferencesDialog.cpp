@@ -3952,7 +3952,9 @@ OP_STATUS NewPreferencesDialog::InitBrowsing()
 	RETURN_IF_ERROR(WidgetPrefs::GetIntegerPref(GetWidgetByName("Show_scrollmarker_checkbox"), PrefsCollectionUI::EnableScrollMarker));
 #endif
 	RETURN_IF_ERROR(WidgetPrefs::GetIntegerPref(GetWidgetByName("Smooth_scrolling_checkbox"), PrefsCollectionDisplay::SmoothScrolling));
+#ifdef INTERNAL_SPELLCHECK_SUPPORT
 	RETURN_IF_ERROR(WidgetPrefs::GetIntegerPref(GetWidgetByName("Enable_spellchecker"), PrefsCollectionCore::SpellcheckEnabledByDefault));
+#endif
 	RETURN_IF_ERROR(WidgetPrefs::GetIntegerPref(GetWidgetByName("Show_window_size_checkbox"), PrefsCollectionDoc::ShowWinSize));
 	RETURN_IF_ERROR(WidgetPrefs::GetIntegerPref(GetWidgetByName("Window_menu_checkbox"), PrefsCollectionUI::ShowWindowMenu));
 	RETURN_IF_ERROR(WidgetPrefs::GetIntegerPref(GetWidgetByName("Confirm_exit_checkbox"), PrefsCollectionUI::ShowExitDialog));
@@ -4041,7 +4043,9 @@ OP_STATUS NewPreferencesDialog::SaveBrowsing()
 	RETURN_IF_ERROR(WidgetPrefs::SetIntegerPref(GetWidgetByName("Show_scrollmarker_checkbox"), PrefsCollectionUI::EnableScrollMarker));
 #endif
 	RETURN_IF_ERROR(WidgetPrefs::SetIntegerPref(GetWidgetByName("Smooth_scrolling_checkbox"), PrefsCollectionDisplay::SmoothScrolling));
+#ifdef INTERNAL_SPELLCHECK_SUPPORT
  	RETURN_IF_ERROR(WidgetPrefs::SetIntegerPref(GetWidgetByName("Enable_spellchecker"), PrefsCollectionCore::SpellcheckEnabledByDefault));
+#endif
 	RETURN_IF_ERROR(WidgetPrefs::SetIntegerPref(GetWidgetByName("Show_window_size_checkbox"), PrefsCollectionDoc::ShowWinSize));
 	RETURN_IF_ERROR(WidgetPrefs::SetIntegerPref(GetWidgetByName("Window_menu_checkbox"), PrefsCollectionUI::ShowWindowMenu));
 	RETURN_IF_ERROR(WidgetPrefs::SetIntegerPref(GetWidgetByName("Confirm_exit_checkbox"), PrefsCollectionUI::ShowExitDialog));
@@ -5288,7 +5292,7 @@ OP_STATUS NewPreferencesDialog::DeleteLocalStorage(const uni_char* domain)
 	{
 		// Web storage/database
 		PS_IndexIterator* it;
-		RETURN_IF_LEAVE(it = g_database_manager->GetIteratorL(0, PS_ObjectTypes::KDBTypeStart, FALSE));
+		RETURN_IF_LEAVE(it = g_database_manager->GetIteratorL(0, PS_ObjectTypes::KDBTypeStart, (BOOL)FALSE));
 		OpStackAutoPtr<PS_IndexIterator> it_ptr(it);
 
 		PS_IndexEntry *key;

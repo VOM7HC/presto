@@ -15,11 +15,9 @@
 #include "modules/skin/skin_listeners.h"
 
 #ifdef __OBJC__
-#define BOOL NSBOOL
 #import <AppKit/NSWindow.h>
 #import <AppKit/NSView.h>
 #import <AppKit/NSAnimation.h>
-#undef BOOL
 #else
 class NSWindow;
 class NSView;

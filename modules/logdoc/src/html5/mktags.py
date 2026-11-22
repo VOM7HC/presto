@@ -20,7 +20,7 @@ max_tag_len = 0
 def verbose(s, level = 0):
     global verbosity
     if verbosity >= level:
-        print s
+        print(s)
 
 def toFile(file, s):
 	global debug
@@ -59,7 +59,7 @@ def makeArray(s, ns):
 
 
 if len(sys.argv) < 2:
-    print "\nUsage: mkattrs.py tag-file\n"
+    print("\nUsage: mkattrs.py tag-file\n")
     sys.exit()
 
 verbose("Creating tag tables...")

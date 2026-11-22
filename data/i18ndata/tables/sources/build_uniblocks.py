@@ -14,7 +14,7 @@ Command-line options:
 
 # Copyright Opera software ASA, 2008.  Written by JohanH.
 import sys
-from StringIO import StringIO
+from io import StringIO
 
 class Entry:
 	def __init__(self, bit = None, name = None, start = None, end = None):
@@ -24,7 +24,7 @@ class Entry:
 		self.end   = end
 
 	def isValid(self):
-		for val in vars(self).itervalues():
+		for val in vars(self).values():
 			if val is None: return False
 		if self.start >= self.end: return False
 		return True
@@ -105,8 +105,8 @@ def addParsedEntry(entry, parsedData):
 			# If parsedData[i] is left completely empty, is will
 			# .isValid(), which shall cause us to ignore it when
 			# generating the output file
-			print "Overlapping ranges: '%s' overrides '%s'" \
-				% (entry, parsedData[i])
+			print("Overlapping ranges: '%s' overrides '%s'" \
+				% (entry, parsedData[i]))
 			afterSplit = parsedData[i].remove(intersection)
 			if afterSplit: parsedData.append(afterSplit)
 
@@ -188,7 +188,7 @@ def parseTableRows(rowData, parsedData):
 			state = 'NewRow'
 		else:
 			assert state not in States
-			print "This shouldn't happen"
+			print("This shouldn't happen")
 			sys.exit(1)
 
 def parseInFile(inFile, parsedData):
@@ -207,12 +207,12 @@ def parseInFile(inFile, parsedData):
 		# Parse table rows
 		parseTableRows(StringIO(doc[i:j]), parsedData)
 	except (IndexError, ValueError, AssertionError):
-		print "Failed to parse OpenType spec at %s" % (inFile.name)
+		print("Failed to parse OpenType spec at %s" % (inFile.name))
 		sys.exit(1)
 
 def usage():
 	# Use this file's docstring as a usage string
-	print __doc__
+	print(__doc__)
 	sys.exit(1)
 
 def main (args = []):
@@ -231,7 +231,7 @@ def main (args = []):
 		elif arg.startswith("--help"):
 			usage()
 		else:
-			print "Unknown command-line argument '%s'" % (arg)
+			print("Unknown command-line argument '%s'" % (arg))
 			usage()
 
 	# List of entries parsed from file. Entries are 4-tuples of the form:
@@ -242,18 +242,18 @@ def main (args = []):
 		f = sys.stdin
 	else:
 		f = file(inFilename)
-	print "Reading ulUnicodeRange documentation from %s" % (f.name)
+	print("Reading ulUnicodeRange documentation from %s" % (f.name))
 
 	# Parse input file into list of data entries
 	parseInFile(f, data)
 	f.close()
-	print "Parsed %i blocks from ulUnicodeRange documentation" % (len(data))
+	print("Parsed %i blocks from ulUnicodeRange documentation" % (len(data)))
 
 	if outFilename == '-':
 		f = sys.stdout
 	else:
 		f = file(outFilename, 'w')
-	print "Writing Unicode blocks to %s" % (f.name)
+	print("Writing Unicode blocks to %s" % (f.name))
 
 	# Write data entries to output file
 	for i in range(len(data)):
@@ -264,9 +264,9 @@ def main (args = []):
 		for j in range(i): assert entry.intersection(data[j]) is None, \
 			"Overlapping entries: '%s' and '%s'" % (entry, data[j])
 		# Finally write entry to output file
-		print >>f, entry
+		print(entry, file=f)
 	f.close()
-	print "Successfully completed"
+	print("Successfully completed")
 
 if __name__ == '__main__':
 	sys.exit(main(sys.argv))

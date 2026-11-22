@@ -1,3 +1,4 @@
+from functools import reduce
 """Checking of the unicode source files
 
 Still decidedly experimental !
@@ -35,7 +36,7 @@ class Checker:
         except KeyError: bok = self.seen[codepoint] = {}
 
         for text in texts:
-            text = string.lower(string.strip(text))
+            text = str.lower(str.strip(text))
             if text:
                 try: row = bok[text]
                 except KeyError: bok[text] = [ tablename ]
@@ -80,7 +81,7 @@ class Checker:
                 for key, row in bok.items():
                     assert len(row) > 0
                     if len(row) < 2: tables = row[0]
-                    else: tables = '%s and %s' % (string.join(row[:-1], ', '), row[-1])
+                    else: tables = '%s and %s' % (', '.join(row[:-1]), row[-1])
                     err.write('  in %s it is called:\n\t%s\n' % (tables, key))
 
         return ans # number of suspect code-points
@@ -102,7 +103,7 @@ class Text:
 
     def __init__(self, txt):
         self.words = reduce(lambda x, y: x+y,
-                            map(string.split, string.split(txt, '-')), [])
+                            map(str.split, str.split(txt, '-')), [])
         try: # discard some flapdoodle
             if self.words[0][-5:] == 'wards' and self.words[0][:-5] in (
                 'left', 'right', 'up', 'down'): self.words[0] = self.words[0][:-5]
@@ -349,7 +350,7 @@ class Text:
 
         if these[0] in char and those[0] in char:
             # needs to be first so "letter ae" == "letter a e"
-            if string.join(these[1:], '') == string.join(those[1:], ''):
+            if ''.join(these[1:]) == ''.join(those[1:]):
                 siz[:] = [ len(these), len(those) ]
                 return 1
 

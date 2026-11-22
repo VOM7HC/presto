@@ -13,7 +13,7 @@ from pollfallback import poll, error, POLLIN, EINTR
 from tabcompleter import TabCompletionCandidates
 
 if __name__ == "__main__":
-    print "Use main.py instead of ui.py."
+    print("Use main.py instead of ui.py.")
     exit(0)
 
 class UIBase:
@@ -232,7 +232,7 @@ try:
                     if success:
                         self.__cursor = cursor
                         self.__setBuffer(buffer)
-                except TabCompletionCandidates, e:
+                except TabCompletionCandidates as e:
                     self.__write("Candidates: %s\n" % ", ".join(e.candidates))
             elif cmd == "break":
                 self.__promptActive = False
@@ -284,7 +284,8 @@ try:
                                 try:
                                     ready = pollobject.poll()
                                     break
-                                except error, (code, msg):
+                                except error as xxx_todo_changeme:
+                                    (code, msg) = xxx_todo_changeme.args
                                     if code != EINTR: raise
                                 except KeyboardInterrupt:
                                     self.lock()

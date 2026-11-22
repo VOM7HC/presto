@@ -29,7 +29,7 @@ class AmbiguousMatch(Exception):
         self.attrs = attrs
 
     def __str__(self):
-        return "Ambiguous match: {name}({args})".format(name=self.name, args=', '.join(["{0}={1!r}".format(*item) for item in self.attrs.iteritems()]))
+        return "Ambiguous match: {name}({args})".format(name=self.name, args=', '.join(["{0}={1!r}".format(*item) for item in self.attrs.items()]))
 
 class NoMatch(Exception):
     """
@@ -50,7 +50,7 @@ class NoMatch(Exception):
         self.attrs = attrs
 
     def __str__(self):
-        return "No match: {name}({args})".format(name=self.name, args=', '.join(["{0}={1!r}".format(*item) for item in self.attrs.iteritems()]))
+        return "No match: {name}({args})".format(name=self.name, args=', '.join(["{0}={1!r}".format(*item) for item in self.attrs.items()]))
 
 class CommandFailed(Exception):
     """

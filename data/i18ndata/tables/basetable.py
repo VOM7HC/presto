@@ -189,7 +189,7 @@ class textTable (Table):
 
     comment_delimiter = '#' # over-ride in derived classes if needed
     def digest(self, src, fwd,
-               chk=Checker, find=string.find, split=string.split):
+               chk=Checker, find=str.find, split=str.split):
         """Digest a single file (as a stream) of table source.
 
         Arguments (all required; supplied by .load()):
@@ -209,19 +209,19 @@ class textTable (Table):
             if cut < 0: comment = None
             else: line, comment = line[:cut], line[cut + len(cmnt):]
 
-            try: byte, unicode = self.parse(split(line))
-            except (ValueError, IndexError), what: pass
+            try: byte, str = self.parse(split(line))
+            except (ValueError, IndexError) as what: pass
             else:
-                fwd[byte] = unicode
+                fwd[byte] = str
                 if chk and comment:
-                    chk.notice(unicode, self.name, comment)
+                    chk.notice(str, self.name, comment)
 
     parse_spec = \
         """Parses a (semi-digested) line from a source file.
 
         Single argument is a sequence holding the fragments into which the line
         (with any comment part removed, if appropriate) gets broken by
-        string.split().  If the line doesn't contribute to the table, this
+        str.split().  If the line doesn't contribute to the table, this
         method should raise ValueError or IndexError; these (and only these)
         will be caught by load().  Otherwise, it should return a pair (tuple of
         length 2); the first is the charset's input (archetypically, the

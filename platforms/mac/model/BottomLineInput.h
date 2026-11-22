@@ -11,10 +11,8 @@
 
 #include "platforms/mac/model/OperaNSView.h"
 
-#define BOOL NSBOOL
 #import <AppKit/NSPanel.h>
 #import <AppKit/NSTextView.h>
-#undef BOOL
 
 struct OpMessageAddress;
 

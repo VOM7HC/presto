@@ -303,11 +303,11 @@ def dashed_name(name, dash="-"):
 #    u'setXSize'
 #    >>> Name(['set', 'X'], conf=cc) + Name('Size', conf=cc)
 #    Name([u'set', u'X', u'Size'])
-#    >>> unicode(Name(['set', 'X'], conf=cc) + Name('Size', conf=cc))
+#    >>> str(Name(['set', 'X'], conf=cc) + Name('Size', conf=cc))
 #    u'SetXSize'
-#    >>> unicode(Name("someName", conf=NameConfig(Join(join_camelcase2, prefix="_"))))
+#    >>> str(Name("someName", conf=NameConfig(Join(join_camelcase2, prefix="_"))))
 #    u'_someName'
-#    >>> unicode(Name("someName", conf=NameConfig(Join(join_underscore, prefix="_"))))
+#    >>> str(Name("someName", conf=NameConfig(Join(join_underscore, prefix="_"))))
 #    u'_some_name'
 #    """
 #    def __init__(self, name, conf=None):
@@ -316,9 +316,9 @@ def dashed_name(name, dash="-"):
 #            if not conf:
 #                conf = name.conf
 #        elif not isinstance(name, (list, tuple)):
-#            name = split_camelcase(unicode(name))
+#            name = split_camelcase(str(name))
 #        else:
-#            name = map(unicode, name)
+#            name = map(str, name)
 #        self.words = name
 #        if not conf:
 #            conf = default_name
@@ -329,19 +329,19 @@ def dashed_name(name, dash="-"):
 #
 #    def __add__(self, n):
 #        if not isinstance(n, Name):
-#            return unicode(self) + n
+#            return str(self) + n
 #        words = self.words + n.words
 #        return Name(words, conf=self.conf)
 #
 #    def __radd__(self, n):
 #        if not isinstance(n, Name):
-#            return n + unicode(self)
+#            return n + str(self)
 #        words = n.words + self.words
 #        return Name(words, conf=self.conf)
 #
 #    def __eq__(self, n):
 #        if not isinstance(n, Name):
-#            return unicode(self) == n
+#            return str(self) == n
 #        return self.words == n.words
 #
 #    def __str__(self):

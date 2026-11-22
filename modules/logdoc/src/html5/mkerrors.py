@@ -18,10 +18,10 @@ in_file_name = ""
 def verbose(s, level = 0):
     global verbosity
     if verbosity >= level:
-        print s
+        print(s)
 
 if len(sys.argv) < 2:
-    print "FAIL! Too few arguments\n"
+    print("FAIL! Too few arguments\n")
     sys.exit()
 
 in_file_name = sys.argv[1]

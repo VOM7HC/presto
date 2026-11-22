@@ -7,7 +7,7 @@
  */
 #include "core/pch.h"
 
-#ifdef PI_HOST_RESOLVER
+#if defined(PI_HOST_RESOLVER) && !defined(POSIX_OK_DNS) // posix_host_resolver.cpp provides OpHostResolver on posix
 
 // DNS protocol description can be found at http://www.netfor2.com/dns.htm
 

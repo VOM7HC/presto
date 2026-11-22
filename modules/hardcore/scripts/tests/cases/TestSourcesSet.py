@@ -5,7 +5,7 @@
 import unittest
 import tempfile
 import os
-import StringIO
+import io
 
 import module_sources
 import util
@@ -176,7 +176,7 @@ class TestCaseSourcesSet(unittest.TestCase):
     def testGenerateSourcesListFilesEmpty(self):
         s = module_sources.SourcesSet()
         s.generateSourcesListFiles(self.tmpdir())
-        empty = StringIO.StringIO()
+        empty = io.StringIO()
         for f in ('sources.all', 'sources.nopch', 'sources.pch', 'sources.pch_system_includes', 'sources.pch_jumbo'):
             filename = os.path.join(self.tmpdir(), f)
             self.assertTrue(util.compareWithFile(empty, filename))
@@ -215,10 +215,10 @@ class TestCaseSourcesSet(unittest.TestCase):
             'sources.pch_jumbo' : ["foo/bar/a110.c", "foo/baz/b110.c"]
             }
         s.generateSourcesListFiles(self.tmpdir())
-        for f in expected_result.keys():
-            content = StringIO.StringIO()
+        for f in list(expected_result.keys()):
+            content = io.StringIO()
             for file in expected_result[f]:
-                print >>content, file
+                print(file, file=content)
             filename = os.path.join(self.tmpdir(), f)
             self.assertTrue(util.compareWithFile(content, filename))
             os.remove(filename)

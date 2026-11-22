@@ -13,13 +13,11 @@
 #include "platforms/mac/util/CTextConverter.h"
 #include "modules/ns4plugins/src/plug-inc/npapi.h"
 
-#define BOOL NSBOOL
 #import <Foundation/NSRange.h>
 #import <Foundation/NSFileManager.h>
 #import <Foundation/NSPathUtilities.h>
 #import <Foundation/NSBundle.h>
 #include <CoreFoundation/CFURL.h>
-#undef BOOL
 
 #if defined(_PLUGIN_SUPPORT_)
 

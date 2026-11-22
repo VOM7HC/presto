@@ -125,7 +125,7 @@ OP_STATUS ExtensionButtonComposite::UpdateUIItem(
 	OpBitmap* cmp_bitmap = m_item.favicon;
 
 #ifdef PIXEL_SCALE_RENDERING_SUPPORT
-	INT32 scale = static_cast<DesktopOpSystemInfo*>(g_op_system_info)->GetMaximumHiresScaleFactor();
+	INT32 scale = 1;
 	if (scale > 100 && item->favicon_hires)
 	{
 		req_bitmap = item->favicon_hires;

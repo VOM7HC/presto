@@ -18,13 +18,11 @@
 #include "platforms/mac/quick_support/OperaNSMenuItem.h"
 #include "platforms/mac/util/MachOCompatibility.h"
 
-#define BOOL NSBOOL
 #import <Foundation/NSAppleEventManager.h>
 #import <Foundation/NSAppleEventDescriptor.h>
 #import <Foundation/NSString.h>
 #import <AppKit/NSWorkspace.h>
 #import <AppKit/AppKit.h>
-#undef BOOL
 
 BOOL OpenFileFolder(const OpStringC & file_path)
 {

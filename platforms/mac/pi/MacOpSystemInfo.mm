@@ -14,10 +14,8 @@
 #include "platforms/mac/util/systemcapabilities.h"
 #include <pwd.h>
 
-#define BOOL NSBOOL
 #import <Foundation/NSUserDefaults.h>
 #import <AppKit/AppKit.h>
-#undef BOOL
 
 #ifdef DPI_CAP_DESKTOP_SYSTEMINFO
 

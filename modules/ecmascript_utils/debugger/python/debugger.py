@@ -1,4 +1,4 @@
-from commands import CommandInvoker, CommandError
+from subprocess import CommandInvoker, CommandError
 from session import Session
 from socketmanager import SocketManager, SocketManagerListener
 from connection import Connection
@@ -67,7 +67,7 @@ class Debugger(SocketManagerListener):
 
     def addCommand(self, name, data):
         existing = [True for name0, realname0, command0 in self.__commands if name == name0]
-        if existing: raise DebuggerError, "Command name already registered: %s" % name
+        if existing: raise DebuggerError("Command name already registered: %s" % name)
         if type(data) == type(()): self.__commands.append((name, data[0], data[1]))
         else: self.__commands.append((name, name, data))
 
@@ -88,7 +88,7 @@ class Debugger(SocketManagerListener):
         if len(candidates) == 0: message = "Unknown command: %s" % name
         else: message = "Ambiguous command.  Candidates are: %s" % ", ".join([name0 for name0, realname0, command0 in candidates])
 
-        raise DebuggerError, message
+        raise DebuggerError(message)
 
     def execute(self, lines, withCurrentSession=None, withCurrentRuntime=None):
         currentSessionBefore = self.__currentSession
@@ -172,8 +172,8 @@ class Debugger(SocketManagerListener):
                         break
 
                 try: self.execute(lines, withCurrentSession, withCurrentRuntime)
-                except CommandError, error: self.__ui.writeln(error[0])
-                except DebuggerError, error: self.__ui.writeln(error[0])
+                except CommandError as error: self.__ui.writeln(error[0])
+                except DebuggerError as error: self.__ui.writeln(error[0])
                 except:
                     logger.logException()
                     self.__ui.writeln("Internal debugger error.")
@@ -216,8 +216,8 @@ class Debugger(SocketManagerListener):
         self.__ui.writeln(*data)
         if self.__newSessionCommands:
             try: self.execute(self.__newSessionCommands, newSession)
-            except CommandError, error: self.__ui.writeln(error[0])
-            except DebuggerError, error: self.__ui.writeln(error[0])
+            except CommandError as error: self.__ui.writeln(error[0])
+            except DebuggerError as error: self.__ui.writeln(error[0])
 
     def sessionConnectionClosed(self, session):
         self.__sessions.remove(session)

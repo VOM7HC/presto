@@ -8,6 +8,7 @@
 */
 
 #include <strings.h>
+#include <unistd.h>
 
 #include "adjunct/autoupdate/autoupdate_checker/adaptation_layer/system_utils.h"
 #include "adjunct/autoupdate/autoupdate_checker/platforms/mac/includes/platform.h"

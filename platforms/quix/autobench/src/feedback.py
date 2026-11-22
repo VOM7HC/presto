@@ -21,7 +21,8 @@ class FeedbackServer(object):
             try:
                 self.listener.bind(('127.0.0.1', self.port))
                 break
-            except socket.error, (err, errstr):
+            except socket.error as xxx_todo_changeme:
+                (err, errstr) = xxx_todo_changeme.args
                 if err != errno.EADDRINUSE:
                     raise
                 self.port += 1

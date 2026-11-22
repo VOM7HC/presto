@@ -106,6 +106,7 @@ if (!$opera_version_file->safe_parsefile($opera_version_file_out))
 
 # Read the version from the file!
 my $version	= $opera_version_file->root->first_child('version')->text;
+$version =~ s/\s+//g; # cpp expands VER_NUM_MAJOR.VER_NUM_MINOR with spaces, e.g. '12 . 15'
 print("Version Detected: ".$version."\n"); 
 
 # Read the build number from the file

@@ -62,6 +62,9 @@ PiModule::PiModule() :
 {
 }
 
+// Optional platform device APIs may be unimplemented on a platform (ERR_NOT_SUPPORTED); that is not fatal.
+#define LEAVE_IF_OPTIONAL_UNSUPPORTED(expr) do { OP_STATUS _opt_status = (expr); if (_opt_status != OpStatus::ERR_NOT_SUPPORTED) LEAVE_IF_ERROR(_opt_status); } while (0)
+
 void
 PiModule::InitL(const OperaInitInfo& info)
 {
@@ -80,15 +83,15 @@ PiModule::InitL(const OperaInitInfo& info)
 #endif
 
 #ifdef PI_TELEPHONYNETWORKINFO
-	LEAVE_IF_ERROR(OpTelephonyNetworkInfo::Create(&telephony_network_info));
+	LEAVE_IF_OPTIONAL_UNSUPPORTED(OpTelephonyNetworkInfo::Create(&telephony_network_info));
 #endif // PI_TELEPHONYNETWORKINFO
 
 #ifdef PI_SUBSCRIBERINFO
-	LEAVE_IF_ERROR(OpSubscriberInfo::Create(&subscriber_info));
+	LEAVE_IF_OPTIONAL_UNSUPPORTED(OpSubscriberInfo::Create(&subscriber_info));
 #endif // PI_SUBSCRIBERINFO
 
 #ifdef PI_ACCELEROMETER
-	LEAVE_IF_ERROR(OpAccelerometer::Create(&accelerometer));
+	LEAVE_IF_OPTIONAL_UNSUPPORTED(OpAccelerometer::Create(&accelerometer));
 #endif // PI_ACCELEROMETER
 
 #ifdef PI_CAMERA
@@ -96,16 +99,16 @@ PiModule::InitL(const OperaInitInfo& info)
 #endif // PI_CAMERA
 
 #ifdef PI_ADDRESSBOOK
-	LEAVE_IF_ERROR(OpAddressBook::Create(&address_book, OpAddressBook::ADDRESSBOOK_DEVICE));
+	LEAVE_IF_OPTIONAL_UNSUPPORTED(OpAddressBook::Create(&address_book, OpAddressBook::ADDRESSBOOK_DEVICE));
 #endif // PI_ADDRESSBOOK
 
 #ifdef PI_CALENDAR
 	calendar_listeners_splitter = OP_NEW_L(OpCalendarListenable, ());
-	LEAVE_IF_ERROR(OpCalendarService::Create(&calendar, calendar_listeners_splitter));
+	LEAVE_IF_OPTIONAL_UNSUPPORTED(OpCalendarService::Create(&calendar, calendar_listeners_splitter));
 #endif // PI_CALENDAR
 
 #ifdef PI_DEVICESTATEINFO
-	LEAVE_IF_ERROR(OpDeviceStateInfo::Create(&device_state_info));
+	LEAVE_IF_OPTIONAL_UNSUPPORTED(OpDeviceStateInfo::Create(&device_state_info));
 #endif // PI_DEVICESTATEINFO
 }
 

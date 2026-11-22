@@ -5855,7 +5855,7 @@ OP_STATUS DocumentDesktopWindow::SetActiveDocumentView(DocumentView::DocumentVie
 	return OpStatus::OK;
 }
 
-inline DocumentView* DocumentDesktopWindow::GetActiveDocumentView() const
+DocumentView* DocumentDesktopWindow::GetActiveDocumentView() const
 {
 	DocumentViewInfo *doc_view_info = m_document_views.Get(m_active_doc_view_index);
 

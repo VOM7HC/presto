@@ -25,9 +25,7 @@
 class CocoaOpWindow;
 class CocoaVEGAWindow;
 #ifdef __OBJC__
-#define BOOL NSBOOL
 #import <Foundation/NSDate.h>
-#undef BOOL
 #else
 class NSDate;
 #endif

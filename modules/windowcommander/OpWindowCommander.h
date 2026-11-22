@@ -806,7 +806,7 @@ public:
 	 * @param commander the windowcommander.
 	 * @param url the URL redirected to.
 	 */
-	virtual void OnUrlMoved(OpWindowCommander* commander, const uni_char* url) = 0;
+	virtual void OnUrlMoved(OpWindowCommander* commander, const uni_char* url) {}
 #endif // URL_MOVED_EVENT
 
 	/** @short Authentication is needed.
@@ -915,7 +915,7 @@ public:
 	 * @param ait_data the application meta data parsed from the XML AIT document.
 	 * @return OpStatus::OK on success, otherwise an error code describing the problem.
 	 */
-	virtual OP_STATUS OnAITDocument(OpWindowCommander* commander, AITData* ait_data) = 0;
+	virtual OP_STATUS OnAITDocument(OpWindowCommander* commander, AITData* ait_data) { return OpStatus::ERR; }
 #endif // XML_AIT_SUPPORT
 };
 
@@ -1322,7 +1322,7 @@ public:
 	 * @param source_url The origin page URL
 	 * @param target The URL that the page is trying to access via XHR
 	 */
-	virtual XHRPermission OnXHR( OpWindowCommander* commander, const uni_char* source_url, const uni_char* target_url) = 0;
+	virtual XHRPermission OnXHR( OpWindowCommander* commander, const uni_char* source_url, const uni_char* target_url) { return ALLOW; }
 #endif // XHR_SECURITY_OVERRIDE
 
 	/** Called when a refresh is about to be done on a url
@@ -2020,13 +2020,13 @@ public:
 	 * The callback object is owned by core, and is valid until any of the submit methods (OnCommitIMS, OnUpdateIMS, OnCancelIMS) has been called,
 	 * or until OnIMSCancelled() has been received for the same callback.
 	 */
-	virtual OP_STATUS OnIMSRequested(OpWindowCommander * commander, IMSCallback* callback) = 0;
+	virtual OP_STATUS OnIMSRequested(OpWindowCommander * commander, IMSCallback* callback) { return OpStatus::ERR; }
 
 	/** The IMS was closed by someone else. The callback object cannot be used when the platform has returned from this method. */
-	virtual void OnIMSCancelled(OpWindowCommander * commander, IMSCallback* callback) = 0;
+	virtual void OnIMSCancelled(OpWindowCommander * commander, IMSCallback* callback) {}
 
 	/** The IMS object has been updated; please use getter methods to retrieve new information. Any updates changed with OnUpdateIMS() will be discarded. */
-	virtual void OnIMSUpdated(OpWindowCommander * commander, IMSCallback* callback) = 0;
+	virtual void OnIMSUpdated(OpWindowCommander * commander, IMSCallback* callback) {}
 #endif // WIDGETS_IMS_SUPPORT
 
 #ifdef COOKIE_WARNING_SUPPORT

@@ -28,7 +28,7 @@ void BookmarksModule::InitL(const OperaInitInfo& info)
     m_bookmark_manager = OP_NEW_L(BookmarkManager, ());
     LEAVE_IF_ERROR(m_bookmark_manager->Init());
 #ifdef CORE_SPEED_DIAL_SUPPORT
-	m_speed_dial_manager = OP_NEW_L(SpeedDialManager, ());
+	m_speed_dial_manager = OP_NEW_L(CoreSpeedDialManager, ());
 	LEAVE_IF_ERROR(m_speed_dial_manager->Init());
 #endif // CORE_SPEED_DIAL_SUPPORT
 }

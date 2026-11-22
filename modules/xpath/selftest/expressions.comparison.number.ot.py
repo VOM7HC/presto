@@ -1,40 +1,40 @@
 
 fout = open("expressions.comparison.number.ot", "w")
 
-print >>fout, '/* -*- mode: c++ -*- */'
-print >>fout
-print >>fout, 'group "XPath.expressions.comparison.number";'
-print >>fout
-print >>fout, 'require init;'
-print >>fout, 'require XPATH_SUPPORT;'
-print >>fout
-print >>fout, 'include "modules/xpath/xpath.h";'
-print >>fout, 'include "modules/xpath/src/xpsthelpers.h";'
-print >>fout
-print >>fout, 'xml'
-print >>fout, '{'
-print >>fout, '  "<?xml version=\'1.0\'?>"'
-print >>fout, '  "<!DOCTYPE root>"'
-print >>fout, '  "<root>"'
-print >>fout, '    "<boolean>"'
-print >>fout, '      "<one><yes/></one>"'
-print >>fout, '      "<zero/>"'
-print >>fout, '    "</boolean>"'
-print >>fout, '    "<string>"'
-print >>fout, '      "<minus-one> -1 </minus-one>"'
-print >>fout, '      "<zero> 0 </zero>"'
-print >>fout, '      "<one> 1 </one>"'
-print >>fout, '    "</string>"'
-print >>fout, '    "<nodeset>"'
-print >>fout, '      "<number less-than-minus-one=\'\' less-than-zero=\'\' less-than-one=\'\'> -2 </number>"'
-print >>fout, '      "<number equal-to-minus-one=\'\' less-than-zero=\'\' less-than-one=\'\'> -1 </number>"'
-print >>fout, '      "<number greater-than-minus-one=\'\' equal-to-zero=\'\' less-than-one=\'\'> 0 </number>"'
-print >>fout, '      "<number greater-than-minus-one=\'\' greater-than-zero=\'\' equal-to-one=\'\'> 1 </number>"'
-print >>fout, '      "<number greater-than-minus-one=\'\' greater-than-zero=\'\' greater-than-one=\'\'> 2 </number>"'
-print >>fout, '    "</nodeset>"'
-print >>fout, '  "</root>"'
-print >>fout, '}'
-print >>fout
+print('/* -*- mode: c++ -*- */', file=fout)
+print(file=fout)
+print('group "XPath.expressions.comparison.number";', file=fout)
+print(file=fout)
+print('require init;', file=fout)
+print('require XPATH_SUPPORT;', file=fout)
+print(file=fout)
+print('include "modules/xpath/xpath.h";', file=fout)
+print('include "modules/xpath/src/xpsthelpers.h";', file=fout)
+print(file=fout)
+print('xml', file=fout)
+print('{', file=fout)
+print('  "<?xml version=\'1.0\'?>"', file=fout)
+print('  "<!DOCTYPE root>"', file=fout)
+print('  "<root>"', file=fout)
+print('    "<boolean>"', file=fout)
+print('      "<one><yes/></one>"', file=fout)
+print('      "<zero/>"', file=fout)
+print('    "</boolean>"', file=fout)
+print('    "<string>"', file=fout)
+print('      "<minus-one> -1 </minus-one>"', file=fout)
+print('      "<zero> 0 </zero>"', file=fout)
+print('      "<one> 1 </one>"', file=fout)
+print('    "</string>"', file=fout)
+print('    "<nodeset>"', file=fout)
+print('      "<number less-than-minus-one=\'\' less-than-zero=\'\' less-than-one=\'\'> -2 </number>"', file=fout)
+print('      "<number equal-to-minus-one=\'\' less-than-zero=\'\' less-than-one=\'\'> -1 </number>"', file=fout)
+print('      "<number greater-than-minus-one=\'\' equal-to-zero=\'\' less-than-one=\'\'> 0 </number>"', file=fout)
+print('      "<number greater-than-minus-one=\'\' greater-than-zero=\'\' equal-to-one=\'\'> 1 </number>"', file=fout)
+print('      "<number greater-than-minus-one=\'\' greater-than-zero=\'\' greater-than-one=\'\'> 2 </number>"', file=fout)
+print('    "</nodeset>"', file=fout)
+print('  "</root>"', file=fout)
+print('}', file=fout)
+print(file=fout)
 
 numeric_constants = [("-1", -1), ("0", 0), ("1", 1)]
 string_constants = [("'%s'" % numeric_constant, numeric_value) for numeric_constant, numeric_value in numeric_constants]
@@ -83,20 +83,20 @@ def compare(operator, lhs, rhs):
     if operator.compare(lhs, rhs): return "TRUE"
     else: return "FALSE"
 
-print >>fout, 'test ("relational vs. constants")'
-print >>fout, '{'
+print('test ("relational vs. constants")', file=fout)
+print('{', file=fout)
 
 for operator in rel_operators:
     for lhs_list in (numeric_constants, string_constants, boolean_constants):
         for lhs in lhs_list:
             for rhs_list in (numeric_constants, string_constants, boolean_constants):
                 for rhs in rhs_list:
-                    print >>fout, '  verify (op_strcmp (XPath_TestBoolean (state.doc, "%s %s %s", %s), "ok") == 0);' % (lhs[0], operator, rhs[0], compare(operator, lhs[1], rhs[1]))
+                    print('  verify (op_strcmp (XPath_TestBoolean (state.doc, "%s %s %s", %s), "ok") == 0);' % (lhs[0], operator, rhs[0], compare(operator, lhs[1], rhs[1])), file=fout)
 
-print >>fout, '}'
-print >>fout
-print >>fout, 'test ("relational vs. non-constants")'
-print >>fout, '{'
+print('}', file=fout)
+print(file=fout)
+print('test ("relational vs. non-constants")', file=fout)
+print('{', file=fout)
 
 for operator in rel_operators:
     for lhs_list in (nodeset_expressions, number_expressions, string_expressions, boolean_expressions):
@@ -105,34 +105,34 @@ for operator in rel_operators:
                 if lhs_list is nodeset_expressions and rhs_list is boolean_expressions or lhs_list is boolean_expressions and rhs_list is nodeset_expressions:
                     continue
                 for rhs in rhs_list:
-                    print >>fout, '  verify (op_strcmp (XPath_TestBoolean (state.doc, "%s %s %s", %s), "ok") == 0);' % (lhs[0], operator, rhs[0], compare(operator, lhs[1], rhs[1]))
+                    print('  verify (op_strcmp (XPath_TestBoolean (state.doc, "%s %s %s", %s), "ok") == 0);' % (lhs[0], operator, rhs[0], compare(operator, lhs[1], rhs[1])), file=fout)
 
-print >>fout, '}'
-print >>fout
-print >>fout, 'test ("equality vs. constants")'
-print >>fout, '{'
+print('}', file=fout)
+print(file=fout)
+print('test ("equality vs. constants")', file=fout)
+print('{', file=fout)
 
 for operator in eq_operators:
     for lhs in numeric_constants:
         for rhs_list in (numeric_constants, string_constants):
             for rhs in rhs_list:
-                print >>fout, '  verify (op_strcmp (XPath_TestBoolean (state.doc, "%s %s %s", %s), "ok") == 0);' % (lhs[0], operator, rhs[0], compare(operator, lhs[1], rhs[1]))
+                print('  verify (op_strcmp (XPath_TestBoolean (state.doc, "%s %s %s", %s), "ok") == 0);' % (lhs[0], operator, rhs[0], compare(operator, lhs[1], rhs[1])), file=fout)
 
-print >>fout, '}'
-print >>fout
-print >>fout, 'test ("equality vs. non-constants")'
-print >>fout, '{'
+print('}', file=fout)
+print(file=fout)
+print('test ("equality vs. non-constants")', file=fout)
+print('{', file=fout)
 
 for operator in eq_operators:
     for lhs_list in (nodeset_expressions, number_expressions, string_expressions):
         for lhs in lhs_list:
             for rhs in numeric_constants:
-                print >>fout, '  verify (op_strcmp (XPath_TestBoolean (state.doc, "%s %s %s", %s), "ok") == 0);' % (lhs[0], operator, rhs[0], compare(operator, lhs[1], rhs[1]))
+                print('  verify (op_strcmp (XPath_TestBoolean (state.doc, "%s %s %s", %s), "ok") == 0);' % (lhs[0], operator, rhs[0], compare(operator, lhs[1], rhs[1])), file=fout)
 
-print >>fout, '}'
-print >>fout
-print >>fout, 'test ("comparison nodeset vs. number")'
-print >>fout, '{'
+print('}', file=fout)
+print(file=fout)
+print('test ("comparison nodeset vs. number")', file=fout)
+print('{', file=fout)
 
 for operator in all_operators:
     for use_operator in all_operators:
@@ -141,12 +141,12 @@ for operator in all_operators:
                 if len([x for x in [-2, -1, 0, 1, 2] if operator.compare(x, lhs) and use_operator.compare(x, rhs)]) > 0: expected = "TRUE"
                 else: expected = "FALSE"
 
-                print >>fout, '  verify (op_strcmp (XPath_TestBoolean (state.doc, "//nodeset/number[%s] %s %d", %s), "ok") == 0);' % (operator.predicate(number), use_operator, rhs, expected)
+                print('  verify (op_strcmp (XPath_TestBoolean (state.doc, "//nodeset/number[%s] %s %d", %s), "ok") == 0);' % (operator.predicate(number), use_operator, rhs, expected), file=fout)
 
-print >>fout, '}'
-print >>fout
-print >>fout, 'test ("comparison number vs. nodeset")'
-print >>fout, '{'
+print('}', file=fout)
+print(file=fout)
+print('test ("comparison number vs. nodeset")', file=fout)
+print('{', file=fout)
 
 for operator in all_operators:
     for use_operator in all_operators:
@@ -155,12 +155,12 @@ for operator in all_operators:
                 if len([x for x in [-2, -1, 0, 1, 2] if operator.compare(x, rhs) and use_operator.compare(lhs, x)]) > 0: expected = "TRUE"
                 else: expected = "FALSE"
 
-                print >>fout, '  verify (op_strcmp (XPath_TestBoolean (state.doc, "%d %s //nodeset/number[%s]", %s), "ok") == 0);' % (lhs, use_operator, operator.predicate(number), expected)
+                print('  verify (op_strcmp (XPath_TestBoolean (state.doc, "%d %s //nodeset/number[%s]", %s), "ok") == 0);' % (lhs, use_operator, operator.predicate(number), expected), file=fout)
 
-print >>fout, '}'
-print >>fout
-print >>fout, 'test ("comparison nodeset vs. nodeset")'
-print >>fout, '{'
+print('}', file=fout)
+print(file=fout)
+print('test ("comparison nodeset vs. nodeset")', file=fout)
+print('{', file=fout)
 
 for use_operator in rel_operators:
     for lhs_operator in all_operators:
@@ -178,6 +178,6 @@ for use_operator in rel_operators:
                             if use_operator.compare(x, y):
                                 expected = "TRUE"
 
-                    print >>fout, '  verify (op_strcmp (XPath_TestBoolean (state.doc, "//nodeset/number[%s] %s //nodeset/number[%s]", %s), "ok") == 0);' % (lhs_operator.predicate(lhs_number), use_operator, rhs_operator.predicate(rhs_number), expected)
+                    print('  verify (op_strcmp (XPath_TestBoolean (state.doc, "//nodeset/number[%s] %s //nodeset/number[%s]", %s), "ok") == 0);' % (lhs_operator.predicate(lhs_number), use_operator, rhs_operator.predicate(rhs_number), expected), file=fout)
 
-print >>fout, '}'
+print('}', file=fout)

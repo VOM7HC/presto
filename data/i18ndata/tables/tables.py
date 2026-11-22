@@ -14,7 +14,7 @@ def known():
     """
 
     return ("viscii",) + _odd_sbcs + \
-           tuple(map(lambda x: 'iso-8859-%d' % x, range(2, 12) + range(13, 17))) + \
+           tuple(map(lambda x: 'iso-8859-%d' % x, list(range(2, 12)) + list(range(13, 17)))) + \
            tuple(map(lambda x: 'windows-125%d' % x, range(9)))
 # What about other "format A" files: gb2312, jis0212, big5,
 # windows-{866,874,932,936,949,950}, ksc5601, ksx1001, cns11643 ?
@@ -46,7 +46,7 @@ for nom in ('hkscs-plane-0', 'hkscs-plane-2'): table_class[nom] = hkscsTable
 for nom in _odd_sbcs: table_class[nom] = sbcsTable
 
 import string
-def table_class(name, specials=table_class, find=string.find):
+def table_class(name, specials=table_class, find=str.find):
     # Returns a Table for the named charset
 
     if name[:9] == 'iso-8859-' or name[:8] == 'windows-' or name[:6] == 'x-mac-' or name[:3] == 'mac':
@@ -60,7 +60,7 @@ def table_class(name, specials=table_class, find=string.find):
     except KeyError:
         raise ValueError('Unrecognised table name, %s,' % name)
 
-def table(name, emojis, klaz=table_class, find=string.find):
+def table(name, emojis, klaz=table_class, find=str.find):
     cut = find(name, '-rev')
     if cut >= 0: name = name[:cut]
     return klaz(name)(name, emojis)

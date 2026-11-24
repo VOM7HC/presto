@@ -34,6 +34,8 @@
 #include "modules/libssl/handshake/certreq.h"
 //#include "modules/libssl/handshake/premaster.h"
 #include "modules/libssl/handshake/keyex_client.h"
+// Full SSL_KeyExchange type is needed for pending->key_exchange in SetUpHandShakeMessageL.
+#include "modules/libssl/keyex/sslkeyex.h"
 void ecdhe_debug_logf(const char *fmt, ...);
 #include "modules/libssl/handshake/verify_message.h"
 #include "modules/libssl/handshake/fin_message.h"

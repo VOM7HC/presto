@@ -486,7 +486,7 @@ $HeaderFiles
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/tcsh;
-			shellScript = "/usr/bin/gcc -E -P -traditional -x c -include \"$PROJECT_DIR/Resources/version.pch\" \"$PROJECT_DIR/Resources/version.plist\" -o \"$TARGET_BUILD_DIR/Opera.app/Contents/version.plist\"\npython \"$PROJECT_DIR/../../ubs/common/package/strip_file.py\" \"$TARGET_BUILD_DIR/Opera.app/Contents/version.plist\" \"$TARGET_BUILD_DIR/Opera.app/Contents/version.plist\"\nperl \"$PROJECT_DIR/../../platforms/mac/scripts/buildresources.pl\" \"$PROJECT_DIR\" \"$TARGET_BUILD_DIR\" \"$CONFIGURATION\" \"$ARCHS\"\nif ( $status != 0 ) exit 1";
+			shellScript = "/usr/bin/gcc -E -P -traditional -x c -include \"$PROJECT_DIR/Resources/version.pch\" \"$PROJECT_DIR/Resources/version.plist\" -o \"$TARGET_BUILD_DIR/Opera.app/Contents/version.plist\"\n/usr/bin/env python3 \"$PROJECT_DIR/../../ubs/common/package/strip_file.py\" \"$TARGET_BUILD_DIR/Opera.app/Contents/version.plist\" \"$TARGET_BUILD_DIR/Opera.app/Contents/version.plist\"\nperl \"$PROJECT_DIR/../../platforms/mac/scripts/buildresources.pl\" \"$PROJECT_DIR\" \"$TARGET_BUILD_DIR\" \"$CONFIGURATION\" \"$ARCHS\"\nif ( $status != 0 ) exit 1";
 		};
 /* End PBXShellScriptBuildPhase section */
 

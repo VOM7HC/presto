@@ -88,6 +88,7 @@ void SSL_Record_Layer::HandleCallback(OpMessage msg, MH_PARAM_1 par1, MH_PARAM_2
 	Handling_callback --;
 }
 
+#if defined(WIN32)
 // TEMP TRACE (remove after debugging): log TLS bytes to %TEMP%\opera_tls_trace.txt
 static void tls_trace_bytes(const char *tag, const unsigned char *p, unsigned n)
 {
@@ -103,6 +104,10 @@ static void tls_trace_bytes(const char *tag, const unsigned char *p, unsigned n)
 	fprintf(f, "\n");
 	fclose(f);
 }
+#else
+// The trace is Windows-only (_snprintf, %TEMP%); elsewhere it is a no-op.
+#define tls_trace_bytes(tag, p, n) ((void)0)
+#endif
 
 uint32 SSL_Record_Layer::Handle_Receive_Record(const byte *source, uint32 length)
 {

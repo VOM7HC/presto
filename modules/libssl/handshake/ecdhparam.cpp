@@ -50,10 +50,10 @@ void ecdhe_debug_logf(const char *fmt, ...)
 	if (!tmp)
 		return;
 	va_start(ap, fmt);
-	_vsnprintf(text, sizeof(text), fmt, ap);
+	vsnprintf(text, sizeof(text), fmt, ap);
 	va_end(ap);
 	text[sizeof(text) - 1] = 0;
-	_snprintf(path, sizeof(path), "%s\\opera_ecdhe_trace.txt", tmp);
+	snprintf(path, sizeof(path), "%s\\opera_ecdhe_trace.txt", tmp);
 	FILE *f = fopen(path, "a");
 	if (!f)
 		return;

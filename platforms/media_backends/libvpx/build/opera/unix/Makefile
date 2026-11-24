@@ -39,7 +39,7 @@ VPX_BUILD_ARCHS ?= $(strip $(if $(ARCHS),$(ARCHS),$(shell uname -m)))
 			if [ -n "$$base_cflags" ]; then extra_cflags="$$base_cflags $$extra_cflags"; fi; \
 		slice_dir="$(VPX_TMP_DIR)/slices/$$arch"; \
 		mkdir -p "$$slice_dir"; \
-		(cd "$$slice_dir" && "$(VPX_DIR)/configure" \
+		(cd "$$slice_dir" && export PATH="/opt/homebrew/bin:/usr/local/bin:$$PATH" && "$(VPX_DIR)/configure" \
 			--target=$$target \
 				--extra-cflags="$$extra_cflags" \
 			--as=yasm \

@@ -19,6 +19,59 @@ print($target_build_dir."\n");
 print($build_type."\n");
 print("architecture(s): ".$build_archs."\n");
 
+# Same interpreter lookup as prebuildscript.pl: Xcode's environment may have
+# only python3 on PATH, and bare "python" is not guaranteed to exist.
+my $python = find_python();
+sub find_python
+{
+	my @dirs = (split(/:/, $ENV{'PATH'} || ''), '/opt/homebrew/bin', '/usr/local/bin', '/usr/bin');
+	foreach my $name ('python3', 'python')
+	{
+		foreach my $dir (@dirs)
+		{
+			next if $dir eq '';
+			return $dir."/".$name if -x $dir."/".$name;
+		}
+	}
+	die("No python interpreter found (install python3)\n");
+}
+
+# A single-arch build must not ship universal third-party binaries (GStreamer is
+# copied from fat x86_64+arm64 dylibs), so thin every Mach-O in the bundle to the
+# build arch. Universal builds are left as they are.
+sub thin_bundled_binaries
+{
+	my ($bundle_dir, $archs) = @_;
+	my @wanted = split(/\s+/, $archs || '');
+	return unless @wanted == 1;
+	my $arch = $wanted[0];
+	my @files = split(/\n/, `find "$bundle_dir" -type f 2>/dev/null`);
+	foreach my $file (@files)
+	{
+		my $kind = `file -b "$file" 2>/dev/null`;
+		next unless $kind =~ /Mach-O/;
+		my $present = `lipo -archs "$file" 2>/dev/null`;
+		chomp($present);
+		my @have = split(/\s+/, $present);
+		next if @have == 1 && $have[0] eq $arch;
+		if (!grep { $_ eq $arch } @have)
+		{
+			print("WARNING: ".$file." has no ".$arch." slice (has: ".$present.")\n");
+			next;
+		}
+		my $tmp = $file.".thin";
+		if (system("lipo -thin \"".$arch."\" \"".$file."\" -output \"".$tmp."\"") == 0)
+		{
+			rename($tmp, $file) or print("WARNING: could not replace ".$file."\n");
+		}
+		else
+		{
+			print("WARNING: lipo -thin failed for ".$file."\n");
+			unlink($tmp);
+		}
+	}
+}
+
 # Build the files/folders we use all the time
 my $source_dir			= $project_dir."/../../";
 my $i18ndata_dir		= $source_dir."data/i18ndata/";
@@ -241,7 +294,7 @@ print $i18ndata_dir."\n";
 if (-e $i18ndata_dir)
 {
 	# Generate the chartable
-	system("cd \"".$i18ndata_dir."tables\"; python make.py --hash -l tables-all.txt");
+	system("cd \"".$i18ndata_dir."tables\"; \"".$python."\" make.py --hash -l tables-all.txt");
 
 	# Generate the encodings.bin
 	system("cd \"".$i18ndata_dir."tables\"; perl utilities/gettablelist.pl -l -e .");
@@ -252,6 +305,9 @@ if (-e $i18ndata_dir)
 
 # Copy everything using the shipping object and the package.xml
 $ship->parseManifest($package_xml, new ShipCallback($target_build_dir."/", $version, $build_num));
+
+# Make single-arch bundles pure: thin the copied third-party dylibs to the build arch.
+thin_bundled_binaries($target_build_dir."/Opera.app/Contents", $build_archs);
 
 # Copy over the opera executable for the update
 system("mkdir -p \"".$target_build_dir."/Update.app/Contents/MacOS\"");

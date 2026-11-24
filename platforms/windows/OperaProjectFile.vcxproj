@@ -5,9 +5,17 @@
       <Configuration>Jumbo</Configuration>
       <Platform>x64</Platform>
     </ProjectConfiguration>
+    <ProjectConfiguration Include="Jumbo|ARM64">
+      <Configuration>Jumbo</Configuration>
+      <Platform>ARM64</Platform>
+    </ProjectConfiguration>
     <ProjectConfiguration Include="Plain|x64">
       <Configuration>Plain</Configuration>
       <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Plain|ARM64">
+      <Configuration>Plain</Configuration>
+      <Platform>ARM64</Platform>
     </ProjectConfiguration>
   </ItemGroup>
   <PropertyGroup Label="Globals">
@@ -20,13 +28,13 @@
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
 
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Jumbo|x64'" Label="Configuration">
+  <PropertyGroup Condition="'$(Configuration)'=='Jumbo'" Label="Configuration">
     <ConfigurationType>Utility</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
     <WholeProgramOptimization>true</WholeProgramOptimization>
     <CharacterSet>MultiByte</CharacterSet>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Plain|x64'" Label="Configuration">
+  <PropertyGroup Condition="'$(Configuration)'=='Plain'" Label="Configuration">
     <ConfigurationType>Utility</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
     <WholeProgramOptimization>true</WholeProgramOptimization>
@@ -35,26 +43,28 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <ImportGroup Label="ExtensionSettings">
   </ImportGroup>
-  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Jumbo|x64'" Label="PropertySheets">
+  <ImportGroup Condition="'$(Configuration)'=='Jumbo'" Label="PropertySheets">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
-  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Plain|x64'" Label="PropertySheets">
+  <ImportGroup Condition="'$(Configuration)'=='Plain'" Label="PropertySheets">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Jumbo|x64'">
+  <PropertyGroup Condition="'$(Configuration)'=='Jumbo'">
     <OutDir>$(SolutionDir)..\..\VS_Output\$(Configuration)\</OutDir>
+    <OutDir Condition="'$(Platform)'=='ARM64'">$(SolutionDir)..\..\VS_Output_ARM64\$(Configuration)\</OutDir>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Plain|x64'">
+  <PropertyGroup Condition="'$(Configuration)'=='Plain'">
     <OutDir>$(SolutionDir)..\..\VS_Output\$(Configuration)\</OutDir>
+    <OutDir Condition="'$(Platform)'=='ARM64'">$(SolutionDir)..\..\VS_Output_ARM64\$(Configuration)\</OutDir>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Jumbo|x64'">
+  <PropertyGroup Condition="'$(Configuration)'=='Jumbo'">
     <IntDir>$(OutDir)\temp\operaprojectfile\</IntDir>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Plain|x64'">
+  <PropertyGroup Condition="'$(Configuration)'=='Plain'">
     <IntDir>$(OutDir)\temp\operaprojectfile\</IntDir>
   </PropertyGroup>
-  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Jumbo|x64'">
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Jumbo'">
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <Optimization>MaxSpeed</Optimization>
@@ -82,7 +92,7 @@ echo.</Command>
       </Message>
     </PostBuildEvent>
   </ItemDefinitionGroup>
-  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Plain|x64'">
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Plain'">
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <Optimization>MaxSpeed</Optimization>
@@ -113,12 +123,12 @@ echo.</Command>
   <ItemGroup>
     <CustomBuild Include="vcxproj_update.py">
       <FileType>Document</FileType>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Jumbo|x64'">"%(FullPath)"</Command>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Plain|x64'">"%(FullPath)" --no_jumbo</Command>
-      <Message Condition="'$(Configuration)|$(Platform)'=='Jumbo|x64'">Updating Project File</Message>
-      <Message Condition="'$(Configuration)|$(Platform)'=='Plain|x64'">Updating Project File</Message>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Jumbo|x64'">dummy.dep</Outputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Plain|x64'">dummy.dep</Outputs>
+      <Command Condition="'$(Configuration)'=='Jumbo'">"%(FullPath)"</Command>
+      <Command Condition="'$(Configuration)'=='Plain'">"%(FullPath)" --no_jumbo</Command>
+      <Message Condition="'$(Configuration)'=='Jumbo'">Updating Project File</Message>
+      <Message Condition="'$(Configuration)'=='Plain'">Updating Project File</Message>
+      <Outputs Condition="'$(Configuration)'=='Jumbo'">dummy.dep</Outputs>
+      <Outputs Condition="'$(Configuration)'=='Plain'">dummy.dep</Outputs>
     </CustomBuild>
   </ItemGroup>
   <ItemGroup>

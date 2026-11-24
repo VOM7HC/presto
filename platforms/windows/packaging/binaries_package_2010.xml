@@ -1,13 +1,19 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
 <xml><!-- Opera Packaging Manifest File.  See ubs/common/Locate.pm -->
   <opfolder id="RESOURCES">
-    <source path="VS_Output/[CONFIGURATION]">
-      <file name="opera.dll" />
-      <file name="opera.exe" />
-    </source>
     <target type="x64">
+      <source path="VS_Output/[CONFIGURATION]">
+        <file name="opera.dll" />
+        <file name="opera.exe" />
+      </source>
       <source path="adjunct/resources/extra/x64">
         <file name="D3DCompiler_43.dll" />
+      </source>
+    </target>
+    <target type="arm64">
+      <source path="VS_Output_ARM64/[CONFIGURATION]">
+        <file name="opera.dll" />
+        <file name="opera.exe" />
       </source>
     </target>
   </opfolder>
@@ -17,17 +23,36 @@
         <file name="opera_plugin_wrapper.exe" />
       </source>
     </target>
+    <target type="arm64">
+      <source path="VS_Output_ARM64/[CONFIGURATION]">
+        <file name="opera_plugin_wrapper.exe" />
+      </source>
+    </target>
   </opfolder>
 
   <opfolder id="MAPI">
-    <source path="VS_Output/[CONFIGURATION]">
-      <file name="OperaMAPI.dll" />
-    </source>
+    <target type="x64">
+      <source path="VS_Output/[CONFIGURATION]">
+        <file name="OperaMAPI.dll" />
+      </source>
+    </target>
+    <target type="arm64">
+      <source path="VS_Output_ARM64/[CONFIGURATION]">
+        <file name="OperaMAPI.dll" />
+      </source>
+    </target>
   </opfolder>
   <opfolder id="UPDATECHECKER">
-    <source path="VS_Output/[CONFIGURATION]">
-      <file name="opera_autoupdate.exe" />
-    </source>
+    <target type="x64">
+      <source path="VS_Output/[CONFIGURATION]">
+        <file name="opera_autoupdate.exe" />
+      </source>
+    </target>
+    <target type="arm64">
+      <source path="VS_Output_ARM64/[CONFIGURATION]">
+        <file name="opera_autoupdate.exe" />
+      </source>
+    </target>
     <source path="adjunct/autoupdate/autoupdate_checker/licenses">
       <file name="LICENSES" />
     </source>

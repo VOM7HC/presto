@@ -162,56 +162,36 @@ Core (shared code made to build on this target)
   both architectures, and the GStreamer libraries loaded and registered their
   plugins under both architectures.
 
-## Windows x64 build notes
+## Windows x64 and ARM64 build notes
 
-The Windows build targets x64 only. All Win32 (x86) platform configurations,
-projects and 32-bit binaries were removed.
+The Opera Windows product build and shipping packages target x64 and ARM64;
+they do not produce 32-bit x86 or ARM32 product binaries.
 
 Build system
 - `platforms/windows/Opera_vc2010.sln`, `autoupdate_checker_vc2010.sln`,
-  `jsshell_vc2010.sln`, `libvpx.sln` and `tinyxml.sln` list only `x64` platforms.
-- `platforms/windows/vcxproj_update.py` no longer generates `plugin_wrapper_32`
-  or `OperaMAPI_32`. The `exclude_from` attributes that split the two variants
-  were removed from the templates.
-- The autoupdate checker reports `x64` (Windows) and `arm64`/`x86_64` (macOS)
-  instead of `i386`.
+  `libvpx.sln` and `tinyxml.sln` provide x64 and ARM64 configurations.
+- `platforms/windows/vcxproj_update.py` generates architecture-matched plugin
+  wrappers and OperaMAPI libraries; no 32-bit variants are generated.
+- Set `OPERA_WINDOWS_ARCH=x64` or `OPERA_WINDOWS_ARCH=arm64` when packaging.
+  x64 is the default. ARM64 binaries are collected from `VS_Output_ARM64`.
+- The Windows autoupdate checker reports `x64` or `arm64`.
 
-Removed 32-bit artifacts
-- `adjunct/desktop_gstreamer/win32/` (GStreamer DLLs), `adjunct/resources/extra/x86/`
-  (`D3DCompiler_43.dll`).
-- `platforms/windows/noencodepointer.asm`, `noencodepointer.obj`, `nortc.obj`,
-  `nowatson.obj`, and the libvpx `noencodepointer.asm` YASM item.
-- `desktop_starter`: `LIBCTINY.LIB` and `memfunc.obj` (32-bit tiny CRT). The
-  release configurations now link the normal CRT, as the Debug configuration
-  already did.
-- `Msi.Lib`, `directx-10/x86/d3dcompiler.lib`, `multimedia-player/strmiids.lib`,
-  and `selftest/data/testdll.dll`.
-- `build_win_vc10.cmd` (the VC-WIN32 OpenSSL build; `build_win_vc10_x64.cmd` stays).
-- `adjunct/autoupdate/autoupdate_checker/platforms/mac/libs/i386/`.
-- The tinyxml `xmltest.o` build object (32-bit).
-- Installer and packaging: the `OperaMAPI_32.dll` copy and registry entry, the
-  `opera_plugin_wrapper_32.exe` firewall rule, and the `i386` targets in
-  `platforms/windows/packaging/binaries_package_2010.xml` and
-  `adjunct/resources/package.xml`.
+Architecture-specific code
+- libvpx keeps its existing x64 SIMD paths and adds ARM64 NEON variance and
+  SAD kernels. Other ARM64 codec operations use the scalar implementation.
+- The legacy ECMAScript stack-switch vectors cover x86 and 32-bit ARM. ARM64
+  uses the existing Win32-thread context-switch backend until native ARM64
+  vectors are available.
+- ARM64 crashlog writing and MemGuard hooks are currently disabled.
 
-Consequences
-- 32-bit NPAPI plugins are skipped during plugin discovery, because the 32-bit
-  plugin wrapper is gone (`WindowsOpPluginLibrary::AddPluginToList`).
-- 32-bit mail clients no longer get the OperaMAPI library.
+Removed Windows 32-bit artifacts include the old GStreamer and DirectX x86
+payloads, the tiny x86 CRT objects, 32-bit NPAPI and MAPI variants, the x86
+crash-log converter, and the x86 installer fixture. libvpx's x86 assembly and
+intrinsics remain because x64 builds use them.
 
-Still 32-bit
-- `platforms/windows/selftest/data/opera_install_file_lock.exe` is a 32-bit
-  fixture for the installer selftest. The `opera_install_file_lock_sln`
-  projects now target x64; rebuild the exe as x64 and replace it.
-- `ubs/platforms/win-package/packaging/tools/7zSfx/7zsd.sfx` and `7zsd_original.sfx`
-  are 32-bit 7-Zip self-extractor stubs used by the Windows packager. They need
-  an x64 stub from the 7-Zip project before the packager can ship x64-only.
-
-Status
-- The Windows project files were checked for well-formed XML, and the
-  solution-to-project configuration mapping was verified. The projects were
-  regenerated from the templates in a scratch copy. A full Visual Studio build
-  has not been run.
+The Windows project files were checked for valid XML and matching solution
+configurations. The ARM64 Release solution build was compiled on native
+Windows ARM64; feature-level runtime tests were not run.
 
 ## Linux and FreeBSD: 64-bit only
 

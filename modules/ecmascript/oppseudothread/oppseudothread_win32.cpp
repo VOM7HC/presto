@@ -192,7 +192,7 @@ private:
     Win32Condition *idle_condition;
     BOOL joined;
 
-    unsigned *thread_ptr;
+    HANDLE thread_handle;
     unsigned char *stackbase;
 
     void (*fn)(void *);
@@ -203,7 +203,8 @@ static unsigned __stdcall ThreadFunc( void* pArguments )
 {
     Win32Thread *th = static_cast<Win32Thread*>(pArguments);
 
-    return reinterpret_cast<unsigned>(Win32Thread::Run(th));
+    Win32Thread::Run(th);
+    return 0;
 }
 
 /* static */ OP_STATUS
@@ -218,11 +219,11 @@ OpSystemThread::Create(OpSystemThread *&thread)
     wthread->idle_condition = OP_NEW(Win32Condition, ());
 
     /* ToDo: good story on thread stack sizes and/or determining the system setting for default size to expect. */
-    wthread->thread_ptr = reinterpret_cast<unsigned*>(_beginthreadex(NULL/*security*/, 65536/*stack size..*/, ThreadFunc, reinterpret_cast<void*>(wthread)/*start param*/, CREATE_SUSPENDED, NULL/*thread ID*/));
-    OP_ASSERT(wthread->thread_ptr);
+    wthread->thread_handle = reinterpret_cast<HANDLE>(_beginthreadex(NULL/*security*/, 65536/*stack size..*/, ThreadFunc, reinterpret_cast<void*>(wthread)/*start param*/, CREATE_SUSPENDED, NULL/*thread ID*/));
+    OP_ASSERT(wthread->thread_handle);
 
     thread = wthread;
-    ResumeThread(reinterpret_cast<HANDLE>(wthread->thread_ptr));
+    ResumeThread(wthread->thread_handle);
     return OpStatus::OK;
 }
 
@@ -261,7 +262,7 @@ Win32Thread::Join()
     idle_condition->Signal();
     idle_mutex->Unlock();
 
-    WaitForSingleObject(static_cast<HANDLE>(thread_ptr), INFINITE);
+    WaitForSingleObject(thread_handle, INFINITE);
 }
 
 void

@@ -5,13 +5,25 @@
       <Configuration>Debug no selftests</Configuration>
       <Platform>x64</Platform>
     </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug no selftests|ARM64">
+      <Configuration>Debug no selftests</Configuration>
+      <Platform>ARM64</Platform>
+    </ProjectConfiguration>
     <ProjectConfiguration Include="Debug|x64">
       <Configuration>Debug</Configuration>
       <Platform>x64</Platform>
     </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|ARM64">
+      <Configuration>Debug</Configuration>
+      <Platform>ARM64</Platform>
+    </ProjectConfiguration>
     <ProjectConfiguration Include="Release|x64">
       <Configuration>Release</Configuration>
       <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|ARM64">
+      <Configuration>Release</Configuration>
+      <Platform>ARM64</Platform>
     </ProjectConfiguration>
   </ItemGroup>
   <PropertyGroup Label="Globals">
@@ -23,20 +35,23 @@
     <PlatformToolset>v145</PlatformToolset>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
+  <PropertyGroup>
+    <OperaSystemArchitectureDefines Condition="'$(Platform)'=='ARM64'">-DSYSTEM_ARCHITECTURE_IA32=NO</OperaSystemArchitectureDefines>
+  </PropertyGroup>
 
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+  <PropertyGroup Condition="'$(Configuration)'=='Release'" Label="Configuration">
     <ConfigurationType>Utility</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
     <WholeProgramOptimization>true</WholeProgramOptimization>
     <CharacterSet>MultiByte</CharacterSet>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+  <PropertyGroup Condition="'$(Configuration)'=='Debug'" Label="Configuration">
     <ConfigurationType>Utility</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
     <WholeProgramOptimization>true</WholeProgramOptimization>
     <CharacterSet>MultiByte</CharacterSet>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug no selftests|x64'" Label="Configuration">
+  <PropertyGroup Condition="'$(Configuration)'=='Debug no selftests'" Label="Configuration">
     <ConfigurationType>Utility</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
     <WholeProgramOptimization>true</WholeProgramOptimization>
@@ -45,35 +60,38 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <ImportGroup Label="ExtensionSettings">
   </ImportGroup>
-  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="PropertySheets">
+  <ImportGroup Condition="'$(Configuration)'=='Release'" Label="PropertySheets">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
-  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="PropertySheets">
+  <ImportGroup Condition="'$(Configuration)'=='Debug'" Label="PropertySheets">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
-  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug no selftests|x64'" Label="PropertySheets">
+  <ImportGroup Condition="'$(Configuration)'=='Debug no selftests'" Label="PropertySheets">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+  <PropertyGroup Condition="'$(Configuration)'=='Release'">
     <OutDir>$(SolutionDir)..\..\VS_Output\$(Configuration)\</OutDir>
+    <OutDir Condition="'$(Platform)'=='ARM64'">$(SolutionDir)..\..\VS_Output_ARM64\$(Configuration)\</OutDir>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+  <PropertyGroup Condition="'$(Configuration)'=='Debug'">
     <OutDir>$(SolutionDir)..\..\VS_Output\$(Configuration)\</OutDir>
+    <OutDir Condition="'$(Platform)'=='ARM64'">$(SolutionDir)..\..\VS_Output_ARM64\$(Configuration)\</OutDir>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug no selftests|x64'">
+  <PropertyGroup Condition="'$(Configuration)'=='Debug no selftests'">
     <OutDir>$(SolutionDir)..\..\VS_Output\Debug\</OutDir>
+    <OutDir Condition="'$(Platform)'=='ARM64'">$(SolutionDir)..\..\VS_Output_ARM64\$(Configuration)\</OutDir>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+  <PropertyGroup Condition="'$(Configuration)'=='Release'">
     <IntDir>$(OutDir)\temp\operasetup\</IntDir>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+  <PropertyGroup Condition="'$(Configuration)'=='Debug'">
     <IntDir>$(OutDir)\temp\operasetup\</IntDir>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug no selftests|x64'">
+  <PropertyGroup Condition="'$(Configuration)'=='Debug no selftests'">
     <IntDir>$(OutDir)\temp\operasetup\</IntDir>
   </PropertyGroup>
-  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Release'">
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <Optimization>MaxSpeed</Optimization>
@@ -86,7 +104,7 @@
       <OptimizeReferences>true</OptimizeReferences>
     </Link>
   </ItemDefinitionGroup>
-  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'">
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <Optimization>MaxSpeed</Optimization>
@@ -99,7 +117,7 @@
       <OptimizeReferences>true</OptimizeReferences>
     </Link>
   </ItemDefinitionGroup>
-  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug no selftests|x64'">
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug no selftests'">
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <Optimization>MaxSpeed</Optimization>
@@ -115,29 +133,29 @@
   <ItemGroup>
     <CustomBuild Include="..\..\modules\hardcore\scripts\operasetup.py">
       <FileType>Document</FileType>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Release|x64'">"%(FullPath)" -DMSWIN=1 -DFEATURE_SELFTEST=NO -DSYSTEM_64BIT=YES --platform_product_config=platforms/windows/config.h --makelang_db=data/strings/english.db --makelang_db=adjunct/quick/english_local.db --makelang_opt=-E  --mainline_configuration=current -I"$(ProjectDir)..\.." --generate_pch</Command>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">"%(FullPath)" -DMSWIN=1 -DFEATURE_SELFTEST=YES -DSYSTEM_64BIT=YES --platform_product_config=platforms/windows/config.h --makelang_db=data/strings/english.db --makelang_db=adjunct/quick/english_local.db --makelang_opt=-E  --mainline_configuration=current -I"$(ProjectDir)..\.." --generate_pch</Command>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Debug no selftests|x64'">"%(FullPath)" -DMSWIN=1 -DFEATURE_SELFTEST=NO -DSYSTEM_64BIT=YES --platform_product_config=platforms/windows/config.h --makelang_db=data/strings/english.db --makelang_db=adjunct/quick/english_local.db --makelang_opt=-E  --mainline_configuration=current -I"$(ProjectDir)..\.." --generate_pch</Command>
-      <Message Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Running Opera Setup Script</Message>
-      <Message Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Running Opera Setup Script</Message>
-      <Message Condition="'$(Configuration)|$(Platform)'=='Debug no selftests|x64'">Running Opera Setup Script</Message>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">operasetup.dep;$(ProjectDir)..\..\modules\hardcore\base\operasetup.h</Outputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">operasetup.dep;$(ProjectDir)..\..\modules\hardcore\base\operasetup.h</Outputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug no selftests|x64'">operasetup.dep;$(ProjectDir)..\..\modules\hardcore\base\operasetup.h</Outputs>
+      <Command Condition="'$(Configuration)'=='Release'">"%(FullPath)" -DMSWIN=1 -DFEATURE_SELFTEST=NO -DSYSTEM_64BIT=YES $(OperaSystemArchitectureDefines) --platform_product_config=platforms/windows/config.h --makelang_db=data/strings/english.db --makelang_db=adjunct/quick/english_local.db --makelang_opt=-E  --mainline_configuration=current -I"$(ProjectDir)..\.." --generate_pch</Command>
+      <Command Condition="'$(Configuration)'=='Debug'">"%(FullPath)" -DMSWIN=1 -DFEATURE_SELFTEST=YES -DSYSTEM_64BIT=YES $(OperaSystemArchitectureDefines) --platform_product_config=platforms/windows/config.h --makelang_db=data/strings/english.db --makelang_db=adjunct/quick/english_local.db --makelang_opt=-E  --mainline_configuration=current -I"$(ProjectDir)..\.." --generate_pch</Command>
+      <Command Condition="'$(Configuration)'=='Debug no selftests'">"%(FullPath)" -DMSWIN=1 -DFEATURE_SELFTEST=NO -DSYSTEM_64BIT=YES $(OperaSystemArchitectureDefines) --platform_product_config=platforms/windows/config.h --makelang_db=data/strings/english.db --makelang_db=adjunct/quick/english_local.db --makelang_opt=-E  --mainline_configuration=current -I"$(ProjectDir)..\.." --generate_pch</Command>
+      <Message Condition="'$(Configuration)'=='Release'">Running Opera Setup Script</Message>
+      <Message Condition="'$(Configuration)'=='Debug'">Running Opera Setup Script</Message>
+      <Message Condition="'$(Configuration)'=='Debug no selftests'">Running Opera Setup Script</Message>
+      <Outputs Condition="'$(Configuration)'=='Release'">operasetup.dep;$(ProjectDir)..\..\modules\hardcore\base\operasetup.h</Outputs>
+      <Outputs Condition="'$(Configuration)'=='Debug'">operasetup.dep;$(ProjectDir)..\..\modules\hardcore\base\operasetup.h</Outputs>
+      <Outputs Condition="'$(Configuration)'=='Debug no selftests'">operasetup.dep;$(ProjectDir)..\..\modules\hardcore\base\operasetup.h</Outputs>
     </CustomBuild>
   </ItemGroup>
   <ItemGroup>
     <CustomBuild Include="..\..\adjunct\desktop_util\search\generate_hardcoded_searches.py">
       <FileType>Document</FileType>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Release|x64'">"%(FullPath)"</Command>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">"%(FullPath)"</Command>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Debug no selftests|x64'">"%(FullPath)"</Command>
-      <Message Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Generate hardcoded search providers</Message>
-      <Message Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Generate hardcoded search providers</Message>
-      <Message Condition="'$(Configuration)|$(Platform)'=='Debug no selftests|x64'">Generate hardcoded search providers</Message>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(ProjectDir)..\..\adjunct\desktop_util\search\hardcoded_searches.inl</Outputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(ProjectDir)..\..\adjunct\desktop_util\search\hardcoded_searches.inl</Outputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug no selftests|x64'">$(ProjectDir)..\..\adjunct\desktop_util\search\hardcoded_searches.inl</Outputs>
+      <Command Condition="'$(Configuration)'=='Release'">"%(FullPath)"</Command>
+      <Command Condition="'$(Configuration)'=='Debug'">"%(FullPath)"</Command>
+      <Command Condition="'$(Configuration)'=='Debug no selftests'">"%(FullPath)"</Command>
+      <Message Condition="'$(Configuration)'=='Release'">Generate hardcoded search providers</Message>
+      <Message Condition="'$(Configuration)'=='Debug'">Generate hardcoded search providers</Message>
+      <Message Condition="'$(Configuration)'=='Debug no selftests'">Generate hardcoded search providers</Message>
+      <Outputs Condition="'$(Configuration)'=='Release'">$(ProjectDir)..\..\adjunct\desktop_util\search\hardcoded_searches.inl</Outputs>
+      <Outputs Condition="'$(Configuration)'=='Debug'">$(ProjectDir)..\..\adjunct\desktop_util\search\hardcoded_searches.inl</Outputs>
+      <Outputs Condition="'$(Configuration)'=='Debug no selftests'">$(ProjectDir)..\..\adjunct\desktop_util\search\hardcoded_searches.inl</Outputs>
     </CustomBuild>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

@@ -165,7 +165,11 @@ sub new
 	$self->{_local_english_db}	= File::Spec->catfile($self->{_source_dir}, "adjunct", "quick", "english_local.db");
 	$self->{_package_lang_file}	= File::Spec->catfile($self->{_target_dir}, "locale", "en", "en.lng");
 
-	$self->{_sfxmodule}		= File::Spec->catfile($self->{_packaging_dir}, "packaging", "tools", "7zSfx", "7zsd.sfx");
+	my $windows_arch = lc($ENV{OPERA_WINDOWS_ARCH} || "");
+	die "Unsupported Windows package architecture: $windows_arch\n"
+		unless $windows_arch eq "x64" || $windows_arch eq "arm64";
+	$self->{_windows_arch} = $windows_arch;
+	$self->{_sfxmodule}		= File::Spec->catfile($self->{_packaging_dir}, "packaging", "tools", "7zSfx", "7zsd_" . $windows_arch . ".sfx");
 	$self->{_sfxconfig}		= File::Spec->catfile($self->{_packaging_dir}, "packaging", "tools", "7zSfx", "config.txt");
 	$self->{_sfxconfig_autoupdate}	= File::Spec->catfile($self->{_packaging_dir}, "packaging", "tools", "7zSfx", "config_autoupdate.txt");
 	$self->{_signcode}		= File::Spec->catfile($self->{_packaging_dir}, "packaging", "tools", "signcode.exe");
@@ -197,7 +201,7 @@ sub Build
 	open FILESLIST, '>', $self->{_files_list};
 
 	# Create the default target set for packaging
-	my @shipping_targets = ("windows", "embedded", "voice");
+	my @shipping_targets = ("windows", "embedded", "voice", $self->{_windows_arch});
 
 	# List of file to check and in the order of preference
 	my @features_files = ($self->{_custom_features}, $self->{_platform_features}, $self->{_quick_features});

@@ -421,6 +421,11 @@ class OpGenericStringHashTable : protected OpHashTable
 {
 	public:
 
+	#if defined(_M_ARM64) && defined(_MSC_VER)
+		// Avoid an ARM64 code-generation ICE in recent MSVC versions when these
+		// constructors are inlined into large jumbo translation units.
+		__declspec(noinline)
+	#endif
 		OpGenericStringHashTable(BOOL case_sensitive = FALSE) : OpHashTable(), m_case_sensitive(case_sensitive) {SetHashFunctions(this);}
 
 		OP_STATUS Add(const uni_char* key, void* data) {return OpHashTable::Add((void*)key, data);}
@@ -466,6 +471,9 @@ class OpGenericString8HashTable : protected OpHashTable
 {
 	public:
 
+	#if defined(_M_ARM64) && defined(_MSC_VER)
+		__declspec(noinline)
+	#endif
 		OpGenericString8HashTable(BOOL case_sensitive = FALSE) : OpHashTable(), m_case_sensitive(case_sensitive) {SetHashFunctions(this);}
 
 		OP_STATUS Add(const char* key, void* data) {return OpHashTable::Add((void*)key, data);}
@@ -510,6 +518,9 @@ class OpStringHashTable : private OpGenericStringHashTable
 {
 	public:
 
+	#if defined(_M_ARM64) && defined(_MSC_VER)
+		__declspec(noinline)
+	#endif
 		OpStringHashTable(BOOL case_sensitive = FALSE) : OpGenericStringHashTable(case_sensitive) {}
 
 		OP_STATUS Add(const uni_char* key, T* data) {return OpGenericStringHashTable::Add(key, (void*)data);}

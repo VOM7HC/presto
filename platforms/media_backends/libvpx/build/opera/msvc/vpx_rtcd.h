@@ -226,6 +226,12 @@ RTCD_EXTERN unsigned int (*vp8_variance16x8)(const unsigned char *src_ptr, int s
 unsigned int vp8_variance16x16_c(const unsigned char *src_ptr, int source_stride, const unsigned char *ref_ptr, int  ref_stride, unsigned int *sse);
 unsigned int vp8_variance16x16_mmx(const unsigned char *src_ptr, int source_stride, const unsigned char *ref_ptr, int  ref_stride, unsigned int *sse);
 unsigned int vp8_variance16x16_wmt(const unsigned char *src_ptr, int source_stride, const unsigned char *ref_ptr, int  ref_stride, unsigned int *sse);
+#if defined(_M_ARM64)
+unsigned int vp8_variance8x8_neon(const unsigned char *src_ptr, int source_stride, const unsigned char *ref_ptr, int ref_stride, unsigned int *sse);
+unsigned int vp8_variance8x16_neon(const unsigned char *src_ptr, int source_stride, const unsigned char *ref_ptr, int ref_stride, unsigned int *sse);
+unsigned int vp8_variance16x8_neon(const unsigned char *src_ptr, int source_stride, const unsigned char *ref_ptr, int ref_stride, unsigned int *sse);
+unsigned int vp8_variance16x16_neon(const unsigned char *src_ptr, int source_stride, const unsigned char *ref_ptr, int ref_stride, unsigned int *sse);
+#endif
 RTCD_EXTERN unsigned int (*vp8_variance16x16)(const unsigned char *src_ptr, int source_stride, const unsigned char *ref_ptr, int  ref_stride, unsigned int *sse);
 
 unsigned int vp8_sub_pixel_variance4x4_c(const unsigned char  *src_ptr, int  source_stride, int  xoffset, int  yoffset, const unsigned char *ref_ptr, int Refstride, unsigned int *sse);
@@ -294,6 +300,12 @@ unsigned int vp8_sad16x16_c(const unsigned char *src_ptr, int source_stride, con
 unsigned int vp8_sad16x16_mmx(const unsigned char *src_ptr, int source_stride, const unsigned char *ref_ptr, int ref_stride, int max_sad);
 unsigned int vp8_sad16x16_wmt(const unsigned char *src_ptr, int source_stride, const unsigned char *ref_ptr, int ref_stride, int max_sad);
 unsigned int vp8_sad16x16_sse3(const unsigned char *src_ptr, int source_stride, const unsigned char *ref_ptr, int ref_stride, int max_sad);
+#if defined(_M_ARM64)
+unsigned int vp8_sad8x8_neon(const unsigned char *src_ptr, int source_stride, const unsigned char *ref_ptr, int ref_stride, int max_sad);
+unsigned int vp8_sad8x16_neon(const unsigned char *src_ptr, int source_stride, const unsigned char *ref_ptr, int ref_stride, int max_sad);
+unsigned int vp8_sad16x8_neon(const unsigned char *src_ptr, int source_stride, const unsigned char *ref_ptr, int ref_stride, int max_sad);
+unsigned int vp8_sad16x16_neon(const unsigned char *src_ptr, int source_stride, const unsigned char *ref_ptr, int ref_stride, int max_sad);
+#endif
 RTCD_EXTERN unsigned int (*vp8_sad16x16)(const unsigned char *src_ptr, int source_stride, const unsigned char *ref_ptr, int ref_stride, int max_sad);
 
 void vp8_sad4x4x3_c(const unsigned char *src_ptr, int source_stride, const unsigned char *ref_ptr, int  ref_stride, unsigned int *sad_array);
@@ -548,6 +560,7 @@ void vp8_yv12_copy_y_c(struct yv12_buffer_config *src_ybc, struct yv12_buffer_co
 void vpx_rtcd(void);
 
 #ifdef RTCD_C
+#if ARCH_X86 || ARCH_X86_64
 #include "vpx_ports/x86.h"
 void vpx_rtcd(void)
 {
@@ -894,5 +907,107 @@ void vpx_rtcd(void)
     vp8_temporal_filter_apply = vp8_temporal_filter_apply_c;
     if (flags & HAS_SSE2) vp8_temporal_filter_apply = vp8_temporal_filter_apply_sse2;
 }
+#else
+void vpx_rtcd(void)
+{
+    vp8_dequantize_b = vp8_dequantize_b_c;
+    vp8_dequant_idct_add = vp8_dequant_idct_add_c;
+    vp8_dequant_idct_add_y_block = vp8_dequant_idct_add_y_block_c;
+    vp8_dequant_idct_add_uv_block = vp8_dequant_idct_add_uv_block_c;
+    vp8_loop_filter_mbv = vp8_loop_filter_mbv_c;
+    vp8_loop_filter_bv = vp8_loop_filter_bv_c;
+    vp8_loop_filter_mbh = vp8_loop_filter_mbh_c;
+    vp8_loop_filter_bh = vp8_loop_filter_bh_c;
+    vp8_loop_filter_simple_mbv = vp8_loop_filter_simple_vertical_edge_c;
+    vp8_loop_filter_simple_mbh = vp8_loop_filter_simple_horizontal_edge_c;
+    vp8_loop_filter_simple_bv = vp8_loop_filter_bvs_c;
+    vp8_loop_filter_simple_bh = vp8_loop_filter_bhs_c;
+    vp8_short_idct4x4llm = vp8_short_idct4x4llm_c;
+    vp8_short_inv_walsh4x4 = vp8_short_inv_walsh4x4_c;
+    vp8_dc_only_idct_add = vp8_dc_only_idct_add_c;
+    vp8_copy_mem16x16 = vp8_copy_mem16x16_c;
+    vp8_copy_mem8x8 = vp8_copy_mem8x8_c;
+    vp8_copy_mem8x4 = vp8_copy_mem8x4_c;
+    vp8_build_intra_predictors_mby_s = vp8_build_intra_predictors_mby_s_c;
+    vp8_build_intra_predictors_mbuv_s = vp8_build_intra_predictors_mbuv_s_c;
+    vp8_mbpost_proc_down = vp8_mbpost_proc_down_c;
+    vp8_mbpost_proc_across_ip = vp8_mbpost_proc_across_ip_c;
+    vp8_post_proc_down_and_across = vp8_post_proc_down_and_across_c;
+    vp8_plane_add_noise = vp8_plane_add_noise_c;
+    vp8_filter_by_weight16x16 = vp8_filter_by_weight16x16_c;
+    vp8_filter_by_weight8x8 = vp8_filter_by_weight8x8_c;
+    vp8_sixtap_predict16x16 = vp8_sixtap_predict16x16_c;
+    vp8_sixtap_predict8x8 = vp8_sixtap_predict8x8_c;
+    vp8_sixtap_predict8x4 = vp8_sixtap_predict8x4_c;
+    vp8_sixtap_predict4x4 = vp8_sixtap_predict4x4_c;
+    vp8_bilinear_predict16x16 = vp8_bilinear_predict16x16_c;
+    vp8_bilinear_predict8x8 = vp8_bilinear_predict8x8_c;
+    vp8_bilinear_predict8x4 = vp8_bilinear_predict8x4_c;
+    vp8_bilinear_predict4x4 = vp8_bilinear_predict4x4_c;
+    vp8_variance4x4 = vp8_variance4x4_c;
+    vp8_variance8x8 = vp8_variance8x8_c;
+    vp8_variance8x16 = vp8_variance8x16_c;
+    vp8_variance16x8 = vp8_variance16x8_c;
+    vp8_variance16x16 = vp8_variance16x16_c;
+    vp8_sub_pixel_variance4x4 = vp8_sub_pixel_variance4x4_c;
+    vp8_sub_pixel_variance8x8 = vp8_sub_pixel_variance8x8_c;
+    vp8_sub_pixel_variance8x16 = vp8_sub_pixel_variance8x16_c;
+    vp8_sub_pixel_variance16x8 = vp8_sub_pixel_variance16x8_c;
+    vp8_sub_pixel_variance16x16 = vp8_sub_pixel_variance16x16_c;
+    vp8_variance_halfpixvar16x16_h = vp8_variance_halfpixvar16x16_h_c;
+    vp8_variance_halfpixvar16x16_v = vp8_variance_halfpixvar16x16_v_c;
+    vp8_variance_halfpixvar16x16_hv = vp8_variance_halfpixvar16x16_hv_c;
+    vp8_sad4x4 = vp8_sad4x4_c;
+    vp8_sad8x8 = vp8_sad8x8_c;
+    vp8_sad8x16 = vp8_sad8x16_c;
+    vp8_sad16x8 = vp8_sad16x8_c;
+    vp8_sad16x16 = vp8_sad16x16_c;
+    vp8_sad4x4x3 = vp8_sad4x4x3_c;
+    vp8_sad8x8x3 = vp8_sad8x8x3_c;
+    vp8_sad8x16x3 = vp8_sad8x16x3_c;
+    vp8_sad16x8x3 = vp8_sad16x8x3_c;
+    vp8_sad16x16x3 = vp8_sad16x16x3_c;
+    vp8_sad4x4x8 = vp8_sad4x4x8_c;
+    vp8_sad8x8x8 = vp8_sad8x8x8_c;
+    vp8_sad8x16x8 = vp8_sad8x16x8_c;
+    vp8_sad16x8x8 = vp8_sad16x8x8_c;
+    vp8_sad16x16x8 = vp8_sad16x16x8_c;
+    vp8_sad4x4x4d = vp8_sad4x4x4d_c;
+    vp8_sad8x8x4d = vp8_sad8x8x4d_c;
+    vp8_sad8x16x4d = vp8_sad8x16x4d_c;
+    vp8_sad16x8x4d = vp8_sad16x8x4d_c;
+    vp8_sad16x16x4d = vp8_sad16x16x4d_c;
+    vp8_get_mb_ss = vp8_get_mb_ss_c;
+    vp8_sub_pixel_mse16x16 = vp8_sub_pixel_mse16x16_c;
+    vp8_mse16x16 = vp8_mse16x16_c;
+    vp8_get4x4sse_cs = vp8_get4x4sse_cs_c;
+    vp8_copy32xn = vp8_copy32xn_c;
+    vp8_short_fdct4x4 = vp8_short_fdct4x4_c;
+    vp8_short_fdct8x4 = vp8_short_fdct8x4_c;
+    vp8_short_walsh4x4 = vp8_short_walsh4x4_c;
+    vp8_regular_quantize_b = vp8_regular_quantize_b_c;
+    vp8_fast_quantize_b = vp8_fast_quantize_b_c;
+    vp8_block_error = vp8_block_error_c;
+    vp8_mbblock_error = vp8_mbblock_error_c;
+    vp8_mbuverror = vp8_mbuverror_c;
+    vp8_subtract_b = vp8_subtract_b_c;
+    vp8_subtract_mby = vp8_subtract_mby_c;
+    vp8_subtract_mbuv = vp8_subtract_mbuv_c;
+    vp8_full_search_sad = vp8_full_search_sad_c;
+    vp8_refining_search_sad = vp8_refining_search_sad_c;
+    vp8_diamond_search_sad = vp8_diamond_search_sad_c;
+    vp8_temporal_filter_apply = vp8_temporal_filter_apply_c;
+#if defined(_M_ARM64)
+    vp8_variance8x8 = vp8_variance8x8_neon;
+    vp8_variance8x16 = vp8_variance8x16_neon;
+    vp8_variance16x8 = vp8_variance16x8_neon;
+    vp8_variance16x16 = vp8_variance16x16_neon;
+    vp8_sad8x8 = vp8_sad8x8_neon;
+    vp8_sad8x16 = vp8_sad8x16_neon;
+    vp8_sad16x8 = vp8_sad16x8_neon;
+    vp8_sad16x16 = vp8_sad16x16_neon;
+#endif
+}
+#endif /* ARCH_X86 || ARCH_X86_64 */
 #endif
 #endif

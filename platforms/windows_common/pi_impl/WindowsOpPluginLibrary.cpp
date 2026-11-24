@@ -271,7 +271,12 @@ WindowsOpPluginLibrary::PluginArch WindowsOpPluginLibrary::GetPluginArchitecture
 			break;
 		}
 
-#ifdef SIXTY_FOUR_BIT
+#if defined(_M_ARM64)
+		if (nt_header->FileHeader.Machine == IMAGE_FILE_MACHINE_ARM64)
+			arch = ARCH_64;
+		else if (nt_header->FileHeader.Machine == IMAGE_FILE_MACHINE_I386)
+			arch = ARCH_32;
+#elif defined(_M_X64)
 		if (nt_header->FileHeader.Machine == IMAGE_FILE_MACHINE_AMD64)
 			arch = ARCH_64;
 		else if (nt_header->FileHeader.Machine == IMAGE_FILE_MACHINE_I386)

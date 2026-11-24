@@ -5,21 +5,41 @@
       <Configuration>Debug</Configuration>
       <Platform>x64</Platform>
     </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|ARM64">
+      <Configuration>Debug</Configuration>
+      <Platform>ARM64</Platform>
+    </ProjectConfiguration>
     <ProjectConfiguration Include="Instrumented|x64">
       <Configuration>Instrumented</Configuration>
       <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Instrumented|ARM64">
+      <Configuration>Instrumented</Configuration>
+      <Platform>ARM64</Platform>
     </ProjectConfiguration>
     <ProjectConfiguration Include="PGO|x64">
       <Configuration>PGO</Configuration>
       <Platform>x64</Platform>
     </ProjectConfiguration>
+    <ProjectConfiguration Include="PGO|ARM64">
+      <Configuration>PGO</Configuration>
+      <Platform>ARM64</Platform>
+    </ProjectConfiguration>
     <ProjectConfiguration Include="Release|x64">
       <Configuration>Release</Configuration>
       <Platform>x64</Platform>
     </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|ARM64">
+      <Configuration>Release</Configuration>
+      <Platform>ARM64</Platform>
+    </ProjectConfiguration>
     <ProjectConfiguration Include="vTune|x64">
       <Configuration>vTune</Configuration>
       <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="vTune|ARM64">
+      <Configuration>vTune</Configuration>
+      <Platform>ARM64</Platform>
     </ProjectConfiguration>
   </ItemGroup>
   <PropertyGroup Label="Globals">
@@ -32,30 +52,30 @@
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
 
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+  <PropertyGroup Condition="'$(Configuration)'=='Debug'" Label="Configuration">
     <ConfigurationType>Utility</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
     <CharacterSet>MultiByte</CharacterSet>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+  <PropertyGroup Condition="'$(Configuration)'=='Release'" Label="Configuration">
     <ConfigurationType>Utility</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
     <WholeProgramOptimization>true</WholeProgramOptimization>
     <CharacterSet>MultiByte</CharacterSet>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='vTune|x64'" Label="Configuration">
+  <PropertyGroup Condition="'$(Configuration)'=='vTune'" Label="Configuration">
     <ConfigurationType>Utility</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
     <WholeProgramOptimization>true</WholeProgramOptimization>
     <CharacterSet>MultiByte</CharacterSet>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='PGO|x64'" Label="Configuration">
+  <PropertyGroup Condition="'$(Configuration)'=='PGO'" Label="Configuration">
     <ConfigurationType>Utility</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
     <WholeProgramOptimization>true</WholeProgramOptimization>
     <CharacterSet>MultiByte</CharacterSet>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Instrumented|x64'" Label="Configuration">
+  <PropertyGroup Condition="'$(Configuration)'=='Instrumented'" Label="Configuration">
     <ConfigurationType>Utility</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
     <WholeProgramOptimization>true</WholeProgramOptimization>
@@ -64,58 +84,63 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <ImportGroup Label="ExtensionSettings">
   </ImportGroup>
-  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="PropertySheets">
+  <ImportGroup Condition="'$(Configuration)'=='Debug'" Label="PropertySheets">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
-  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="PropertySheets">
+  <ImportGroup Condition="'$(Configuration)'=='Release'" Label="PropertySheets">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
-  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='vTune|x64'" Label="PropertySheets">
+  <ImportGroup Condition="'$(Configuration)'=='vTune'" Label="PropertySheets">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
-  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='PGO|x64'" Label="PropertySheets">
+  <ImportGroup Condition="'$(Configuration)'=='PGO'" Label="PropertySheets">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
-  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Instrumented|x64'" Label="PropertySheets">
+  <ImportGroup Condition="'$(Configuration)'=='Instrumented'" Label="PropertySheets">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+  <PropertyGroup Condition="'$(Configuration)'=='Debug'">
     <OutDir>$(SolutionDir)..\..\VS_Output\$(Configuration)\</OutDir>
+    <OutDir Condition="'$(Platform)'=='ARM64'">$(SolutionDir)..\..\VS_Output_ARM64\$(Configuration)\</OutDir>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+  <PropertyGroup Condition="'$(Configuration)'=='Debug'">
     <IntDir>$(OutDir)temp\buildresource\</IntDir>
     <ExtensionsToDeleteOnClean>*.zip;$(ExtensionsToDeleteOnClean)</ExtensionsToDeleteOnClean>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+  <PropertyGroup Condition="'$(Configuration)'=='Release'">
     <OutDir>$(SolutionDir)..\..\VS_Output\$(Configuration)\</OutDir>
+    <OutDir Condition="'$(Platform)'=='ARM64'">$(SolutionDir)..\..\VS_Output_ARM64\$(Configuration)\</OutDir>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='vTune|x64'">
+  <PropertyGroup Condition="'$(Configuration)'=='vTune'">
     <OutDir>$(SolutionDir)..\..\VS_Output\$(Configuration)\</OutDir>
+    <OutDir Condition="'$(Platform)'=='ARM64'">$(SolutionDir)..\..\VS_Output_ARM64\$(Configuration)\</OutDir>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='PGO|x64'">
+  <PropertyGroup Condition="'$(Configuration)'=='PGO'">
     <OutDir>$(SolutionDir)..\..\VS_Output\$(Configuration)\</OutDir>
+    <OutDir Condition="'$(Platform)'=='ARM64'">$(SolutionDir)..\..\VS_Output_ARM64\$(Configuration)\</OutDir>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Instrumented|x64'">
+  <PropertyGroup Condition="'$(Configuration)'=='Instrumented'">
     <OutDir>$(SolutionDir)..\..\VS_Output\$(Configuration)\</OutDir>
+    <OutDir Condition="'$(Platform)'=='ARM64'">$(SolutionDir)..\..\VS_Output_ARM64\$(Configuration)\</OutDir>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+  <PropertyGroup Condition="'$(Configuration)'=='Release'">
     <IntDir>$(OutDir)temp\buildresource\</IntDir>
     <ExtensionsToDeleteOnClean>*.zip;$(ExtensionsToDeleteOnClean)</ExtensionsToDeleteOnClean>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='vTune|x64'">
+  <PropertyGroup Condition="'$(Configuration)'=='vTune'">
     <IntDir>$(OutDir)temp\buildresource\</IntDir>
     <ExtensionsToDeleteOnClean>*.zip;$(ExtensionsToDeleteOnClean)</ExtensionsToDeleteOnClean>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='PGO|x64'">
+  <PropertyGroup Condition="'$(Configuration)'=='PGO'">
     <IntDir>$(OutDir)temp\buildresource\</IntDir>
     <ExtensionsToDeleteOnClean>*.zip;$(ExtensionsToDeleteOnClean)</ExtensionsToDeleteOnClean>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Instrumented|x64'">
+  <PropertyGroup Condition="'$(Configuration)'=='Instrumented'">
     <IntDir>$(OutDir)temp\buildresource\</IntDir>
     <ExtensionsToDeleteOnClean>*.zip;$(ExtensionsToDeleteOnClean)</ExtensionsToDeleteOnClean>
   </PropertyGroup>
-  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'">
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <Optimization>Disabled</Optimization>
@@ -124,7 +149,7 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
   </ItemDefinitionGroup>
-  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Release'">
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <Optimization>MaxSpeed</Optimization>
@@ -137,7 +162,7 @@
       <OptimizeReferences>true</OptimizeReferences>
     </Link>
   </ItemDefinitionGroup>
-  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='vTune|x64'">
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='vTune'">
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <Optimization>MaxSpeed</Optimization>
@@ -150,7 +175,7 @@
       <OptimizeReferences>true</OptimizeReferences>
     </Link>
   </ItemDefinitionGroup>
-  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='PGO|x64'">
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='PGO'">
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <Optimization>MaxSpeed</Optimization>
@@ -163,7 +188,7 @@
       <OptimizeReferences>true</OptimizeReferences>
     </Link>
   </ItemDefinitionGroup>
-  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Instrumented|x64'">
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Instrumented'">
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <Optimization>MaxSpeed</Optimization>
@@ -179,21 +204,21 @@
   <ItemGroup>
     <CustomBuild Include="packaging\scripts\buildresources.pl">
       <FileType>Document</FileType>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">perl "%(FullPath)" "$(SolutionDir) " "$(OutDir) " "$(ConfigurationName) " "$(VCInstallDir) " "$(Platform) "</Command>
-      <Message Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Building Resources</Message>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(OutDir)\defaults\dialog_dummy.ini</Outputs>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Release|x64'">perl "%(FullPath)" "$(SolutionDir) " "$(OutDir) " "$(ConfigurationName) " "$(VCInstallDir) " "$(Platform) "</Command>
-      <Command Condition="'$(Configuration)|$(Platform)'=='vTune|x64'">perl "%(FullPath)" "$(SolutionDir) " "$(OutDir) " "$(ConfigurationName) " "$(VCInstallDir) " "$(Platform) "</Command>
-      <Command Condition="'$(Configuration)|$(Platform)'=='PGO|x64'">perl "%(FullPath)" "$(SolutionDir) " "$(OutDir) " "$(ConfigurationName) " "$(VCInstallDir) " "$(Platform) "</Command>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Instrumented|x64'">perl "%(FullPath)" "$(SolutionDir) " "$(OutDir) " "$(ConfigurationName) " "$(VCInstallDir) " "$(Platform) "</Command>
-      <Message Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Building Resources</Message>
-      <Message Condition="'$(Configuration)|$(Platform)'=='vTune|x64'">Building Resources</Message>
-      <Message Condition="'$(Configuration)|$(Platform)'=='PGO|x64'">Building Resources</Message>
-      <Message Condition="'$(Configuration)|$(Platform)'=='Instrumented|x64'">Building Resources</Message>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)\defaults\dialog_dummy.ini</Outputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='vTune|x64'">$(OutDir)\defaults\dialog_dummy.ini</Outputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='PGO|x64'">$(OutDir)\defaults\dialog_dummy.ini</Outputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Instrumented|x64'">$(OutDir)\defaults\dialog_dummy.ini</Outputs>
+      <Command Condition="'$(Configuration)'=='Debug'">perl "%(FullPath)" "$(SolutionDir) " "$(OutDir) " "$(ConfigurationName) " "$(VCInstallDir) " "$(Platform) "</Command>
+      <Message Condition="'$(Configuration)'=='Debug'">Building Resources</Message>
+      <Outputs Condition="'$(Configuration)'=='Debug'">$(OutDir)\defaults\dialog_dummy.ini</Outputs>
+      <Command Condition="'$(Configuration)'=='Release'">perl "%(FullPath)" "$(SolutionDir) " "$(OutDir) " "$(ConfigurationName) " "$(VCInstallDir) " "$(Platform) "</Command>
+      <Command Condition="'$(Configuration)'=='vTune'">perl "%(FullPath)" "$(SolutionDir) " "$(OutDir) " "$(ConfigurationName) " "$(VCInstallDir) " "$(Platform) "</Command>
+      <Command Condition="'$(Configuration)'=='PGO'">perl "%(FullPath)" "$(SolutionDir) " "$(OutDir) " "$(ConfigurationName) " "$(VCInstallDir) " "$(Platform) "</Command>
+      <Command Condition="'$(Configuration)'=='Instrumented'">perl "%(FullPath)" "$(SolutionDir) " "$(OutDir) " "$(ConfigurationName) " "$(VCInstallDir) " "$(Platform) "</Command>
+      <Message Condition="'$(Configuration)'=='Release'">Building Resources</Message>
+      <Message Condition="'$(Configuration)'=='vTune'">Building Resources</Message>
+      <Message Condition="'$(Configuration)'=='PGO'">Building Resources</Message>
+      <Message Condition="'$(Configuration)'=='Instrumented'">Building Resources</Message>
+      <Outputs Condition="'$(Configuration)'=='Release'">$(OutDir)\defaults\dialog_dummy.ini</Outputs>
+      <Outputs Condition="'$(Configuration)'=='vTune'">$(OutDir)\defaults\dialog_dummy.ini</Outputs>
+      <Outputs Condition="'$(Configuration)'=='PGO'">$(OutDir)\defaults\dialog_dummy.ini</Outputs>
+      <Outputs Condition="'$(Configuration)'=='Instrumented'">$(OutDir)\defaults\dialog_dummy.ini</Outputs>
     </CustomBuild>
   </ItemGroup>
   <ItemGroup>

@@ -12,13 +12,16 @@
 #define ARCH_ARM 0
 #define ARCH_MIPS 0
 
-#ifdef _WIN64
+#if defined(_M_ARM64)
+#define ARCH_X86 0
+#define ARCH_X86_64 0
+#elif defined(_WIN64)
 #define ARCH_X86 0
 #define ARCH_X86_64 1
 #else
 #define ARCH_X86 1
 #define ARCH_X86_64 0
-#endif // _WIN64
+#endif
 
 #define ARCH_PPC32 0
 #define ARCH_PPC64 0
@@ -26,12 +29,21 @@
 #define HAVE_MEDIA 0
 #define HAVE_NEON 0
 #define HAVE_MIPS32 0
+#if defined(_M_ARM64)
+#define HAVE_MMX 0
+#define HAVE_SSE 0
+#define HAVE_SSE2 0
+#define HAVE_SSE3 0
+#define HAVE_SSSE3 0
+#define HAVE_SSE4_1 0
+#else
 #define HAVE_MMX 1
 #define HAVE_SSE 1
 #define HAVE_SSE2 1
 #define HAVE_SSE3 1
 #define HAVE_SSSE3 1
 #define HAVE_SSE4_1 1
+#endif
 #define HAVE_ALTIVEC 0
 #define HAVE_VPX_PORTS 1
 #define HAVE_STDINT_H 0
@@ -61,7 +73,11 @@
 #define CONFIG_MD5 1
 #define CONFIG_DEQUANT_TOKENS 0
 #define CONFIG_DC_RECON 0
+#if defined(_M_ARM64)
+#define CONFIG_RUNTIME_CPU_DETECT 0
+#else
 #define CONFIG_RUNTIME_CPU_DETECT 1
+#endif
 #define CONFIG_POSTPROC 1
 #define CONFIG_MULTITHREAD 1
 #define CONFIG_INTERNAL_STATS 0

@@ -5,5 +5,9 @@
 /* tree. An additional intellectual property rights grant can be found */
 /* in the file PATENTS.  All contributing project authors may */
 /* be found in the AUTHORS file in the root of the source tree. */
+#if defined(_M_ARM64)
+static const char* const cfg = "--target=arm64-windows-msvc --enable-static-msvcrt --enable-install-srcs --enable-codec-srcs";
+#else
 static const char* const cfg = "--target=x86-win32-vs9 --enable-static-msvcrt --enable-install-srcs --enable-codec-srcs";
+#endif
 const char *vpx_codec_build_config(void) {return cfg;}

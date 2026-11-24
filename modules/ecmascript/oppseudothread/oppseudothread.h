@@ -7,7 +7,11 @@
 
 #include "modules/pi/system/OpMemory.h"
 
-#if !defined OPPSEUDOTHREAD_STACK_SWAPPING && !defined OPPSEUDOTHREAD_THREADED
+#if defined(_M_ARM64)
+// The stack-switch instruction vectors below only cover x86 and 32-bit ARM.
+// Use the supported Win32-thread backend until ARM64 vectors are available.
+# define OPPSEUDOTHREAD_THREADED
+#elif !defined OPPSEUDOTHREAD_STACK_SWAPPING && !defined OPPSEUDOTHREAD_THREADED
 # define OPPSEUDOTHREAD_STACK_SWAPPING
 //# define OPPSEUDOTHREAD_THREADED
 #endif // !OPPSEUDOTHREAD_STACK_SWAPPING && !OPPSEUDOTHREAD_THREADED
@@ -15,7 +19,7 @@
 #ifdef OPPSEUDOTHREAD_THREADED
 # ifdef LINGOGI
 #  define OPPSEUDOTHREAD_THREADED_PTHREADS
-# elif WINGOGI
+# elif defined(WINGOGI) || defined(MSWIN)
 #  define OPPSEUDOTHREAD_THREADED_WIN32
 # elif defined(__APPLE__)
 #  define OPPSEUDOTHREAD_THREADED_PTHREADS

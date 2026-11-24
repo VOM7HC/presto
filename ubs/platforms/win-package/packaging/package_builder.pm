@@ -22,6 +22,7 @@ use File::Copy;
 use File::Path;
 use File::Spec;
 use Cwd;
+use File::Find;
 
 use lib qw(../../../common/package);
 use Shipping;
@@ -60,6 +61,12 @@ sub SetSettings
 	$self->{_packaging_dir} = $args->{packaging_dir} if (defined($args->{packaging_dir}));
 	
 	$self->{_sign} = $args->{sign} if (defined($args->{sign}));
+	# The MSBuild platform is authoritative. Falling back to x64 here can package
+	# x64 binaries into an ARM64 build when the environment variable is missing.
+	$self->{_windows_arch} = lc($self->{_platform} || $ENV{OPERA_WINDOWS_ARCH} || "");
+	die "Unsupported Windows package architecture: $self->{_windows_arch}\n"
+		unless $self->{_windows_arch} eq "x64" || $self->{_windows_arch} eq "arm64";
+	$ENV{OPERA_WINDOWS_ARCH} = $self->{_windows_arch};
 	
 	$self->{log_object} = $args->{log_object} if (defined($args->{log_object}));
 
@@ -84,14 +91,7 @@ sub SetSettings
 	$self->{_quick_features}		= File::Spec->catfile($self->{_source_dir}, "adjunct", "quick", "quick-features.h");
 	$self->{_generated_features}	= File::Spec->catfile($self->{_source_dir}, "modules", "hardcore", "features", "profile_desktop.h");
 
-	if (!defined($self->{_product}) || $self->{_product} == 0)
-	{
-		$self->{_sfxmodule}			= File::Spec->catfile($self->{_packaging_dir}, "packaging", "tools", "7zSfx", "7zsd.sfx");
-	}
-	else
-	{
-		$self->{_sfxmodule}			= File::Spec->catfile($self->{_packaging_dir}, "packaging", "tools", "7zSfx", "7zsd_Next.sfx");
-	}
+	$self->{_sfxmodule}			= File::Spec->catfile($self->{_packaging_dir}, "packaging", "tools", "7zSfx", "7zsd_" . $self->{_windows_arch} . ".sfx");
 	
 	$self->{_sfxconfig}				= File::Spec->catfile($self->{_packaging_dir}, "packaging", "tools", "7zSfx", "config.txt");
 	$self->{_sfxconfig_autoupdate}	= File::Spec->catfile($self->{_packaging_dir}, "packaging", "tools", "7zSfx", "config_autoupdate.txt");
@@ -148,8 +148,8 @@ sub Build
 		push(@shipping_targets, "release");
 	}
 
-	# Add the x64 target (x64 only: the i386 target was removed)
-	push(@shipping_targets, "x64");
+	# Use only the binaries that match the MSBuild platform.
+	push(@shipping_targets, $self->{_windows_arch});
 	
 	# Add any targets from the features
 	push(@shipping_targets, $fs->GetPackagingTargets(@features_files));
@@ -219,6 +219,10 @@ sub Build
 	}
 
 	close FILESLIST;
+
+	# Remove stale executables and libraries left by a previous build of the
+	# other architecture. A wrong-architecture file copied by this run is fatal.
+	$self->ensurePackageArchitecture();
 	
 	if ($self->{_product})
 	{
@@ -448,6 +452,74 @@ sub replacePathVariables($)
 	( my $self, my $path ) = @_;
 	$path =~ s/\[CONFIGURATION\]/$self->{_build_output}/g;
 	return $path;
+}
+
+sub ensurePackageArchitecture($)
+{
+	my $self = shift;
+	my %expected_machine = ( x64 => 0x8664, arm64 => 0xAA64 );
+	my $expected = $expected_machine{$self->{_windows_arch}};
+	my %listed_files;
+	my $file_list;
+	if (!open($file_list, '<', $self->{_files_list}))
+	{
+		die "Unable to read package file list $self->{_files_list}: $!\n";
+	}
+	while (my $line = <$file_list>)
+	{
+		chomp($line);
+		$line =~ tr!\\!/!;
+		$listed_files{lc($line)} = 1;
+	}
+	close($file_list);
+
+	File::Find::find({
+		no_chdir => 1,
+		wanted => sub {
+			my $path = $File::Find::name;
+			return unless -f $path;
+			my $machine = getPEMachine($path);
+			return unless defined($machine) && $machine != $expected;
+
+			my $relative = File::Spec->abs2rel($path, $self->{_target_dir});
+			$relative =~ tr!\\!/!;
+			$relative = lc($relative);
+			if ($listed_files{$relative})
+			{
+				die sprintf("%s package selected incompatible PE %s (machine 0x%04X).\n",
+					$self->{_windows_arch}, $relative, $machine);
+			}
+			elsif (unlink($path))
+			{
+				printf "Removed stale incompatible PE %s (machine 0x%04X).\n",
+					$relative, $machine;
+			}
+			else
+			{
+				die sprintf("Unable to remove stale incompatible PE %s: %s\n",
+					$relative, $!);
+			}
+		}
+	}, $self->{_target_dir});
+
+	return 1;
+}
+
+sub getPEMachine($)
+{
+	my $path = shift;
+	open(my $file, '<', $path) or return undef;
+	binmode($file);
+	my $dos_header;
+	return undef unless read($file, $dos_header, 64) == 64;
+	return undef unless substr($dos_header, 0, 2) eq 'MZ';
+	my $pe_offset = unpack('V', substr($dos_header, 0x3c, 4));
+	return undef if $pe_offset < 64 || $pe_offset > (-s $path) - 6;
+	return undef unless seek($file, $pe_offset, 0);
+	my $pe_header;
+	return undef unless read($file, $pe_header, 6) == 6;
+	return undef unless substr($pe_header, 0, 4) eq "PE\0\0";
+	return unpack('v', substr($pe_header, 4, 2));
 }
 
 sub fixSigPaths ($$$)

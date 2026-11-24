@@ -666,7 +666,11 @@ LPSTR GetWinVersionStr(LPSTR szVersion, BOOL productname)	//	At least 15 charact
 			}
 			else
 			{
-#ifdef _WIN64
+#if defined(_M_ARM64)
+				sprintf( szVersion, "Windows NT %d.%d ARM64",
+					osvi.dwMajorVersion,
+					osvi.dwMinorVersion);
+#elif defined(_M_X64)
 				sprintf( szVersion, "Windows NT %d.%d x64",
 					osvi.dwMajorVersion,
 					osvi.dwMinorVersion);

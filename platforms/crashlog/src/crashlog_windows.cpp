@@ -9,6 +9,59 @@
 
 #include "core/pch.h"
 
+#if defined(_M_ARM64) && defined(MSWIN) && (defined(DESKTOP_STARTER) || defined(PLUGIN_WRAPPER))
+
+#include "platforms/crashlog/crashlog.h"
+#include "platforms/crashlog/gpu_info.h"
+
+// The existing Windows crash reporter and MemGuard trampolines are x86/x64
+// specific. Keep startup functional on ARM64 while a native reporter is ported.
+extern "C"
+{
+LPSTR g_CmdLine = 0;
+LPSTR g_crashlog_folder = 0;
+GpuInfo g_gpu_info;
+volatile LONG g_crash_thread_id = 0;
+
+char * __stdcall str_begins_with(char *str1, char *str2)
+{
+	while (*str2)
+	{
+		if (*str1 != *str2)
+			return NULL;
+		str1++;
+		str2++;
+	}
+	return str1;
+}
+
+UINT __stdcall WriteCrashlog(DWORD, GpuInfo*, char*, char*, const char*)
+{
+	return 0;
+}
+
+LONG WINAPI ExceptionFilter(struct _EXCEPTION_POINTERS *)
+{
+	return EXCEPTION_CONTINUE_SEARCH;
+}
+
+BOOL __stdcall InstallMemGuardHooks(HINSTANCE)
+{
+	return TRUE;
+}
+
+void * __stdcall InitializeMemGuard(char *)
+{
+	return NULL;
+}
+
+void DestroyMemGuard()
+{
+}
+}
+
+#else
+
 #if defined(MSWIN) && (defined(DESKTOP_STARTER) || defined(PLUGIN_WRAPPER))
 
 #include "platforms/crashlog/crashlog.h"
@@ -2361,3 +2414,5 @@ void MemGuard_doexit()
 } // extern "C"
 
 #endif // MSWIN && (DESKTOP_STARTER || PLUGIN_WRAPPER)
+
+#endif // ARM64 crash reporter fallback

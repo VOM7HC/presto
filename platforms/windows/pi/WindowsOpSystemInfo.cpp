@@ -3306,6 +3306,7 @@ unsigned int WindowsOpSystemInfo::GetCPUFeatures()
 {
 	unsigned int ret = 0;
 
+#if defined(_M_IX86) || defined(_M_X64)
 #ifndef _WIN64
 	if (__sse2_available)
 #endif
@@ -3321,6 +3322,7 @@ unsigned int WindowsOpSystemInfo::GetCPUFeatures()
 		if (registers[2] & (1 <<  9))
 			ret |= CPU_FEATURES_IA32_SSSE3;
 	}
+#endif // x86 CPU feature detection
 
 	return ret;
 }

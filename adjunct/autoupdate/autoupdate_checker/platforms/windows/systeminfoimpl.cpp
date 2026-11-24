@@ -55,8 +55,12 @@ namespace opera_update_checker { namespace system_info {
 
 /* static */ const char* SystemInfo::GetArch()
 {
-  // x64 only: the 32-bit (i386) update path was removed.
+  // The update package architecture follows the native executable target.
+#if defined(_M_ARM64)
+  return "arm64";
+#else
   return "x64";
+#endif
 }
 
 /* static */ const char* SystemInfo::GetPackageType()

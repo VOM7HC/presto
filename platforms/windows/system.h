@@ -9,6 +9,10 @@
 #ifndef WINDOWS_SYSTEM_H
 #define WINDOWS_SYSTEM_H
 
+#if defined(_M_IX86) || defined(_M_ARM)
+#error 32-bit Windows targets are no longer supported
+#endif
+
 // Defines to make it more readable when we turn 
 // on/off code for different VS versions.
 #define VS2012 1700 // VC++ 11.0 (2012)
@@ -319,7 +323,11 @@
 #define SYSTEM_GUID									YES
 #define SYSTEM_FORCE_INLINE							YES
 #define SYSTEM_ARCHITECTURE_ARM						NO
+#if defined(_M_ARM64)
+#define SYSTEM_ARCHITECTURE_IA32					NO
+#else
 #define SYSTEM_ARCHITECTURE_IA32					YES
+#endif
 #define SYSTEM_ARCHITECTURE_MIPS					NO
 #define SYSTEM_ARCHITECTURE_POWERPC					NO
 #define SYSTEM_ARCHITECTURE_SUPERH					NO
@@ -335,11 +343,14 @@
 #define SYSTEM_CONSTANT_DATA_IS_EXECUTABLE			NO
 #define SYSTEM_NOTHROW								NO
 
-#ifdef _WIN64
+#if defined(_M_X64)
 // temporary, should be SYSTEM_ARCHITECTURE_*
 #define ARCHITECTURE_AMD64_WINDOWS
 #define ARCHITECTURE_AMD64
-#endif // _WIN64
+#elif defined(_M_ARM64)
+// Keep ARM64 distinct from the legacy 32-bit ARM JIT and assembly paths.
+#define ARCHITECTURE_ARM64
+#endif
 
 // 
 // WIN_NT Compiler define used to select winsock2.h in windows.h. This

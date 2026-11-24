@@ -1,4 +1,5 @@
 ;!@Install@!UTF-8!
 Title="Opera"
+Directory=""
 RunProgram="\"%%T\Opera.exe\" /install"
 ;!@InstallEnd@!

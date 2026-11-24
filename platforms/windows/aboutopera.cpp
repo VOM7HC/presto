@@ -28,11 +28,13 @@ public:
 	/** Platform identifier and version */
 	virtual OP_STATUS GetPlatform(OpString *platform, OpString *version)
 	{
-#ifdef _WIN64
+#if defined(_M_ARM64)
+		RETURN_IF_ERROR(platform->Set("arm64"));
+#elif defined(_M_X64)
 		RETURN_IF_ERROR(platform->Set("x64"));
 #else
 		RETURN_IF_ERROR(platform->Set("Win32"));
-#endif //_WIN64
+#endif
 		OpString8 tmpwinVer;
 		tmpwinVer.Reserve(64);
 		GetWinVersionStr(tmpwinVer.DataPtr(), TRUE);

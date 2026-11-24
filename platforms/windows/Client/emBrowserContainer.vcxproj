@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
-    <ProjectConfiguration Include="Debug Unicode DLL|Win32">
+    <ProjectConfiguration Include="Debug Unicode DLL|x64">
       <Configuration>Debug Unicode DLL</Configuration>
-      <Platform>Win32</Platform>
+      <Platform>x64</Platform>
     </ProjectConfiguration>
-    <ProjectConfiguration Include="Release Unicode DLL|Win32">
+    <ProjectConfiguration Include="Release Unicode DLL|x64">
       <Configuration>Release Unicode DLL</Configuration>
-      <Platform>Win32</Platform>
+      <Platform>x64</Platform>
     </ProjectConfiguration>
-    <ProjectConfiguration Include="Tagging|Win32">
+    <ProjectConfiguration Include="Tagging|x64">
       <Configuration>Tagging</Configuration>
-      <Platform>Win32</Platform>
+      <Platform>x64</Platform>
     </ProjectConfiguration>
   </ItemGroup>
   <PropertyGroup Label="Globals">
@@ -20,19 +20,19 @@
     <RootNamespace>emBrowserContainer</RootNamespace>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Tagging|Win32'" Label="Configuration">
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Tagging|x64'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <PlatformToolset>v145</PlatformToolset>
     <UseOfMfc>false</UseOfMfc>
     <CharacterSet>MultiByte</CharacterSet>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release Unicode DLL|Win32'" Label="Configuration">
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release Unicode DLL|x64'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <PlatformToolset>v145</PlatformToolset>
     <UseOfMfc>false</UseOfMfc>
     <CharacterSet>MultiByte</CharacterSet>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug Unicode DLL|Win32'" Label="Configuration">
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug Unicode DLL|x64'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <PlatformToolset>v145</PlatformToolset>
     <UseOfMfc>false</UseOfMfc>
@@ -41,15 +41,15 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <ImportGroup Label="ExtensionSettings">
   </ImportGroup>
-  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Tagging|Win32'" Label="PropertySheets">
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Tagging|x64'" Label="PropertySheets">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
     <Import Project="$(VCTargetsPath)Microsoft.CPP.UpgradeFromVC60.props" />
   </ImportGroup>
-  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release Unicode DLL|Win32'" Label="PropertySheets">
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release Unicode DLL|x64'" Label="PropertySheets">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
     <Import Project="$(VCTargetsPath)Microsoft.CPP.UpgradeFromVC60.props" />
   </ImportGroup>
-  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug Unicode DLL|Win32'" Label="PropertySheets">
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug Unicode DLL|x64'" Label="PropertySheets">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
     <Import Project="$(VCTargetsPath)Microsoft.CPP.UpgradeFromVC60.props" />
   </ImportGroup>
@@ -57,28 +57,28 @@
   <PropertyGroup>
     <_ProjectFileVersion>18.0.11806.211</_ProjectFileVersion>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug Unicode DLL|Win32'">
-    <OutDir>.\emBrowserContainer___Win32_Debug_Unicode_DLL\</OutDir>
-    <IntDir>.\emBrowserContainer___Win32_Debug_Unicode_DLL\</IntDir>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug Unicode DLL|x64'">
+    <OutDir>.\emBrowserContainer___x64_Debug_Unicode_DLL\</OutDir>
+    <IntDir>.\emBrowserContainer___x64_Debug_Unicode_DLL\</IntDir>
     <LinkIncremental>true</LinkIncremental>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release Unicode DLL|Win32'">
-    <OutDir>.\emBrowserContainer___Win32_Release_Unicode_DLL\</OutDir>
-    <IntDir>.\emBrowserContainer___Win32_Release_Unicode_DLL\</IntDir>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release Unicode DLL|x64'">
+    <OutDir>.\emBrowserContainer___x64_Release_Unicode_DLL\</OutDir>
+    <IntDir>.\emBrowserContainer___x64_Release_Unicode_DLL\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Tagging|Win32'">
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Tagging|x64'">
     <OutDir>$(Configuration)\</OutDir>
     <IntDir>$(Configuration)\</IntDir>
     <LinkIncremental>true</LinkIncremental>
   </PropertyGroup>
-  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug Unicode DLL|Win32'">
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug Unicode DLL|x64'">
     <Midl>
       <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <TargetEnvironment>Win32</TargetEnvironment>
-      <TypeLibraryName>.\emBrowserContainer___Win32_Debug_Unicode_DLL/emBrowserContainer.tlb</TypeLibraryName>
+      <TargetEnvironment>x64</TargetEnvironment>
+      <TypeLibraryName>.\emBrowserContainer___x64_Debug_Unicode_DLL/emBrowserContainer.tlb</TypeLibraryName>
       <HeaderFileName />
     </Midl>
     <ClCompile>
@@ -89,10 +89,10 @@
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
       <TreatWChar_tAsBuiltInType>false</TreatWChar_tAsBuiltInType>
-      <PrecompiledHeaderOutputFile>.\emBrowserContainer___Win32_Debug_Unicode_DLL/emBrowserContainer.pch</PrecompiledHeaderOutputFile>
-      <AssemblerListingLocation>.\emBrowserContainer___Win32_Debug_Unicode_DLL/</AssemblerListingLocation>
-      <ObjectFileName>.\emBrowserContainer___Win32_Debug_Unicode_DLL/</ObjectFileName>
-      <ProgramDataBaseFileName>.\emBrowserContainer___Win32_Debug_Unicode_DLL/</ProgramDataBaseFileName>
+      <PrecompiledHeaderOutputFile>.\emBrowserContainer___x64_Debug_Unicode_DLL/emBrowserContainer.pch</PrecompiledHeaderOutputFile>
+      <AssemblerListingLocation>.\emBrowserContainer___x64_Debug_Unicode_DLL/</AssemblerListingLocation>
+      <ObjectFileName>.\emBrowserContainer___x64_Debug_Unicode_DLL/</ObjectFileName>
+      <ProgramDataBaseFileName>.\emBrowserContainer___x64_Debug_Unicode_DLL/</ProgramDataBaseFileName>
       <BrowseInformation>true</BrowseInformation>
       <WarningLevel>Level3</WarningLevel>
       <SuppressStartupBanner>true</SuppressStartupBanner>
@@ -107,22 +107,22 @@
       <OutputFile>..\..\..\Debug_Unicode\exe\emBrowserContainer.exe</OutputFile>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <ProgramDatabaseFile>.\emBrowserContainer___Win32_Debug_Unicode_DLL/emBrowserContainer.pdb</ProgramDatabaseFile>
+      <ProgramDatabaseFile>.\emBrowserContainer___x64_Debug_Unicode_DLL/emBrowserContainer.pdb</ProgramDatabaseFile>
       <SubSystem>Windows</SubSystem>
-      <TargetMachine>MachineX86</TargetMachine>
+      <TargetMachine>MachineX64</TargetMachine>
     </Link>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\emBrowserContainer___Win32_Debug_Unicode_DLL/emBrowserContainer.bsc</OutputFile>
+      <OutputFile>.\emBrowserContainer___x64_Debug_Unicode_DLL/emBrowserContainer.bsc</OutputFile>
     </Bscmake>
   </ItemDefinitionGroup>
-  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release Unicode DLL|Win32'">
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release Unicode DLL|x64'">
     <Midl>
       <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <TargetEnvironment>Win32</TargetEnvironment>
-      <TypeLibraryName>.\emBrowserContainer___Win32_Release_Unicode_DLL/emBrowserContainer.tlb</TypeLibraryName>
+      <TargetEnvironment>x64</TargetEnvironment>
+      <TypeLibraryName>.\emBrowserContainer___x64_Release_Unicode_DLL/emBrowserContainer.tlb</TypeLibraryName>
       <HeaderFileName />
     </Midl>
     <ClCompile>
@@ -134,10 +134,10 @@
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <TreatWChar_tAsBuiltInType>false</TreatWChar_tAsBuiltInType>
-      <PrecompiledHeaderOutputFile>.\emBrowserContainer___Win32_Release_Unicode_DLL/emBrowserContainer.pch</PrecompiledHeaderOutputFile>
-      <AssemblerListingLocation>.\emBrowserContainer___Win32_Release_Unicode_DLL/</AssemblerListingLocation>
-      <ObjectFileName>.\emBrowserContainer___Win32_Release_Unicode_DLL/</ObjectFileName>
-      <ProgramDataBaseFileName>.\emBrowserContainer___Win32_Release_Unicode_DLL/</ProgramDataBaseFileName>
+      <PrecompiledHeaderOutputFile>.\emBrowserContainer___x64_Release_Unicode_DLL/emBrowserContainer.pch</PrecompiledHeaderOutputFile>
+      <AssemblerListingLocation>.\emBrowserContainer___x64_Release_Unicode_DLL/</AssemblerListingLocation>
+      <ObjectFileName>.\emBrowserContainer___x64_Release_Unicode_DLL/</ObjectFileName>
+      <ProgramDataBaseFileName>.\emBrowserContainer___x64_Release_Unicode_DLL/</ProgramDataBaseFileName>
       <WarningLevel>Level3</WarningLevel>
       <SuppressStartupBanner>true</SuppressStartupBanner>
     </ClCompile>
@@ -149,22 +149,22 @@
       <AdditionalDependencies>odbc32.lib;odbccp32.lib;comctl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <OutputFile>..\..\..\Release_Unicode\exe\emBrowserContainer.exe</OutputFile>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <ProgramDatabaseFile>.\emBrowserContainer___Win32_Release_Unicode_DLL/emBrowserContainer.pdb</ProgramDatabaseFile>
+      <ProgramDatabaseFile>.\emBrowserContainer___x64_Release_Unicode_DLL/emBrowserContainer.pdb</ProgramDatabaseFile>
       <SubSystem>Windows</SubSystem>
-      <TargetMachine>MachineX86</TargetMachine>
+      <TargetMachine>MachineX64</TargetMachine>
     </Link>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\emBrowserContainer___Win32_Release_Unicode_DLL/emBrowserContainer.bsc</OutputFile>
+      <OutputFile>.\emBrowserContainer___x64_Release_Unicode_DLL/emBrowserContainer.bsc</OutputFile>
     </Bscmake>
   </ItemDefinitionGroup>
-  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Tagging|Win32'">
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Tagging|x64'">
     <Midl>
       <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <MkTypLibCompatible>true</MkTypLibCompatible>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <TargetEnvironment>Win32</TargetEnvironment>
-      <TypeLibraryName>.\emBrowserContainer___Win32_Debug_Unicode_DLL/emBrowserContainer.tlb</TypeLibraryName>
+      <TargetEnvironment>x64</TargetEnvironment>
+      <TypeLibraryName>.\emBrowserContainer___x64_Debug_Unicode_DLL/emBrowserContainer.tlb</TypeLibraryName>
       <HeaderFileName />
     </Midl>
     <ClCompile>
@@ -175,10 +175,10 @@
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
       <TreatWChar_tAsBuiltInType>false</TreatWChar_tAsBuiltInType>
-      <PrecompiledHeaderOutputFile>.\emBrowserContainer___Win32_Debug_Unicode_DLL/emBrowserContainer.pch</PrecompiledHeaderOutputFile>
-      <AssemblerListingLocation>.\emBrowserContainer___Win32_Debug_Unicode_DLL/</AssemblerListingLocation>
-      <ObjectFileName>.\emBrowserContainer___Win32_Debug_Unicode_DLL/</ObjectFileName>
-      <ProgramDataBaseFileName>.\emBrowserContainer___Win32_Debug_Unicode_DLL/</ProgramDataBaseFileName>
+      <PrecompiledHeaderOutputFile>.\emBrowserContainer___x64_Debug_Unicode_DLL/emBrowserContainer.pch</PrecompiledHeaderOutputFile>
+      <AssemblerListingLocation>.\emBrowserContainer___x64_Debug_Unicode_DLL/</AssemblerListingLocation>
+      <ObjectFileName>.\emBrowserContainer___x64_Debug_Unicode_DLL/</ObjectFileName>
+      <ProgramDataBaseFileName>.\emBrowserContainer___x64_Debug_Unicode_DLL/</ProgramDataBaseFileName>
       <BrowseInformation>true</BrowseInformation>
       <WarningLevel>Level3</WarningLevel>
       <SuppressStartupBanner>true</SuppressStartupBanner>
@@ -193,13 +193,13 @@
       <OutputFile>..\..\..\Debug_Unicode\exe\emBrowserContainer.exe</OutputFile>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <GenerateDebugInformation>false</GenerateDebugInformation>
-      <ProgramDatabaseFile>.\emBrowserContainer___Win32_Debug_Unicode_DLL/emBrowserContainer.pdb</ProgramDatabaseFile>
+      <ProgramDatabaseFile>.\emBrowserContainer___x64_Debug_Unicode_DLL/emBrowserContainer.pdb</ProgramDatabaseFile>
       <SubSystem>Windows</SubSystem>
-      <TargetMachine>MachineX86</TargetMachine>
+      <TargetMachine>MachineX64</TargetMachine>
     </Link>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\emBrowserContainer___Win32_Debug_Unicode_DLL/emBrowserContainer.bsc</OutputFile>
+      <OutputFile>.\emBrowserContainer___x64_Debug_Unicode_DLL/emBrowserContainer.bsc</OutputFile>
     </Bscmake>
   </ItemDefinitionGroup>
   <ItemGroup>

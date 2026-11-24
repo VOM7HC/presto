@@ -34,6 +34,7 @@ typedef enum
     VPX_CPU_LAST
 }  vpx_cpu_t;
 
+#if ARCH_X86 || ARCH_X86_64
 #if defined(__GNUC__) && __GNUC__
 #if ARCH_X86_64
 #define cpuid(func,ax,bx,cx,dx)\
@@ -243,5 +244,15 @@ x87_set_double_precision(void)
 
 
 extern void vpx_reset_mmx_state(void);
+#else
+/* The bundled decoder has no ARM64 assembly path. Keep its x86-only
+ * compatibility helpers inert so the scalar C implementation can build. */
+#define x86_simd_caps() 0
+#define x86_readtsc() 0
+#define x86_pause_hint() ((void)0)
+#define x87_set_control_word(mode) ((void)(mode))
+#define x87_get_control_word() 0
+#define x87_set_double_precision() 0
+#endif /* ARCH_X86 || ARCH_X86_64 */
 #endif
 

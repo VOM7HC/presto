@@ -530,6 +530,7 @@ int APIENTRY WinMain(HINSTANCE hInstance,
 		return 0;
 	}
 
+#if !defined(_M_ARM64)
 	LPITEMIDLIST pidl;
 	if (SHGetSpecialFolderLocation(0, CSIDL_DESKTOPDIRECTORY, &pidl) == NOERROR)
  	{
@@ -633,6 +634,7 @@ int APIENTRY WinMain(HINSTANCE hInstance,
 		}
 		CoTaskMemFree(pidl);
 	}
+#endif // !_M_ARM64
 
 	if (!str_begins_with(lpCmdLine, "-newprocess "))
 		WinFileUtils::PreLoadDll(dll_path, 0);

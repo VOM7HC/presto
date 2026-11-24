@@ -5,9 +5,17 @@
       <Configuration>Debug</Configuration>
       <Platform>x64</Platform>
     </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|ARM64">
+      <Configuration>Debug</Configuration>
+      <Platform>ARM64</Platform>
+    </ProjectConfiguration>
     <ProjectConfiguration Include="Release|x64">
       <Configuration>Release</Configuration>
       <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|ARM64">
+      <Configuration>Release</Configuration>
+      <Platform>ARM64</Platform>
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
@@ -42,16 +50,39 @@
     <ClCompile Include="..\..\..\vp8\common\textblit.c" />
     <ClCompile Include="..\..\..\vp8\common\treecoder.c" />
     <ClCompile Include="..\..\..\vp8\common\variance_c.c" />
-    <ClCompile Include="..\..\..\vp8\common\x86\filter_x86.c" />
-    <ClCompile Include="..\..\..\vp8\common\x86\idct_blk_mmx.c" />
-    <ClCompile Include="..\..\..\vp8\common\x86\idct_blk_sse2.c" />
-    <ClCompile Include="..\..\..\vp8\common\x86\loopfilter_x86.c" />
-    <ClCompile Include="..\..\..\vp8\common\x86\postproc_x86.c" />
-    <ClCompile Include="..\..\..\vp8\common\x86\recon_wrapper_sse2.c" />
-    <ClCompile Include="..\..\..\vp8\common\x86\variance_mmx.c" />
-    <ClCompile Include="..\..\..\vp8\common\x86\variance_sse2.c" />
-    <ClCompile Include="..\..\..\vp8\common\x86\variance_ssse3.c" />
-    <ClCompile Include="..\..\..\vp8\common\x86\vp8_asm_stubs.c" />
+    <ClCompile Include="..\..\..\vp8\common\arm\neon\variance_arm64.c">
+      <ExcludedFromBuild Condition="'$(Platform)'!='ARM64'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="..\..\..\vp8\common\x86\filter_x86.c">
+      <ExcludedFromBuild Condition="'$(Platform)'=='ARM64'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="..\..\..\vp8\common\x86\idct_blk_mmx.c">
+      <ExcludedFromBuild Condition="'$(Platform)'=='ARM64'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="..\..\..\vp8\common\x86\idct_blk_sse2.c">
+      <ExcludedFromBuild Condition="'$(Platform)'=='ARM64'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="..\..\..\vp8\common\x86\loopfilter_x86.c">
+      <ExcludedFromBuild Condition="'$(Platform)'=='ARM64'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="..\..\..\vp8\common\x86\postproc_x86.c">
+      <ExcludedFromBuild Condition="'$(Platform)'=='ARM64'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="..\..\..\vp8\common\x86\recon_wrapper_sse2.c">
+      <ExcludedFromBuild Condition="'$(Platform)'=='ARM64'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="..\..\..\vp8\common\x86\variance_mmx.c">
+      <ExcludedFromBuild Condition="'$(Platform)'=='ARM64'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="..\..\..\vp8\common\x86\variance_sse2.c">
+      <ExcludedFromBuild Condition="'$(Platform)'=='ARM64'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="..\..\..\vp8\common\x86\variance_ssse3.c">
+      <ExcludedFromBuild Condition="'$(Platform)'=='ARM64'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="..\..\..\vp8\common\x86\vp8_asm_stubs.c">
+      <ExcludedFromBuild Condition="'$(Platform)'=='ARM64'">true</ExcludedFromBuild>
+    </ClCompile>
     <ClCompile Include="..\..\..\vp8\decoder\dboolhuff.c" />
     <ClCompile Include="..\..\..\vp8\decoder\decodemv.c" />
     <ClCompile Include="..\..\..\vp8\decoder\decodframe.c" />
@@ -84,8 +115,12 @@
     <ClCompile Include="..\..\..\vp8\encoder\temporal_filter.c" />
     <ClCompile Include="..\..\..\vp8\encoder\tokenize.c" />
     <ClCompile Include="..\..\..\vp8\encoder\treewriter.c" />
-    <ClCompile Include="..\..\..\vp8\encoder\x86\vp8_enc_stubs_mmx.c" />
-    <ClCompile Include="..\..\..\vp8\encoder\x86\vp8_enc_stubs_sse2.c" />
+    <ClCompile Include="..\..\..\vp8\encoder\x86\vp8_enc_stubs_mmx.c">
+      <ExcludedFromBuild Condition="'$(Platform)'=='ARM64'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="..\..\..\vp8\encoder\x86\vp8_enc_stubs_sse2.c">
+      <ExcludedFromBuild Condition="'$(Platform)'=='ARM64'">true</ExcludedFromBuild>
+    </ClCompile>
     <ClCompile Include="..\..\..\vp8\vp8_cx_iface.c" />
     <ClCompile Include="..\..\..\vp8\vp8_dx_iface.c" />
     <ClCompile Include="..\..\..\vpx\src\vpx_codec.c" />
@@ -93,14 +128,16 @@
     <ClCompile Include="..\..\..\vpx\src\vpx_encoder.c" />
     <ClCompile Include="..\..\..\vpx\src\vpx_image.c" />
     <ClCompile Include="..\..\..\vpx_mem\vpx_mem.c" />
-    <ClCompile Include="..\..\..\vpx_ports\x86_cpuid.c" />
+    <ClCompile Include="..\..\..\vpx_ports\x86_cpuid.c">
+      <ExcludedFromBuild Condition="'$(Platform)'=='ARM64'">true</ExcludedFromBuild>
+    </ClCompile>
     <ClCompile Include="..\..\..\vpx_scale\generic\gen_scalers.c" />
     <ClCompile Include="..\..\..\vpx_scale\generic\vpxscale.c" />
     <ClCompile Include="..\..\..\vpx_scale\generic\yv12config.c" />
     <ClCompile Include="..\..\..\vpx_scale\generic\yv12extend.c" />
     <ClCompile Include="..\msvc\vpx_config.c" />
   </ItemGroup>
-  <ItemGroup>
+  <ItemGroup Condition="'$(Platform)'=='x64'">
     <YASM Include="..\..\..\vp8\common\x86\dequantize_mmx.asm" />
     <YASM Include="..\..\..\vp8\common\x86\idctllm_mmx.asm" />
     <YASM Include="..\..\..\vp8\common\x86\idctllm_sse2.asm" />
@@ -141,24 +178,24 @@
     <YASM Include="..\..\..\vp8\encoder\x86\temporal_filter_apply_sse2.asm" />
     <YASM Include="..\..\..\vpx_ports\emms.asm" />
     <YASM Include="..\..\..\vpx_ports\x86_abi_support.asm">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)'=='Debug'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)'=='Release'">true</ExcludedFromBuild>
     </YASM>
     <YASM Include="asm_com_offsets.asm">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)'=='Debug'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)'=='Release'">true</ExcludedFromBuild>
     </YASM>
     <YASM Include="asm_dec_offsets.asm">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)'=='Debug'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)'=='Release'">true</ExcludedFromBuild>
     </YASM>
     <YASM Include="asm_enc_offsets.asm">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)'=='Debug'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)'=='Release'">true</ExcludedFromBuild>
     </YASM>
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="libvpx_asm_offsets.vcxproj">
+    <ProjectReference Include="libvpx_asm_offsets.vcxproj" Condition="'$(Platform)'=='x64'">
       <Project>{79b3e247-422e-4699-a4f2-ff829cd1417a}</Project>
       <Private>false</Private>
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
@@ -166,7 +203,7 @@
       <LinkLibraryDependencies>false</LinkLibraryDependencies>
       <UseLibraryDependencyInputs>false</UseLibraryDependencyInputs>
     </ProjectReference>
-    <ProjectReference Include="libvpx_int_extract.vcxproj">
+    <ProjectReference Include="libvpx_int_extract.vcxproj" Condition="'$(Platform)'=='x64'">
       <Project>{20676f6a-d266-4672-b19f-7471e658331a}</Project>
       <Private>false</Private>
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
@@ -186,12 +223,12 @@
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
 
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+  <PropertyGroup Condition="'$(Configuration)'=='Release'" Label="Configuration">
     <ConfigurationType>StaticLibrary</ConfigurationType>
     <CharacterSet>Unicode</CharacterSet>
     <WholeProgramOptimization>false</WholeProgramOptimization>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+  <PropertyGroup Condition="'$(Configuration)'=='Debug'" Label="Configuration">
     <ConfigurationType>StaticLibrary</ConfigurationType>
     <CharacterSet>Unicode</CharacterSet>
     <PlatformToolset>v145</PlatformToolset>
@@ -200,21 +237,21 @@
   <ImportGroup Label="ExtensionSettings">
     <Import Project="$(MSBuildThisFileDirectory)vsyasm.props" />
   </ImportGroup>
-  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="PropertySheets">
+  <ImportGroup Condition="'$(Configuration)'=='Release'" Label="PropertySheets">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
-  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="PropertySheets">
+  <ImportGroup Condition="'$(Configuration)'=='Debug'" Label="PropertySheets">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup>
     <_ProjectFileVersion>10.0.30319.1</_ProjectFileVersion>
-    <OutDir Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(Configuration)\$(PlatformShortName)\</OutDir>
-    <IntDir Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(Configuration)\$(PlatformShortName)\$(ProjectName)\</IntDir>
-    <OutDir Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(Configuration)\$(PlatformShortName)\</OutDir>
-    <IntDir Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(Configuration)\$(PlatformShortName)\$(ProjectName)\</IntDir>
+    <OutDir Condition="'$(Configuration)'=='Debug'">$(Configuration)\$(PlatformShortName)\</OutDir>
+    <IntDir Condition="'$(Configuration)'=='Debug'">$(Configuration)\$(PlatformShortName)\$(ProjectName)\</IntDir>
+    <OutDir Condition="'$(Configuration)'=='Release'">$(Configuration)\$(PlatformShortName)\</OutDir>
+    <IntDir Condition="'$(Configuration)'=='Release'">$(Configuration)\$(PlatformShortName)\$(ProjectName)\</IntDir>
   </PropertyGroup>
-  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'">
     <YASM>
       <IncludePaths>..\msvc;..\..\..;$(Configuration)\$(PlatformShortName)</IncludePaths>
       <Debug>true</Debug>
@@ -235,7 +272,7 @@
       </Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
-  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Release'">
     <YASM>
       <IncludePaths>..\msvc;..\..\..;$(Configuration)\$(PlatformShortName)</IncludePaths>
     </YASM>
@@ -256,7 +293,7 @@
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
-  <ImportGroup Label="ExtensionTargets">
+  <ImportGroup Label="ExtensionTargets" Condition="'$(Platform)'=='x64'">
     <Import Project="$(MSBuildThisFileDirectory)vsyasm.targets" />
   </ImportGroup>
 </Project>

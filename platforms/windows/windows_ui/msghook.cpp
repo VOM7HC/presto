@@ -28,8 +28,6 @@
 #include "platforms/windows/pi/WindowsOpWindow.h"
 #include "platforms/windows/windows_ui/menubar.h"
 
-#include <xmmintrin.h>
-
 BOOL g_is_showing_menu  = FALSE;
 
 extern BOOL IsPluginWnd(HWND hWnd, BOOL fTestParents);
@@ -83,10 +81,6 @@ static _hookMap[] =
 #ifndef NS4P_COMPONENT_PLUGINS
 DelayedFlashMessageHandler*	g_delayed_flash_message_handler = NULL;
 #endif // !NS4P_COMPONENT_PLUGINS
-
-#if _MSC_VER < VS2012
-extern "C" BOOL __sse2_available;
-#endif
 
 //	___________________________________________________________________________
 //	InstallMouseHook
@@ -574,25 +568,6 @@ LRESULT CALLBACK _HookProc_GetMessage(int code, WPARAM wParam, LPARAM lParam)
 
 	LRESULT res = CallNextHookEx(_hHookGetMessage, code, wParam, lParam);
 
-	// Workaround for crashes caused by the buggy keyboard hooks in
-	// AllChars v3.6.2 and MemoClip v1.35, buggy plugins, printer drivers etc.
-	// Their Delphi library functions mess up the FPU control word,
-	// sooner or later causing a crash in the Ecmascript engine.
-	// The master bug for these is #109433.
-
-	// This ASM code to reset the CW is a highly efficient,
-	// but compiler-dependant replacement for
-	// _control87(_CW_DEFAULT, ~0);
-#ifndef _WIN64
-// _asm is only supported on Win32
-	_asm {
-		push 27fh
-		fldcw [esp]
-		pop edx
-	}
-	if (__sse2_available)
-		_mm_setcsr(0x1F80);
-#endif // !_WIN64
 	return res;
 }
 

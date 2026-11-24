@@ -105,7 +105,11 @@ sub PrepareRepack
 	my $build_nr = shift;
 	my $architecture = shift;
 	my $opera_next = shift;
+	$architecture = lc($architecture || "x64");
+	die "Unsupported Windows package architecture: $architecture\n"
+		unless $architecture eq "x64" || $architecture eq "arm64";
 	
+	$self->{_architecture} = $architecture;
 	$self->{_opera_next} = $opera_next;
 	
 	my $ver = $ver_major.$ver_minor;
@@ -267,15 +271,7 @@ sub Repack()
 	my $files_list_file		= File::Spec->catfile($self->{_package_dir}, 'files_list');
 	
 	my $sfx_dir					= File::Spec->catdir($self->{_packaging_dir}, 'tools', '7zSfx');
-	my $sfx_module;
-	if (!$self->{_opera_next})
-	{
-		$sfx_module			= File::Spec->catfile($sfx_dir, '7zsd.sfx');
-	}
-	else
-	{
-		$sfx_module			= File::Spec->catfile($sfx_dir, '7zsd_Next.sfx');
-	}
+	my $sfx_module			= File::Spec->catfile($sfx_dir, '7zsd_' . $self->{_architecture} . '.sfx');
 	my $sfx_config				= File::Spec->catfile($sfx_dir, 'config.txt');	
 	my $sfx_autoupdate_config	= File::Spec->catfile($sfx_dir, 'config_autoupdate.txt');	
 	

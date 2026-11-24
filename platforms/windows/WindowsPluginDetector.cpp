@@ -649,7 +649,9 @@ BOOL WindowsPluginDetector::IsPluginForArchitecture(const OpStringC& plugin_path
 			}
 
 			// check if we support this one
-#ifdef _WIN64
+#if defined(_M_ARM64)
+			is_supported = (nt_header->FileHeader.Machine == IMAGE_FILE_MACHINE_ARM64);
+#elif defined(_M_X64)
 			is_supported = (nt_header->FileHeader.Machine == IMAGE_FILE_MACHINE_AMD64);
 #else
 			// this is the only type allowed, see MiVerifyImageHeader in ntoskrnl.exe

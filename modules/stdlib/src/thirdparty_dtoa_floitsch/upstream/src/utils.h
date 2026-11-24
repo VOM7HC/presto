@@ -55,7 +55,7 @@
 // the output of the division with the expected result. (Inlining must be
 // disabled.)
 // On Linux,x86 89255e-22 != Div_double(89255.0/1e22)
-#if defined(_M_X64) || defined(__x86_64__) || \
+#if defined(_M_X64) || defined(_M_ARM64) || defined(__x86_64__) || \
     defined(__ARMEL__) || defined(__aarch64__) || defined(__arm64__) || \
     defined(__avr32__) || \
     defined(__hppa__) || defined(__ia64__) || \

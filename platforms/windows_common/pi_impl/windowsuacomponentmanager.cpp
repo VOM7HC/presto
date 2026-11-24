@@ -26,7 +26,10 @@ OP_STATUS WindowsUAComponentManager::Construct()
 	{
 	case VER_PLATFORM_WIN32_NT:
 		{
-#ifdef SIXTY_FOUR_BIT
+#if defined(_M_ARM64)
+			/* Native Windows on ARM64. */
+			const char architecture[] = "; Win64; ARM64";
+#elif defined(_M_X64)
 			/* Native 64-bit. */
 			const char architecture[] = "; Win64; x64";
 #else // SIXTY_FOUR_BIT

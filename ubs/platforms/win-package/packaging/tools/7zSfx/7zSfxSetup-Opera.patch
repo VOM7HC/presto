@@ -1,0 +1,60 @@
+diff --git a/CPP/7zip/Bundles/SFXSetup/SfxSetup.cpp b/CPP/7zip/Bundles/SFXSetup/SfxSetup.cpp
+index 20fa952..85f15b5 100644
+--- a/CPP/7zip/Bundles/SFXSetup/SfxSetup.cpp
++++ b/CPP/7zip/Bundles/SFXSetup/SfxSetup.cpp
+@@ -165,6 +165,7 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE /* hPrevInstance */,
+ 
+   UString dirPrefix ("." STRING_PATH_SEPARATOR);
+   UString appLaunched;
++  UString installPath;
+   bool showProgress = true;
+   if (!config.IsEmpty())
+   {
+@@ -178,8 +179,19 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE /* hPrevInstance */,
+     const UString friendlyName = GetTextConfigValue(pairs, "Title");
+     const UString installPrompt = GetTextConfigValue(pairs, "BeginPrompt");
+     const UString progress = GetTextConfigValue(pairs, "Progress");
+-    if (progress.IsEqualTo_Ascii_NoCase("no"))
++    const UString guiMode = GetTextConfigValue(pairs, "GUIMode");
++    if (progress.IsEqualTo_Ascii_NoCase("no") || guiMode.IsEqualTo_Ascii_NoCase("2"))
+       showProgress = false;
++    installPath = GetTextConfigValue(pairs, "InstallPath");
++    if (!installPath.IsEmpty())
++    {
++      UString sfxDir = fs2us(fullPath);
++      int pos = (int)sfxDir.Len() - 1;
++      while (pos >= 0 && sfxDir[pos] != L'\\' && sfxDir[pos] != L'/')
++        pos--;
++      sfxDir.DeleteFrom(pos + 1);
++      installPath.Replace(L"%%S", sfxDir);
++    }
+     const int index = FindTextConfigItem(pairs, "Directory");
+     if (index >= 0)
+       dirPrefix = pairs[index].String;
+@@ -198,7 +210,7 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE /* hPrevInstance */,
+   }
+ 
+   CTempDir tempDir;
+-  if (!tempDir.Create(kTempDirPrefix))
++  if (installPath.IsEmpty() && !tempDir.Create(kTempDirPrefix))
+   {
+     if (!assumeYes)
+       ShowErrorMessage(L"Cannot create temp folder archive");
+@@ -216,7 +228,7 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE /* hPrevInstance */,
+     }
+   }
+ 
+-  const FString tempDirPath = tempDir.GetPath();
++  const FString tempDirPath = installPath.IsEmpty() ? tempDir.GetPath() : us2fs(installPath);
+   // tempDirPath = "M:\\1\\"; // to test low disk space
+   {
+     bool isCorrupt = false;
+@@ -296,6 +308,8 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE /* hPrevInstance */,
+   {
+     if (appLaunched.IsEmpty())
+     {
++      if (!installPath.IsEmpty())
++        return 0;
+       appLaunched = "setup.exe";
+       if (!NFind::DoesFileExist_FollowLink(us2fs(appLaunched)))
+       {

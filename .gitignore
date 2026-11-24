@@ -27,6 +27,7 @@ local-tweaks.h
 *Release Unicode DLL/
 *.vcproj.*.user
 /VS_Output/
+/VS_Output_ARM64/
 7z.log
 Opera autoupdate.exe
 Opera installer.exe

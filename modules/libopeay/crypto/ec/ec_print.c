@@ -70,7 +70,7 @@ BIGNUM *EC_POINT_point2bn(const EC_GROUP *group,
 	if (buf_len == 0)
 		return NULL;
 
-	if ((buf = OPENSSL_malloc(buf_len)) == NULL)
+	if ((buf = (unsigned char *)OPENSSL_malloc(buf_len)) == NULL)
 		return NULL;
 
 	if (!EC_POINT_point2oct(group, point, form, buf, buf_len, ctx))
@@ -96,7 +96,7 @@ EC_POINT *EC_POINT_bn2point(const EC_GROUP *group,
 	EC_POINT      *ret;
 
 	if ((buf_len = BN_num_bytes(bn)) == 0) return NULL;
-	buf = OPENSSL_malloc(buf_len);
+	buf = (unsigned char *)OPENSSL_malloc(buf_len);
 	if (buf == NULL)
 		return NULL;
 
@@ -146,7 +146,7 @@ char *EC_POINT_point2hex(const EC_GROUP *group,
 	if (buf_len == 0)
 		return NULL;
 
-	if ((buf = OPENSSL_malloc(buf_len)) == NULL)
+	if ((buf = (unsigned char *)OPENSSL_malloc(buf_len)) == NULL)
 		return NULL;
 
 	if (!EC_POINT_point2oct(group, point, form, buf, buf_len, ctx))

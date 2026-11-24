@@ -34,6 +34,7 @@
 #include "modules/libssl/handshake/certreq.h"
 //#include "modules/libssl/handshake/premaster.h"
 #include "modules/libssl/handshake/keyex_client.h"
+void ecdhe_debug_logf(const char *fmt, ...);
 #include "modules/libssl/handshake/verify_message.h"
 #include "modules/libssl/handshake/fin_message.h"
 #include "modules/libssl/handshake/hello_done.h"
@@ -109,7 +110,7 @@ void SSL_HandShakeMessage::PerformActionL(DataStream::DatastreamAction action, u
 	}
 }
 
-OP_STATUS SSL_HandShakeMessage::SetMessage( SSL_HandShakeType item)
+OP_STATUS SSL_HandShakeMessage::SetMessage( SSL_HandShakeType item, BOOL ecdh_key_exchange)
 {
 	if ((SSL_HandShakeType) GetTag() != item || msg == NULL)
 	{
@@ -137,6 +138,7 @@ OP_STATUS SSL_HandShakeMessage::SetMessage( SSL_HandShakeType item)
 			break;
 		case SSL_Server_Key_Exchange  : 
 			temp = ServerKeys = OP_NEW(SSL_Server_Key_Exchange_st, ());
+			ecdhe_debug_logf("SetMessage ServerKeyExchange connstate=%p", (void *) connstate);
 			break;
 		case SSL_CertificateRequest  : 
 			temp = CertRequest = OP_NEW(SSL_CertificateRequest_st, ());
@@ -145,7 +147,10 @@ OP_STATUS SSL_HandShakeMessage::SetMessage( SSL_HandShakeType item)
 			temp = OP_NEW(SSL_CertificateVerify_st, ());
 			break;  
 		case SSL_Client_Key_Exchange  : 
-			temp = OP_NEW(SSL_Client_Key_Exchange_st, ());
+			if(ecdh_key_exchange)
+				temp = OP_NEW(SSL_Client_ECDH_Key_Exchange_st, ());
+			else
+				temp = OP_NEW(SSL_Client_Key_Exchange_st, ());
 			break;
 		case SSL_Finished :      
 			temp = OP_NEW(SSL_Finished_st, ());
@@ -226,7 +231,9 @@ SSL_KEA_ACTION SSL_HandShakeMessage::ProcessMessage(SSL_ConnectionState *pending
 
 void SSL_HandShakeMessage::SetUpHandShakeMessageL(SSL_HandShakeType msg_typ, SSL_ConnectionState *pending)
 {
-	LEAVE_IF_ERROR(SetMessage(msg_typ));
+	BOOL ecdh_key_exchange = msg_typ == SSL_Client_Key_Exchange && pending != NULL && pending->key_exchange != NULL &&
+		pending->key_exchange->GetKeyExhangeAlgorithm() == SSL_Ephemeral_Elliptic_Curve_KEA;
+	LEAVE_IF_ERROR(SetMessage(msg_typ, ecdh_key_exchange));
 
 	if(msg != NULL)
 		msg->SetUpMessageL(pending);

@@ -35,6 +35,7 @@ external/openssl/exportcert.cpp
 external/openssl/extract_certificate.cpp
 external/openssl/genciph.cpp
 external/openssl/pubkey.cpp
+external/openssl/sslaesgcm.cpp
 external/openssl/sslhash.cpp
 external/openssl/sslrand.cpp
 external/openssl/vector_i2d.cpp
@@ -44,6 +45,7 @@ handshake/certreq.cpp
 handshake/chcipher.cpp
 handshake/cipherid.cpp
 handshake/dhparam.cpp
+handshake/ecdhparam.cpp
 handshake/fin_message.cpp
 handshake/hello_client.cpp
 handshake/hello_done.cpp
@@ -67,6 +69,7 @@ keyex/certverify_prep.cpp
 keyex/keyex_gen.cpp
 keyex/revokelist.cpp
 keyex/sslkedh.cpp
+keyex/sslkeecdh.cpp
 keyex/sslkersa.cpp
 keyex/sslkeyex.cpp
 keyex/verifyload.cpp

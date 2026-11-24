@@ -103,7 +103,6 @@ OP_STATUS X11OpMessageLoop::RequestPeer(int& peer, OpMessageAddress requester, O
 	{
 	case COMPONENT_TEST:
 	case COMPONENT_PLUGIN:
-	case COMPONENT_PLUGIN_LINUX_IA32:
 		return m_process_manager.CreateComponent(peer, requester, type);
 	}
 

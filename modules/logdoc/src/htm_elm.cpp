@@ -4495,7 +4495,7 @@ OP_STATUS HTML_Element::ConstructAttrVal(HLDocProfile* hld_profile,
 					if (SetTabIndexAttr(hae->value, hae->value_len, this, tabindex))
 					{
 						item_type = ITEM_TYPE_NUM;
-						value = (void*)tabindex;
+						value = (void*)(INTPTR)tabindex;
 					}
 					else
 					{
@@ -4879,7 +4879,7 @@ OP_STATUS HTML_Element::ConstructAttrVal(HLDocProfile* hld_profile,
 		case ATTR_ALINK:
 			if (hae->value_len)
 			{
-				value = (void*)GetColorVal(hae->value, hae->value_len, TRUE);
+				value = (void*)(INTPTR)GetColorVal(hae->value, hae->value_len, TRUE);
 				item_type = ITEM_TYPE_NUM;
 			}
 			else
@@ -5227,7 +5227,7 @@ OP_STATUS HTML_Element::ConstructAttrVal(HLDocProfile* hld_profile,
 					if (SetTabIndexAttr(hae->value, hae->value_len, this, tabindex))
 					{
 						item_type = ITEM_TYPE_NUM;
-						value = (void*)tabindex;
+						value = (void*)(INTPTR)tabindex;
 					}
 					else
 					{
@@ -12494,7 +12494,7 @@ HTML_Element::AreAttributesEqual(short attr, ItemType attr_item_type, void *left
 		break;
 
 	case ITEM_TYPE_NUM:
-		is_same_value = (long) right == (long) left;
+		is_same_value = (INTPTR) right == (INTPTR) left;
 		break;
 
 	case ITEM_TYPE_NUM_AND_STRING:

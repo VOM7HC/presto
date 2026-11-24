@@ -3984,7 +3984,7 @@ void OUIMenuManager::RestoreMenuAnimationParameter()
 	if (m_menu_parameters_changed)
 	{
 		m_menu_parameters_changed = FALSE;
-		SystemParametersInfo(SPI_SETMENUANIMATION, 0, (PVOID)m_old_menu_animation, 0);
-		SystemParametersInfo(SPI_SETSELECTIONFADE, 0, (PVOID)m_old_menu_selection_fade, 0);
+		SystemParametersInfo(SPI_SETMENUANIMATION, 0, (PVOID)(UINT_PTR)m_old_menu_animation, 0);
+		SystemParametersInfo(SPI_SETSELECTIONFADE, 0, (PVOID)(UINT_PTR)m_old_menu_selection_fade, 0);
 	}
 }

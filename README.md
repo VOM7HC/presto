@@ -94,8 +94,9 @@ Build system
   (`(BOOL)TRUE` / `(BOOL)FALSE` casts).
 - libvpx: builds per requested architecture and merges the x86_64 and arm64
   archives for a universal build; asm offsets are rewritten for clang.
-- GStreamer: all 32 bundled dylibs and plugins retain their i386 and x86_64
-  slices and now also contain arm64.
+- GStreamer: all 32 bundled dylibs and plugins contain only x86_64 and arm64
+  slices. The i386 slices were removed; the x86_64 and arm64 slices are
+  byte-identical to the previous build.
 - Growl: retained for Intel builds; arm64 uses the Cocoa notifications path.
 - The legacy standalone auto-update checker uses external x86_64 OpenSSL
   libraries. That checker is not included in `Opera.app` and is not a browser
@@ -160,3 +161,82 @@ Core (shared code made to build on this target)
   passed for arm64, x86_64, and universal; the universal app launched under
   both architectures, and the GStreamer libraries loaded and registered their
   plugins under both architectures.
+
+## Windows x64 build notes
+
+The Windows build targets x64 only. All Win32 (x86) platform configurations,
+projects and 32-bit binaries were removed.
+
+Build system
+- `platforms/windows/Opera_vc2010.sln`, `autoupdate_checker_vc2010.sln`,
+  `jsshell_vc2010.sln`, `libvpx.sln` and `tinyxml.sln` list only `x64` platforms.
+- `platforms/windows/vcxproj_update.py` no longer generates `plugin_wrapper_32`
+  or `OperaMAPI_32`. The `exclude_from` attributes that split the two variants
+  were removed from the templates.
+- The autoupdate checker reports `x64` (Windows) and `arm64`/`x86_64` (macOS)
+  instead of `i386`.
+
+Removed 32-bit artifacts
+- `adjunct/desktop_gstreamer/win32/` (GStreamer DLLs), `adjunct/resources/extra/x86/`
+  (`D3DCompiler_43.dll`).
+- `platforms/windows/noencodepointer.asm`, `noencodepointer.obj`, `nortc.obj`,
+  `nowatson.obj`, and the libvpx `noencodepointer.asm` YASM item.
+- `desktop_starter`: `LIBCTINY.LIB` and `memfunc.obj` (32-bit tiny CRT). The
+  release configurations now link the normal CRT, as the Debug configuration
+  already did.
+- `Msi.Lib`, `directx-10/x86/d3dcompiler.lib`, `multimedia-player/strmiids.lib`,
+  and `selftest/data/testdll.dll`.
+- `build_win_vc10.cmd` (the VC-WIN32 OpenSSL build; `build_win_vc10_x64.cmd` stays).
+- `adjunct/autoupdate/autoupdate_checker/platforms/mac/libs/i386/`.
+- The tinyxml `xmltest.o` build object (32-bit).
+- Installer and packaging: the `OperaMAPI_32.dll` copy and registry entry, the
+  `opera_plugin_wrapper_32.exe` firewall rule, and the `i386` targets in
+  `platforms/windows/packaging/binaries_package_2010.xml` and
+  `adjunct/resources/package.xml`.
+
+Consequences
+- 32-bit NPAPI plugins are skipped during plugin discovery, because the 32-bit
+  plugin wrapper is gone (`WindowsOpPluginLibrary::AddPluginToList`).
+- 32-bit mail clients no longer get the OperaMAPI library.
+
+Still 32-bit
+- `platforms/windows/selftest/data/opera_install_file_lock.exe` is a 32-bit
+  fixture for the installer selftest. The `opera_install_file_lock_sln`
+  projects now target x64; rebuild the exe as x64 and replace it.
+- `ubs/platforms/win-package/packaging/tools/7zSfx/7zsd.sfx` and `7zsd_original.sfx`
+  are 32-bit 7-Zip self-extractor stubs used by the Windows packager. They need
+  an x64 stub from the 7-Zip project before the packager can ship x64-only.
+
+Status
+- The Windows project files were checked for well-formed XML, and the
+  solution-to-project configuration mapping was verified. The projects were
+  regenerated from the templates in a scratch copy. A full Visual Studio build
+  has not been run.
+
+## Linux and FreeBSD: 64-bit only
+
+- Crash logging: `crashlog_linux32.cpp` and `crashlog_freebsd32.cpp` removed;
+  `crashlog_linux64.cpp` and `crashlog_freebsd64.cpp` remain.
+- Plugins: the X11 plugin loader rejects 32-bit ELF plugins (`EM_386`), and the
+  `COMPONENT_PLUGIN_LINUX_IA32` component is removed.
+- Autoupdate and About text: the `i386` strings are removed. Only `x86-64` (and
+  the existing non-x86 values) remain.
+- Build: the 32-bit `-march=i686` flags are removed from the quix GCC config.
+  The unix crashlog import rule requires `__x86_64__`.
+- Packaging (`platforms/paxage`): the package arch is always `x86_64`. The
+  `i386` manifest targets and `pluginpath-*-i386.ini` files are removed. The
+  Perl tests were switched to `x86_64` fixtures but could not be run here.
+
+Left as is: Solaris `i386` checks, `CONTEXT_i386` constants in
+`platforms/unix/tools/log2dmp.cpp` (parses 32-bit crash dumps), the vendored
+libvpx and GStreamer headers, and the `ARCHITECTURE_IA32` and `THIRTY_TWO_BIT`
+macros, which also cover x86-64.
+
+## macOS: 64-bit plugins only
+
+The 32-bit (QuickDraw/Carbon) plugin path is removed.
+
+- `COMPONENT_PLUGIN_MAC_32` and its `module.components` entry are removed.
+- `MacOpPluginLibrary` skips plugins that have no x86_64 slice, and
+  `MacPosixBinarySelector` launches only `PluginWrapper64`.
+- `MacOpPluginAdapter` uses the Cocoa and CoreGraphics models for every plugin.

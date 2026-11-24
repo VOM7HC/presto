@@ -16,12 +16,6 @@
 
 OpComponentType PosixIpcBinarySelector::GetMappedComponentType(OpComponentType type)
 {
-	switch (type)
-	{
-		case COMPONENT_PLUGIN_LINUX_IA32:
-			return COMPONENT_PLUGIN;
-	}
-
 	return type;
 }
 
@@ -48,9 +42,6 @@ OP_STATUS UnixBinarySelector::Init(OpComponentType component, const char* token,
 
 	switch (component)
 	{
-		case COMPONENT_PLUGIN_LINUX_IA32:
-			m_args[ARG_TYPE_DATA] = "ia32-linux";
-			// fall through
 		case COMPONENT_PLUGIN:
 		{
 			OpFile file;

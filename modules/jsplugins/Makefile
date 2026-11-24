@@ -4,7 +4,7 @@ PACKAGE_CONTENTS = jsplugin.h \
 		examples/triggerreceiver.html \
 		examples/videoplayer.c \
 		examples/videoplayer.html \
-		examples/jsplugin_videoplayer.dsp \
+		examples/jsplugin_videoplayer.vcxproj \
 		examples/Makefile \
 		examples/README.txt
 

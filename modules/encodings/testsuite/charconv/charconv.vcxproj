@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>18.0</VCProjectVersion>
+    <ProjectGuid>{0FC0EB90-12A6-4B56-9B7B-30CB197ADE04}</ProjectGuid>
+    <RootNamespace>charconv</RootNamespace>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v145</PlatformToolset>
+    <UseOfMfc>false</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v145</PlatformToolset>
+    <UseOfMfc>false</UseOfMfc>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.CPP.UpgradeFromVC60.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(VCTargetsPath)Microsoft.CPP.UpgradeFromVC60.props" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup>
+    <_ProjectFileVersion>18.0.11806.211</_ProjectFileVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <OutDir>.\Debug\</OutDir>
+    <IntDir>.\Debug\</IntDir>
+    <LinkIncremental>true</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <OutDir>.\Release\</OutDir>
+    <IntDir>.\Release\</IntDir>
+    <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <Midl>
+      <TypeLibraryName>.\Debug/charconv.tlb</TypeLibraryName>
+      <HeaderFileName />
+    </Midl>
+    <ClCompile>
+      <AdditionalOptions>/Zm500  %(AdditionalOptions)</AdditionalOptions>
+      <Optimization>Disabled</Optimization>
+      <AdditionalIncludeDirectories>internal;.;../..;../../../..;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;_MBCS;ENCODINGS_REGTEST;UNICODE;_UNICODE_UTF16_;MSWIN;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MinimalRebuild>true</MinimalRebuild>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <PrecompiledHeaderOutputFile>.\Debug/charconv.pch</PrecompiledHeaderOutputFile>
+      <AssemblerListingLocation>.\Debug/</AssemblerListingLocation>
+      <ObjectFileName>.\Debug/</ObjectFileName>
+      <ProgramDataBaseFileName>.\Debug/</ProgramDataBaseFileName>
+      <WarningLevel>Level3</WarningLevel>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x0414</Culture>
+    </ResourceCompile>
+    <Link>
+      <OutputFile>.\Debug/charconv.exe</OutputFile>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <ProgramDatabaseFile>.\Debug/charconv.pdb</ProgramDatabaseFile>
+      <SubSystem>Console</SubSystem>
+      <RandomizedBaseAddress>false</RandomizedBaseAddress>
+      <DataExecutionPrevention>true</DataExecutionPrevention>
+      <TargetMachine>MachineX86</TargetMachine>
+    </Link>
+    <Bscmake>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <OutputFile>.\Debug/charconv.bsc</OutputFile>
+    </Bscmake>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Midl>
+      <TypeLibraryName>.\Release/charconv.tlb</TypeLibraryName>
+      <HeaderFileName />
+    </Midl>
+    <ClCompile>
+      <Optimization>MaxSpeed</Optimization>
+      <InlineFunctionExpansion>OnlyExplicitInline</InlineFunctionExpansion>
+      <AdditionalIncludeDirectories>internal;.;../..;../../../..;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <StringPooling>true</StringPooling>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <PrecompiledHeaderOutputFile>.\Release/charconv.pch</PrecompiledHeaderOutputFile>
+      <AssemblerListingLocation>.\Release/</AssemblerListingLocation>
+      <ObjectFileName>.\Release/</ObjectFileName>
+      <ProgramDataBaseFileName>.\Release/</ProgramDataBaseFileName>
+      <WarningLevel>Level3</WarningLevel>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x0414</Culture>
+    </ResourceCompile>
+    <Link>
+      <OutputFile>.\Release/charconv.exe</OutputFile>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <ProgramDatabaseFile>.\Release/charconv.pdb</ProgramDatabaseFile>
+      <SubSystem>Console</SubSystem>
+      <RandomizedBaseAddress>false</RandomizedBaseAddress>
+      <DataExecutionPrevention>true</DataExecutionPrevention>
+      <TargetMachine>MachineX86</TargetMachine>
+    </Link>
+    <Bscmake>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <OutputFile>.\Release/charconv.bsc</OutputFile>
+    </Bscmake>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\..\..\platforms\core\encodingbin.cpp" />
+    <ClCompile Include="..\..\..\unicode\utf8.cpp" />
+    <ClCompile Include="..\..\decoders\big5-decoder.cpp" />
+    <ClCompile Include="..\..\decoders\big5hkscs-decoder.cpp" />
+    <ClCompile Include="..\..\decoders\dbcs-decoder.cpp" />
+    <ClCompile Include="..\..\decoders\euc-jp-decoder.cpp" />
+    <ClCompile Include="..\..\decoders\euc-kr-decoder.cpp" />
+    <ClCompile Include="..\..\decoders\euc-tw-decoder.cpp" />
+    <ClCompile Include="..\..\decoders\gbk-decoder.cpp" />
+    <ClCompile Include="..\..\decoders\hz-decoder.cpp" />
+    <ClCompile Include="..\..\decoders\identityconverter.cpp" />
+    <ClCompile Include="..\..\decoders\inputconverter.cpp" />
+    <ClCompile Include="..\..\decoders\iso-2022-cn-decoder.cpp" />
+    <ClCompile Include="..\..\decoders\iso-2022-jp-decoder.cpp" />
+    <ClCompile Include="..\..\decoders\iso-8859-1-decoder.cpp" />
+    <ClCompile Include="..\..\decoders\jis-decoder.cpp" />
+    <ClCompile Include="..\..\decoders\sbcs-decoder.cpp" />
+    <ClCompile Include="..\..\decoders\sjis-decoder.cpp" />
+    <ClCompile Include="..\..\decoders\utf16-decoder.cpp" />
+    <ClCompile Include="..\..\decoders\utf7-decoder.cpp" />
+    <ClCompile Include="..\..\decoders\utf8-decoder.cpp" />
+    <ClCompile Include="..\..\encoders\big5hkscs-encoder.cpp" />
+    <ClCompile Include="..\..\encoders\dbcs-encoder.cpp" />
+    <ClCompile Include="..\..\encoders\encoder-utility.cpp" />
+    <ClCompile Include="..\..\encoders\euc-tw-encoder.cpp" />
+    <ClCompile Include="..\..\encoders\gb18030-encoder.cpp" />
+    <ClCompile Include="..\..\encoders\hz-encoder.cpp" />
+    <ClCompile Include="..\..\encoders\iso-2022-cn-encoder.cpp" />
+    <ClCompile Include="..\..\encoders\iso-8859-1-encoder.cpp" />
+    <ClCompile Include="..\..\encoders\jis-encoder.cpp" />
+    <ClCompile Include="..\..\encoders\outputconverter.cpp" />
+    <ClCompile Include="..\..\encoders\sbcs-encoder.cpp" />
+    <ClCompile Include="..\..\encoders\utf16-encoder.cpp" />
+    <ClCompile Include="..\..\encoders\utf7-encoder.cpp" />
+    <ClCompile Include="..\..\encoders\utf8-encoder.cpp" />
+    <ClCompile Include="..\..\tablemanager\filetablemanager.cpp" />
+    <ClCompile Include="..\..\tablemanager\reverse_table_builder.cpp" />
+    <ClCompile Include="..\..\tablemanager\romtablemanager.cpp" />
+    <ClCompile Include="..\..\tablemanager\tablemanager.cpp" />
+    <ClCompile Include="..\..\utility\charsetnames.cpp" />
+    <ClCompile Include="charconv.cpp" />
+    <ClCompile Include="chartest.cpp" />
+    <ClCompile Include="fake_opfile.cpp" />
+    <ClCompile Include="utility.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\..\unicode\utf8.h" />
+    <ClInclude Include="..\..\charconverter.h" />
+    <ClInclude Include="..\..\decoders\big5-decoder.h" />
+    <ClInclude Include="..\..\decoders\big5hkscs-decoder.h" />
+    <ClInclude Include="..\..\decoders\dbcs-decoder.h" />
+    <ClInclude Include="..\..\decoders\euc-jp-decoder.h" />
+    <ClInclude Include="..\..\decoders\euc-kr-decoder.h" />
+    <ClInclude Include="..\..\decoders\euc-tw-decoder.h" />
+    <ClInclude Include="..\..\decoders\gbk-decoder.h" />
+    <ClInclude Include="..\..\decoders\hz-decoder.h" />
+    <ClInclude Include="..\..\decoders\identityconverter.h" />
+    <ClInclude Include="..\..\decoders\inputconverter.h" />
+    <ClInclude Include="..\..\decoders\iso-2022-cn-decoder.h" />
+    <ClInclude Include="..\..\decoders\iso-2022-jp-decoder.h" />
+    <ClInclude Include="..\..\decoders\iso-8859-1-decoder.h" />
+    <ClInclude Include="..\..\decoders\jis-decoder.h" />
+    <ClInclude Include="..\..\decoders\sbcs-decoder.h" />
+    <ClInclude Include="..\..\decoders\sjis-decoder.h" />
+    <ClInclude Include="..\..\decoders\utf16-decoder.h" />
+    <ClInclude Include="..\..\decoders\utf7-decoder.h" />
+    <ClInclude Include="..\..\decoders\utf8-decoder.h" />
+    <ClInclude Include="..\..\encoders\big5hkscs-encoder.h" />
+    <ClInclude Include="..\..\encoders\dbcs-encoder.h" />
+    <ClInclude Include="..\..\encoders\encoder-utility.h" />
+    <ClInclude Include="..\..\encoders\euc-tw-encoder.h" />
+    <ClInclude Include="..\..\encoders\gb18030-encoder.h" />
+    <ClInclude Include="..\..\encoders\hz-encoder.h" />
+    <ClInclude Include="..\..\encoders\iso-2022-cn-encoder.h" />
+    <ClInclude Include="..\..\encoders\iso-8859-1-encoder.h" />
+    <ClInclude Include="..\..\encoders\jis-encoder.h" />
+    <ClInclude Include="..\..\encoders\outputconverter.h" />
+    <ClInclude Include="..\..\encoders\sbcs-encoder.h" />
+    <ClInclude Include="..\..\encoders\utf16-encoder.h" />
+    <ClInclude Include="..\..\encoders\utf7-encoder.h" />
+    <ClInclude Include="..\..\encoders\utf8-encoder.h" />
+    <ClInclude Include="..\..\encodings-capabilities.h" />
+    <ClInclude Include="..\..\tablemanager\filetablemanager.h" />
+    <ClInclude Include="..\..\tablemanager\optablemanager.h" />
+    <ClInclude Include="..\..\tablemanager\reverse_table_builder.h" />
+    <ClInclude Include="..\..\tablemanager\romtablemanager.h" />
+    <ClInclude Include="..\..\tablemanager\tablemanager.h" />
+    <ClInclude Include="..\..\utility\charsetnames.h" />
+    <ClInclude Include="chartest.h" />
+    <ClInclude Include="internal\core\pch.h" />
+    <ClInclude Include="internal\core\pch_system_includes.h" />
+    <ClInclude Include="utility.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <CustomBuild Include="..\..\..\..\opera\encoding.bin">
+      <Message Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Copying encoding.bin</Message>
+      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">copy /b /y %(FullPath) $(ProjectDir)encoding.bin</Command>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(ProjectDir)encoding.bin;%(Outputs)</Outputs>
+      <Message Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Copying encoding.bin</Message>
+      <Command Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">copy /b /y %(FullPath) $(ProjectDir)encoding.bin</Command>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(ProjectDir)encoding.bin;%(Outputs)</Outputs>
+    </CustomBuild>
+    <None Include="..\..\encoders\sbcs-encoder-body.inl" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

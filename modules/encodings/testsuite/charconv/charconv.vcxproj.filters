@@ -1,0 +1,315 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="decoders">
+      <UniqueIdentifier>{b4ab569b-fa5c-4aff-a683-0d44cf1f3888}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="encoders">
+      <UniqueIdentifier>{59491089-ec4a-426a-90f6-ea1fb54176c4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="tablemanager">
+      <UniqueIdentifier>{8dfef346-99f4-408f-860c-6eaa1e7a1026}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="testsuite">
+      <UniqueIdentifier>{f735858a-eab6-4f73-9b57-a65673de6e5d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="testsuite\core">
+      <UniqueIdentifier>{ce6a6421-a79a-4e75-853f-e9f596ca7d95}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="utility">
+      <UniqueIdentifier>{932216ab-c60a-4feb-91a9-7f743aaec945}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="unicode">
+      <UniqueIdentifier>{28fb1b8f-7b08-44c6-8042-d92b6830f7ce}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="opera">
+      <UniqueIdentifier>{bf708e27-7cd3-4faa-8ebb-24bd63945165}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="platforms">
+      <UniqueIdentifier>{16ef4715-3806-4e42-926e-5d7ed6e93785}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="platforms\core">
+      <UniqueIdentifier>{572324e1-7c32-448c-bcc2-ac1243f5fa84}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\decoders\big5-decoder.cpp">
+      <Filter>decoders</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\decoders\big5hkscs-decoder.cpp">
+      <Filter>decoders</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\decoders\dbcs-decoder.cpp">
+      <Filter>decoders</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\decoders\euc-jp-decoder.cpp">
+      <Filter>decoders</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\decoders\euc-kr-decoder.cpp">
+      <Filter>decoders</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\decoders\euc-tw-decoder.cpp">
+      <Filter>decoders</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\decoders\gbk-decoder.cpp">
+      <Filter>decoders</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\decoders\hz-decoder.cpp">
+      <Filter>decoders</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\decoders\identityconverter.cpp">
+      <Filter>decoders</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\decoders\inputconverter.cpp">
+      <Filter>decoders</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\decoders\iso-2022-cn-decoder.cpp">
+      <Filter>decoders</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\decoders\iso-2022-jp-decoder.cpp">
+      <Filter>decoders</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\decoders\iso-8859-1-decoder.cpp">
+      <Filter>decoders</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\decoders\jis-decoder.cpp">
+      <Filter>decoders</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\decoders\sbcs-decoder.cpp">
+      <Filter>decoders</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\decoders\sjis-decoder.cpp">
+      <Filter>decoders</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\decoders\utf16-decoder.cpp">
+      <Filter>decoders</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\decoders\utf7-decoder.cpp">
+      <Filter>decoders</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\decoders\utf8-decoder.cpp">
+      <Filter>decoders</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\encoders\big5hkscs-encoder.cpp">
+      <Filter>encoders</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\encoders\dbcs-encoder.cpp">
+      <Filter>encoders</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\encoders\encoder-utility.cpp">
+      <Filter>encoders</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\encoders\euc-tw-encoder.cpp">
+      <Filter>encoders</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\encoders\gb18030-encoder.cpp">
+      <Filter>encoders</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\encoders\hz-encoder.cpp">
+      <Filter>encoders</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\encoders\iso-2022-cn-encoder.cpp">
+      <Filter>encoders</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\encoders\iso-8859-1-encoder.cpp">
+      <Filter>encoders</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\encoders\jis-encoder.cpp">
+      <Filter>encoders</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\encoders\outputconverter.cpp">
+      <Filter>encoders</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\encoders\sbcs-encoder.cpp">
+      <Filter>encoders</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\encoders\utf16-encoder.cpp">
+      <Filter>encoders</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\encoders\utf7-encoder.cpp">
+      <Filter>encoders</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\encoders\utf8-encoder.cpp">
+      <Filter>encoders</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tablemanager\filetablemanager.cpp">
+      <Filter>tablemanager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tablemanager\reverse_table_builder.cpp">
+      <Filter>tablemanager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tablemanager\romtablemanager.cpp">
+      <Filter>tablemanager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tablemanager\tablemanager.cpp">
+      <Filter>tablemanager</Filter>
+    </ClCompile>
+    <ClCompile Include="charconv.cpp">
+      <Filter>testsuite</Filter>
+    </ClCompile>
+    <ClCompile Include="chartest.cpp">
+      <Filter>testsuite</Filter>
+    </ClCompile>
+    <ClCompile Include="fake_opfile.cpp">
+      <Filter>testsuite</Filter>
+    </ClCompile>
+    <ClCompile Include="utility.cpp">
+      <Filter>testsuite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\utility\charsetnames.cpp">
+      <Filter>utility</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\unicode\utf8.cpp">
+      <Filter>unicode</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\platforms\core\encodingbin.cpp">
+      <Filter>platforms\core</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\decoders\big5-decoder.h">
+      <Filter>decoders</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\decoders\big5hkscs-decoder.h">
+      <Filter>decoders</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\decoders\dbcs-decoder.h">
+      <Filter>decoders</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\decoders\euc-jp-decoder.h">
+      <Filter>decoders</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\decoders\euc-kr-decoder.h">
+      <Filter>decoders</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\decoders\euc-tw-decoder.h">
+      <Filter>decoders</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\decoders\gbk-decoder.h">
+      <Filter>decoders</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\decoders\hz-decoder.h">
+      <Filter>decoders</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\decoders\identityconverter.h">
+      <Filter>decoders</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\decoders\inputconverter.h">
+      <Filter>decoders</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\decoders\iso-2022-cn-decoder.h">
+      <Filter>decoders</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\decoders\iso-2022-jp-decoder.h">
+      <Filter>decoders</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\decoders\iso-8859-1-decoder.h">
+      <Filter>decoders</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\decoders\jis-decoder.h">
+      <Filter>decoders</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\decoders\sbcs-decoder.h">
+      <Filter>decoders</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\decoders\sjis-decoder.h">
+      <Filter>decoders</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\decoders\utf16-decoder.h">
+      <Filter>decoders</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\decoders\utf7-decoder.h">
+      <Filter>decoders</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\decoders\utf8-decoder.h">
+      <Filter>decoders</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\encoders\big5hkscs-encoder.h">
+      <Filter>encoders</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\encoders\dbcs-encoder.h">
+      <Filter>encoders</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\encoders\encoder-utility.h">
+      <Filter>encoders</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\encoders\euc-tw-encoder.h">
+      <Filter>encoders</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\encoders\gb18030-encoder.h">
+      <Filter>encoders</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\encoders\hz-encoder.h">
+      <Filter>encoders</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\encoders\iso-2022-cn-encoder.h">
+      <Filter>encoders</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\encoders\iso-8859-1-encoder.h">
+      <Filter>encoders</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\encoders\jis-encoder.h">
+      <Filter>encoders</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\encoders\outputconverter.h">
+      <Filter>encoders</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\encoders\sbcs-encoder.h">
+      <Filter>encoders</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\encoders\utf16-encoder.h">
+      <Filter>encoders</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\encoders\utf7-encoder.h">
+      <Filter>encoders</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\encoders\utf8-encoder.h">
+      <Filter>encoders</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\tablemanager\filetablemanager.h">
+      <Filter>tablemanager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\tablemanager\optablemanager.h">
+      <Filter>tablemanager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\tablemanager\reverse_table_builder.h">
+      <Filter>tablemanager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\tablemanager\romtablemanager.h">
+      <Filter>tablemanager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\tablemanager\tablemanager.h">
+      <Filter>tablemanager</Filter>
+    </ClInclude>
+    <ClInclude Include="chartest.h">
+      <Filter>testsuite</Filter>
+    </ClInclude>
+    <ClInclude Include="utility.h">
+      <Filter>testsuite</Filter>
+    </ClInclude>
+    <ClInclude Include="internal\core\pch.h">
+      <Filter>testsuite\core</Filter>
+    </ClInclude>
+    <ClInclude Include="internal\core\pch_system_includes.h">
+      <Filter>testsuite\core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\utility\charsetnames.h">
+      <Filter>utility</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\unicode\utf8.h">
+      <Filter>unicode</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\charconverter.h" />
+    <ClInclude Include="..\..\encodings-capabilities.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\encoders\sbcs-encoder-body.inl">
+      <Filter>encoders</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <CustomBuild Include="..\..\..\..\opera\encoding.bin">
+      <Filter>opera</Filter>
+    </CustomBuild>
+  </ItemGroup>
+</Project>

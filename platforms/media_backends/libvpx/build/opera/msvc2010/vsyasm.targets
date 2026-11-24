@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Repo-local replacement for the Visual Studio BuildCustomizations vsyasm.targets.
+  Assembles every YASM item with vsyasm.exe and adds the objects to the static library.
+-->
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Target Name="YASMCompile" BeforeTargets="Lib" Condition="'@(YASM)' != ''">
+    <MakeDir Directories="$(IntDir)" />
+    <Exec Condition="'%(YASM.ExcludedFromBuild)' != 'true'"
+          Command="&quot;$(VsyasmExe)&quot; -f $(YasmFormat) -X vc -I&quot;$(MSBuildProjectDirectory)\..\..\..\.&quot; -I&quot;$(MSBuildProjectDirectory)\..\msvc\.&quot; -I&quot;$(MSBuildProjectDirectory)\$(Configuration)\$(PlatformShortName)\.&quot; -I&quot;%(YASM.RelativeDir).&quot; -o &quot;$(IntDir)%(YASM.Filename).obj&quot; &quot;%(YASM.FullPath)&quot;" />
+    <ItemGroup>
+      <Lib Include="$(IntDir)%(YASM.Filename).obj" Condition="'%(YASM.ExcludedFromBuild)' != 'true'" />
+    </ItemGroup>
+  </Target>
+</Project>

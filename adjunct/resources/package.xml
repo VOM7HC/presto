@@ -355,22 +355,6 @@
     </target>
     <target type="media">
       <target type="windows">
-		  <target type="i386">
-			  <source path="adjunct/desktop_gstreamer/win32">
-			  <file name="gstreamer.dll" />
-			  <file name="plugins/gstaudioconvert.dll" />
-			  <file name="plugins/gstaudioresample.dll" />
-			  <file name="plugins/gstcoreplugins.dll" />
-			  <file name="plugins/gstdecodebin2.dll" />
-			  <file name="plugins/gstdirectsound.dll" />
-			  <file name="plugins/gstffmpegcolorspace.dll" />
-			  <file name="plugins/gstoggdec.dll" />
-			  <file name="plugins/gstwavparse.dll" />
-			  <file name="plugins/gstwebmdec.dll" />
-			  <file name="plugins/gstwaveform.dll" />
-			  <file name="plugins/gstautodetect.dll" />
-	        </source>
-		  </target>
 		  <target type="x64">
 			  <source path="adjunct/desktop_gstreamer/win64">
 				  <file name="gstreamer.dll" />

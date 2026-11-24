@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
     <Filter Include="Source Files">
       <UniqueIdentifier>7B8920E2-FCE7-6029-E88D-04BED6243866</UniqueIdentifier>
@@ -434,9 +434,6 @@
     </YASM>
     <YASM Include="asm_enc_offsets.asm">
       <Filter>asm_offsets</Filter>
-    </YASM>
-    <YASM Include="noencodepointer.asm">
-      <Filter>Source Files</Filter>
     </YASM>
   </ItemGroup>
 </Project>

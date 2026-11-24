@@ -14,6 +14,10 @@
 
 #ifdef _NATIVE_SSL_SUPPORT_
 
+// AEAD record layout (TLS 1.2, RFC 5288): explicit nonce, ciphertext, authentication tag
+#define SSL_AEAD_EXPLICIT_NONCE_SIZE 8
+#define SSL_AEAD_TAG_SIZE 16
+
 class SSL_Cipher: public SSL_Error_Status
 {
 public:
@@ -39,6 +43,13 @@ public:
     SSL_BulkCipherType CipherID() const{return cipher_alg;}
 	virtual void SetPaddingStrategy(SSL_PADDING_strategy);
 	virtual SSL_PADDING_strategy GetPaddingStrategy();
+
+	// AEAD suites (AES-GCM) protect whole records through these; the streaming interface is not used for them
+	virtual BOOL IsAEAD() const { return FALSE; }
+	virtual BOOL AEADEncrypt(const byte *aad, uint32 aad_len, const byte *explicit_nonce,
+		const byte *plain, uint32 len, byte *cipher_out, byte *tag_out) { return FALSE; }
+	virtual BOOL AEADDecrypt(const byte *aad, uint32 aad_len, const byte *explicit_nonce,
+		const byte *cipher_in, uint32 len, const byte *tag_in, byte *plain_out) { return FALSE; }
 
     virtual void InitEncrypt()=0;
     virtual byte *Encrypt(const byte *source,uint32 len,byte *target, uint32 &,uint32 bufferlen)=0;

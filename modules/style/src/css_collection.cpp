@@ -1871,7 +1871,7 @@ CSSCollection::GetDefaultStyleProperties(CSS_MatchContextElm* context_elm, CSS_P
 
 			if (!css_properties->GetDecl(CSS_PROPERTY__wap_marquee_loop))
 			{
-				long marquee_loop = (long)element->GetAttr(Markup::HA_LOOP, ITEM_TYPE_NUM, (void*)-1);
+				long marquee_loop = (INTPTR)element->GetAttr(Markup::HA_LOOP, ITEM_TYPE_NUM, (void*)-1);
 
 				if (style == CSS_VALUE_slide && marquee_loop == -1)
 					marquee_loop = 1;
@@ -1888,7 +1888,7 @@ CSSCollection::GetDefaultStyleProperties(CSS_MatchContextElm* context_elm, CSS_P
 			}
 
 			if (set_bg_color && layout_mode != LAYOUT_SSR)
-				bg_color = (long)element->GetAttr(Markup::HA_BGCOLOR, ITEM_TYPE_NUM, (void*)USE_DEFAULT_COLOR);
+				bg_color = (INTPTR)element->GetAttr(Markup::HA_BGCOLOR, ITEM_TYPE_NUM, (void*)(INTPTR)USE_DEFAULT_COLOR);
 
 			if (!css_properties->GetDecl(CSS_PROPERTY_height))
 			{
@@ -2400,7 +2400,7 @@ CSSCollection::GetDefaultStyleProperties(CSS_MatchContextElm* context_elm, CSS_P
 				layout_mode != LAYOUT_SSR &&
 				g_pcdisplay->GetIntegerPref(g_pcdisplay->GetPrefFor(css_handling, PrefsCollectionDisplay::EnableAuthorFontAndColors)))
 			{
-				bg_color = (long)element->GetAttr(Markup::HA_BGCOLOR, ITEM_TYPE_NUM, (void*)USE_DEFAULT_COLOR);
+				bg_color = (INTPTR)element->GetAttr(Markup::HA_BGCOLOR, ITEM_TYPE_NUM, (void*)(INTPTR)USE_DEFAULT_COLOR);
 			}
 
 			if (elm_type == Markup::HTE_TH)
@@ -2441,7 +2441,7 @@ CSSCollection::GetDefaultStyleProperties(CSS_MatchContextElm* context_elm, CSS_P
 			layout_mode != LAYOUT_SSR &&
 			g_pcdisplay->GetIntegerPref(g_pcdisplay->GetPrefFor(css_handling, PrefsCollectionDisplay::EnableAuthorFontAndColors)))
 		{
-			bg_color = (long)element->GetAttr(Markup::HA_BGCOLOR, ITEM_TYPE_NUM, (void*)USE_DEFAULT_COLOR);
+			bg_color = (INTPTR)element->GetAttr(Markup::HA_BGCOLOR, ITEM_TYPE_NUM, (void*)(INTPTR)USE_DEFAULT_COLOR);
 		}
 
 		if (set_display)
@@ -2708,19 +2708,19 @@ CSSCollection::GetDefaultStyleProperties(CSS_MatchContextElm* context_elm, CSS_P
 			has_top_margin = element->HasNumAttr(Markup::HA_TOPMARGIN);
 
 			if (has_left_margin)
-				margin_padding[MARGIN_LEFT] = (short)(INTPTR)element->GetAttr(Markup::HA_LEFTMARGIN, ITEM_TYPE_NUM, (void*)(long)margin_padding[MARGIN_LEFT]);
+				margin_padding[MARGIN_LEFT] = (short)(INTPTR)element->GetAttr(Markup::HA_LEFTMARGIN, ITEM_TYPE_NUM, (void*)(INTPTR)margin_padding[MARGIN_LEFT]);
 			else if (element->HasNumAttr(Markup::HA_MARGINWIDTH))
 			{
 				has_left_margin = TRUE;
-				margin_padding[MARGIN_LEFT] = (short)(INTPTR)element->GetAttr(Markup::HA_MARGINWIDTH, ITEM_TYPE_NUM, (void*)(long)default_padding_horz);
+				margin_padding[MARGIN_LEFT] = (short)(INTPTR)element->GetAttr(Markup::HA_MARGINWIDTH, ITEM_TYPE_NUM, (void*)(INTPTR)default_padding_horz);
 			}
 
 			if (has_top_margin)
-				margin_padding[MARGIN_TOP] = (short)(INTPTR)element->GetAttr(Markup::HA_TOPMARGIN, ITEM_TYPE_NUM, (void*)(long)margin_padding[MARGIN_TOP]);
+				margin_padding[MARGIN_TOP] = (short)(INTPTR)element->GetAttr(Markup::HA_TOPMARGIN, ITEM_TYPE_NUM, (void*)(INTPTR)margin_padding[MARGIN_TOP]);
 			else if (element->HasNumAttr(Markup::HA_MARGINHEIGHT))
 			{
 				has_top_margin = TRUE;
-				margin_padding[MARGIN_TOP] = (short)(INTPTR)element->GetAttr(Markup::HA_MARGINHEIGHT, ITEM_TYPE_NUM, (void*)(long)default_padding_vert);
+				margin_padding[MARGIN_TOP] = (short)(INTPTR)element->GetAttr(Markup::HA_MARGINHEIGHT, ITEM_TYPE_NUM, (void*)(INTPTR)default_padding_vert);
 			}
 
 			if (!has_left_margin || !has_top_margin)

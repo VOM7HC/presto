@@ -142,7 +142,6 @@ OP_STATUS WindowsOpComponentPlatform::ProcessCommandLineRequest(WindowsOpCompone
 	switch (component_type)
 	{
 		case COMPONENT_PLUGIN:
-		case COMPONENT_PLUGIN_WIN32:
 #ifdef PLUGIN_WRAPPER
 			platform.reset(OP_NEW(PluginWrapperMessageLoop, ()));
 #endif //PLUGIN_WRAPPER

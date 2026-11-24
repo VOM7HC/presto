@@ -61,6 +61,7 @@
 #include <openssl/err.h>
 #include <openssl/asn1t.h>
 #include <openssl/objects.h>
+#include "modules/libopeay/libopeay_arrays.h"
 
 
 int EC_GROUP_get_basis_type(const EC_GROUP *group)
@@ -206,7 +207,7 @@ DECLARE_ASN1_ALLOC_FUNCTIONS(X9_62_PENTANOMIAL)
 IMPLEMENT_ASN1_ALLOC_FUNCTIONS(X9_62_PENTANOMIAL)
 
 ASN1_ADB_TEMPLATE(char_two_def) 
-	ASN1_SIMPLE(X9_62_CHARACTERISTIC_TWO, p.other, ASN1_ANY)
+	ASN1_SIMPLE1(X9_62_CHARACTERISTIC_TWO, p.other, ASN1_ANY)
 ASN1_ADB_TEMPLATE_END
 
 ASN1_ADB_SEQ(X9_62_CHARACTERISTIC_TWO)
@@ -225,10 +226,10 @@ DECLARE_ASN1_ALLOC_FUNCTIONS(X9_62_CHARACTERISTIC_TWO)
 IMPLEMENT_ASN1_ALLOC_FUNCTIONS(X9_62_CHARACTERISTIC_TWO)
 
 ASN1_ADB_TEMPLATE(fieldID_def) 
-	ASN1_SIMPLE(X9_62_FIELDID, p.other, ASN1_ANY)
+	ASN1_SIMPLE1(X9_62_FIELDID, p.other, ASN1_ANY)
 ASN1_ADB_TEMPLATE_END
 
-ASN1_ADB_(X9_62_FIELDID) = {
+ASN1_ADB_SEQ(X9_62_FIELDID)
 	ADB_ENTRY(NID_X9_62_prime_field, ASN1_SIMPLE2(X9_62_FIELDID, p.prime, ASN1_INTEGER))
 	ADB_ENTRY(NID_X9_62_characteristic_two_field, ASN1_SIMPLE2(X9_62_FIELDID, p.char_two, X9_62_CHARACTERISTIC_TWO))
 ASN1_ADB_END(X9_62_FIELDID, 0, fieldType, 0, fieldID_def_tt, NULL)
@@ -480,7 +481,7 @@ static int ec_asn1_group2curve(const EC_GROUP *group, X9_62_CURVE *curve)
 		}
 	else
 		{
-		if ((buffer_1 = OPENSSL_malloc(len_1)) == NULL)
+		if ((buffer_1 = (unsigned char *)OPENSSL_malloc(len_1)) == NULL)
 			{
 			ECerr(EC_F_EC_ASN1_GROUP2CURVE,
 			      ERR_R_MALLOC_FAILURE);
@@ -502,7 +503,7 @@ static int ec_asn1_group2curve(const EC_GROUP *group, X9_62_CURVE *curve)
 		}
 	else
 		{
-		if ((buffer_2 = OPENSSL_malloc(len_2)) == NULL)
+		if ((buffer_2 = (unsigned char *)OPENSSL_malloc(len_2)) == NULL)
 			{
 			ECerr(EC_F_EC_ASN1_GROUP2CURVE,
 			      ERR_R_MALLOC_FAILURE);
@@ -625,7 +626,7 @@ static ECPARAMETERS *ec_asn1_group2parameters(const EC_GROUP *group,
 		ECerr(EC_F_EC_ASN1_GROUP2PARAMETERS, ERR_R_EC_LIB);
 		goto err;
 		}
-	if ((buffer = OPENSSL_malloc(len)) == NULL)
+	if ((buffer = (unsigned char *)OPENSSL_malloc(len)) == NULL)
 		{
 		ECerr(EC_F_EC_ASN1_GROUP2PARAMETERS, ERR_R_MALLOC_FAILURE);
 		goto err;
@@ -915,7 +916,7 @@ static EC_GROUP *ec_asn1_parameters2group(const ECPARAMETERS *params)
 		{
 		if (ret->seed != NULL)
 			OPENSSL_free(ret->seed);
-		if (!(ret->seed = OPENSSL_malloc(params->curve->seed->length)))
+		if (!(ret->seed = (unsigned char *)OPENSSL_malloc(params->curve->seed->length)))
 			{
 			ECerr(EC_F_EC_ASN1_PARAMETERS2GROUP, 
 			      ERR_R_MALLOC_FAILURE);
@@ -1235,7 +1236,7 @@ int	i2d_ECPrivateKey(EC_KEY *a, unsigned char **out)
 	priv_key->version = a->version;
 
 	buf_len = (size_t)BN_num_bytes(a->priv_key);
-	buffer = OPENSSL_malloc(buf_len);
+	buffer = (unsigned char *)OPENSSL_malloc(buf_len);
 	if (buffer == NULL)
 		{
 		ECerr(EC_F_I2D_ECPRIVATEKEY,
@@ -1280,7 +1281,7 @@ int	i2d_ECPrivateKey(EC_KEY *a, unsigned char **out)
 
 		if (tmp_len > buf_len)
 			{
-			unsigned char *tmp_buffer = OPENSSL_realloc(buffer, tmp_len);
+			unsigned char *tmp_buffer = (unsigned char *)OPENSSL_realloc(buffer, tmp_len);
 			if (!tmp_buffer)
 				{
 				ECerr(EC_F_I2D_ECPRIVATEKEY, ERR_R_MALLOC_FAILURE);
@@ -1412,7 +1413,7 @@ int i2o_ECPublicKey(EC_KEY *a, unsigned char **out)
 
 	if (*out == NULL)
 		{
-		if ((*out = OPENSSL_malloc(buf_len)) == NULL)
+		if ((*out = (unsigned char *)OPENSSL_malloc(buf_len)) == NULL)
 			{
 			ECerr(EC_F_I2O_ECPUBLICKEY, ERR_R_MALLOC_FAILURE);
 			return 0;

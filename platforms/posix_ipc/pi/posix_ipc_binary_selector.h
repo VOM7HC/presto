@@ -26,8 +26,6 @@ public:
 	  * exactly the same code. Both internally use COMPONENT_PLUGIN, but they
 	  * are started by specifying different component types.
 	  *
-	  * @example mapping on Linux, COMPONENT_PLUGIN_LINUX_IA32 maps to COMPONENT_PLUGIN
-	  *
  	  * @param type Type to map
  	  * @return mapped type
  	  */

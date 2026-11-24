@@ -18,6 +18,8 @@
 #include "modules/windowcommander/src/WindowCommander.h"
 
 class OpBitmap;
+class OpWindowAnimationListener;
+class OpWindowAnimation;
 
 
 class OpBitmapScreenListener

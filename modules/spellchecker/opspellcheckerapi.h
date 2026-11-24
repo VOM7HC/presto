@@ -656,7 +656,7 @@ private:
 	listener->OnCorrectSpellingFound() or listener->OnMisspellingFound(). */
 OP_STATUS InformListenerOfLookupResult(OpSpellCheckerSession *session, OpSpellCheckerLookupState *lookup_state, OpSpellCheckerListener *listener);
 
-#if defined(FEATURE_INTERNAL_SPELLCHECK) && FEATURE_INTERNAL_SPELLCHECK
+#if defined(INTERNAL_SPELLCHECK_SUPPORT)
 /** This class is an implementation of OpSpellUiSession declared in windowcommander/OpWindowCommander.h. See that class
 	for descriptions of the class and the functions. This implementation uses g_spell_ui_data as the buffer for keeping
 	all the relevant data. The content of this object is just an ID that is used for ensuring that the content of
@@ -713,7 +713,7 @@ private:
 private:
 	int m_id;
 };
-#endif // FEATURE_INTERNAL_SPELLCHECK
+#endif // INTERNAL_SPELLCHECK_SUPPORT
 
 /** This object keeps a word which's "correctness-status" should be updated in the context of a SpellUISession. This
 	objects are used for "background updating" of words that has been targets for add, remove or ignore operations.
@@ -765,7 +765,7 @@ private:
 class SpellUIHandler : public OpSpellCheckerListener
 {
 public:
-#if defined(FEATURE_INTERNAL_SPELLCHECK) && FEATURE_INTERNAL_SPELLCHECK
+#if defined(INTERNAL_SPELLCHECK_SUPPORT)
 	virtual ~SpellUIHandler() {	if (g_spell_ui_data && g_spell_ui_data->GetSpellUIHandler() == this) g_spell_ui_data->InvalidateData(); }
 #else
 	virtual ~SpellUIHandler() {}

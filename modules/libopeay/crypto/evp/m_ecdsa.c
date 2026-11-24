@@ -110,23 +110,23 @@
  */
 
 #include <stdio.h>
-#include "cryptlib.h"
+#include <openssl/cryptlib.h>
 #include <openssl/evp.h>
 #include <openssl/objects.h>
 #include <openssl/x509.h>
+#include "modules/libopeay/libopeay_arrays.h"
 
 #ifndef OPENSSL_NO_SHA
 static int init(EVP_MD_CTX *ctx)
-	{ return SHA1_Init(ctx->md_data); }
+	{ return SHA1_Init((SHA_CTX *) ctx->md_data); }
 
 static int update(EVP_MD_CTX *ctx,const void *data,size_t count)
-	{ return SHA1_Update(ctx->md_data,data,count); }
+	{ return SHA1_Update((SHA_CTX *) ctx->md_data,data,count); }
 
 static int final(EVP_MD_CTX *ctx,unsigned char *md)
-	{ return SHA1_Final(md,ctx->md_data); }
+	{ return SHA1_Final(md,(SHA_CTX *) ctx->md_data); }
 
-static const EVP_MD ecdsa_md=
-	{
+CONST_EVP_MD_ITEM(ecdsa_md,
 	NID_ecdsa_with_SHA1,
 	NID_ecdsa_with_SHA1,
 	SHA_DIGEST_LENGTH,
@@ -138,11 +138,11 @@ static const EVP_MD ecdsa_md=
 	NULL,
 	EVP_PKEY_ECDSA_method,
 	SHA_CBLOCK,
-	sizeof(EVP_MD *)+sizeof(SHA_CTX),
-	};
+	sizeof(EVP_MD *)+sizeof(SHA_CTX)
+	);
 
 const EVP_MD *EVP_ecdsa(void)
 	{
-	return(&ecdsa_md);
+	return(&OPENSSL_GLOBAL_ITEM_NAME(ecdsa_md));
 	}
 #endif

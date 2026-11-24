@@ -26,11 +26,8 @@ OP_STATUS WindowsOpAutoUpdatePI::GetOSVersion(OpString& version)
 
 OP_STATUS WindowsOpAutoUpdatePI::GetArchitecture(OpString& arch)
 {
-#ifdef _WIN64
+	// x64 only: the 32-bit (i386) update path was removed.
 	return arch.Set(UNI_L("x64"));
-#else
-	return arch.Set(UNI_L("i386"));
-#endif
 }
 
 OP_STATUS WindowsOpAutoUpdatePI::GetPackageType(OpString& package)

@@ -358,6 +358,7 @@ static LRESULT CALLBACK _HookProc_WndProc( int nCode, WPARAM key, LPARAM lParam 
 			if (IsProcessorFeaturePresent(PF_NX_ENABLED))
 				g_DEP_enabled = 1;
 		}
+#ifndef SIXTY_FOUR_BIT  // 32-bit x86 machine-code hack; not used on x64
 		if (g_DEP_enabled > 0)
 		{
 			UINT wndproc = GetWindowLongW(pInfo->hwnd, GWLP_WNDPROC);
@@ -418,6 +419,7 @@ static LRESULT CALLBACK _HookProc_WndProc( int nCode, WPARAM key, LPARAM lParam 
 				}
 			}
 		}
+#endif // !SIXTY_FOUR_BIT
 
 		switch (pInfo->message)
 		{
@@ -597,7 +599,7 @@ LRESULT CALLBACK _HookProc_GetMessage(int code, WPARAM wParam, LPARAM lParam)
 #endif //	_MSGHOOK_GETMESSAGE
 
 //	___________________________________________________________________________
-//	��������������������������������������������������������������������������?
+//	ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½?
 //	_HookProc_CVT
 //	MH_CBT
 //

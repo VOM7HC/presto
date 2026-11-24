@@ -180,7 +180,6 @@ OP_STATUS CocoaOperaListener::RequestPeer(int& peer, OpMessageAddress requester,
 	{
 		case COMPONENT_TEST:
 			return s_process_manager.CreateComponent(peer, requester, type);
-		case COMPONENT_PLUGIN_MAC_32:
 		case COMPONENT_PLUGIN:
 			return s_process_manager.CreateComponent(peer, requester, type);
 	}

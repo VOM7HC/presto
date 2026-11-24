@@ -68,6 +68,7 @@
 #define SPEEDDIAL_DELETED_ITEMS_SECTION			"Deleted Items"
 
 class OpSpeedDialView;
+class AITData;
 
 // Defining this here because it's important that SpeedDialPageContent and SpeedDialPlusContent
 // both use the same image skin (or at least the same sized image skins) in order to get layout

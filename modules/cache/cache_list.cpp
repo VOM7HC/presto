@@ -334,9 +334,9 @@ int urlsort_item_compare(const B23Tree_Item *first, const B23Tree_Item *second)
 	{
 		// Same path components, must be unique, comparing on ID (address)
 
-		if((unsigned long) url1 > (unsigned long) url2)
+		if((uintptr_t) url1 > (uintptr_t) url2)
 			comp = 1;
-		else if((unsigned long) url1 < (unsigned long) url2)
+		else if((uintptr_t) url1 < (uintptr_t) url2)
 			comp = -1;
 	}
 

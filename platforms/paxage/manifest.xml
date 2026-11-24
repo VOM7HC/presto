@@ -138,11 +138,6 @@ linkfile attributes.
   <opfolder id="DEFAULTS">
     <target type="plugins">
       <target type="Linux">
-        <target type="i386">
-          <source path="platforms/paxage/ini">
-            <file name="pluginpath.ini" from="pluginpath-Linux-i386.ini" process="macro" />
-          </source>
-        </target>
         <target type="x86_64">
           <source path="platforms/paxage/ini">
             <file name="pluginpath.ini" from="pluginpath-Linux-x86_64.ini" process="macro" />
@@ -150,11 +145,6 @@ linkfile attributes.
         </target>
       </target>
       <target type="FreeBSD">
-        <target type="i386">
-          <source path="platforms/paxage/ini">
-            <file name="pluginpath.ini" from="pluginpath-FreeBSD-i386.ini" process="macro" />
-          </source>
-        </target>
         <target type="x86_64">
           <source path="platforms/paxage/ini">
             <file name="pluginpath.ini" from="pluginpath-FreeBSD-x86_64.ini" process="macro" />

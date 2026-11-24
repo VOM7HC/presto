@@ -598,13 +598,13 @@ public:
 
 	OpINT32HashTable() : OpHashTable() {}
 
-	OP_STATUS Add(INT32 key, T* data) {return OpHashTable::Add(reinterpret_cast<void*>(key), (void*)data);}
+	OP_STATUS Add(INT32 key, T* data) {return OpHashTable::Add(reinterpret_cast<void*>(static_cast<intptr_t>(key)), (void*)data);}
 
-	OP_STATUS GetData(INT32 key, T** data) const {return OpHashTable::GetData(reinterpret_cast<void*>(key), (void**)data);}
+	OP_STATUS GetData(INT32 key, T** data) const {return OpHashTable::GetData(reinterpret_cast<void*>(static_cast<intptr_t>(key)), (void**)data);}
 
-	BOOL Contains(INT32 key) const {return OpHashTable::Contains(reinterpret_cast<void*>(key));}
+	BOOL Contains(INT32 key) const {return OpHashTable::Contains(reinterpret_cast<void*>(static_cast<intptr_t>(key)));}
 
-	OP_STATUS Remove(INT32 key, T** data) {return OpHashTable::Remove(reinterpret_cast<void*>(key), (void**)data);}
+	OP_STATUS Remove(INT32 key, T** data) {return OpHashTable::Remove(reinterpret_cast<void*>(static_cast<intptr_t>(key)), (void**)data);}
 
 	OpHashIterator*	GetIterator() {return OpHashTable::GetIterator();}
 

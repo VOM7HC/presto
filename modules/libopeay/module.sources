@@ -20,6 +20,8 @@ crypto/aes/opera_aes_cfb.cpp       # [forcecompileif=defined(EXTERNAL_SSL_OPENSS
 crypto/aes/opera_aes_core.cpp      # [winnopch;no-pch;system_includes;forcecompileif=defined(LIBOPEAY_ENCRYPTION_AES_SUPPORT)]
 crypto/asn1/opera_a_bitstr.cpp     # [forcecompileif=defined(USE_OPENSSL_CERTIFICATE_VERIFICATION)]
 crypto/asn1/opera_a_bytes.cpp      # [external-ssl-only]
+crypto/asn1/opera_a_d2i_fp.cpp
+crypto/asn1/opera_a_i2d_fp.cpp
 crypto/asn1/opera_a_digest.cpp     # [forcecompileif=defined(USE_OPENSSL_CERTIFICATE_VERIFICATION)]
 crypto/asn1/opera_a_dup.cpp        # [forcecompileif=defined(USE_OPENSSL_CERTIFICATE_VERIFICATION) || defined(EXTERNAL_SSL_OPENSSL_IMPLEMENTATION)]
 crypto/asn1/opera_a_enum.cpp       # [forcecompileif=defined(USE_OPENSSL_OCSP) || defined(USE_OPENSSL_CERTIFICATE_VERIFICATION)]
@@ -100,6 +102,10 @@ crypto/bn/opera_bn_recp.cpp        # [forcecompileif=defined(USE_OPENSSL_CERTIFI
 crypto/bn/opera_bn_shift.cpp       # [forcecompileif=defined(USE_OPENSSL_CERTIFICATE_VERIFICATION)]
 crypto/bn/opera_bn_sqr.cpp         # [forcecompileif=defined(USE_OPENSSL_CERTIFICATE_VERIFICATION)]
 crypto/bn/opera_bn_word.cpp        # [forcecompileif=defined(USE_OPENSSL_CERTIFICATE_VERIFICATION) || defined(EXTERNAL_SSL_OPENSSL_IMPLEMENTATION)]
+crypto/bn/opera_bn_gf2m.cpp
+crypto/bn/opera_bn_kron.cpp
+crypto/bn/opera_bn_nist.cpp
+crypto/bn/opera_bn_sqrt.cpp
 crypto/buffer/opera_buffer.cpp     # [forcecompileif=defined(USE_OPENSSL_CERTIFICATE_VERIFICATION)]
 crypto/cast/opera_c_cfb64.cpp
 crypto/cast/opera_c_enc.cpp
@@ -126,6 +132,34 @@ crypto/dsa/opera_dsa_ossl.cpp
 crypto/dsa/opera_dsa_pmeth.cpp
 crypto/dsa/opera_dsa_sign.cpp
 crypto/dsa/opera_dsa_vrf.cpp
+crypto/ec/opera_ec2_mult.cpp
+crypto/ec/opera_ec2_smpl.cpp
+crypto/ec/opera_ec_ameth.cpp
+crypto/ec/opera_ec_asn1.cpp
+crypto/ec/opera_ec_check.cpp
+crypto/ec/opera_ec_curve.cpp
+crypto/ec/opera_ec_cvt.cpp
+crypto/ec/opera_ec_err.cpp
+crypto/ec/opera_ec_key.cpp
+crypto/ec/opera_ec_lib.cpp
+crypto/ec/opera_ec_mult.cpp
+crypto/ec/opera_ec_pmeth.cpp
+crypto/ec/opera_ec_print.cpp
+crypto/ec/opera_eck_prn.cpp
+crypto/ec/opera_ecp_mont.cpp
+crypto/ec/opera_ecp_nist.cpp
+crypto/ec/opera_ecp_smpl.cpp
+crypto/ecdh/opera_ech_err.cpp
+crypto/ecdh/opera_ech_key.cpp
+crypto/ecdh/opera_ech_lib.cpp
+crypto/ecdh/opera_ech_ossl.cpp
+crypto/ecdsa/opera_ecs_asn1.cpp
+crypto/ecdsa/opera_ecs_err.cpp
+crypto/ecdsa/opera_ecs_lib.cpp
+crypto/ecdsa/opera_ecs_ossl.cpp
+crypto/ecdsa/opera_ecs_sign.cpp
+crypto/ecdsa/opera_ecs_vrf.cpp
+crypto/evp/opera_m_ecdsa.cpp
 crypto/err/opera_err.cpp           # [forcecompileif=defined(LIBOPEAY_ENABLE_PARTLY_OPENSSL_SUPPORT)]
 crypto/evp/opera_bio_enc.cpp       # [forcecompileif=defined(USE_OPENSSL_CERTIFICATE_VERIFICATION) || defined(EXTERNAL_SSL_OPENSSL_IMPLEMENTATION)]
 crypto/evp/opera_bio_md.cpp        # [forcecompileif=defined(USE_OPENSSL_CERTIFICATE_VERIFICATION) || defined(EXTERNAL_SSL_OPENSSL_IMPLEMENTATION)]

@@ -14,7 +14,7 @@ def checkAndInstallCheckoutHook(base_dir, project_dir):
 
 	# Remove old version of the hook, if it hasn't been modified.
 	if os.path.isfile(checkout_hook_path):
-		hash = hashlib.md5(file(checkout_hook_path).read()).hexdigest()
+		hash = hashlib.md5(open(checkout_hook_path, "rb").read()).hexdigest()
 		# print hash
 		if hash == "c9639203583f173f7719f5aa599c61b1" or hash == "9f86c113c51f762a01530130d9ebd2b5":
 			os.remove(checkout_hook_path)
@@ -136,10 +136,10 @@ class ProjectDocument:
 		return self.filterdom.createElement(elementName)
 
 	def toXml(self):
-		return "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" + self.vcxdom.documentElement.toxml("utf-8")
+		return "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" + self.vcxdom.documentElement.toxml()
 
 	def filtersToXml(self):
-		return "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" + self.filterdom.documentElement.toxml("utf-8")
+		return "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" + self.filterdom.documentElement.toxml()
 
 	def addFile(self, src_node, filter_node, file_name, pch_name, exclude_from_build, optimize_speed):
 		OPTIMIZE_SPEED_CONDITION = "'$(Configuration)'=='Release'"
@@ -436,17 +436,7 @@ projects = [
 		"components" : ["component_framework", "component_plugin"]
 	}),
 	ProjectTask({
-		"name" : "plugin_wrapper_32",
-		"template" : "plugin_wrapper",
-		"components" : ["component_framework", "component_plugin"]
-	}),
-	ProjectTask({
 		"name" : 'OperaMAPI',
-		"template" : 'OperaMAPI',
-		"components" : ["component_mapi", "component_framework"]
-	}),
-	ProjectTask({
-		"name" : 'OperaMAPI_32',
 		"template" : 'OperaMAPI',
 		"components" : ["component_mapi", "component_framework"]
 	}),

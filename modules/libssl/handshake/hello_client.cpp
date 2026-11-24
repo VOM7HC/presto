@@ -188,6 +188,20 @@ void SSL_Client_Hello_st::SetUpMessageL(SSL_ConnectionState *pending)
 				}
 			}
 #endif
+			// Elliptic curve extensions for ECDHE: secp256r1 only, uncompressed points
+			{
+				static const byte supported_groups[] = { 0x00, 0x02, 0x00, 0x17 };
+				static const byte ec_point_formats[] = { 0x01, 0x00 };
+				i = ext_list.Count();
+				ext_list.Resize(i+2);
+				if(ext_list.Valid())
+				{
+					ext_list[i].extension_id = TLS_Ext_SupportedGroups;
+					ext_list[i].extension_data.Set(supported_groups, sizeof(supported_groups));
+					ext_list[i+1].extension_id = TLS_Ext_ECPointFormats;
+					ext_list[i+1].extension_data.Set(ec_point_formats, sizeof(ec_point_formats));
+				}
+			}
 			// Renegotiations on the same connection MUST NOT include the next_protocol_negotiation extension.
 			// pending_connstate->last_client_finished it is always empty for new connections, non-empty for renegotiation
 			if (pending->last_client_finished.GetLength() == 0)

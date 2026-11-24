@@ -770,7 +770,7 @@ void WindowsOpSystemInfo::GetPluginPathL(const OpStringC &dfpath, OpString &newp
 
 	OpString path; ANCHOR(OpString, path);
 	LEAVE_IF_ERROR(g_folder_manager->GetFolderPath(OPFILE_RESOURCES_FOLDER, path));
-	path.AppendL("program"PATHSEP"plugins");
+	path.AppendL("program" PATHSEP "plugins");
 
 	if (tmppluginpath.HasContent())
 		tmppluginpath.AppendL(";");
@@ -1617,7 +1617,7 @@ OP_STATUS WindowsOpSystemInfo::ExecuteApplication(const uni_char* appin, const u
 #ifdef EXTERNAL_APPLICATIONS_SUPPORT 
 OP_STATUS WindowsOpSystemInfo::OpenURLInExternalApp(const URL& url) 
 {
-	int result = reinterpret_cast<int>(ShellExecute(g_main_hwnd, NULL, url.UniName(PASSWORD_SHOW), NULL, UNI_L(""), SW_SHOWNORMAL));
+	int result = static_cast<int>(reinterpret_cast<INT_PTR>(ShellExecute(g_main_hwnd, NULL, url.UniName(PASSWORD_SHOW), NULL, UNI_L(""), SW_SHOWNORMAL)));
 	return (result >= 32) ? OpStatus::OK : OpStatus::ERR;
 }
 #endif // EXTERNAL_APPLICATIONS_SUPPORT
@@ -2224,7 +2224,7 @@ OP_STATUS WindowsOpSystemInfo::GetUserLanguages(OpString *result)
 			{0x0450, "mn", "MN"}, // Windows XP and later: Mongolian (Mongolia)
 			{0x0850, "mn", "CN"}, // Windows Vista and later: Mongolian (PRC)
 			{0x0461, "ne", "NP"}, // Windows XP SP2 and later (downloadable); Windows Vista and later: Nepali (Nepal)
-			{0x0414, "nb", "NO"}, // Norwegian (Bokm�l)
+			{0x0414, "nb", "NO"}, // Norwegian (Bokmï¿½l)
 			{0x0814, "nn", "NO"}, // Norwegian (Nynorsk)
 			{0x0482, "oc", "FR"}, // Occitan (France)
 			{0x0448, "or", "IN"}, // Oriya (India)
@@ -2355,7 +2355,7 @@ OP_STATUS WindowsOpSystemInfo::GetUserLanguages(OpString *result)
 		if (uni_strni_eq_lower(langcode, "nb", 3) ||
 		    uni_strni_eq_lower(langcode, "nn", 3))
 		{
-			// Norwegian bokm�l and nynorsk - several servers only support "no"
+			// Norwegian bokmï¿½l and nynorsk - several servers only support "no"
 			return result->AppendFormat(UNI_L("%s_%s,%s,no_%s,no"), langcode, ctrycode, langcode, ctrycode);
 		}
 		else if (uni_strni_eq_lower(langcode, "zh", 3))
@@ -2503,7 +2503,7 @@ OP_STATUS WindowsOpSystemInfo::GetSystemFallbackLanguage(OpString *result)
 		{0x044e, "mr"}, // Windows 2000 and later: Marathi (India)
 		{0x0450, "mn"}, // Windows XP and later: Mongolian (Mongolia)
 		{0x0850, "mn"}, // Windows Vista and later: Mongolian (PRC)
-		{0x0414, "nb"}, // Norwegian (Bokm�l)
+		{0x0414, "nb"}, // Norwegian (Bokmï¿½l)
 		{0x0814, "nn"}, // Norwegian (Nynorsk)
 		{0x0448, "or"}, // Oriya (India)
 		{0x0463, "ps"}, // Windows XP SP2 and later (downloadable); Windows Vista and later: Pashto (Afghanistan)

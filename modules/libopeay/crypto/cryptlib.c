@@ -452,7 +452,7 @@ void CRYPTO_THREADID_set_pointer(CRYPTO_THREADID *id, void *ptr)
 	if (sizeof(id->val) >= sizeof(id->ptr))
 		{
 		/* 'ptr' can be embedded in 'val' without loss of uniqueness */
-		id->val = (unsigned long)id->ptr;
+		id->val = (unsigned long)(uintptr_t)id->ptr;
 		return;
 		}
 	/* hash ptr ==> val. Each byte of 'val' gets the mod-256 total of a

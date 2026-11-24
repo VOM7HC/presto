@@ -301,13 +301,13 @@ OP_STATUS WindowsOpPluginLibrary::AddPluginToList(OtlList<LibraryPath>* out_libr
 	if (plugin_arch == ARCH_UNSUPPORTED)
 		return OpStatus::ERR;
 
+	// x64 only: 32-bit plugins are not offered, there is no 32-bit plugin wrapper.
+	if (plugin_arch != ARCH_64)
+		return OpStatus::ERR;
+
 	LibraryPath library;
 	library.path = library_path;
-#ifdef SIXTY_FOUR_BIT
-	library.type = plugin_arch == ARCH_64 ? COMPONENT_PLUGIN : COMPONENT_PLUGIN_WIN32;
-#else // !SIXTY_FOUR_BIT
 	library.type = COMPONENT_PLUGIN;
-#endif // !SIXTY_FOUR_BIT
 	RETURN_IF_ERROR(out_library_paths->Append(library));
 
 	return OpStatus::OK;

@@ -83,9 +83,10 @@
 #define OPENSSL_NO_FP_API
 #define OPENSSL_NO_IDEA
 #define OPENSSL_NO_ENGINE
-#define OPENSSL_NO_EC
-#define OPENSSL_NO_ECDH
-#define OPENSSL_NO_ECDSA
+// EC, ECDH and ECDSA are enabled for ECDHE and ECDSA certificates (sources listed in module.sources)
+//#define OPENSSL_NO_EC
+//#define OPENSSL_NO_ECDH
+//#define OPENSSL_NO_ECDSA
 #define OPENSSL_NO_SEED
 //#define OPENSSL_NO_SHA256
 //#define OPENSSL_NO_SHA512

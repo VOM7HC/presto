@@ -414,9 +414,6 @@ check_os()
 	esac
 	arch=$(uname -m)
 	case "$arch" in
-		i?86|i86pc)
-			arch=i386
-			;;
 @@ifdef deb
 		x86_64)
 			arch=amd64

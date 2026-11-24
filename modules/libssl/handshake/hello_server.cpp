@@ -181,6 +181,10 @@ SSL_KEA_ACTION SSL_Server_Hello_st::ProcessMessage(SSL_ConnectionState *pending)
 				}
 				break;
 
+				case TLS_Ext_ECPointFormats:
+				case TLS_Ext_SupportedGroups:
+					// RFC 4492: the server states its point formats and groups; Opera uses uncompressed points on secp256r1 only
+					break;
 			default:
 ext_decode_error:;
 				RaiseAlert(SSL_Fatal, SSL_Decode_Error);
@@ -218,7 +222,10 @@ ext_decode_error:;
 			pending->session->renegotiation_extension_supported = seen_renego_extension;
 
 			pending->server_info->SetFeatureStatus(TLS_1_2_and_Extensions);
-			if (feature_status != TLS_Test_1_2_Extensions)
+						// Only restart when we were testing a lower version (test modus). If the server is already known
+			// to support TLS 1.2 (a final status), restarting here loops forever: every new connection sees
+			// the renegotiation extension again and restarts again.
+			if (feature_status < TLS_Final_stage_start && feature_status != TLS_Test_1_2_Extensions)
 			{
 				return SSL_KEA_FullConnectionRestart;
 			}

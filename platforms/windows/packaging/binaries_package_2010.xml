@@ -5,11 +5,6 @@
       <file name="opera.dll" />
       <file name="opera.exe" />
     </source>
-    <target type="i386">
-      <source path="adjunct/resources/extra/x86">
-        <file name="D3DCompiler_43.dll" />
-      </source>
-    </target>
     <target type="x64">
       <source path="adjunct/resources/extra/x64">
         <file name="D3DCompiler_43.dll" />
@@ -20,7 +15,6 @@
     <target type="x64">
       <source path="VS_Output/[CONFIGURATION]">
         <file name="opera_plugin_wrapper.exe" />
-        <file name="opera_plugin_wrapper_32.exe" optional="true" />
       </source>
     </target>
   </opfolder>
@@ -28,7 +22,6 @@
   <opfolder id="MAPI">
     <source path="VS_Output/[CONFIGURATION]">
       <file name="OperaMAPI.dll" />
-      <file name="OperaMAPI_32.dll" optional="true"/>
     </source>
   </opfolder>
   <opfolder id="UPDATECHECKER">

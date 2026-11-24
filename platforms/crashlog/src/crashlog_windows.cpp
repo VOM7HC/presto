@@ -339,7 +339,7 @@ BYTE * __stdcall find_version_resource(BYTE *resources)
 				if (entry_rva_and_flag == entry_rva)
 					return resources + entry_rva;
 			}
-			else if ((resource_level == 0 && *(UINT *)res_ptr == (UINT)RT_VERSION) ||
+			else if ((resource_level == 0 && *(UINT *)res_ptr == (UINT)(UINT_PTR)RT_VERSION) ||
 					 (resource_level == 1 && *(UINT *)res_ptr == 1))
 			{
 				if (entry_rva_and_flag == entry_rva)
@@ -525,7 +525,13 @@ char * __stdcall get_range_and_name(void *image_name, WORD image_name_is_unicode
 	if (!line_len)
 		return NULL;
 
+#ifdef _WIN64
+	// Format is "%-63s Base: %12I64X\r\n" (+NUL): 63 + 7 + 12 + 2 + 1 = 85 bytes, or name + 22.
+	// The 32-bit sizes below (81 / name + 18) were 4 bytes short for the 64-bit format.
+	char *ret_str = new char[ver_align ? (line_len > 63 ? line_len + 22 : 85) : (line_len + 1)];
+#else
 	char *ret_str = new char[ver_align ? (line_len > 63 ? line_len + 18 : 81) : (line_len + 1)];
+#endif
 
 	if (ret_str)
 	{
@@ -716,7 +722,9 @@ HANDLE __stdcall CreatePluginLogFile(char *log_filename, char *basename, char* l
 	wsprintfA(date_string, "%04d%02d%02d%02d%02d%02d", sys_time.wYear, sys_time.wMonth, sys_time.wDay,
                                                        sys_time.wHour, sys_time.wMinute, sys_time.wSecond);
 
-	UINT max_len = MAX_PATH - strlen(basename) - 13;		// basename contains "%s"
+	// basename contains "%s" (replaced by 14 date digits). The path is followed by a '\\' (added below if
+	// missing) and the NUL: strlen(basename) + 12 + 1 + 1 + path, so the reserve must be 14, not 13.
+	UINT max_len = MAX_PATH - strlen(basename) - 14;
 	UINT path_len;
 	if (!(*log_folder))
 	{
@@ -1423,7 +1431,7 @@ void * __stdcall InitializeMemGuard(char *mg_ini)
 			int new_bytesize = (char *)(*pos+1)-(char *)*buf;
 			*buf = (BYTE **)realloc(*buf, new_bytesize);
 			*pos = (BYTE **)((char *)*buf + new_bytesize);
-			*(*pos-1) = (BYTE *)number;
+			*(*pos-1) = (BYTE *)(UINT_PTR)number;
 
 			if (state == 2 || state == 4 || state == 5)
 				state++;
@@ -2220,7 +2228,7 @@ BOOL __stdcall DoRealloc(void *mem, size_t new_size, BYTE **stack_frame, void *&
 	{
 		if (new_mem)
 		{
-			UINT copy_size = ((mg_config.memlist[alloc_page] - 1) << 12) - 	((int)mem & 0xFFF);
+			UINT copy_size = ((mg_config.memlist[alloc_page] - 1) << 12) - 	((int)(UINT_PTR)mem & 0xFFF);
 			if (copy_size > new_size)
 				copy_size = new_size;	
 			memcpy(new_mem, mem, copy_size);

@@ -208,13 +208,13 @@ class OutputGenerator:
             # (not checking if sizes are exactly the same, because eolns may be represented differently)
             if current_size > len(self.output.getvalue()) * 2:
                 return False
-            f = open(path, 'r')
+            f = open(path, 'r', encoding='utf-8')
             return self.output.getvalue() == f.read()
         return False
 
     def WriteToFile(self, path):
         try:
-            f = open(path, 'w')
+            f = open(path, 'w', encoding='utf-8')
             f.truncate(0)
             f.write(self.output.getvalue())
         except IOError:
@@ -364,7 +364,7 @@ class SearchIniParser:
             else:
                 self.name = path
             try:
-                self.file = open(path, 'r')
+                self.file = open(path, 'r', encoding='utf-8')
             except IOError:
                 error('can\'t open %s' % self.name)
 

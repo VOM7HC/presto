@@ -1276,7 +1276,7 @@ void OpDocumentEdit::InsertFont(short attr, void* val)
 void OpDocumentEdit::InsertFontColor(UINT32 color)
 {
 	DEBUG_CHECKER(TRUE);
-	InsertFont(ATTR_COLOR, reinterpret_cast<void*>(color));
+	InsertFont(ATTR_COLOR, reinterpret_cast<void*>(static_cast<uintptr_t>(color)));
 }
 
 void OpDocumentEdit::InsertFontFace(const uni_char* fontface)
@@ -1288,7 +1288,7 @@ void OpDocumentEdit::InsertFontFace(const uni_char* fontface)
 void OpDocumentEdit::InsertFontSize(UINT32 size)
 {
 	DEBUG_CHECKER(TRUE);
-	InsertFont(ATTR_SIZE, reinterpret_cast<void*>(size));
+	InsertFont(ATTR_SIZE, reinterpret_cast<void*>(static_cast<uintptr_t>(size)));
 }
 
 BOOL OpDocumentEdit::IsMatchingStyle(HTML_Element* helm, HTML_ElementType type, short attr)

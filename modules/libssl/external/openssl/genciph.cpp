@@ -18,6 +18,7 @@
 #include "modules/libssl/ssl_api.h"
 #include "modules/libssl/external/openssl/eayhead.h"
 #include "modules/libssl/external/openssl/genciph.h"
+#include "modules/libssl/external/openssl/sslaesgcm.h"
 #include "modules/libssl/sslrand.h"
 #include "modules/libssl/methods/sslcipher.h"
 #include "modules/libssl/methods/sslnull.h"
@@ -82,6 +83,14 @@ SSL_GeneralCipher *SSL_API::CreateSymmetricCipher(SSL_BulkCipherType cipher_alg,
 {
 	op_err = OpStatus::OK;
 	
+	if(cipher_alg == SSL_AES_128_GCM)
+	{
+		SSL_GeneralCipher *gcm = OP_NEW(SSL_AES_GCM_Cipher, ());
+		if(gcm == NULL)
+			op_err = OpStatus::ERR_NO_MEMORY;
+		return gcm;
+	}
+
 	if(cipher_alg== SSL_NoCipher)
 	{
 		SSL_GeneralCipher *ret = OP_NEW(SSL_Null_Cipher, ());

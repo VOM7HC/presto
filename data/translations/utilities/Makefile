@@ -36,7 +36,7 @@ zip: strip
 	cp lngtest.amd64 zipdir/linux.amd64/lngtest
 	cp lngtest.i386 zipdir/linux.i386/lngtest
 	cp lngtest.exe zipdir/windows/
-	cp Makefile lngtest.c lngtest.dsp lngtest.dsw zipdir/src/
+	cp Makefile lngtest.c lngtest.vcxproj lngtest.sln zipdir/src/
 	cp lngtest.xcodeproj/project.pbxproj zipdir/src/lngtest.xcodeproj/
 	test -x zipdir/macos/lngtest || echo 'Mac binary missing, and cannot build' >&2
 	cd zipdir ; zip -r /tmp/lngtest-`date +"%Y%m%d"` src macos linux.amd64 linux.i386 windows

@@ -1,24 +1,26 @@
 ﻿
-Microsoft Visual Studio Solution File, Format Version 11.00
-# Visual C++ Express 2010
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 18
+VisualStudioVersion = 18.6.11819.183
+MinimumVisualStudioVersion = 10.0.40219.1
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "FileLock", "FileLock\FileLock.vcxproj", "{5B64C241-473F-46E9-9202-67F8D3358330}"
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "CloseApplication", "CloseApplication\CloseApplication.vcxproj", "{D2D80FC0-898F-43B7-AC07-DFBFCB8A9563}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
-		Debug|Win32 = Debug|Win32
-		Release|Win32 = Release|Win32
+		Debug|x64 = Debug|x64
+		Release|x64 = Release|x64
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{5B64C241-473F-46E9-9202-67F8D3358330}.Debug|Win32.ActiveCfg = Debug|Win32
-		{5B64C241-473F-46E9-9202-67F8D3358330}.Debug|Win32.Build.0 = Debug|Win32
-		{5B64C241-473F-46E9-9202-67F8D3358330}.Release|Win32.ActiveCfg = Release|Win32
-		{5B64C241-473F-46E9-9202-67F8D3358330}.Release|Win32.Build.0 = Release|Win32
-		{D2D80FC0-898F-43B7-AC07-DFBFCB8A9563}.Debug|Win32.ActiveCfg = Debug|Win32
-		{D2D80FC0-898F-43B7-AC07-DFBFCB8A9563}.Debug|Win32.Build.0 = Debug|Win32
-		{D2D80FC0-898F-43B7-AC07-DFBFCB8A9563}.Release|Win32.ActiveCfg = Release|Win32
-		{D2D80FC0-898F-43B7-AC07-DFBFCB8A9563}.Release|Win32.Build.0 = Release|Win32
+		{5B64C241-473F-46E9-9202-67F8D3358330}.Debug|x64.ActiveCfg = Debug|x64
+		{5B64C241-473F-46E9-9202-67F8D3358330}.Debug|x64.Build.0 = Debug|x64
+		{5B64C241-473F-46E9-9202-67F8D3358330}.Release|x64.ActiveCfg = Release|x64
+		{5B64C241-473F-46E9-9202-67F8D3358330}.Release|x64.Build.0 = Release|x64
+		{D2D80FC0-898F-43B7-AC07-DFBFCB8A9563}.Debug|x64.ActiveCfg = Debug|x64
+		{D2D80FC0-898F-43B7-AC07-DFBFCB8A9563}.Debug|x64.Build.0 = Debug|x64
+		{D2D80FC0-898F-43B7-AC07-DFBFCB8A9563}.Release|x64.ActiveCfg = Release|x64
+		{D2D80FC0-898F-43B7-AC07-DFBFCB8A9563}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

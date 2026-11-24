@@ -127,8 +127,8 @@ OP_STATUS WindowsOpPluginTranslator::UpdateNPWindow(NPWindow& out_npwin, const O
 				CreateDummyPopupActivationWindow(m_plugin_window);
 
 			// Add the browser window pointer to the list.
-			if (s_browser_window_handles.Find(reinterpret_cast<INT32>(m_plugin_window) == -1))
-				s_browser_window_handles.Add(reinterpret_cast<INT32>(m_plugin_window));
+			if (s_browser_window_handles.Find(static_cast<INT32>(reinterpret_cast<intptr_t>(m_plugin_window))) == -1)
+				s_browser_window_handles.Add(static_cast<INT32>(reinterpret_cast<intptr_t>(m_plugin_window)));
 		}
 		else if (!m_wrapper_window)
 		{
@@ -508,7 +508,7 @@ LRESULT WindowsOpPluginTranslator::WrapperWndProc(HWND hWnd, UINT msg, WPARAM wP
 			   InputManager state when invoking plugin's context menu. It doesn't
 			   really matter to which Opera window these messages are sent. */
 			if (s_browser_window_handles.GetCount())
-				SendMessage(reinterpret_cast<HWND>(s_browser_window_handles.Get(0)), msg, wParam, lParam);
+				SendMessage(reinterpret_cast<HWND>(static_cast<intptr_t>(s_browser_window_handles.Get(0))), msg, wParam, lParam);
 			break;
 
 		// Fix for DSK-256843, workaround for a bug in flash.
@@ -685,7 +685,7 @@ WINBOOL WINAPI WindowsOpPluginTranslator::GetWindowInfoHook(HWND hwnd, PWINDOWIN
 
 	WINBOOL ret = GetWindowInfo(hwnd, pwi);
 
-	if (ret && (hwnd == last_opera_hwnd || s_browser_window_handles.Find(reinterpret_cast<INT32>(hwnd) != -1)))
+	if (ret && (hwnd == last_opera_hwnd || s_browser_window_handles.Find(static_cast<INT32>(reinterpret_cast<intptr_t>(hwnd))) != -1))
 	{
 		pwi->rcWindow = pwi->rcClient;
 		last_opera_hwnd = hwnd;

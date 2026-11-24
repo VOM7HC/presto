@@ -474,7 +474,7 @@ OP_STATUS WebFeedsAPI_impl::AddFeed(WebFeedStub* stub) //, OpFeed::FeedId id)
 	else
 	{
 		void* old_stub = NULL;
-		if (m_feeds->GetData(reinterpret_cast<void*>(id), &old_stub) == OpStatus::OK)  // We already have a stub for this feed
+		if (m_feeds->GetData(reinterpret_cast<void*>(static_cast<uintptr_t>(id)), &old_stub) == OpStatus::OK)  // We already have a stub for this feed
 		{
 			if (old_stub == stub)
 			{
@@ -504,7 +504,7 @@ OP_STATUS WebFeedsAPI_impl::AddFeed(WebFeedStub* stub) //, OpFeed::FeedId id)
 				return OpStatus::OK;
 #endif // WEBFEEDS_SAVED_STORE_SUPPORT
 			}
-			else if (m_feeds->Remove(reinterpret_cast<void*>(id), &old_stub) == OpStatus::OK)
+			else if (m_feeds->Remove(reinterpret_cast<void*>(static_cast<uintptr_t>(id)), &old_stub) == OpStatus::OK)
 			{
 				OP_ASSERT(!"Who was a bad boy and created a new stub for an existing feed?");
 				WebFeedStub* to_delete = (WebFeedStub*)old_stub;
@@ -513,7 +513,7 @@ OP_STATUS WebFeedsAPI_impl::AddFeed(WebFeedStub* stub) //, OpFeed::FeedId id)
 		}
 	}
 
-	RETURN_IF_ERROR(m_feeds->Add(reinterpret_cast<void*>(id), (void*)stub));
+	RETURN_IF_ERROR(m_feeds->Add(reinterpret_cast<void*>(static_cast<uintptr_t>(id)), (void*)stub));
 #ifdef WEBFEEDS_SAVED_STORE_SUPPORT
 	AddToInternalFeedCache(stub);
 #endif // WEBFEEDS_SAVED_STORE_SUPPORT
@@ -822,7 +822,7 @@ WebFeedsAPI_impl::WebFeedStub* WebFeedsAPI_impl::GetStubById(OpFeed::FeedId id)
 		return NULL;
 
 	void* stub = NULL;
-	if (m_feeds->GetData(reinterpret_cast<void*>(id), &stub) != OpStatus::OK)
+	if (m_feeds->GetData(reinterpret_cast<void*>(static_cast<uintptr_t>(id)), &stub) != OpStatus::OK)
 		return NULL;
 
 	return (WebFeedStub*)stub;

@@ -283,7 +283,7 @@ void *EVP_PKEY_get0(EVP_PKEY *pkey)
 	return pkey->pkey.ptr;
 	}
 
-#ifndef OPERA_SMALL_VERSION
+#if 1 /* EC: this block is needed by elliptic-curve support */
 #ifndef OPENSSL_NO_RSA
 int EVP_PKEY_set1_RSA(EVP_PKEY *pkey, RSA *key)
 {

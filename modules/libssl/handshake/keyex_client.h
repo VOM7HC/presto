@@ -24,5 +24,22 @@ protected:
 	virtual const char *Debug_ClassName(){return "SSL_Client_Key_Exchange_st";}
 #endif
 };
+
+class SSL_Client_ECDH_Key_Exchange_st : public SSL_Handshake_Message_Base
+{
+public:
+	// ClientECDiffieHellmanPublic: opaque<1..2^8-1>
+	SSL_varvector8 Message;
+
+public:
+	SSL_Client_ECDH_Key_Exchange_st();
+
+	virtual void SetUpMessageL(SSL_ConnectionState *pending);
+
+#ifdef _DATASTREAM_DEBUG_
+protected:
+	virtual const char *Debug_ClassName(){return "SSL_Client_ECDH_Key_Exchange_st";}
+#endif
+};
 #endif
 #endif // LIBSSL_KEYEXCLIENT_H

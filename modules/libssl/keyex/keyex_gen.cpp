@@ -16,10 +16,13 @@
 #include "modules/libssl/sslbase.h"
 #include "modules/libssl/keyex/sslkersa.h"
 #include "modules/libssl/keyex/sslkedh.h"
+#include "modules/libssl/keyex/sslkeecdh.h"
+void ecdhe_debug_logf(const char *fmt, ...);
 
 SSL_KeyExchange *CreateKeyExchangeL(SSL_KeyExchangeAlgorithm kea,
 									SSL_SignatureAlgorithm signertype)
 {
+	ecdhe_debug_logf("CreateKeyExchange kea=%d", (int) kea);
 	switch(kea)
 	{
 	case SSL_RSA_KEA:
@@ -32,6 +35,8 @@ SSL_KeyExchange *CreateKeyExchangeL(SSL_KeyExchangeAlgorithm kea,
 	case SSL_Anonymous_Diffie_Hellman_KEA:
 		return OP_NEW_L(SSL_DH_KeyExchange, (FALSE, TRUE, signertype));
 #endif
+	case SSL_Ephemeral_Elliptic_Curve_KEA:
+		return OP_NEW_L(SSL_ECDHE_KeyExchange, (signertype));
 	}
 	LEAVE(OpStatus::ERR_OUT_OF_RANGE);
 	return NULL;

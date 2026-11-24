@@ -5,7 +5,7 @@
 // This file is part of the Opera web browser.  It may not be distributed
 // under any circumstances.
 //
-// Øyvind Østlund
+// Ã˜yvind Ã˜stlund
 //
 
 #include "core/pch.h"
@@ -682,7 +682,7 @@ OP_STATUS HandleInfo::GetFileName(PSEUDO_KERNEL_HANDLE& pkh, OpString& str, DWOR
 		RETURN_VALUE_IF_NULL(hRemoteProcess, OpStatus::ERR);
 
 		// Duplicate the remote handle for our process
-		if(!::DuplicateHandle(hRemoteProcess, (HANDLE)pkh.info->handle, GetCurrentProcess(), &tp.hFile, 0, FALSE, DUPLICATE_SAME_ACCESS))
+		if(!::DuplicateHandle(hRemoteProcess, (HANDLE)(UINT_PTR)pkh.info->handle, GetCurrentProcess(), &tp.hFile, 0, FALSE, DUPLICATE_SAME_ACCESS))
 		{
 			OP_DELETEA(tp.file_name_info);
 			CloseHandle(hRemoteProcess);
@@ -690,7 +690,7 @@ OP_STATUS HandleInfo::GetFileName(PSEUDO_KERNEL_HANDLE& pkh, OpString& str, DWOR
 		}
 	}
 	else
-		tp.hFile = (HANDLE)pkh.info->handle;
+		tp.hFile = (HANDLE)(UINT_PTR)pkh.info->handle;
 
 	HANDLE thread = (HANDLE)_beginthread(GetFileNameThread, 0, &tp);
 
@@ -714,7 +714,7 @@ OP_STATUS HandleInfo::GetFileName(PSEUDO_KERNEL_HANDLE& pkh, OpString& str, DWOR
 		CloseHandle(hRemoteProcess);
 
 	// If we created a duplicated handle, then close it.
-	if (tp.hFile && tp.hFile != (HANDLE)pkh.info->handle)
+	if (tp.hFile && tp.hFile != (HANDLE)(UINT_PTR)pkh.info->handle)
 		CloseHandle(tp.hFile);
 
 	switch(tp.rc)
@@ -799,7 +799,7 @@ OP_STATUS HandleInfo::GetName(PSEUDO_KERNEL_HANDLE& pkh, INT type, OpString& str
 		hRemoteProcess = ::OpenProcess(PROCESS_DUP_HANDLE, FALSE, pkh.info->process_id);
 		RETURN_VALUE_IF_NULL(hRemoteProcess, OpStatus::ERR);
 
-		ret = ::DuplicateHandle(hRemoteProcess, (HANDLE)pkh.info->handle, GetCurrentProcess(), &tmp_handle, 0, FALSE, DUPLICATE_SAME_ACCESS);
+		ret = ::DuplicateHandle(hRemoteProcess, (HANDLE)(UINT_PTR)pkh.info->handle, GetCurrentProcess(), &tmp_handle, 0, FALSE, DUPLICATE_SAME_ACCESS);
 		
 		CloseHandle(hRemoteProcess);
 		
@@ -807,7 +807,7 @@ OP_STATUS HandleInfo::GetName(PSEUDO_KERNEL_HANDLE& pkh, INT type, OpString& str
 			return status;
 	}
 	else
-		tmp_handle = (HANDLE)pkh.info->handle;
+		tmp_handle = (HANDLE)(UINT_PTR)pkh.info->handle;
 
 	// let's be happy, handle is in our process space, so query the infos :)
 	switch(type)
@@ -853,7 +853,7 @@ OP_STATUS HandleInfo::GetName(PSEUDO_KERNEL_HANDLE& pkh, INT type, OpString& str
 			status = OpStatus::ERR;
 	}
 
-	if (tmp_handle && tmp_handle != (HANDLE)pkh.info->handle)
+	if (tmp_handle && tmp_handle != (HANDLE)(UINT_PTR)pkh.info->handle)
 		CloseHandle(tmp_handle);
 	
 	return status;
@@ -876,14 +876,14 @@ OP_STATUS HandleInfo::GetTypeToken(PSEUDO_KERNEL_HANDLE& pkh, OpString& str)
 		RETURN_VALUE_IF_NULL(hRemoteProcess, OpStatus::ERR);
 
 		// Duplicate the remote handle for our process
-		ret = ::DuplicateHandle(hRemoteProcess, (HANDLE)pkh.info->handle, GetCurrentProcess(), &tmp_handle, 0, FALSE, DUPLICATE_SAME_ACCESS);
+		ret = ::DuplicateHandle(hRemoteProcess, (HANDLE)(UINT_PTR)pkh.info->handle, GetCurrentProcess(), &tmp_handle, 0, FALSE, DUPLICATE_SAME_ACCESS);
 		CloseHandle(hRemoteProcess);
 		
 		if (!ret)
 			return status;
 	}
 	else
-		tmp_handle = (HANDLE)pkh.info->handle;
+		tmp_handle = (HANDLE)(UINT_PTR)pkh.info->handle;
 
 	// On Xp GetFileType can end up in a race condition which deadlocks the thread. So on XP we have to use the undocumented NtQueryObject() instead.
 	// On Vista there were in-depth design changes for the GetFileType() implemenation, so this kind of hang will not be seen in newer Operating Systems.
@@ -912,7 +912,7 @@ OP_STATUS HandleInfo::GetTypeToken(PSEUDO_KERNEL_HANDLE& pkh, OpString& str)
 		}
 	}
 
-	if (tmp_handle && tmp_handle != (HANDLE)pkh.info->handle)
+	if (tmp_handle && tmp_handle != (HANDLE)(UINT_PTR)pkh.info->handle)
 		CloseHandle(tmp_handle);
 	
 	if (buffer)

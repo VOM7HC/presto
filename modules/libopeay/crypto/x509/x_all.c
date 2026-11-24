@@ -362,7 +362,7 @@ EC_KEY *d2i_EC_PUBKEY_bio(BIO *bp, EC_KEY **eckey)
   
 int i2d_EC_PUBKEY_bio(BIO *bp, EC_KEY *ecdsa)
 	{
-	return ASN1_i2d_bio_of(EC_KEY,i2d_EC_PUBKEY,bp,ecdsa);
+	return ASN1_i2d_bio(CHECKED_I2D_OF(EC_KEY,i2d_EC_PUBKEY),bp,(unsigned char *)CHECKED_PTR_OF(EC_KEY,ecdsa));
 	}
 
 EC_KEY *d2i_ECPrivateKey_bio(BIO *bp, EC_KEY **eckey)
@@ -372,7 +372,7 @@ EC_KEY *d2i_ECPrivateKey_bio(BIO *bp, EC_KEY **eckey)
   
 int i2d_ECPrivateKey_bio(BIO *bp, EC_KEY *eckey)
 	{
-	return ASN1_i2d_bio_of(EC_KEY,i2d_ECPrivateKey,bp,eckey);
+	return ASN1_i2d_bio(CHECKED_I2D_OF(EC_KEY,i2d_ECPrivateKey),bp,(unsigned char *)CHECKED_PTR_OF(EC_KEY,eckey));
 	}
 #endif
 

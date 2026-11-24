@@ -30,4 +30,17 @@ void SSL_Client_Key_Exchange_st::SetUpMessageL(SSL_ConnectionState *pending)
 	if (pending->version.Major() > 3 || (pending->version.Major() == 3 && pending->version.Minor() > 0))
 		Message.FixedLoadLength(FALSE);
 }
+SSL_Client_ECDH_Key_Exchange_st::SSL_Client_ECDH_Key_Exchange_st()
+{
+	AddItem(Message);
+}
+
+void SSL_Client_ECDH_Key_Exchange_st::SetUpMessageL(SSL_ConnectionState *pending)
+{
+	OP_ASSERT(pending && pending->key_exchange);
+
+	Message = pending->key_exchange->Encrypted_PreMasterSecret();
+	pending->key_exchange->Encrypted_PreMasterUsed();
+}
+
 #endif // relevant support

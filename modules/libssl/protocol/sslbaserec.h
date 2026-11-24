@@ -38,6 +38,9 @@ protected:
  	
     virtual SSL_Record_Base *InitEncryptTarget() =0;
     virtual SSL_Record_Base *InitDecryptTarget(SSL_CipherSpec *cipher) =0;
+
+	SSL_Record_Base *EncryptAEAD(SSL_CipherSpec *cipher);
+	SSL_Record_Base *DecryptAEAD(SSL_CipherSpec *cipher);
 	
 public:
 	

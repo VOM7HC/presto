@@ -437,18 +437,12 @@ OP_STATUS MacOpPluginLibrary::ScanFolderForPlugins(const UniString& importFolder
 				
 				LibraryPath lib_path;
 				lib_path.path = plugin_file;
-#ifdef SIXTY_FOUR_BIT
+				// x86-64 only: 32-bit plugins are not offered, there is no 32-bit plugin wrapper.
 				if ((archs & MAC_INTEL_64_ARCH) == MAC_INTEL_64_ARCH)
 					lib_path.type = COMPONENT_PLUGIN;
-				else if ((archs & MAC_INTEL_32_ARCH) == MAC_INTEL_32_ARCH)
-					lib_path.type = COMPONENT_PLUGIN_MAC_32;
-#else // 32 bit				
-				if ((archs & MAC_INTEL_32_ARCH) == MAC_INTEL_32_ARCH)
-					lib_path.type = COMPONENT_PLUGIN;
-#endif //SIXTY_FOUR_BIT
 				else
 				{
-					// No 32-bit or 64-bit archs in the plugin so just continue
+					// No 64-bit arch in the plugin so just continue
 					continue;
 				}
 				

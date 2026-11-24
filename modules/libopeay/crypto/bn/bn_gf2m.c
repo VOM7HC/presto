@@ -91,7 +91,7 @@
 #include <assert.h>
 #include <limits.h>
 #include <stdio.h>
-#include "cryptlib.h"
+#include <openssl/cryptlib.h>
 #include "bn_lcl.h"
 
 /* Maximum number of iterations before BN_GF2m_mod_solve_quad_arr should fail. */
@@ -994,7 +994,7 @@ int BN_GF2m_poly2arr(const BIGNUM *a, int p[], int max)
 		if (!a->d[i])
 			/* skip word if a->d[i] == 0 */
 			continue;
-		mask = BN_TBIT;
+		mask = (BN_ULONG)BN_TBIT;
 		for (j = BN_BITS2 - 1; j >= 0; j--)
 			{
 			if (a->d[i] & mask) 

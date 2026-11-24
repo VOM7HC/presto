@@ -46,6 +46,7 @@ PREFIX_CONST_ARRAY(static, struct Cipher_spec, Cipher_ciphers, libssl)
 
 #ifndef OPENSSL_NO_AES
 	SSL_CIPHER_SPEC(0x00,0x2F, AES_128, SHA, RSA, S)			// 15
+	SSL_CIPHER_SPEC(0xC0,0x13, AES_128, SHA, ECDHE, S)			// ECDHE_RSA_AES_128_CBC_SHA
 #ifdef __SSL_WITH_DH_DSA__
 	SSL_CIPHER_SPEC(0x00,0x30, AES_128, SHA, DH_DSS, S)			// 16
 	SSL_CIPHER_SPEC(0x00,0x31, AES_128, SHA, DH, S)				// 17
@@ -54,6 +55,7 @@ PREFIX_CONST_ARRAY(static, struct Cipher_spec, Cipher_ciphers, libssl)
 #endif
 #ifdef _SUPPORT_TLS_1_2
 	SSL_CIPHER_SPEC(0x00,0x3C, AES_128, SHA_256, RSA, S)		// 20
+	SSL_CIPHER_SPEC(0xC0,0x27, AES_128, SHA_256, ECDHE, S)		// ECDHE_RSA_AES_128_CBC_SHA256
 #ifdef __SSL_WITH_DH_DSA__
 	SSL_CIPHER_SPEC(0x00,0x3E, AES_128, SHA_256, DH_DSS, S)		// 21
 	SSL_CIPHER_SPEC(0x00,0x3F, AES_128, SHA_256, DH, S)			// 22
@@ -63,6 +65,7 @@ PREFIX_CONST_ARRAY(static, struct Cipher_spec, Cipher_ciphers, libssl)
 #endif
 
 	SSL_CIPHER_SPEC(0x00,0x35, AES_256, SHA, RSA, S)			// 25
+	SSL_CIPHER_SPEC(0xC0,0x14, AES_256, SHA, ECDHE, S)			// ECDHE_RSA_AES_256_CBC_SHA
 #ifdef __SSL_WITH_DH_DSA__
 	SSL_CIPHER_SPEC(0x00,0x36, AES_256, SHA, DH_DSS, S)			// 26
 	SSL_CIPHER_SPEC(0x00,0x37, AES_256, SHA, DH, S)				// 27
@@ -78,6 +81,9 @@ PREFIX_CONST_ARRAY(static, struct Cipher_spec, Cipher_ciphers, libssl)
 	SSL_CIPHER_SPEC(0x00,0x6B, AES_256, SHA_256, DHE, S)		// 34
 #endif
 
+#endif
+#ifdef _SUPPORT_TLS_1_2
+		SSL_CIPHER_SPEC(0xC0,0x2F, AES_128_GCM, NoHash, ECDHE, S)	// ECDHE_RSA_AES_128_GCM_SHA256
 #endif
 #endif // OPENSSL_NO_AES
 CONST_END(Cipher_ciphers)

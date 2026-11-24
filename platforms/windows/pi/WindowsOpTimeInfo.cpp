@@ -310,7 +310,7 @@ long WindowsOpTimeInfo::GetTimezone()
 	{
 		return 0;
 	}
-	m_timezone = timezone + (time_local && time_local->tm_isdst ? _dstbias : 0);
+	m_timezone = _timezone + (time_local && time_local->tm_isdst ? _dstbias : 0);
 	m_time_zone_use_cache = TRUE;
 
 	m_is_dst = time_local->tm_isdst;

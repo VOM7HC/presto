@@ -17,6 +17,7 @@
 
 class SSL_ServerRSAParams;
 class SSL_ServerDHParams;
+class SSL_ServerECDHParams;
 
 class SSL_Server_Key_Exchange_st : public SSL_Handshake_Message_Base
 { 
@@ -30,6 +31,7 @@ private:
 #ifdef SSL_DH_SUPPORT
         SSL_ServerDHParams *dh;
 #endif // SSL_DH_SUPPORT
+        SSL_ServerECDHParams *ec;
     };
 	SSL_VectorMessage dummy;
 	 
@@ -52,6 +54,7 @@ public:
 	
     void SetParam(const SSL_ServerRSAParams &);  
     void GetParam(SSL_ServerRSAParams &);
+    const SSL_ServerECDHParams *GetECParams() const { return alg == SSL_Ephemeral_Elliptic_Curve_KEA ? ec : NULL; }
 	
 #ifdef SSL_DH_SUPPORT
     void SetParam(const SSL_ServerDHParams &);  

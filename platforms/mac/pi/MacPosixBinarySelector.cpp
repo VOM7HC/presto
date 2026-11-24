@@ -16,12 +16,6 @@
 
 OpComponentType PosixIpcBinarySelector::GetMappedComponentType(OpComponentType type)
 {
-	switch (type)
-	{
-		case COMPONENT_PLUGIN_MAC_32:
-			return COMPONENT_PLUGIN;
-	}
-
 	return type;
 }
 
@@ -48,15 +42,10 @@ OP_STATUS MacPosixBinarySelector::Init(OpComponentType component, const char* to
 
 	switch (component)
 	{
-		case COMPONENT_PLUGIN_MAC_32:
 		case COMPONENT_PLUGIN:
 		{
 			OpFile file;
-#ifdef SIXTY_FOUR_BIT
-			RETURN_IF_ERROR(file.Construct(component == COMPONENT_PLUGIN_MAC_32 ? UNI_L("PluginWrapper32.app/Contents/MacOS/PluginWrapper32") : UNI_L("PluginWrapper64.app/Contents/MacOS/PluginWrapper64"), OPFILE_PLUGINWRAPPER_FOLDER));
-#else
-			RETURN_IF_ERROR(file.Construct(UNI_L("PluginWrapper32.app/Contents/MacOS/PluginWrapper32"), OPFILE_PLUGINWRAPPER_FOLDER));
-#endif // SIXTY_FOUR_BIT
+			RETURN_IF_ERROR(file.Construct(UNI_L("PluginWrapper64.app/Contents/MacOS/PluginWrapper64"), OPFILE_PLUGINWRAPPER_FOLDER));
 			
 			OpLocale* locale;
 			RETURN_IF_ERROR(OpLocale::Create(&locale));

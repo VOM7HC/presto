@@ -676,7 +676,7 @@ continue_normally:
 		{
 			MSG msg;
 			const char* msg_err;
-			char err_output[80];
+			char err_output[160];
 
 			PeekMessage(&msg, g_main_hwnd, WM_RUN_SLICE, WM_RUN_SLICE, PM_REMOVE);
 			PeekMessage(&msg, g_main_hwnd, WM_TIMER, WM_TIMER, PM_REMOVE);
@@ -686,9 +686,9 @@ continue_normally:
 				msg_err = "Cannot initialize Opera due to lack of memory: module %d";
 			}
 			else
-				msg_err = "Error initializing Opera: module %d (%s)";
+				msg_err = "Error initializing Opera: module %d (%s) status 0x%x";
 
-			sprintf(err_output, msg_err, g_opera->failed_module_index, g_opera->module_names[g_opera->failed_module_index]);
+			sprintf(err_output, msg_err, g_opera->failed_module_index, g_opera->module_names[g_opera->failed_module_index], (unsigned)init_error);
 
 			MessageBoxA(NULL, err_output, "Opera", MB_OK | MB_ICONERROR);
 
@@ -1446,7 +1446,7 @@ LRESULT BLD_CALLBACK BLDMainWndProc(HWND hWnd,UINT message,WPARAM wParam,LPARAM 
 		uni_char module_name[MAX_PATH];
 		UINT DLL_base = lParam & ~0xFFFF;
 		UINT retries = DLL_base ? 0x400 : 0;
-		while (retries && !GetModuleFileName((HMODULE)DLL_base, module_name, MAX_PATH))
+		while (retries && !GetModuleFileName((HMODULE)(UINT_PTR)DLL_base, module_name, MAX_PATH))
 		{
 			DLL_base -= 0x10000;
 			retries--;

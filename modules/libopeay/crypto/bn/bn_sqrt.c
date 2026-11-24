@@ -55,7 +55,7 @@
  *
  */
 
-#include "cryptlib.h"
+#include <openssl/cryptlib.h>
 #include "bn_lcl.h"
 
 

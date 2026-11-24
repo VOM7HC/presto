@@ -1,11 +1,11 @@
 //	___________________________________________________________________________
-//	¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯?
+//	Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯?
 //	FILE		docwin_mousewheel.cpp
 //	CREATED		
 //	
 //	DESCRIPTION	
 //	___________________________________________________________________________
-//	¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯?
+//	Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯Â¯?
 //  
 
 
@@ -50,7 +50,7 @@ void CALLBACK PostPanningMessage(UINT wTimerID, UINT msg, DWORD dwUser, DWORD dw
 {
     if (!bTimerPending)
 	{
-		PostMessage((HWND)dwUser,WM_OPERA_TIMERDOCPANNING, 0,0);
+		PostMessage((HWND)(UINT_PTR)dwUser,WM_OPERA_TIMERDOCPANNING, 0,0);
 		bTimerPending = TRUE;
 	}
 }
@@ -60,7 +60,7 @@ void CALLBACK PostPanningMessage2(PVOID dwUser, BOOLEAN TimerOrWaitFired)
 {
     if (!InterlockedCompareExchange(&bTimerPending,TRUE,FALSE))
 	{
-		PostMessage((HWND)dwUser,WM_OPERA_TIMERDOCPANNING, 0,0);
+		PostMessage((HWND)(UINT_PTR)dwUser,WM_OPERA_TIMERDOCPANNING, 0,0);
 	}
 }
 

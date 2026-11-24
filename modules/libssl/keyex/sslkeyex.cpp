@@ -7,6 +7,7 @@ x *
  *
  * Yngve Pettersen
  */
+void ecdhe_debug_logf(const char *fmt, ...);
 #include "core/pch.h"
 
 #if defined(_NATIVE_SSL_SUPPORT_)
@@ -14,6 +15,7 @@ x *
 
 #include "modules/libssl/sslbase.h"
 #include "modules/libssl/keyex/sslkeyex.h"
+void ecdhe_debug_logf(const char *fmt, ...);
 #include "modules/libssl/options/sslopt.h"
 #include "modules/libssl/handshake/certreq.h"
 #include "modules/libssl/options/certitem.h"
@@ -420,6 +422,7 @@ int  SSL_KeyExchange::VerifyCheckExtraWarnings(int &low_security_reason)
 
 void SSL_KeyExchange::VerifyFailed(SSL_Alert &msg)
 {
+	ecdhe_debug_logf("VerifyFailed desc=%d", (int) msg.GetDescription());
 	VerifyFailedStep(msg);
 	post_verify_action = SSL_KEA_Handle_Errors;
 
@@ -436,6 +439,7 @@ void SSL_KeyExchange::VerifyFailedStep(SSL_Alert &msg)
 
 void SSL_KeyExchange::VerifySucceeded(SSL_Alert &msg)
 {
+	ecdhe_debug_logf("VerifySucceeded");
 	VerifySucceededStep();
 
 	g_main_message_handler->PostMessage(MSG_SSL_COMPLETEDVERIFICATION, Id(), (post_verify_action != SSL_KEA_Handle_Errors));
@@ -443,6 +447,7 @@ void SSL_KeyExchange::VerifySucceeded(SSL_Alert &msg)
 
 void SSL_KeyExchange::VerifySucceededStep()
 {
+	ecdhe_debug_logf("VerifySucceededStep: kea=%d", (int) (commstate && commstate->session && commstate->session->cipherdescription ? commstate->session->cipherdescription->kea_alg : -1));
 	OP_DELETE(commstate->server_cert_handler);
 	commstate->server_cert_handler = ExtractCertificateHandler();
 	commstate->session->Validated_Site_Certificate = GetValidatedCertificate();
@@ -469,6 +474,7 @@ void SSL_KeyExchange::VerifySucceededStep()
 
 SSL_KEA_ACTION SSL_KeyExchange::ReceivedServerKeys(SSL_Server_Key_Exchange_st *serverkeys) // Signature have been verified by caller
 {
+	ecdhe_debug_logf("ReceivedServerKeys receive_server_keys=%d", (int) receive_server_keys);
 	if(!serverkeys)
 		return SSL_KEA_No_Action;
 

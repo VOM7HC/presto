@@ -23,7 +23,11 @@ ViolateFunctionPointer(IH_FUNCTION_PTR(ptr))
 
 void ES_SetupFunctionHandlers()
 {
-    void **ihs = g_ecma_instruction_handlers = OP_NEWA_L(void *, 122);
+    // The table is read only by generated machine code (the native trampolines load it into r14),
+    // which the C++ optimizer cannot see. Nothing in the C++ build reads these elements, so with
+    // whole-program optimization the stores below were treated as dead and removed. Writing through a
+    // volatile pointer keeps every store.
+    void *volatile *ihs = reinterpret_cast<void *volatile *>(g_ecma_instruction_handlers = OP_NEWA_L(void *, 122));
 
     ihs[ESI_LOAD_STRING] = ViolateFunctionPointer(&ES_Execution_Context::IH_LOAD_STRING);
     ihs[ESI_LOAD_DOUBLE] = ViolateFunctionPointer(&ES_Execution_Context::IH_LOAD_DOUBLE);

@@ -104,24 +104,24 @@ public:
 	/**
 	 * Replace the item at index with new item
 	 */
-	OP_STATUS Replace(UINT32 idx, INT32 item) { return OpGenericVector::Replace(idx, reinterpret_cast<void*>(item)); }
+	OP_STATUS Replace(UINT32 idx, INT32 item) { return OpGenericVector::Replace(idx, reinterpret_cast<void*>(static_cast<intptr_t>(item))); }
 
 	/**
 	 * Insert and add an item of type T at index idx. The index must be inside
 	 * the current vector, or added to the end. This does not replace, the vector will grow.
 	 */
-	OP_STATUS Insert(UINT32 idx, INT32 item) { return OpGenericVector::Insert(idx, reinterpret_cast<void*>(item)); }
+	OP_STATUS Insert(UINT32 idx, INT32 item) { return OpGenericVector::Insert(idx, reinterpret_cast<void*>(static_cast<intptr_t>(item))); }
 
 	/**
 	 * Adds the item to the end of the vector.
 	 */
-	OP_STATUS Add(INT32 item) { return OpGenericVector::Add(reinterpret_cast<void*>(item)); }
+	OP_STATUS Add(INT32 item) { return OpGenericVector::Add(reinterpret_cast<void*>(static_cast<intptr_t>(item))); }
 
 	/**
 	 * Removes item if found in vector.
 	 * @return OK If the item was removed or ERR if the item was not found.
 	 */
-	OP_STATUS RemoveByItem(INT32 item) { return OpGenericVector::RemoveByItem(reinterpret_cast<void*>(item)); }
+	OP_STATUS RemoveByItem(INT32 item) { return OpGenericVector::RemoveByItem(reinterpret_cast<void*>(static_cast<intptr_t>(item))); }
 
 	/**
 	 * Removes count items starting at index idx and returns the pointer to the first item.
@@ -132,7 +132,7 @@ public:
 	 * Finds the index of a given item.
 	 * @return Index of the found item or -1 if not found.
 	 */
-	INT32 Find(INT32 item) const { return OpGenericVector::Find(reinterpret_cast<void*>(item)); }
+	INT32 Find(INT32 item) const { return OpGenericVector::Find(reinterpret_cast<void*>(static_cast<intptr_t>(item))); }
 
 	/**
 	 * Returns the item at index idx.

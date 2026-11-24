@@ -198,7 +198,7 @@ HTML_Document::HTML_Document(FramesDocument* frm_doc, DocumentManager* doc_manag
   , loading_finished(FALSE)
   , navigation_element_is_highlighted(FALSE)
   , element_with_selection(NULL)
-  , current_focused_formobject((void*)0xabcdef00) // Temporary to fix compile problem with spatial_navigation that tries to access this instead FramesDocument::current_focused_formobject
+  , current_focused_formobject((void*)(uintptr_t)0xabcdef00u) // Temporary to fix compile problem with spatial_navigation that tries to access this instead FramesDocument::current_focused_formobject
   , area_selected(FALSE)
   , record_mouse_actions(0)
   , replaying_recorded_mouse_actions(FALSE)

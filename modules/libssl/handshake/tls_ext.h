@@ -22,6 +22,8 @@ enum TLS_Extension_ID {
 	TLS_Ext_TruncatedHMAC		= 4, 
 	TLS_Ext_StatusRequest		= 5, 
 	TLS_Ext_SignatureList		= 13,
+	TLS_Ext_SupportedGroups		= 10,
+	TLS_Ext_ECPointFormats		= 11,
 	TLS_Ext_RenegotiationInfo	= 0xff01,
 	TLS_Ext_NextProtocol		= 13172,
 	TLS_Ext_MaxValue			= 65535

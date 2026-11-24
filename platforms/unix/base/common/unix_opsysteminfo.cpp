@@ -222,11 +222,7 @@ void UnixOpSystemInfo::GetPluginPathL(const OpStringC &dfpath, OpString &newpath
 	newpath.Append(":");
 	newpath.Append(pluginwrapper_dir);
 	newpath.Append("/../../../../etc/plugins/");
-# ifdef SIXTY_FOUR_BIT
 	OpStatus::Ignore(newpath.Append("linux64"));
-# else
-	OpStatus::Ignore(newpath.Append("linux32"));
-# endif
 #endif // DEBUG
 }
 

@@ -88,6 +88,22 @@ void SSL_Record_Layer::HandleCallback(OpMessage msg, MH_PARAM_1 par1, MH_PARAM_2
 	Handling_callback --;
 }
 
+// TEMP TRACE (remove after debugging): log TLS bytes to %TEMP%\opera_tls_trace.txt
+static void tls_trace_bytes(const char *tag, const unsigned char *p, unsigned n)
+{
+	char path[MAX_PATH];
+	const char *tmp = getenv("TEMP");
+	if (!tmp) return;
+	_snprintf(path, MAX_PATH, "%s\\opera_tls_trace.txt", tmp);
+	FILE *f = fopen(path, "a");
+	if (!f) return;
+	fprintf(f, "%s len=%u:", tag, n);
+	for (unsigned i = 0; i < n && i < 320; i++)
+		fprintf(f, " %02x", p[i]);
+	fprintf(f, "\n");
+	fclose(f);
+}
+
 uint32 SSL_Record_Layer::Handle_Receive_Record(const byte *source, uint32 length)
 {
 	SSL_Alert err;
@@ -95,6 +111,7 @@ uint32 SSL_Record_Layer::Handle_Receive_Record(const byte *source, uint32 length
 	if (length == 0 || source == NULL)
 		return 0;
 
+	tls_trace_bytes("RX", source, length); // TEMP TRACE
 	if(connstate->version_specific == NULL)
 	{
 		RaiseAlert(SSL_Fatal, SSL_Unexpected_Message);
@@ -446,6 +463,7 @@ void SSL_Record_Layer::Send(SSL_secure_varvector32 *source)
 
 	source->ResetRead();
 	SSL_ContentType type = (SSL_ContentType) source->GetTag();
+	tls_trace_bytes("TX-msg", source->GetDirect(), source->GetLength()); // TEMP TRACE
 	switch (type)
 	{
     case SSL_AlertMessage :

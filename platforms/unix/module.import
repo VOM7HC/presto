@@ -223,7 +223,7 @@ API_CRASHLOG_CRASHLOGGER			alexeyf
 
 	Enables crashlogging for the product
 
-	Import if: _UNIX_DESKTOP_ && (__i386__ || __x86_64__)
+	Import if: _UNIX_DESKTOP_ && __x86_64__
 
 API_PI_PRINT_SELECTION				espen
 

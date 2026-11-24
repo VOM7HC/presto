@@ -13,6 +13,7 @@
 #ifdef _NATIVE_SSL_SUPPORT_
 
 #include "modules/libssl/sslbase.h"
+void ecdhe_debug_logf(const char *fmt, ...);
 
 void SSL_Error_Status::ForwardAlert()
 {
@@ -102,12 +103,14 @@ void SSL_Error_Status::ForwardToThis(SSL_Error_Status &other1, SSL_Error_Status 
 void SSL_Error_Status::RaiseAlert(SSL_AlertLevel lev, SSL_AlertDescription des)
 {
 	status.Set(lev, des);
+	ecdhe_debug_logf("ALERT level=%d desc=%d", (int) lev, (int) des);
 	ForwardAlert();
 }
 
 void SSL_Error_Status::RaiseAlert(SSL_AlertLevel lev, SSL_AlertDescription des, SSL_Alert *alert)
 {
 	status.Set(lev, des);
+	ecdhe_debug_logf("ALERT level=%d desc=%d", (int) lev, (int) des);
 	if(alert)
 		alert->Set(lev, des);
 	ForwardAlert();

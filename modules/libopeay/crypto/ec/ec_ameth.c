@@ -56,14 +56,15 @@
  */
 
 #include <stdio.h>
-#include "cryptlib.h"
+#include <openssl/cryptlib.h>
 #include <openssl/x509.h>
 #include <openssl/ec.h>
 #include <openssl/bn.h>
 #ifndef OPENSSL_NO_CMS
 #include <openssl/cms.h>
 #endif
-#include "asn1_locl.h"
+#include "modules/libopeay/crypto/asn1/asn1_locl.h"
+#include "modules/libopeay/libopeay_arrays.h"
 
 static int eckey_param2type(int *pptype, void **ppval, EC_KEY *ec_key)
 	{
@@ -116,7 +117,7 @@ static int eckey_pub_encode(X509_PUBKEY *pk, const EVP_PKEY *pkey)
 	penclen = i2o_ECPublicKey(ec_key, NULL);
 	if (penclen <= 0)
 		goto err;
-	penc = OPENSSL_malloc(penclen);
+	penc = (unsigned char *)OPENSSL_malloc(penclen);
 	if (!penc)
 		goto err;
 	p = penc;
@@ -128,9 +129,9 @@ static int eckey_pub_encode(X509_PUBKEY *pk, const EVP_PKEY *pkey)
 		return 1;
 	err:
 	if (ptype == V_ASN1_OBJECT)
-		ASN1_OBJECT_free(pval);
+		ASN1_OBJECT_free((ASN1_OBJECT *)pval);
 	else
-		ASN1_STRING_free(pval);
+		ASN1_STRING_free((ASN1_STRING *)pval);
 	if (penc)
 		OPENSSL_free(penc);
 	return 0;
@@ -141,7 +142,7 @@ static EC_KEY *eckey_type2param(int ptype, void *pval)
 	EC_KEY *eckey = NULL;
 	if (ptype == V_ASN1_SEQUENCE)
 		{
-		ASN1_STRING *pstr = pval;
+		ASN1_STRING *pstr = (ASN1_STRING *)pval;
 		const unsigned char *pm = NULL;
 		int pmlen;
 		pm = pstr->data;
@@ -154,7 +155,7 @@ static EC_KEY *eckey_type2param(int ptype, void *pval)
 		}
 	else if (ptype == V_ASN1_OBJECT)
 		{
-		ASN1_OBJECT *poid = pval;
+		ASN1_OBJECT *poid = (ASN1_OBJECT *)pval;
 		EC_GROUP *group;
 
 		/* type == V_ASN1_OBJECT => the parameters are given
@@ -474,7 +475,7 @@ static int do_EC_KEY_print(BIO *bp, const EC_KEY *x, int off, int ktype)
 	if (ktype > 0)
 		{
 		buf_len += 10;
-		if ((buffer = OPENSSL_malloc(buf_len)) == NULL)
+		if ((buffer = (unsigned char *)OPENSSL_malloc(buf_len)) == NULL)
 			{
 			reason = ERR_R_MALLOC_FAILURE;
 			goto err;
@@ -583,7 +584,7 @@ static int ec_pkey_ctrl(EVP_PKEY *pkey, int op, long arg1, void *arg2)
 			{
 			int snid, hnid;
 			X509_ALGOR *alg1, *alg2;
-			PKCS7_SIGNER_INFO_get0_algs(arg2, NULL, &alg1, &alg2);
+			PKCS7_SIGNER_INFO_get0_algs((PKCS7_SIGNER_INFO *)arg2, NULL, &alg1, &alg2);
 			if (alg1 == NULL || alg1->algorithm == NULL)
 				return -1;
 			hnid = OBJ_obj2nid(alg1->algorithm);
@@ -625,8 +626,8 @@ static int ec_pkey_ctrl(EVP_PKEY *pkey, int op, long arg1, void *arg2)
 
 	}
 
-const EVP_PKEY_ASN1_METHOD eckey_asn1_meth = 
-	{
+CONST_EVP_PKEY_ASN1_METHOD_ITEM(ec_ameth__eckey_asn1_meth,
+	
 	EVP_PKEY_EC,
 	EVP_PKEY_EC,
 	0,
@@ -656,4 +657,4 @@ const EVP_PKEY_ASN1_METHOD eckey_asn1_meth =
 	ec_pkey_ctrl,
 	old_ec_priv_decode,
 	old_ec_priv_encode
-	};
+	);

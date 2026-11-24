@@ -59,11 +59,11 @@
 #ifndef OPERA_SMALL_VERSION
 #include <stdio.h>
 #endif /* !OPERA_SMALL_VERSION */
-#include "cryptlib.h"
+#include <openssl/cryptlib.h>
 #include <openssl/buffer.h>
 #include <openssl/asn1.h>
 
-#ifndef NO_OLD_ASN1
+#if 1 /* EC: the BIO helpers are needed by X509 PEM/DER code */
 
 #ifndef OPENSSL_NO_FP_API
 int ASN1_i2d_fp(i2d_of_void *i2d, FILE *out, void *x)
@@ -119,6 +119,7 @@ int ASN1_i2d_bio(i2d_of_void *i2d, BIO *out, unsigned char *x)
 #endif
 
 #ifndef OPENSSL_NO_FP_API
+#ifndef OPENSSL_NO_FP_API
 int ASN1_item_i2d_fp(const ASN1_ITEM *it, FILE *out, void *x)
         {
         BIO *b;
@@ -134,6 +135,7 @@ int ASN1_item_i2d_fp(const ASN1_ITEM *it, FILE *out, void *x)
         BIO_free(b);
         return(ret);
         }
+#endif /* !OPENSSL_NO_FP_API */
 #endif
 
 int ASN1_item_i2d_bio(const ASN1_ITEM *it, BIO *out, void *x)
@@ -141,7 +143,7 @@ int ASN1_item_i2d_bio(const ASN1_ITEM *it, BIO *out, void *x)
 	unsigned char *b = NULL;
 	int i,j=0,n,ret=1;
 
-	n = ASN1_item_i2d(x, &b, it);
+	n = ASN1_item_i2d((ASN1_VALUE *)x, &b, it);
 	if (b == NULL)
 		{
 		ASN1err(ASN1_F_ASN1_ITEM_I2D_BIO,ERR_R_MALLOC_FAILURE);

@@ -35,6 +35,9 @@
 
 SSL_Record_Base *SSL_Record_Base::Encrypt(SSL_CipherSpec *cipher)
 {
+	if(cipher != NULL && cipher->Method != NULL && cipher->Method->IsAEAD())
+		return EncryptAEAD(cipher);
+
 	uint32 blocksize;
 	if(cipher == NULL || (blocksize = cipher->Method->InputBlockSize()) == 0)
 	{
@@ -127,6 +130,9 @@ SSL_Record_Base *SSL_Record_Base::Encrypt(SSL_CipherSpec *cipher)
 
 SSL_Record_Base *SSL_Record_Base::Decrypt(SSL_CipherSpec *cipher)
 {
+	if(cipher != NULL && cipher->Method != NULL && cipher->Method->IsAEAD())
+		return DecryptAEAD(cipher);
+
 	uint16 blocksize;
 	if(cipher == NULL || (blocksize = cipher->Method->InputBlockSize()) == 0)
 	{
@@ -224,7 +230,7 @@ SSL_Record_Base *SSL_Record_Base::Decrypt(SSL_CipherSpec *cipher)
 		// Lucky Thirteen counter measure step 3
 		if (mac_hash_size + padlen + 1 > plainlength)
 		{
-			for(UINT16 i = 0;i < 256; i++)
+			for(UINT16 i = 0;i < 256 && (int) i < plainlength; i++) /* stay inside the record: short records are common */
 			{
 				// Dummy check, to avoid timing differences.
 				if(source[i] != padlen ) //dummy check
@@ -250,7 +256,9 @@ SSL_Record_Base *SSL_Record_Base::Decrypt(SSL_CipherSpec *cipher)
 
 			BOOL dummy = FALSE;
 			// Dummy check, to avoid timing differences.
-			for(UINT16 i= 0; i < 256 - padlen - 1; i++)
+			// Bounded by the record length (see the check above): otherwise this reads past
+			// the end of short records.
+			for(UINT16 i= 0; i < 256 - padlen - 1 && (int) i < plainlength; i++)
 			{
 				if(source[i] != padlen ) // dummy check
 					padding_failure = dummy;
@@ -355,6 +363,122 @@ SSL_Record_Base *SSL_Record_Base::Decrypt(SSL_CipherSpec *cipher)
 	cipher->Sequence_number++;
 
 	if(ErrorRaisedFlag)
+		return NULL;
+
+	return decrypt_target.release();
+}
+
+// AEAD record protection (RFC 5246 6.2.3.3, RFC 5288). The fragment is
+// explicit nonce (8 bytes, the sequence number) || ciphertext || tag (16 bytes).
+// The additional data is seq_num || type || version || plaintext length.
+static void SSL_AEAD_MakeAAD(uint64 seq, SSL_ContentType type, const SSL_ProtocolVersion &ver, uint32 plen, byte *aad)
+{
+	for(int i = 0; i < 8; i++)
+		aad[i] = (byte) (seq >> (56 - 8 * i));
+	aad[8] = (byte) type;
+	aad[9] = (byte) ver.Major();
+	aad[10] = (byte) ver.Minor();
+	aad[11] = (byte) (plen >> 8);
+	aad[12] = (byte) plen;
+}
+
+SSL_Record_Base *SSL_Record_Base::EncryptAEAD(SSL_CipherSpec *cipher)
+{
+	OpStackAutoPtr<SSL_Record_Base> encrypt_target(InitEncryptTarget());
+	if(ErrorRaisedFlag)
+		return NULL;
+
+	SSL_ContentType r_type = GetType();
+	SSL_ProtocolVersion r_ver = GetVersion();
+	encrypt_target->SetType(r_type);
+	encrypt_target->SetVersion(r_ver);
+
+	uint32 plen = GetLength();
+	if(plen > 0xFFFF - SSL_AEAD_EXPLICIT_NONCE_SIZE - SSL_AEAD_TAG_SIZE)
+	{
+		RaiseAlert(SSL_Fatal, SSL_InternalError);
+		return NULL;
+	}
+
+	byte aad[13];
+	byte nonce[SSL_AEAD_EXPLICIT_NONCE_SIZE];
+	SSL_AEAD_MakeAAD(cipher->Sequence_number, r_type, r_ver, plen, aad);
+	// The explicit nonce is the sequence number, which is unique per record under this key
+	for(int i = 0; i < SSL_AEAD_EXPLICIT_NONCE_SIZE; i++)
+		nonce[i] = aad[i];
+
+	SSL_secure_varvector16 fragment;
+	fragment.Resize(SSL_AEAD_EXPLICIT_NONCE_SIZE + plen + SSL_AEAD_TAG_SIZE);
+	if(fragment.Error())
+	{
+		RaiseAlert(SSL_Internal, SSL_Allocation_Failure);
+		return NULL;
+	}
+
+	byte *out = fragment.GetDirect();
+	op_memcpy(out, nonce, SSL_AEAD_EXPLICIT_NONCE_SIZE);
+	if(!cipher->Method->AEADEncrypt(aad, sizeof(aad), nonce, GetDirect(), plen,
+			out + SSL_AEAD_EXPLICIT_NONCE_SIZE, out + SSL_AEAD_EXPLICIT_NONCE_SIZE + plen))
+	{
+		RaiseAlert(SSL_Fatal, SSL_InternalError);
+		return NULL;
+	}
+
+	encrypt_target->Set(out, fragment.GetLength());
+	cipher->Sequence_number++;
+	if(ErrorRaisedFlag || cipher->Method->Error())
+		return NULL;
+
+	return encrypt_target.release();
+}
+
+SSL_Record_Base *SSL_Record_Base::DecryptAEAD(SSL_CipherSpec *cipher)
+{
+	const uint32 overhead = SSL_AEAD_EXPLICIT_NONCE_SIZE + SSL_AEAD_TAG_SIZE;
+	uint32 flen = GetLength();
+	if(flen < overhead)
+	{
+		RaiseAlert(SSL_Fatal, SSL_Bad_Record_MAC);
+		return NULL;
+	}
+
+	uint32 plen = flen - overhead;
+	SSL_ContentType r_type = GetType();
+	SSL_ProtocolVersion r_ver = GetVersion();
+
+	// The additional data uses the sequence number of this record, not the one in the explicit nonce
+	byte aad[13];
+	SSL_AEAD_MakeAAD(cipher->Sequence_number, r_type, r_ver, plen, aad);
+
+	const byte *fragment_data = GetDirect();
+	const byte *nonce = fragment_data;
+	const byte *ciphertext = fragment_data + SSL_AEAD_EXPLICIT_NONCE_SIZE;
+	const byte *tag = ciphertext + plen;
+
+	OpStackAutoPtr<SSL_Record_Base> decrypt_target(InitDecryptTarget(cipher));
+	if(ErrorRaisedFlag)
+		return NULL;
+	decrypt_target->ForwardTo(this);
+
+	SSL_secure_varvector16 plaintext;
+	plaintext.Resize(plen);
+	if(plaintext.Error())
+	{
+		RaiseAlert(SSL_Internal, SSL_Allocation_Failure);
+		return NULL;
+	}
+
+	if(!cipher->Method->AEADDecrypt(aad, sizeof(aad), nonce, ciphertext, plen, tag, plaintext.GetDirect()))
+	{
+		decrypt_target->RaiseAlert(SSL_Fatal, SSL_Bad_Record_MAC);
+		return NULL;
+	}
+
+	decrypt_target->Set(plaintext.GetDirect(), plen);
+	decrypt_target->SetType(r_type);
+	decrypt_target->SetVersion(r_ver);
+	cipher->Sequence_number++;
+	if(ErrorRaisedFlag || cipher->Method->Error())
 		return NULL;
 
 	return decrypt_target.release();

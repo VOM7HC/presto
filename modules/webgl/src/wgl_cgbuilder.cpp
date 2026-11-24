@@ -43,9 +43,9 @@ WGL_CgBuilder::EmitVertexShaderHeader(WGL_Printer *out_sink, BOOL for_attributes
     ResetCounters();
     out_sink->OutNewline();
     if (for_attributes)
-        out_sink->OutString("struct "VS_IN_STRUCT_NAME);
+        out_sink->OutString("struct " VS_IN_STRUCT_NAME);
     else
-        out_sink->OutString("struct "VS_OUT_STRUCT_NAME);
+        out_sink->OutString("struct " VS_OUT_STRUCT_NAME);
     BlockBegin(out_sink);
 }
 
@@ -54,7 +54,7 @@ WGL_CgBuilder::EmitPixelShaderHeader(WGL_Printer *out_sink)
 {
     ResetCounters();
     out_sink->OutNewline();
-    out_sink->OutString("struct "PS_OUT_STRUCT_NAME);
+    out_sink->OutString("struct " PS_OUT_STRUCT_NAME);
     BlockBegin(out_sink);
 }
 
@@ -2174,21 +2174,21 @@ CgTransformPosition(WGL_Printer *p, BOOL use_half_pixel)
     p->OutNewline();
     if (use_half_pixel)
     {
-        p->OutString(OSIN".gl_Position.x = "OSIN".gl_Position.x - webgl_op_half_pixel.x*"OSIN".gl_Position.w;");
+        p->OutString(OSIN ".gl_Position.x = " OSIN ".gl_Position.x - webgl_op_half_pixel.x*" OSIN ".gl_Position.w;");
         p->OutNewline();
-        p->OutString(OSIN".gl_Position.y = -("OSIN".gl_Position.y - webgl_op_half_pixel.y*"OSIN".gl_Position.w);");
+        p->OutString(OSIN ".gl_Position.y = -(" OSIN ".gl_Position.y - webgl_op_half_pixel.y*" OSIN ".gl_Position.w);");
         p->OutNewline();
     }
     else
     {
-        p->OutString(OSIN".gl_Position.y = -"OSIN".gl_Position.y;");
+        p->OutString(OSIN ".gl_Position.y = -" OSIN ".gl_Position.y;");
         p->OutNewline();
     }
 
     /* OpenGL expects the z value after the z divide (which becomes a
        division by w) to be in the range -1 -> 1, while D3D expects 0 -> 1. We
        map the first range onto the second. */
-    p->OutString(OSIN".gl_Position.z = 0.5 * ("OSIN".gl_Position.z + "OSIN".gl_Position.w);");
+    p->OutString(OSIN ".gl_Position.z = 0.5 * (" OSIN ".gl_Position.z + " OSIN ".gl_Position.w);");
 
     p->OutNewline();
 #undef OSIN
@@ -2198,20 +2198,20 @@ void
 WGL_CgBuilder::EmitVertexMain(WGL_FunctionDefn *fun)
 {
     out_sink->OutNewline();
-    out_sink->OutString(VS_OUT_STRUCT_NAME" ");
+    out_sink->OutString(VS_OUT_STRUCT_NAME " ");
     out_sink->OutString(config->vertex_shader_name);
     out_sink->OutString("(");
     if (config->vertex_shader_initial_parameters)
         out_sink->OutString(config->vertex_shader_initial_parameters);
-    out_sink->OutString(VS_IN_STRUCT_NAME" "IN_STRUCT_INSTANCE_NAME")");
+    out_sink->OutString(VS_IN_STRUCT_NAME " " IN_STRUCT_INSTANCE_NAME ")");
     BlockBegin(out_sink);
 
     /* Assign an externally invisible global variable the input struct so that
        non-main() functions can access attributes. */
-    out_sink->OutString("::"IN_STRUCT_INSTANCE_NAME" = "IN_STRUCT_INSTANCE_NAME";");
+    out_sink->OutString("::" IN_STRUCT_INSTANCE_NAME " = " IN_STRUCT_INSTANCE_NAME ";");
     out_sink->OutNewline();
 
-    out_sink->OutString(VS_OUT_STRUCT_NAME" "OUT_STRUCT_INSTANCE_NAME";");
+    out_sink->OutString(VS_OUT_STRUCT_NAME " " OUT_STRUCT_INSTANCE_NAME ";");
     out_sink->OutNewline();
 
     out_gen.SetInGlobalScope(FALSE);
@@ -2224,7 +2224,7 @@ WGL_CgBuilder::EmitVertexMain(WGL_FunctionDefn *fun)
 
     CgTransformPosition(out_sink, config->for_directx_version <= 9);
     out_sink->OutNewline();
-    out_sink->OutString("return "OUT_STRUCT_INSTANCE_NAME";");
+    out_sink->OutString("return " OUT_STRUCT_INSTANCE_NAME ";");
     BlockEnd(out_sink);
     out_sink->OutNewline();
 
@@ -2247,7 +2247,7 @@ WGL_CgBuilder::ProcessVertexShader(WGL_DeclList *ls)
     /* This externally invisible global variable is used to let subroutines
        access attributes. It is assigned in the main function. */
 
-    out_sink->OutString("static "VS_IN_STRUCT_NAME" "IN_STRUCT_INSTANCE_NAME";");
+    out_sink->OutString("static " VS_IN_STRUCT_NAME " " IN_STRUCT_INSTANCE_NAME ";");
     out_sink->OutNewline();
 
     for (WGL_Decl *d = ls->list.First(); d; d = d->Suc())
@@ -2276,7 +2276,7 @@ WGL_CgBuilder::ProcessFragmentShader(WGL_DeclList *ls, BOOL with_vertex_shader)
     /* This externally invisible global variable is used to let subroutines
        access attributes. It is assigned in the main function. */
 
-    out_sink->OutString("static "VS_OUT_STRUCT_NAME" "IN_STRUCT_INSTANCE_NAME";");
+    out_sink->OutString("static " VS_OUT_STRUCT_NAME " " IN_STRUCT_INSTANCE_NAME ";");
     out_sink->OutNewline();
 
     // Some special stuff needs to stay unprefixed since they are passed as parameters outside
@@ -2324,12 +2324,12 @@ WGL_CgBuilder::EmitPixelTypeDecls(WGL_DeclList *ls, BOOL with_vertex_shader)
 void
 WGL_CgBuilder::EmitPixelMain(WGL_FunctionDefn *fun, BOOL with_vertex_shader)
 {
-    out_sink->OutString(PS_OUT_STRUCT_NAME" ");
+    out_sink->OutString(PS_OUT_STRUCT_NAME " ");
     out_sink->OutString(config->pixel_shader_name);
     out_sink->OutString("(");
     if (config->pixel_shader_initial_parameters)
         out_sink->OutString(config->pixel_shader_initial_parameters);
-    out_sink->OutString(VS_OUT_STRUCT_NAME" "IN_STRUCT_INSTANCE_NAME);
+    out_sink->OutString(VS_OUT_STRUCT_NAME " " IN_STRUCT_INSTANCE_NAME);
 
     // Check if the pixel shader is using gl_FragCoord or gl_PointCoord. They are always
     // put outside of the input struct.
@@ -2346,10 +2346,10 @@ WGL_CgBuilder::EmitPixelMain(WGL_FunctionDefn *fun, BOOL with_vertex_shader)
 
     /* Assign an externally invisible global variable the input struct so that
        non-main() functions can access varyings. */
-    out_sink->OutString("::"IN_STRUCT_INSTANCE_NAME" = "IN_STRUCT_INSTANCE_NAME";");
+    out_sink->OutString("::" IN_STRUCT_INSTANCE_NAME " = " IN_STRUCT_INSTANCE_NAME ";");
     out_sink->OutNewline();
 
-    out_sink->OutString(PS_OUT_STRUCT_NAME" "OUT_STRUCT_INSTANCE_NAME";");
+    out_sink->OutString(PS_OUT_STRUCT_NAME " " OUT_STRUCT_INSTANCE_NAME ";");
     out_sink->OutNewline();
 
     out_gen.SetInGlobalScope(FALSE);
@@ -2361,7 +2361,7 @@ WGL_CgBuilder::EmitPixelMain(WGL_FunctionDefn *fun, BOOL with_vertex_shader)
         fun->body->VisitStmt(&out_gen);
 
     out_sink->OutNewline();
-    out_sink->OutString("return "OUT_STRUCT_INSTANCE_NAME";");
+    out_sink->OutString("return " OUT_STRUCT_INSTANCE_NAME ";");
     BlockEnd(out_sink);
     out_sink->OutNewline();
 

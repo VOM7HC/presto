@@ -51,8 +51,6 @@ OP_STATUS UnixOpAutoUpdate::GetArchitecture(OpString& arch)
 {
 #if defined(__x86_64__)
 	return arch.Set("x86-64");
-#elif defined(i386)
-	return arch.Set("i386");
 #elif defined(__sparc__)
 	return arch.Set("sparc");
 #elif defined(__PPC__)

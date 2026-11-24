@@ -138,7 +138,7 @@ int BN_nnmod(BIGNUM *r, const BIGNUM *m, const BIGNUM *d, BN_CTX *ctx)
 }
 
 
-#ifndef OPERA_SMALL_VERSION
+#if 1 /* EC: needed by elliptic-curve support */
 int BN_mod_add(BIGNUM *r, const BIGNUM *a, const BIGNUM *b, const BIGNUM *m, BN_CTX *ctx)
 	{
 	if (!BN_add(r, a, b)) return 0;
@@ -202,7 +202,7 @@ err:
 	}
 
 
-#ifndef OPERA_SMALL_VERSION
+#if 1 /* EC: BN_mod_sqr and the lshift helpers are needed */
 int BN_mod_sqr(BIGNUM *r, const BIGNUM *a, const BIGNUM *m, BN_CTX *ctx)
 	{
 	if (!BN_sqr(r, a, ctx)) return 0;

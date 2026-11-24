@@ -52,22 +52,12 @@ m_plugin_window(NULL)
 	// side because they are useless. The plugin can still support these features even
 	// if Opera doesn't. We need to have code paths in Opera that will support all
 	// Plugin types
-#ifdef SIXTY_FOUR_BIT
-	// Set the default values based on the component type
+	// Set the default values for the (64-bit) plugin component
 	if (component_type == COMPONENT_PLUGIN)
 	{
 		m_drawing_model = NPDrawingModelCoreGraphics;
 		m_event_model = NPEventModelCocoa;
 	}
-	else if (component_type == COMPONENT_PLUGIN_MAC_32)
-	{
-		m_drawing_model = NPDrawingModelQuickDraw;
-		m_event_model = NPEventModelCarbon;
-	}
-#else
-	m_drawing_model = NPDrawingModelQuickDraw;
-	m_event_model = NPEventModelCarbon;
-#endif // SIXTY_FOUR_BIT
 	
 }
 

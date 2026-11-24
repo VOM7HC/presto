@@ -56,6 +56,7 @@
 #include "ecs_locl.h"
 #include <openssl/err.h>
 #include <openssl/asn1t.h>
+#include "modules/libopeay/libopeay_arrays.h"
 
 ASN1_SEQUENCE(ECDSA_SIG) 
 	ASN1_SIMPLE(ECDSA_SIG, r, CBIGNUM)

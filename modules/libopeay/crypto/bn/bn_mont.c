@@ -522,7 +522,7 @@ err:
 	return ret;
 	}
 
-#ifndef OPERA_SMALL_VERSION
+#if 1 /* EC: this block is needed by elliptic-curve support */
 BN_MONT_CTX *BN_MONT_CTX_copy(BN_MONT_CTX *to, BN_MONT_CTX *from)
 	{
 	if (to == from) return(to);

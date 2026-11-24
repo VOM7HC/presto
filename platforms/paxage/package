@@ -200,7 +200,7 @@ comments that don't end up in builds.
 =item @@ifdef, @@ifndef, @@elifdef, @@elifndef, @@else, @@endif
 
 C<@@ifdef> includes the following lines if the symbol is defined. Symbols that
-can be tested for include target symbols (such as C<unix>, C<i386>, C<rpm>,
+can be tested for include target symbols (such as C<unix>, C<x86_64>, C<rpm>,
 C<alien>) and anything defined with C<@@define>. Even a symbol defined with
 C<@@define> to have empty expansion yields a positive result on this test.
 
@@ -291,7 +291,7 @@ defined:
 
 =item arch
 
-CPU architecture. Either C<i386> or C<x86_64>.
+CPU architecture, C<x86_64>.
 
 =item build
 
@@ -664,11 +664,7 @@ EOF
 	{
 		for (`uname -m`) {
 			chomp;
-			if (/^(i86pc|i[3-6]86)$/)
-			{
-				$master_conf->{arch} = 'i386';
-			}
-			elsif (/^amd64$/)
+			if (/^amd64$/)
 			{
 				$master_conf->{arch} = 'x86_64';
 			}

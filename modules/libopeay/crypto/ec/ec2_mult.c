@@ -252,7 +252,7 @@ static int ec_GF2m_montgomery_point_multiply(const EC_GROUP *group, EC_POINT *r,
 
 	/* find top most bit and go one past it */
 	i = scalar->top - 1;
-	mask = BN_TBIT;
+	mask = (BN_ULONG)BN_TBIT;
 	word = scalar->d[i];
 	while (!(word & mask)) mask >>= 1;
 	mask >>= 1;
@@ -260,7 +260,7 @@ static int ec_GF2m_montgomery_point_multiply(const EC_GROUP *group, EC_POINT *r,
 	if (!mask) 
 		{
 		i--;
-		mask = BN_TBIT;
+		mask = (BN_ULONG)BN_TBIT;
 		}
 
 	for (; i >= 0; i--)
@@ -280,7 +280,7 @@ static int ec_GF2m_montgomery_point_multiply(const EC_GROUP *group, EC_POINT *r,
 				}
 			mask >>= 1;
 			}
-		mask = BN_TBIT;
+		mask = (BN_ULONG)BN_TBIT;
 		}
 
 	/* convert out of "projective" coordinates */

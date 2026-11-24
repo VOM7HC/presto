@@ -192,7 +192,8 @@ enum SSL_BulkCipherType {
 	SSL_RSA,
 	SSL_DH,
 	SSL_DSA,
-	SSL_ElGamal
+	SSL_ElGamal,
+	SSL_AES_128_GCM
 };
 
 enum SSL_HandShakeType {
@@ -283,6 +284,7 @@ enum SSL_KeyExchangeAlgorithm {
 	SSL_Diffie_Hellman_KEA, 
 	SSL_Ephemeral_Diffie_Hellman_KEA, 
 	SSL_Anonymous_Diffie_Hellman_KEA, 
+	SSL_Ephemeral_Elliptic_Curve_KEA,
 	SSL_Illegal_KEA
 };
 

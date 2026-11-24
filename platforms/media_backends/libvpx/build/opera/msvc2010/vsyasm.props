@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Repo-local replacement for the Visual Studio BuildCustomizations vsyasm.props.
+  Declares the YASM item type used by libvpx.vcxproj and the vsyasm.exe options.
+  The compile step is in vsyasm.targets.
+-->
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <!-- Set VsyasmExe to a full path if vsyasm.exe is not on PATH. -->
+    <VsyasmExe Condition="'$(VsyasmExe)' == ''">vsyasm.exe</VsyasmExe>
+    <YasmFormat Condition="'$(Platform)' == 'x64'">x64</YasmFormat>
+    <YasmFormat Condition="'$(Platform)' != 'x64'">win32</YasmFormat>
+  </PropertyGroup>
+  <ItemGroup>
+    <AvailableItemName Include="YASM">
+      <Targets>YASM</Targets>
+    </AvailableItemName>
+  </ItemGroup>
+</Project>

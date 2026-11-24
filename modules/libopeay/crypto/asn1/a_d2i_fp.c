@@ -59,13 +59,13 @@
 #ifndef OPERA_SMALL_VERSION
 #include <stdio.h>
 #endif /* !OPERA_SMALL_VERSION */
-#include "cryptlib.h"
+#include <openssl/cryptlib.h>
 #include <openssl/buffer.h>
 #include <openssl/asn1_mac.h>
 
 static int asn1_d2i_read_bio(BIO *in, BUF_MEM **pb);
 
-#ifndef NO_OLD_ASN1
+#if 1 /* EC: the BIO helpers are needed by X509 PEM/DER code */
 #ifndef OPENSSL_NO_FP_API
 
 void *ASN1_d2i_fp(void *(*xnew)(void), d2i_of_void *d2i, FILE *in, void **x)
@@ -85,7 +85,7 @@ void *ASN1_d2i_fp(void *(*xnew)(void), d2i_of_void *d2i, FILE *in, void **x)
         }
 #endif
 
-#ifndef OPERA_SMALL_VERSION
+#if 1 /* EC: needed by elliptic-curve support */
 void *ASN1_d2i_bio(void *(*xnew)(void), d2i_of_void *d2i, BIO *in, void **x)
 	{
 	BUF_MEM *b = NULL;
@@ -125,6 +125,7 @@ err:
 #endif
 
 #ifndef OPENSSL_NO_FP_API
+#ifndef OPENSSL_NO_FP_API
 void *ASN1_item_d2i_fp(const ASN1_ITEM *it, FILE *in, void *x)
         {
         BIO *b;
@@ -140,6 +141,7 @@ void *ASN1_item_d2i_fp(const ASN1_ITEM *it, FILE *in, void *x)
         BIO_free(b);
         return(ret);
         }
+#endif /* !OPENSSL_NO_FP_API */
 #endif
 
 #define HEADER_SIZE   8

@@ -97,6 +97,10 @@ struct Cipher_spec{
 #define CIPHER_AES_256_Keysize 32
 #define CIPHER_AES_256_Text "256 bit AES"
 
+#define CIPHER_AES_128_GCM_Method SSL_AES_128_GCM
+#define CIPHER_AES_128_GCM_Keysize 16
+#define CIPHER_AES_128_GCM_Text "128 bit AES-GCM"
+
 
 #define HASH_MD5_Method SSL_MD5
 #define HASH_MD5_Text "MD5"
@@ -106,6 +110,10 @@ struct Cipher_spec{
 
 #define HASH_SHA_256_Method SSL_SHA_256
 #define HASH_SHA_256_Text "SHA-256"
+
+// AEAD suites have no separate MAC; the PRF hash is set by TLS_1_2_DEFALGS
+#define HASH_NoHash_Method SSL_NoHash
+#define HASH_NoHash_Text "AEAD"
 
 #define PUB_RSA_Method SSL_RSA_KEA
 #define PUB_RSA_SigMethod SSL_Anonymous_sign
@@ -136,6 +144,11 @@ struct Cipher_spec{
 #define PUB_DHE_DSS_SigMethod SSL_DSA_sign
 #define PUB_DHE_DSS_Text "DHE_DSS"
 #define PUB_DHE_DSS_AuthStrength Authenticated
+
+#define PUB_ECDHE_Method SSL_Ephemeral_Elliptic_Curve_KEA
+#define PUB_ECDHE_SigMethod SSL_RSA_MD5_SHA_sign
+#define PUB_ECDHE_Text "ECDHE_RSA"
+#define PUB_ECDHE_AuthStrength Authenticated
 
 #define SUITE_SecLevelV Vulnerable
 #define SUITE_SecInfoV SECURITY_LOW_REASON_WEAK_METHOD

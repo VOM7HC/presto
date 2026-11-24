@@ -188,7 +188,7 @@ extern "C" HDDEDATA  EXPENTRY DdeCallback(
 
 			DdeQueryString(dwDdeInstance, hsz2, szBuf,	ARRAY_SIZE(szBuf), iCodePage);*/
 
-			return (HDDEDATA) ddeHandler->CheckConnect(hsz1);
+			return (HDDEDATA)(UINT_PTR) ddeHandler->CheckConnect(hsz1);
 		}
 		break;
 

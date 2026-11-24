@@ -1,0 +1,814 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug Native Code|Win32">
+      <Configuration>Debug Native Code</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release Native Code|Win32">
+      <Configuration>Release Native Code</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>18.0</VCProjectVersion>
+    <ProjectGuid>{546910B4-3072-444D-AD70-3CC2695DB173}</ProjectGuid>
+    <RootNamespace>jsshell</RootNamespace>
+    <Keyword>Win32Proj</Keyword>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release Native Code|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v145</PlatformToolset>
+    <UseOfMfc>false</UseOfMfc>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v145</PlatformToolset>
+    <UseOfMfc>false</UseOfMfc>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v145</PlatformToolset>
+    <UseOfMfc>false</UseOfMfc>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v145</PlatformToolset>
+    <UseOfMfc>false</UseOfMfc>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release Native Code|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup>
+    <_ProjectFileVersion>18.0.11806.211</_ProjectFileVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <OutDir>Debug\</OutDir>
+    <IntDir>Debug\</IntDir>
+    <LinkIncremental>true</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <OutDir>Release\</OutDir>
+    <IntDir>Release\</IntDir>
+    <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+    <OutDir>DebugNC\</OutDir>
+    <IntDir>DebugNC\</IntDir>
+    <LinkIncremental>true</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release Native Code|Win32'">
+    <OutDir>ReleaseNC\</OutDir>
+    <IntDir>ReleaseNC\</IntDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <AdditionalOptions>/MP %(AdditionalOptions)</AdditionalOptions>
+      <Optimization>Disabled</Optimization>
+      <AdditionalIncludeDirectories>$(ProjectDir);..\..\..\..;..\..\..;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>MSWIN;WIN32;UNICODE;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MinimalRebuild>true</MinimalRebuild>
+      <ExceptionHandling />
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
+      <PrecompiledHeader />
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+    </ClCompile>
+    <Link>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Console</SubSystem>
+      <RandomizedBaseAddress>false</RandomizedBaseAddress>
+      <DataExecutionPrevention />
+      <TargetMachine>MachineX86</TargetMachine>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <AdditionalOptions>/MP %(AdditionalOptions)</AdditionalOptions>
+      <Optimization>Full</Optimization>
+      <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
+      <OmitFramePointers>true</OmitFramePointers>
+      <WholeProgramOptimization>true</WholeProgramOptimization>
+      <AdditionalIncludeDirectories>$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>MSWIN;WIN32;UNICODE;NDEBUG;_CONSOLE;WINGOGI;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ExceptionHandling />
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+      <PrecompiledHeader />
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+    </ClCompile>
+    <Link>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Console</SubSystem>
+      <OptimizeReferences>true</OptimizeReferences>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <LinkTimeCodeGeneration>UseLinkTimeCodeGeneration</LinkTimeCodeGeneration>
+      <RandomizedBaseAddress>false</RandomizedBaseAddress>
+      <DataExecutionPrevention />
+      <TargetMachine>MachineX86</TargetMachine>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+    <ClCompile>
+      <AdditionalOptions>/MP %(AdditionalOptions)</AdditionalOptions>
+      <Optimization>Disabled</Optimization>
+      <AdditionalIncludeDirectories>$(ProjectDir);..\..\..\..;..\..\..;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>MSWIN;WIN32;UNICODE;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MinimalRebuild>true</MinimalRebuild>
+      <ExceptionHandling />
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <PrecompiledHeader />
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+    </ClCompile>
+    <Link>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Console</SubSystem>
+      <RandomizedBaseAddress>false</RandomizedBaseAddress>
+      <DataExecutionPrevention />
+      <TargetMachine>MachineX86</TargetMachine>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release Native Code|Win32'">
+    <ClCompile>
+      <AdditionalOptions>/MP %(AdditionalOptions)</AdditionalOptions>
+      <Optimization>Full</Optimization>
+      <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
+      <OmitFramePointers>true</OmitFramePointers>
+      <WholeProgramOptimization>true</WholeProgramOptimization>
+      <AdditionalIncludeDirectories>$(ProjectDir);..\..\..\..;..\..\..;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>MSWIN;WIN32;UNICODE;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ExceptionHandling />
+      <BufferSecurityCheck>false</BufferSecurityCheck>
+      <RuntimeTypeInfo>false</RuntimeTypeInfo>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+    </ClCompile>
+    <Link>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <LinkTimeCodeGeneration>UseLinkTimeCodeGeneration</LinkTimeCodeGeneration>
+      <RandomizedBaseAddress>false</RandomizedBaseAddress>
+      <DataExecutionPrevention />
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\..\memory\src\memory_debug.cpp" />
+    <ClCompile Include="..\..\..\memory\src\memory_elo.cpp" />
+    <ClCompile Include="..\..\..\memory\src\memory_events.cpp" />
+    <ClCompile Include="..\..\..\memory\src\memory_executable.cpp" />
+    <ClCompile Include="..\..\..\memory\src\memory_fundamentals.cpp" />
+    <ClCompile Include="..\..\..\memory\src\memory_group.cpp" />
+    <ClCompile Include="..\..\..\memory\src\memory_memguard.cpp" />
+    <ClCompile Include="..\..\..\memory\src\memory_mmap.cpp" />
+    <ClCompile Include="..\..\..\memory\src\memory_module.cpp" />
+    <ClCompile Include="..\..\..\memory\src\memory_opallocinfo.cpp" />
+    <ClCompile Include="..\..\..\memory\src\memory_opsrcsite.cpp" />
+    <ClCompile Include="..\..\..\memory\src\memory_pooling.cpp" />
+    <ClCompile Include="..\..\..\memory\src\memory_reporting.cpp" />
+    <ClCompile Include="..\..\..\memory\src\memory_segment.cpp" />
+    <ClCompile Include="..\..\..\memory\src\memory_smo.cpp" />
+    <ClCompile Include="..\..\..\memory\src\memory_state.cpp" />
+    <ClCompile Include="..\..\..\memory\src\memory_upperten.cpp" />
+    <ClCompile Include="..\..\..\memory\src\memory_virtualalloc.cpp" />
+    <ClCompile Include="..\..\..\regexp\src\regexp_advanced_api.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\..\regexp\src\regexp_api.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\..\regexp\src\regexp_engine.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\..\regexp\src\re_class.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\..\regexp\src\re_compiler.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\..\regexp\src\re_matcher.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\..\regexp\src\re_native.cpp" />
+    <ClCompile Include="..\..\..\regexp\src\re_native_ia32.cpp" />
+    <ClCompile Include="..\..\..\regexp\src\re_object.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\..\regexp\src\re_searcher.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\..\stdlib\src\stdlib_array.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\..\stdlib\src\stdlib_date.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\..\stdlib\src\stdlib_double_format.cpp" />
+    <ClCompile Include="..\..\..\stdlib\src\stdlib_float.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\..\stdlib\src\stdlib_integer.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\..\stdlib\src\stdlib_memory.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\..\stdlib\src\stdlib_module.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\..\stdlib\src\stdlib_printf.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\..\stdlib\src\stdlib_string.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\..\stdlib\src\stdlib_strtod.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\..\stdlib\src\stdlib_unicode.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\..\stdlib\src\thirdparty_dtoa_floitsch\stdlib_dtoa_floitsch.cpp" />
+    <ClCompile Include="..\..\..\stdlib\src\thirdparty_printf\uni_printf.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\..\stdlib\src\thirdparty_printf\uni_scanf.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\..\stdlib\src\thirdparty_rng\stdlib_mt19937ar.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\..\stdlib\util\opbitvector.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\..\stdlib\util\opdate.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\..\unicode\unicode_bidi.cpp" />
+    <ClCompile Include="..\..\..\unicode\unicode_bidiutils.cpp" />
+    <ClCompile Include="..\..\..\unicode\unicode_case.cpp" />
+    <ClCompile Include="..\..\..\unicode\unicode_linebreak.cpp" />
+    <ClCompile Include="..\..\..\unicode\unicode_module.cpp" />
+    <ClCompile Include="..\..\..\unicode\unicode_normalize.cpp" />
+    <ClCompile Include="..\..\..\unicode\unicode_properties.cpp" />
+    <ClCompile Include="..\..\..\unicode\unicode_segmenter.cpp" />
+    <ClCompile Include="..\..\..\util\adt\bytebuffer.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\oppseudothread\oppseudothread.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\structured\es_persistent.cpp" />
+    <ClCompile Include="..\src\builtins\es_array_builtins.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="..\src\builtins\es_boolean_builtins.cpp" />
+    <ClCompile Include="..\src\builtins\es_date_builtins.cpp" />
+    <ClCompile Include="..\src\builtins\es_error_builtins.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="..\src\builtins\es_function_builtins.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="..\src\builtins\es_global_builtins.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="..\src\builtins\es_json_export.cpp" />
+    <ClCompile Include="..\src\builtins\es_json_import.cpp" />
+    <ClCompile Include="..\src\builtins\es_math_builtins.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="..\src\builtins\es_number_builtins.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="..\src\builtins\es_object_builtins.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="..\src\builtins\es_regexp_builtins.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="..\src\builtins\es_string_builtins.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="..\src\builtins\es_typedarray_builtins.cpp" />
+    <ClCompile Include="..\src\compiler\es_analyzer.cpp" />
+    <ClCompile Include="..\src\compiler\es_code.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="..\src\compiler\es_compiler.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="..\src\compiler\es_compiler_expr.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="..\src\compiler\es_compiler_stmt.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="..\src\compiler\es_compiler_unroll.cpp" />
+    <ClCompile Include="..\src\compiler\es_disassembler.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="..\src\compiler\es_disassemble_instr.cpp" />
+    <ClCompile Include="..\src\compiler\es_lexer.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="..\src\compiler\es_native.cpp" />
+    <ClCompile Include="..\src\compiler\es_native_codegen.cpp" />
+    <ClCompile Include="..\src\compiler\es_native_ia32.cpp" />
+    <ClCompile Include="..\src\compiler\es_native_regalloc.cpp" />
+    <ClCompile Include="..\src\compiler\es_native_stack_frame.cpp" />
+    <ClCompile Include="..\src\compiler\es_parser.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="..\src\compiler\es_parser_expr.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="..\src\compiler\es_parser_stmt.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="..\src\compiler\es_process_instr.cpp" />
+    <ClCompile Include="..\src\compiler\es_source_location.cpp" />
+    <ClCompile Include="..\src\ecmascript_manager.cpp" />
+    <ClCompile Include="..\src\ecmascript_module.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="..\src\ecmascript_object.cpp" />
+    <ClCompile Include="..\src\ecmascript_runtime.cpp" />
+    <ClCompile Include="..\src\es_program_cache.cpp" />
+    <ClCompile Include="..\src\kernel\es_box.cpp" />
+    <ClCompile Include="..\src\kernel\es_collector.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="..\src\kernel\es_mark_sweep_heap.cpp" />
+    <ClCompile Include="..\src\kernel\es_page.cpp" />
+    <ClCompile Include="..\src\kernel\es_rts.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="..\src\kernel\es_string.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="..\src\kernel\es_value.cpp" />
+    <ClCompile Include="..\src\object\es_arguments.cpp" />
+    <ClCompile Include="..\src\object\es_array_object.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="..\src\object\es_boolean_object.cpp" />
+    <ClCompile Include="..\src\object\es_class.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="..\src\object\es_clone_object.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="..\src\object\es_date_object.cpp" />
+    <ClCompile Include="..\src\object\es_error_object.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="..\src\object\es_function.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="..\src\object\es_global_object.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="..\src\object\es_host_object.cpp" />
+    <ClCompile Include="..\src\object\es_indexed.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="..\src\object\es_number_object.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="..\src\object\es_object.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="..\src\object\es_property.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="..\src\object\es_property_table.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="..\src\object\es_regexp_object.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="..\src\object\es_special_property.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="..\src\object\es_string_object.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="..\src\object\es_typedarray.cpp" />
+    <ClCompile Include="..\src\util\es_bcdebugger.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="..\src\util\es_bclogger.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="..\src\util\es_codegenerator_ia32.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="..\src\util\es_formatter.cpp" />
+    <ClCompile Include="..\src\util\es_hash_table.cpp" />
+    <ClCompile Include="..\src\util\es_strtod.cpp" />
+    <ClCompile Include="..\src\util\es_tempbuf.cpp" />
+    <ClCompile Include="..\src\util\es_util.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="..\src\vm\es_allocation_context.cpp" />
+    <ClCompile Include="..\src\vm\es_context.cpp" />
+    <ClCompile Include="..\src\vm\es_engine.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="..\src\vm\es_execution_context.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="..\src\vm\es_frame.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\..\..\..\modules/ecmascript/carakan/src/es_pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <ClCompile Include="..\src\vm\es_instructionhandlers.cpp" />
+    <ClCompile Include="..\src\vm\es_register_blocks.cpp" />
+    <ClCompile Include="..\src\vm\es_suspended_call.cpp" />
+    <ClCompile Include="modules\pi\system\OpMemory.cpp" />
+    <ClCompile Include="modules\util\adt\opvector.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="modules\util\excepts.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="modules\util\operalib.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="modules\util\OpHashTable.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="modules\util\opstring.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="modules\util\simset.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="modules\util\tempbuf.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="modules\util\uniprntf.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="programs\jsshell.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="programs\jsshell_object.cpp" />
+    <ClCompile Include="programs\stopwatch.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug Native Code|Win32'">
+      </PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+      </PrecompiledHeader>
+    </ClCompile>
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

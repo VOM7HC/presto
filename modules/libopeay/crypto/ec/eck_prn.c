@@ -62,7 +62,7 @@
  */
 
 #include <stdio.h>
-#include "cryptlib.h"
+#include <openssl/cryptlib.h>
 #include <openssl/evp.h>
 #include <openssl/ec.h>
 #include <openssl/bn.h>
@@ -262,7 +262,7 @@ int ECPKParameters_print(BIO *bp, const EC_GROUP *x, int off)
 			seed_len = EC_GROUP_get_seed_len(x);
 
 		buf_len += 10;
-		if ((buffer = OPENSSL_malloc(buf_len)) == NULL)
+		if ((buffer = (unsigned char *)OPENSSL_malloc(buf_len)) == NULL)
 			{
 			reason = ERR_R_MALLOC_FAILURE;
 			goto err;

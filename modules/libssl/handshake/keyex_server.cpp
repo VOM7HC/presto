@@ -18,6 +18,8 @@
 #include "modules/libssl/keyex/sslkeyex.h"
 #include "modules/libssl/handshake/rsaparam.h"
 #include "modules/libssl/handshake/dhparam.h"
+#include "modules/libssl/handshake/ecdhparam.h"
+void ecdhe_debug_logf(const char *fmt, ...);
 #include "modules/libssl/handshake/keyex_server.h"
 
 #include "modules/util/cleanse.h"
@@ -52,6 +54,7 @@ SSL_Server_Key_Exchange_st::~SSL_Server_Key_Exchange_st()
 
 void SSL_Server_Key_Exchange_st::SetCommState(SSL_ConnectionState *item)
 {
+	ecdhe_debug_logf("SetCommState item=%p cipherdesc=%p", (void *) item, (void *) ((item != NULL && item->session != NULL) ? item->session->cipherdescription : NULL));
 	connstate = item;
 	if(connstate != NULL && connstate->session != NULL && connstate->session->cipherdescription != NULL)
 	{
@@ -83,7 +86,7 @@ SSL_KEA_ACTION SSL_Server_Key_Exchange_st::ProcessMessage(SSL_ConnectionState *p
 
 	SetCipher(cipher->SignCipherMethod);
 
-	if(!Verify(pending->client_random, pending->server_random , &msg))
+	BOOL signature_ok = Verify(pending->client_random, pending->server_random , &msg); ecdhe_debug_logf("ServerKeyExchange kea=%d signature_ok=%d", (int) alg, (int) signature_ok); if(!signature_ok)
 	{
 		if(!pending->server_info->UseReducedDHE())
 		{
@@ -131,6 +134,17 @@ BOOL SSL_Server_Key_Exchange_st::Valid(SSL_Alert *msg) const
 			return FALSE;
 		break;
 #endif // SSL_DH_SUPPORT
+    case SSL_Ephemeral_Elliptic_Curve_KEA :
+		if(ec == NULL)
+		{
+			if(msg != NULL)
+				msg->Set(SSL_Internal, SSL_InternalError);
+			return FALSE;
+		}
+		ecdhe_debug_logf("Valid ECDHE ec=%p", (void *) ec);
+		if(!ec->Valid(msg))
+			return FALSE;
+		break;
     case SSL_NULL_KEA : break;
 		
     case SSL_Illegal_KEA:
@@ -199,6 +213,24 @@ void SSL_Server_Key_Exchange_st::SetKEA(SSL_KeyExchangeAlgorithm kea)
 			}
 			break;
 #endif // SSL_DH_SUPPORT
+		case SSL_Ephemeral_Elliptic_Curve_KEA :
+			ec = OP_NEW(SSL_ServerECDHParams, ());
+			ecdhe_debug_logf("SetKEA ECDHE ok=%d", (int) (ec != NULL));
+			if(ec == NULL)
+			{
+				RaiseAlert(SSL_Internal,SSL_Allocation_Failure);
+				alg = SSL_NULL_KEA;
+				return;
+			}
+			params = ec;
+			if(connstate != NULL)
+			{
+				SetSignatureAlgorithm(connstate->sigalg);
+
+				cipher = connstate->read.cipher;
+				SetCipher(cipher->SignCipherMethod);
+			}
+			break;
 		case SSL_Illegal_KEA:
 		case SSL_NULL_KEA :
 			alg=kea;

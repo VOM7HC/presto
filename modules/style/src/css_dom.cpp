@@ -1553,7 +1553,7 @@ again_with_all_defaults:
 				keyword = background_repeat[background_repeat_idx].value.type;
 				if (keyword != CSS_VALUE_repeat || allow_default)
 				{
-					CSS::FormatCssValueL((void*)(long)keyword, CSS::CSS_VALUE_TYPE_keyword, buffer, space_before);
+					CSS::FormatCssValueL((void*)(INTPTR)keyword, CSS::CSS_VALUE_TYPE_keyword, buffer, space_before);
 					space_before = TRUE;
 				}
 				background_repeat_idx++;
@@ -1573,7 +1573,7 @@ again_with_all_defaults:
 			keyword = background_attachment[layer_idx % n_background_attachment].value.type;
 			if (keyword != CSS_VALUE_scroll || allow_default)
 			{
-				CSS::FormatCssValueL((void*)(long)keyword, CSS::CSS_VALUE_TYPE_keyword, buffer, space_before);
+				CSS::FormatCssValueL((void*)(INTPTR)keyword, CSS::CSS_VALUE_TYPE_keyword, buffer, space_before);
 				space_before = TRUE;
 			}
 		}
@@ -1588,7 +1588,7 @@ again_with_all_defaults:
 				if (background_position[background_position_idx].value_type == CSS_IDENT)
 				{
 					keyword = background_position[background_position_idx].value.type;
-					CSS::FormatCssValueL((void*)(long)keyword, CSS::CSS_VALUE_TYPE_keyword, buffer, space_before);
+					CSS::FormatCssValueL((void*)(INTPTR)keyword, CSS::CSS_VALUE_TYPE_keyword, buffer, space_before);
 					layer_has_bg_position = TRUE;
 					space_before = TRUE;
 				}
@@ -1647,7 +1647,7 @@ again_with_all_defaults:
 
 						slash_outputted = TRUE;
 
-						CSS::FormatCssValueL((void*)(long)keyword, CSS::CSS_VALUE_TYPE_keyword, buffer, TRUE);
+						CSS::FormatCssValueL((void*)(INTPTR)keyword, CSS::CSS_VALUE_TYPE_keyword, buffer, TRUE);
 						space_before = TRUE;
 					}
 				}
@@ -1684,7 +1684,7 @@ again_with_all_defaults:
 			keyword = background_origin[layer_idx % n_background_origin].value.type;
 			if (keyword != CSS_VALUE_padding_box || allow_default)
 			{
-				CSS::FormatCssValueL((void*)(long)keyword, CSS::CSS_VALUE_TYPE_keyword, buffer, space_before);
+				CSS::FormatCssValueL((void*)(INTPTR)keyword, CSS::CSS_VALUE_TYPE_keyword, buffer, space_before);
 				space_before = TRUE;
 			}
 		}
@@ -1697,7 +1697,7 @@ again_with_all_defaults:
 			keyword = background_clip[layer_idx % n_background_clip].value.type;
 			if (keyword != CSS_VALUE_border_box || allow_default)
 			{
-				CSS::FormatCssValueL((void*)(long)keyword, CSS::CSS_VALUE_TYPE_keyword, buffer, space_before);
+				CSS::FormatCssValueL((void*)(INTPTR)keyword, CSS::CSS_VALUE_TYPE_keyword, buffer, space_before);
 				space_before = TRUE;
 			}
 		}

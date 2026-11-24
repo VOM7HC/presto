@@ -90,7 +90,7 @@ EC_GROUP *EC_GROUP_new(const EC_METHOD *meth)
 		return NULL;
 		}
 
-	ret = OPENSSL_malloc(sizeof *ret);
+	ret = (EC_GROUP *)OPENSSL_malloc(sizeof *ret);
 	if (ret == NULL)
 		{
 		ECerr(EC_F_EC_GROUP_NEW, ERR_R_MALLOC_FAILURE);
@@ -229,7 +229,7 @@ int EC_GROUP_copy(EC_GROUP *dest, const EC_GROUP *src)
 		{
 		if (dest->seed)
 			OPENSSL_free(dest->seed);
-		dest->seed = OPENSSL_malloc(src->seed_len);
+		dest->seed = (unsigned char *)OPENSSL_malloc(src->seed_len);
 		if (dest->seed == NULL)
 			return 0;
 		if (!memcpy(dest->seed, src->seed, src->seed_len))
@@ -385,7 +385,7 @@ size_t EC_GROUP_set_seed(EC_GROUP *group, const unsigned char *p, size_t len)
 	if (!len || !p)
 		return 1;
 
-	if ((group->seed = OPENSSL_malloc(len)) == NULL)
+	if ((group->seed = (unsigned char *)OPENSSL_malloc(len)) == NULL)
 		return 0;
 	memcpy(group->seed, p, len);
 	group->seed_len = len;
@@ -569,7 +569,7 @@ int EC_EX_DATA_set_data(EC_EXTRA_DATA **ex_data, void *data,
 		/* no explicit entry needed */
 		return 1;
 
-	d = OPENSSL_malloc(sizeof *d);
+	d = (EC_EXTRA_DATA *)OPENSSL_malloc(sizeof *d);
 	if (d == NULL)
 		return 0;
 
@@ -707,7 +707,7 @@ EC_POINT *EC_POINT_new(const EC_GROUP *group)
 		return NULL;
 		}
 
-	ret = OPENSSL_malloc(sizeof *ret);
+	ret = (EC_POINT *)OPENSSL_malloc(sizeof *ret);
 	if (ret == NULL)
 		{
 		ECerr(EC_F_EC_POINT_NEW, ERR_R_MALLOC_FAILURE);

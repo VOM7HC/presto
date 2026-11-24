@@ -11675,7 +11675,7 @@ TableContent::Layout(LayoutProperties* cascade, LayoutInfo& info, HTML_Element* 
 			if (html_element->Type() == Markup::HTE_TABLE)
 			{
 				BOOL has_html_border = html_element->HasNumAttr(Markup::HA_BORDER);
-				if (has_html_border && long(html_element->GetAttr(Markup::HA_BORDER, ITEM_TYPE_NUM, (void*) 0)) == 0)
+				if (has_html_border && INTPTR(html_element->GetAttr(Markup::HA_BORDER, ITEM_TYPE_NUM, (void*) 0)) == 0)
 				{
 					packed.frame = TABLE_FRAME_void;
 					packed.rules = TABLE_RULES_none;

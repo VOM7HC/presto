@@ -1503,7 +1503,7 @@ void CSS::FormatDeclarationL(TempBuffer* tmp_buf, const CSS_decl* decl, BOOL spa
 	switch (decl->GetDeclType())
 	{
 	case CSS_DECL_TYPE:
-		CSS::FormatCssValueL((void*)(long)decl->TypeValue(), CSS_VALUE_TYPE_keyword, tmp_buf, space_before);
+		CSS::FormatCssValueL((void*)(INTPTR)decl->TypeValue(), CSS_VALUE_TYPE_keyword, tmp_buf, space_before);
 		break;
 
 	case CSS_DECL_STRING:
@@ -1528,7 +1528,7 @@ void CSS::FormatDeclarationL(TempBuffer* tmp_buf, const CSS_decl* decl, BOOL spa
 				tmp_buf->AppendL(tmp_str);
 			}
 			else
-				CSS::FormatCssValueL((void*)decl->LongValue(), CSS_VALUE_TYPE_long, tmp_buf, space_before);
+				CSS::FormatCssValueL((void*)(INTPTR)decl->LongValue(), CSS_VALUE_TYPE_long, tmp_buf, space_before);
 		}
 		break;
 
@@ -1727,7 +1727,7 @@ CSS::FormatCssGenericValueL(CSSProperty prop,
 				else
 					keyword &= CSS_GENERIC_FONT_FAMILY_mask;
 			}
-			CSS::FormatCssValueL((void*)(long)keyword, CSS_VALUE_TYPE_keyword, tmp_buf, space_before);
+			CSS::FormatCssValueL((void*)(INTPTR)keyword, CSS_VALUE_TYPE_keyword, tmp_buf, space_before);
 		}
 		break;
 	case CSS_STRING_LITERAL:
@@ -1902,7 +1902,7 @@ void CSS::FormatCssColorL(long color_value, TempBuffer* tmp_buf, BOOL space_befo
 		long color_index = color_value & CSS_COLOR_KEYWORD_TYPE_index;
 
 		if ((color_value & CSS_COLOR_KEYWORD_TYPE_ui_color) == CSS_COLOR_KEYWORD_TYPE_ui_color)
-			CSS::FormatCssValueL((void*)color_index, CSS_VALUE_TYPE_keyword, tmp_buf, FALSE);
+			CSS::FormatCssValueL((void*)(INTPTR)color_index, CSS_VALUE_TYPE_keyword, tmp_buf, FALSE);
 		else if (COLOR_is_indexed(color_value))
 			tmp_buf->AppendL(HTM_Lex::GetColNameByIndex(color_index));
 		else
@@ -1920,7 +1920,7 @@ void CSS::FormatCssColorL(long color_value, TempBuffer* tmp_buf, BOOL space_befo
 
 			OP_ASSERT(color_index);
 
-			CSS::FormatCssValueL((void*)color_index, CSS_VALUE_TYPE_keyword, tmp_buf, FALSE);
+			CSS::FormatCssValueL((void*)(INTPTR)color_index, CSS_VALUE_TYPE_keyword, tmp_buf, FALSE);
 		}
 	}
 	else
@@ -1975,11 +1975,11 @@ void CSS::FormatCssValueL(void* value, CssValue_t type, TempBuffer* tmp_buf, BOO
 		return;
 
     case CSS_VALUE_TYPE_long:
-        uni_ltoa((long)value, tmp_str, 10);
+        uni_ltoa((INTPTR)value, tmp_str, 10);
         break;
 
     case CSS_VALUE_TYPE_color:
-        HTM_Lex::GetRGBStringFromVal((long)value, tmp_str, FALSE);
+        HTM_Lex::GetRGBStringFromVal((INTPTR)value, tmp_str, FALSE);
         break;
 
     case CSS_VALUE_TYPE_string:

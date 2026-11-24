@@ -229,13 +229,10 @@ OP_STATUS WindowsOpMessageLoop::RequestPeer(int& peer, OpMessageAddress requeste
 	{
 		case COMPONENT_TEST:
 		case COMPONENT_PLUGIN:
-		case COMPONENT_PLUGIN_WIN32:
 		{
 			OpFile executable;
 			if (type == COMPONENT_PLUGIN)
 				executable.Construct(UNI_L("opera_plugin_wrapper.exe"), OPFILE_PLUGINWRAPPER_FOLDER);
-			else if (type == COMPONENT_PLUGIN_WIN32)
-				executable.Construct(UNI_L("opera_plugin_wrapper_32.exe"), OPFILE_PLUGINWRAPPER_FOLDER);
 			else
 				executable.Construct(UNI_L("opera.exe"), OPFILE_RESOURCES_FOLDER);
 

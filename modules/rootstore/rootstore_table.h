@@ -181,6 +181,9 @@
 
 #include "modules/rootstore/defcert/digcert_aid.h"
 #include "modules/rootstore/defcert/digicert_global.h"
+#include "modules/rootstore/defcert/digicert_global_root_g2.h"
+#include "modules/rootstore/defcert/sectigo_public_server_root_r46.h"
+#include "modules/rootstore/defcert/isrg_root_x1.h"
 
 #include "modules/rootstore/defcert/kisa_3280.h"
 #include "modules/rootstore/defcert/kisa_wrsa.h"
@@ -385,6 +388,12 @@ LOCAL_PREFIX_CONST_ARRAY (static, DEFCERT_st, defcerts)
 	DEFCERT_ITEM(DIGICERT_AID_ROOT, FALSE, FALSE , NULL, SSL_Options_Version_9_50b)
 	DEFCERT_ITEM(DIGICERT_GLOBAL_ROOT, FALSE, FALSE , NULL, SSL_Options_Version_9_50b)
 	DEFCERT_ITEM_WITH_DEPEND_PRESHIP(DIGICERT_HA_EV_ROOT, FALSE, FALSE , NULL, SSL_Options_Version_9_50b, &Digicert_EV_dep)
+
+	// Current roots used by large sites (DigiCert G2: Microsoft, Apple; Sectigo R46: GitHub; ISRG X1: Wikipedia).
+	// Verified against the server-presented chains and the Git for Windows CA bundle.
+	DEFCERT_ITEM(DIGICERT_GLOBAL_ROOT_G2, FALSE, FALSE , "DigiCert Global Root G2", SSL_Options_Version_12_00)
+	DEFCERT_ITEM(SECTIGO_PUBLIC_SERVER_ROOT_R46, FALSE, FALSE , "Sectigo Public Server Authentication Root R46", SSL_Options_Version_12_00)
+	DEFCERT_ITEM(ISRG_ROOT_X1, FALSE, FALSE , "ISRG Root X1", SSL_Options_Version_12_00)
 
 	DEFCERT_ITEM(KISA_3280_ROOT, FALSE, FALSE , NULL, SSL_Options_Version_9_50b)
 	DEFCERT_ITEM(KISA_WRSA_ROOT, FALSE, FALSE , NULL, SSL_Options_Version_9_50b)

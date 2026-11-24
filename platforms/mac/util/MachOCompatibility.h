@@ -1295,7 +1295,7 @@ CFB_DECLARE_PRIVATE_EXTPTR(IOSurfaceGetID);
 	
 // CGLTexImageIOSurface2D is declared by the 10.13+ SDK; no shim needed.
 
-// LaunchServices for renaming of the PluginWrapper32/64 process
+// LaunchServices for renaming of the PluginWrapper64 process
 	
 CFB_DECLARE_EXTDATAPTR(CFStringRef, _kLSDisplayNameKey);
 #define kLSDisplayNameKey _kLSDisplayNameKey

@@ -1338,7 +1338,6 @@ OP_STATUS OperaInstaller::Install_MAPI_Libraries()
 	const uni_char* mapi_path[] =
 	{
 		{UNI_L("mapi\\OperaMapi.dll")},
-		{UNI_L("mapi\\OperaMapi_32.dll")},
 	};
 
 	OP_STATUS status = OpStatus::OK;
@@ -1350,16 +1349,6 @@ OP_STATUS OperaInstaller::Install_MAPI_Libraries()
 		if (OpStatus::IsError(status = WindowsOpDesktopResources::GetFolderPath(FOLDERID_ProgramFiles, CSIDL_PROGRAM_FILES, tmp, FALSE)))
 			break;
 		OpAutoPtr<OpString> ptr(OP_NEW(OpString,(tmp)));
-		if (!ptr.get())
-		{
-			status = OpStatus::ERR_NO_MEMORY;
-			break;
-		}
-		if (OpStatus::IsError(status = pf_path.Add(ptr.release())))
-			break;
-		if (OpStatus::IsError(status = WindowsOpDesktopResources::GetFolderPath(FOLDERID_ProgramFilesX86, CSIDL_PROGRAM_FILESX86, tmp, FALSE)))
-			break;
-		ptr.reset(OP_NEW(OpString,(tmp)));
 		if (!ptr.get())
 		{
 			status = OpStatus::ERR_NO_MEMORY;
@@ -1477,7 +1466,7 @@ OP_STATUS OperaInstaller::Install_Registry()
 
 		OpString key_reported;
 		key_reported.Empty();
-		INST_HANDLE_ERROR(INIT_KEY_REPORTED_FAILED, NULL, key_reported.AppendFormat(UNI_L("%s")UNI_L(PATHSEP)UNI_L("%s"), m_installer_regops[i].key_path, m_installer_regops[i].value_name ));
+		INST_HANDLE_ERROR(INIT_KEY_REPORTED_FAILED, NULL, key_reported.AppendFormat(UNI_L("%s") UNI_L(PATHSEP) UNI_L("%s"), m_installer_regops[i].key_path, m_installer_regops[i].value_name ));
 		if (uninstall_key)
 		{
 			INST_HANDLE_ERROR(REGISTRY_OPERATION_FAILED, key_reported.CStr(), DoRegistryOperation(root_key, m_installer_regops[i], key_path, m_installer_transaction, m_install_log));
@@ -1964,12 +1953,6 @@ OP_STATUS OperaInstaller::Install_Finalize()
 	OpStatus::Ignore(WindowsOpSystemInfo::AddToWindowsFirewallException(exe_path, plugin_wrapper_str));
 
 	RETURN_IF_ERROR(exe_path.Set(m_install_folder));
-	RETURN_IF_ERROR(exe_path.Append(UNI_L(PATHSEP) UNI_L("pluginwrapper") UNI_L(PATHSEP) UNI_L("opera_plugin_wrapper_32.exe")));
-
-	OpStringC plugin_wrapper_32bit_str(UNI_L("Opera Internet Browser - Plugin wrapper (32-bit)"));
-	OpStatus::Ignore(WindowsOpSystemInfo::AddToWindowsFirewallException(exe_path, plugin_wrapper_32bit_str));
-
-	RETURN_IF_ERROR(exe_path.Set(m_install_folder));
 	RETURN_IF_ERROR(exe_path.Append(UNI_L(PATHSEP) UNI_L("Opera.exe")));
 
 	OpStringC opera_str(UNI_L("Opera Internet Browser"));
@@ -2310,7 +2293,7 @@ OP_STATUS OperaInstaller::Uninstall_Registry()
 	{
 		OpString key_reported;
 		key_reported.Empty();
-		INST_HANDLE_ERROR(INIT_KEY_REPORTED_FAILED, NULL, key_reported.AppendFormat(UNI_L("%d|%s")UNI_L(PATHSEP)UNI_L("%s"),key_log->GetCleanKey(), key_log->GetKeyPath(), key_log->GetValueName()));
+		INST_HANDLE_ERROR(INIT_KEY_REPORTED_FAILED, NULL, key_reported.AppendFormat(UNI_L("%d|%s") UNI_L(PATHSEP) UNI_L("%s"),key_log->GetCleanKey(), key_log->GetKeyPath(), key_log->GetValueName()));
 
 		//Use the clean value that was stored in the log to find out what we need to remove.
 		if (key_log->GetCleanKey() == 0)
@@ -2356,16 +2339,6 @@ OP_STATUS OperaInstaller::Uninstall_MAPI_Libraries()
 		if (OpStatus::IsError(status = WindowsOpDesktopResources::GetFolderPath(FOLDERID_ProgramFiles, CSIDL_PROGRAM_FILES, tmp, FALSE)))
 			break;
 		OpAutoPtr<OpString> ptr(OP_NEW(OpString,(tmp)));
-		if (!ptr.get())
-		{
-			status = OpStatus::ERR_NO_MEMORY;
-			break;
-		}
-		if (OpStatus::IsError(status = pf_path.Add(ptr.release())))
-			break;
-		if (OpStatus::IsError(status = WindowsOpDesktopResources::GetFolderPath(FOLDERID_ProgramFilesX86, CSIDL_PROGRAM_FILESX86, tmp, FALSE)))
-			break;
-		ptr.reset(OP_NEW(OpString,(tmp)));
 		if (!ptr.get())
 		{
 			status = OpStatus::ERR_NO_MEMORY;
@@ -3892,7 +3865,7 @@ OP_STATUS OperaInstaller::DoRegistryOperation(HKEY root_key, const RegistryOpera
 			case REG_DWORD:
 				//DWORD values are specified as the actual value, casted as a void pointer in the RegistryOperation structure
 				//We need to create a new DWORD with that value and cast it to BYTE*
-				RETURN_OOM_IF_NULL(value_data = (BYTE*)(OP_NEW(DWORD, ((DWORD)operation.value_data))));
+				RETURN_OOM_IF_NULL(value_data = (BYTE*)(OP_NEW(DWORD, ((DWORD)(UINT_PTR)operation.value_data))));
 				value_data_size = sizeof(DWORD);
 				break;
 

@@ -37,7 +37,7 @@ public:
 	virtual void	PerformActionL(DataStream::DatastreamAction action, uint32 arg1=0, uint32 arg2=0);
 
     SSL_HandShakeMessage(const SSL_HandShakeMessage &old);
-    OP_STATUS SetMessage( SSL_HandShakeType);
+    OP_STATUS SetMessage( SSL_HandShakeType, BOOL ecdh_key_exchange = FALSE);
     SSL_HandShakeType GetMessage() const; 
 	
     void SetCommState(SSL_ConnectionState *item);

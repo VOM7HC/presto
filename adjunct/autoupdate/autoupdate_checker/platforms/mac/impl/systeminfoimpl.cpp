@@ -21,10 +21,10 @@ namespace opera_update_checker
 
     /* virtual */ const char* SystemInfo::GetArch()
     {
-#ifdef __x86_64
-  return "x86_64";
+#if defined(__arm64__) || defined(__aarch64__)
+  return "arm64";
 #else
-  return "i386";
+  return "x86_64";
 #endif
     }
   }

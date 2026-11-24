@@ -148,15 +148,8 @@ sub Build
 		push(@shipping_targets, "release");
 	}
 
-	# Add the x64/i386 target
-	if ($self->{_platform} =~ /x64/i)
-	{
-		push(@shipping_targets, "x64");
-	}
-	else
-	{
-		push(@shipping_targets, "i386");
-	}
+	# Add the x64 target (x64 only: the i386 target was removed)
+	push(@shipping_targets, "x64");
 	
 	# Add any targets from the features
 	push(@shipping_targets, $fs->GetPackagingTargets(@features_files));

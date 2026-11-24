@@ -56,13 +56,14 @@
  */
 
 #include <stdio.h>
-#include "cryptlib.h"
+#include <openssl/cryptlib.h>
 #include <openssl/asn1t.h>
 #include <openssl/x509.h>
 #include <openssl/ec.h>
 #include <openssl/ecdsa.h>
 #include <openssl/evp.h>
-#include "evp_locl.h"
+#include "modules/libopeay/crypto/evp/evp_locl.h"
+#include "modules/libopeay/libopeay_arrays.h"
 
 /* EC pkey context structure */
 
@@ -77,7 +78,7 @@ typedef struct
 static int pkey_ec_init(EVP_PKEY_CTX *ctx)
 	{
 	EC_PKEY_CTX *dctx;
-	dctx = OPENSSL_malloc(sizeof(EC_PKEY_CTX));
+	dctx = (EC_PKEY_CTX *)OPENSSL_malloc(sizeof(EC_PKEY_CTX));
 	if (!dctx)
 		return 0;
 	dctx->gen_group = NULL;
@@ -93,8 +94,8 @@ static int pkey_ec_copy(EVP_PKEY_CTX *dst, EVP_PKEY_CTX *src)
 	EC_PKEY_CTX *dctx, *sctx;
 	if (!pkey_ec_init(dst))
 		return 0;
-       	sctx = src->data;
-	dctx = dst->data;
+       	sctx = (EC_PKEY_CTX *)src->data;
+	dctx = (EC_PKEY_CTX *)dst->data;
 	if (sctx->gen_group)
 		{
 		dctx->gen_group = EC_GROUP_dup(sctx->gen_group);
@@ -107,7 +108,7 @@ static int pkey_ec_copy(EVP_PKEY_CTX *dst, EVP_PKEY_CTX *src)
 
 static void pkey_ec_cleanup(EVP_PKEY_CTX *ctx)
 	{
-	EC_PKEY_CTX *dctx = ctx->data;
+	EC_PKEY_CTX *dctx = (EC_PKEY_CTX *)ctx->data;
 	if (dctx)
 		{
 		if (dctx->gen_group)
@@ -121,7 +122,7 @@ static int pkey_ec_sign(EVP_PKEY_CTX *ctx, unsigned char *sig, size_t *siglen,
 	{
 	int ret, type;
 	unsigned int sltmp;
-	EC_PKEY_CTX *dctx = ctx->data;
+	EC_PKEY_CTX *dctx = (EC_PKEY_CTX *)ctx->data;
 	EC_KEY *ec = ctx->pkey->pkey.ec;
 
 	if (!sig)
@@ -154,7 +155,7 @@ static int pkey_ec_verify(EVP_PKEY_CTX *ctx,
 					const unsigned char *tbs, size_t tbslen)
 	{
 	int ret, type;
-	EC_PKEY_CTX *dctx = ctx->data;
+	EC_PKEY_CTX *dctx = (EC_PKEY_CTX *)ctx->data;
 	EC_KEY *ec = ctx->pkey->pkey.ec;
 
 	if (dctx->md)
@@ -203,7 +204,7 @@ static int pkey_ec_derive(EVP_PKEY_CTX *ctx, unsigned char *key, size_t *keylen)
 
 static int pkey_ec_ctrl(EVP_PKEY_CTX *ctx, int type, int p1, void *p2)
 	{
-	EC_PKEY_CTX *dctx = ctx->data;
+	EC_PKEY_CTX *dctx = (EC_PKEY_CTX *)ctx->data;
 	EC_GROUP *group;
 	switch (type)
 		{
@@ -229,7 +230,7 @@ static int pkey_ec_ctrl(EVP_PKEY_CTX *ctx, int type, int p1, void *p2)
 			ECerr(EC_F_PKEY_EC_CTRL, EC_R_INVALID_DIGEST_TYPE);
 			return 0;
 			}
-		dctx->md = p2;
+		dctx->md = (const EVP_MD *)p2;
 		return 1;
 
 		case EVP_PKEY_CTRL_PEER_KEY:
@@ -251,9 +252,9 @@ static int pkey_ec_ctrl_str(EVP_PKEY_CTX *ctx,
 	if (!strcmp(type, "ec_paramgen_curve"))
 		{
 		int nid;
-		nid = OBJ_sn2nid(value);
+		nid = NID_undef /* short names: not in this build */;
 		if (nid == NID_undef)
-			nid = OBJ_ln2nid(value);
+			nid = NID_undef /* long names: not in this build */;
 		if (nid == NID_undef)
 			{
 			ECerr(EC_F_PKEY_EC_CTRL_STR, EC_R_INVALID_CURVE);
@@ -267,7 +268,7 @@ static int pkey_ec_ctrl_str(EVP_PKEY_CTX *ctx,
 static int pkey_ec_paramgen(EVP_PKEY_CTX *ctx, EVP_PKEY *pkey)
 	{
 	EC_KEY *ec = NULL;
-	EC_PKEY_CTX *dctx = ctx->data;
+	EC_PKEY_CTX *dctx = (EC_PKEY_CTX *)ctx->data;
 	int ret = 0;
 	if (dctx->gen_group == NULL)
 		{
@@ -303,8 +304,8 @@ static int pkey_ec_keygen(EVP_PKEY_CTX *ctx, EVP_PKEY *pkey)
 	return EC_KEY_generate_key(pkey->pkey.ec);
 	}
 
-const EVP_PKEY_METHOD ec_pkey_meth = 
-	{
+CONST_EVP_PKEY_METHOD_ITEM(ec_pmeth__ec_pkey_meth,
+	
 	EVP_PKEY_EC,
 	0,
 	pkey_ec_init,
@@ -337,4 +338,4 @@ const EVP_PKEY_METHOD ec_pkey_meth =
 	pkey_ec_ctrl,
 	pkey_ec_ctrl_str
 
-	};
+	);

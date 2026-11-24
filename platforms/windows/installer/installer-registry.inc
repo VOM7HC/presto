@@ -72,11 +72,7 @@
 {UNI_L("Software\\Clients\\News\\Opera{Product}\\Protocols\\nntp\\open\\ddeexec"),				NULL,								REG_DEL_KEY,NULL,														OLDER_THAN_WIN2K, HKEY_LOCAL_MACHINE, PRODUCT_OPERA | PRODUCT_OPERA_NEXT, 0},
 
 {UNI_L("Software\\Clients\\Mail\\Opera{Product}"),												NULL,								REG_SZ,		UNI_L("Opera{Product}"),									OLDER_THAN_WIN2K, NULL, PRODUCT_OPERA | PRODUCT_OPERA_NEXT, 1},
-#ifdef _WIN64
-{UNI_L("Software\\Clients\\Mail\\Opera{Product}"),												UNI_L("DLLPath"),					REG_SZ,		UNI_L("{Resources}mapi\\OperaMAPI_32.dll"),					OLDER_THAN_WIN2K, HKEY_LOCAL_MACHINE, PRODUCT_OPERA | PRODUCT_OPERA_NEXT, 1},
-#else
 {UNI_L("Software\\Clients\\Mail\\Opera{Product}"),												UNI_L("DLLPath"),					REG_SZ,		UNI_L("{Resources}mapi\\OperaMAPI.dll"),					OLDER_THAN_WIN2K, HKEY_LOCAL_MACHINE, PRODUCT_OPERA | PRODUCT_OPERA_NEXT, 1},
-#endif
 {UNI_L("Software\\Clients\\Mail\\Opera{Product}"),												UNI_L("LocalizedString"),			REG_SZ,		UNI_L("Opera{Product}"),									OLDER_THAN_WIN2K, NULL, PRODUCT_OPERA | PRODUCT_OPERA_NEXT, 1},
 {UNI_L("Software\\Clients\\Mail\\Opera{Product}\\DefaultIcon"),									NULL,								REG_SZ,		UNI_L("{Resources}Opera.exe,3"),						OLDER_THAN_WIN2K, NULL, PRODUCT_OPERA | PRODUCT_OPERA_NEXT, 1},
 {UNI_L("Software\\Clients\\Mail\\Opera{Product}\\InstallInfo"),									UNI_L("ShowIconsCommand"),			REG_SZ,		UNI_L("\"{Resources}Opera.exe\" /ShowIconsCommand"),		OLDER_THAN_WIN2K, HKEY_LOCAL_MACHINE, PRODUCT_OPERA | PRODUCT_OPERA_NEXT, 1},

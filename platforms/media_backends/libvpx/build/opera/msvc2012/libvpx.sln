@@ -1,6 +1,8 @@
 ﻿
-Microsoft Visual Studio Solution File, Format Version 11.00
-# Visual Studio 11
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 18
+VisualStudioVersion = 18.6.11819.183 stable
+MinimumVisualStudioVersion = 10.0.40219.1
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "libvpx", "libvpx.vcxproj", "{DCE19DAF-69AC-46DB-B14A-39F0FAA5DB74}"
 	ProjectSection(ProjectDependencies) = postProject
 		{20676F6A-D266-4672-B19F-7471E658331A} = {20676F6A-D266-4672-B19F-7471E658331A}
@@ -9,9 +11,6 @@ EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "libvpx_asm_offsets", "libvpx_asm_offsets.vcxproj", "{79B3E247-422E-4699-A4F2-FF829CD1417A}"
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "libvpx_int_extract", "libvpx_int_extract.vcxproj", "{20676F6A-D266-4672-B19F-7471E658331A}"
-	ProjectSection(ProjectDependencies) = postProject
-		{79B3E247-422E-4699-A4F2-FF829CD1417A} = {79B3E247-422E-4699-A4F2-FF829CD1417A}
-	EndProjectSection
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -48,5 +47,8 @@ Global
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {C120C126-2AEE-47C7-915E-CB76C8CFE015}
 	EndGlobalSection
 EndGlobal

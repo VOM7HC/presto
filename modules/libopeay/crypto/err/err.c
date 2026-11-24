@@ -798,7 +798,7 @@ unsigned long ERR_get_error_line_data(const char **file, int *line,
 unsigned long ERR_peek_error(void)
 	{ return(get_error_values(0,0,NULL,NULL,NULL,NULL)); }
 
-#ifndef OPERA_SMALL_VERSION
+#if 1 /* EC: this block is needed by elliptic-curve support */
 unsigned long ERR_peek_error_line(const char **file, int *line)
 	{ return(get_error_values(0,0,file,line,NULL,NULL)); }
 

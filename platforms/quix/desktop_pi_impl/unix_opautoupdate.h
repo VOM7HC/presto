@@ -53,7 +53,7 @@ public:
       *
       * @param arch (in/out) Name of architecture
       *
-      * Example of values: i386, ppc, sparc, x86-64
+      * Example of values: ppc, sparc, x86-64
       *	 
       * @return OP_STATUS Returns OpStatus::OK on success, otherwise OpStatus::ERR.
       */

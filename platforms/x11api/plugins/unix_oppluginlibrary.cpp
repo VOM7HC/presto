@@ -130,20 +130,9 @@ OP_STATUS UnixOpPluginLibrary::GetComponentType(const char* dirpath, const char*
 
 	// On x86-64 Linux and FreeBSD it's possible to run (non-native) LinuxIA32 plugins
 #ifdef ARCHITECTURE_IA32
-# if (defined(SIXTY_FOUR_BIT) && defined(__linux__)) || defined(__FreeBSD__)
-	// Linux ELF files use either ELFOSABI_NONE or ELFOSABI_GNU
-	// FreeBSD ELF files always use ELFOSABI_FREEBSD, so should not be caught
-	// by this
-	if ((identifier.GetOSABI() == ElfIdentifier::ELFOSABI_NONE ||
-		identifier.GetOSABI() == ElfIdentifier::ELFOSABI_GNU) &&
-		identifier.GetMachine() == ElfIdentifier::EM_386)
-		type = COMPONENT_PLUGIN_LINUX_IA32;
-# elif defined(THIRTY_TWO_BIT)
-	// Only accept binaries intended for this architecture (to remove 64-bit
-	// plugins from the list)
-	if (identifier.GetMachine() != ElfIdentifier::EM_386)
+	// x86-64 only: 32-bit (EM_386) plugins are not offered, there is no 32-bit plugin wrapper.
+	if (identifier.GetMachine() == ElfIdentifier::EM_386)
 		return OpStatus::ERR;
-# endif // (SIXTY_FOUR_BIT && __linux) || __FreeBSD__
 #endif // ARCHITECTURE_IA32
 
 	return OpStatus::OK;

@@ -21,14 +21,14 @@ $operadir =~ s|/[^/]+/[^/]+/[^/]+/?$||;
 {
 	my $master_conf = T_MasterConf->new($operadir);
 	$master_conf->{os} = 'Linux';
-	$master_conf->{arch} = 'i386';
+	$master_conf->{arch} = 'x86_64';
 	my $conf = new PackageConfig($master_conf);
 	$conf->{package_type} = 'deb';
 	$conf->{product} = 'opera';
 	$conf->prepare();
 	my $mp = new MacroProcessor($conf);
 
-	ok($mp->isDefined('i386'));
+	ok($mp->isDefined('x86_64'));
 	ok(!$mp->isDefined('test_macro'));
 
 	$conf->{eh}->reset();
@@ -82,7 +82,7 @@ $operadir =~ s|/[^/]+/[^/]+/[^/]+/?$||;
 {
 	my $master_conf = T_MasterConf->new($operadir);
 	$master_conf->{os} = 'Linux';
-	$master_conf->{arch} = 'i386';
+	$master_conf->{arch} = 'x86_64';
 	my $conf = new PackageConfig($master_conf);
 	$conf->{package_type} = 'deb';
 	$conf->{product} = 'opera-next';

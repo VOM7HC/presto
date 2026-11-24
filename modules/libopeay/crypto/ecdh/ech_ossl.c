@@ -71,7 +71,7 @@
 #include <string.h>
 #include <limits.h>
 
-#include "cryptlib.h"
+#include <openssl/cryptlib.h>
 
 #include "ech_locl.h"
 #include <openssl/err.h>
@@ -173,7 +173,7 @@ static int ecdh_compute_key(void *out, size_t outlen, const EC_POINT *pub_key,
 		ECDHerr(ECDH_F_ECDH_COMPUTE_KEY,ERR_R_INTERNAL_ERROR);
 		goto err;
 		}
-	if ((buf = OPENSSL_malloc(buflen)) == NULL)
+	if ((buf = (unsigned char *)OPENSSL_malloc(buflen)) == NULL)
 		{
 		ECDHerr(ECDH_F_ECDH_COMPUTE_KEY,ERR_R_MALLOC_FAILURE);
 		goto err;

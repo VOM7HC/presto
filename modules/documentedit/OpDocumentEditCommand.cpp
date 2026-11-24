@@ -990,7 +990,7 @@ BOOL OpDocumentEdit::queryCommandState(OP_DOCUMENT_EDIT_COMMAND command)
 			if(align == CSS_VALUE_left)
 				return !GetSelectionMatchesFunction(&IsNonLeftAligned,NULL,NULL,NULL,FALSE,FALSE);
 
-			return GetSelectionMatchesFunction(&IsAlignedAs,reinterpret_cast<void*>(align),&StaticIsMatchingType,check_types,TRUE,FALSE);
+			return GetSelectionMatchesFunction(&IsAlignedAs,reinterpret_cast<void*>(static_cast<intptr_t>(align)),&StaticIsMatchingType,check_types,TRUE,FALSE);
 		}
 	case OP_DOCUMENT_EDIT_COMMAND_FORMATBLOCK:
 		{

@@ -90,7 +90,7 @@ ASN1_SEQUENCE_END_cb(X509_PUBKEY, X509_PUBKEY)
 
 IMPLEMENT_ASN1_FUNCTIONS(X509_PUBKEY)
 
-#if !defined(OPERA_SMALL_VERSION)
+#if 1 /* EC: X509_PUBKEY_set is needed for EC keys */
 int X509_PUBKEY_set(X509_PUBKEY **x, EVP_PKEY *pkey)
 	{
 	X509_PUBKEY *pk=NULL;
@@ -187,7 +187,7 @@ EVP_PKEY *X509_PUBKEY_get(X509_PUBKEY *key)
 	return(NULL);
 	}
 
-#ifndef OPERA_SMALL_VERSION
+#if 1 /* EC: this block is needed by elliptic-curve support */
 /* Now two pseudo ASN1 routines that take an EVP_PKEY structure
  * and encode or decode as X509_PUBKEY
  */

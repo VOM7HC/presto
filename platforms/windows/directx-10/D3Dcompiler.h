@@ -13,8 +13,15 @@
 // Current name of the DLL shipped in the same SDK as this header.
 
 
+#if defined(_M_ARM64)
+// The bundled D3DCompiler 43 runtime is x64-only. ARM64 Windows provides the
+// native D3DCompiler 47 runtime in System32.
+#define D3DCOMPILER_DLL_W L"d3dcompiler_47.dll"
+#define D3DCOMPILER_DLL_A "d3dcompiler_47.dll"
+#else
 #define D3DCOMPILER_DLL_W L"d3dcompiler_43.dll"
 #define D3DCOMPILER_DLL_A "d3dcompiler_43.dll"
+#endif
 
 #ifdef UNICODE
     #define D3DCOMPILER_DLL D3DCOMPILER_DLL_W 

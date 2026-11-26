@@ -325,9 +325,6 @@ public:
     {
         ES_Value_Internal value;
         ES_Property_Info info;
-#ifdef ES_VALUES_AS_NANS
-        unsigned serial;
-#endif
     };
     unsigned capacity, used, deleted;
     ES_Identifier_Mutable_List *properties;

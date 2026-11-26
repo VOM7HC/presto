@@ -113,9 +113,6 @@ pthread_cond_wait(), pthread_cond_timedwait(), pthread_cond_destroy()</li>
 and <code>API_POSIX_DNS</code>.  Very variable, depending on tweaks; see
 documentation of tweaks for more detail.  Requirements: </p><ul class="code">
   <li><q class="stdinc">net/if.h</q>, ioctl(), IFF_UP</li>
-  <li>TWEAK_POSIX_USE_LIFREQ_IOCTL: <q class="stdinc">sys/sockio.h</q>; struct
-lifconf, struct lifreq; SIOCGLIFCONF, SIOCGLIFFLAGS, SIOCGLIFINDEX;
-IFF_LOOPBACK, IFF_BROADCAST, IFF_POINTOPOINT</li>
   <li>TWEAK_POSIX_USE_IFREQ_IOCTL: <q class="stdinc">sys/ioctl.h</q>, struct
 ifreq; SIOCGIFNAME, SIOCGIFFLAGS, SIOCGIFADDR; IFF_LOOPBACK, IFF_BROADCAST,
 IFF_POINTOPOINT</li>
@@ -126,9 +123,7 @@ getifaddrs(), struct ifaddrs</li>
 AI_ADDRCONFIG</li>
   <li>TWEAK_POSIX_DNS_GETADDRINFO: getaddrinfo(), freeaddrinfo(), struct addrinfo</li>
   <li>TWEAK_POSIX_DNS_GETHOSTBYNAME: struct hostent; gethostbyname() <em>or</em>: <ul>
-      <li>TWEAK_POSIX_GHBN_2R7, TWEAK_POSIX_GHBN_2R6: gethostbyname2_r()</li>
-      <li>TWEAK_POSIX_GHBN_R5: gethostbyname_r()</li>
-      <li>TWEAK_POSIX_GHBN_R3: gethostbyname_r(), struct hostent_data</li>
+      <li>TWEAK_POSIX_GHBN_2R7: gethostbyname2_r()</li>
       <li>TWEAK_POSIX_GHBN2: gethostbyname2</li>
   </ul></li>
 

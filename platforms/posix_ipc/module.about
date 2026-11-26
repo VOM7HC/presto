@@ -4,4 +4,4 @@ owner: arjanl
 co-owners: adamm
 others: 
 coreqa: 
-description: POSIX IPC based implementation for use on *NIX based systems like Mac/FreeBSD/Linux
+description: POSIX IPC based implementation for use on *NIX based systems like Mac/Linux

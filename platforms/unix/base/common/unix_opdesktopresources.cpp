@@ -185,11 +185,7 @@ OP_STATUS UnixOpDesktopResources::Init()
 	}
 
 	// fixed folder
-#if defined(__FreeBSD__)
-	RETURN_IF_ERROR(m_folder.fixed.Set(UNI_L("/usr/local/etc/")));
-#else
 	RETURN_IF_ERROR(m_folder.fixed.Set(UNI_L("/etc/")));
-#endif
 	RETURN_IF_ERROR(AppendPathSeparator(m_folder.fixed));
 
 	// locale folder

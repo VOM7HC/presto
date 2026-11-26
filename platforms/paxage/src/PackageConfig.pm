@@ -48,15 +48,12 @@ sub prepare($) {
 	my $arch = $self->{arch};
 	my @compression;
 	$self->{temp} = "$self->{temp_root}/$self->{product}.$self->{package_type}";
-	if ($self->{os} eq 'FreeBSD' || $self->{package_type} eq 'deb') {
+	if ($self->{package_type} eq 'deb') {
 		$arch = 'amd64' if $arch eq 'x86_64';
 	}
 	if ($self->{os} eq 'Linux') {
 		@compression = qw(xz bz2);
 		$self->{prefix} = '/usr';
-	} elsif ($self->{os} eq 'FreeBSD') {
-		@compression = qw(xz);
-		$self->{prefix} = '/usr/local';
 	} else {
 		die "Unsupported OS $self->{os}";
 	}

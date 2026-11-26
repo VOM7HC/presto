@@ -31,19 +31,7 @@
 #endif
 
 #ifdef POSIX_SYS_NEED_NETINET
-# ifdef sun
-#include <netinet/in.h>
-# else
 #include <arpa/inet.h>
-# endif
 #endif /* POSIX_SYS_NEED_NETINET */
-
-/* #undef any preprocessor defines that conflict with our source: */
-#ifdef sun
-# ifdef i386
-#undef ERR /* <sys/regset.h>'s vs OpStatus::ERR */
-# endif
-#undef QEND /* <sys/stream.h> vs logdoc/html.h's enum TagEnd */
-#endif /* Solaris API: #define conflicts with our enums */
 
 #endif /* POSIX_SYS_INCLUDE_LATE_H */

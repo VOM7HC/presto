@@ -28,13 +28,11 @@
 #define REGISTER_FRAME_POINTER ES_CodeGenerator::REG_BX
 #define REGISTER_FRAME_POINTER_INDEX IA32_REGISTER_INDEX_BX
 
-#ifdef ARCHITECTURE_AMD64
 # define CODE_POINTER ES_CodeGenerator::REG_R15
 # define CODE_POINTER_INDEX IA32_REGISTER_INDEX_R15
 
 # define INSTRUCTION_HANDLERS_POINTER ES_CodeGenerator::REG_R14
 # define INSTRUCTION_HANDLERS_POINTER_INDEX IA32_REGISTER_INDEX_R14
-#endif // ARCHITECTURE_AMD64
 
 /* The purpose of using different registers is mainly to make it convenient to
    generate code for BytecodeToNativeTrampoline() and for the call to
@@ -45,18 +43,10 @@
 #elif defined(ARCHITECTURE_AMD64_WINDOWS)
 # define PARAMETERS_COUNT ES_CodeGenerator::REG_R9
 # define PARAMETERS_COUNT_INDEX IA32_REGISTER_INDEX_R9
-#else // ARCHITECTURE_AMD64
-# define PARAMETERS_COUNT ES_CodeGenerator::REG_DI
-# define PARAMETERS_COUNT_INDEX IA32_REGISTER_INDEX_DI
 #endif // ARCHITECTURE_AMD64
 
-#ifdef ES_VALUES_AS_NANS
-# define VALUE_VALUE_OFFSET 0
-# define VALUE_VALUE2_OFFSET 4
-#else // ES_VALUES_AS_NANS
 # define VALUE_VALUE_OFFSET 8
 # define VALUE_VALUE2_OFFSET 12
-#endif // ES_VALUES_AS_NANS
 
 #define VALUE_INDEX_TO_OFFSET(index) (index) * sizeof(ES_Value_Internal)
 #define VALUE_INDEX_MEMORY(ptr, index) ES_CodeGenerator::MEMORY(ptr, (index) * sizeof(ES_Value_Internal))
@@ -82,11 +72,7 @@
 
 /* Byte offset from REG_SP where stack-bound register values are located. The scratch space
    is only used when saving/restoring EFLAGS (EmitSaveCondition() / EmitRestoreCondition()). */
-#ifdef ES_VALUES_AS_NANS
-#define STACK_VALUE_OFFSET 8
-#else
 #define STACK_VALUE_OFFSET 0
-#endif // ES_VALUES_AS_NANS
 
 #define DECLARE_NOTHING() ES_DECLARE_NOTHING()
 #define ES_OFFSETOF_SUBOBJECT(basecls, subcls) (static_cast<int>(reinterpret_cast<UINTPTR>(static_cast<basecls *>(reinterpret_cast<subcls *>(static_cast<UINTPTR>(0x100))))) - 0x100)
@@ -101,12 +87,8 @@ MovePointerIntoRegister(ES_CodeGenerator &cg, void *ptr, ES_CodeGenerator::Regis
 static void
 MovePointerInto(ES_CodeGenerator &cg, void *ptr, const ES_CodeGenerator::Operand &operand, ES_CodeGenerator::Register reg)
 {
-#ifdef ARCHITECTURE_AMD64
     cg.MovePointerIntoRegister(ptr, reg);
     cg.MOV(reg, operand, ES_CodeGenerator::OPSIZE_POINTER);
-#else // ARCHITECTURE_AMD64
-    cg.MOV(ES_CodeGenerator::IMMEDIATE(ptr), operand, ES_CodeGenerator::OPSIZE_POINTER);
-#endif // ARCHITECTURE_AMD64
 }
 
 static void
@@ -114,18 +96,8 @@ StoreDoubleInValue(ES_Native *native, ES_CodeGenerator::XMM reg, ES_CodeGenerato
 {
     ES_CodeGenerator &cg = native->cg;
 
-#ifdef ES_VALUES_AS_NANS
-    ES_CodeGenerator::JumpTarget *is_number = cg.ForwardJump();
-
-    cg.UCOMISD(reg, reg);
-    cg.Jump(is_number, ES_NATIVE_CONDITION_NOT_PARITY, TRUE, TRUE);
-    cg.MOVSD(native->NaN(cg), reg);
-    cg.SetJumpTarget(is_number);
-    cg.MOVSD(reg, ES_CodeGenerator::MEMORY(ptr, offset));
-#else // ES_VALUES_AS_NANS
     cg.MOV(ES_CodeGenerator::IMMEDIATE(ESTYPE_DOUBLE), ES_CodeGenerator::MEMORY(ptr, offset + VALUE_TYPE_OFFSET));
     cg.MOVSD(reg, ES_CodeGenerator::MEMORY(ptr, offset + VALUE_VALUE_OFFSET));
-#endif // ES_VALUES_AS_NANS
 }
 
 static void
@@ -137,7 +109,6 @@ StoreDoubleInRegister(ES_Native *native, ES_CodeGenerator::XMM reg, ES_Native::V
 static void
 ComparePointerToRegister(ES_CodeGenerator &cg, void *ptr, ES_CodeGenerator::Register reg)
 {
-#ifdef ARCHITECTURE_AMD64
     if (reinterpret_cast<UINTPTR>(ptr) <= INT_MAX)
         /* 32-bit operation sign-extends to 64 bits, so the operand must be less than INT_MAX. */
         cg.CMP(ES_CodeGenerator::IMMEDIATE(reinterpret_cast<UINTPTR>(ptr)), reg, ES_CodeGenerator::OPSIZE_64);
@@ -146,9 +117,6 @@ ComparePointerToRegister(ES_CodeGenerator &cg, void *ptr, ES_CodeGenerator::Regi
         ES_CodeGenerator::Constant *constant = cg.NewConstant(ptr);
         cg.CMP(ES_CodeGenerator::CONSTANT(constant), reg, ES_CodeGenerator::OPSIZE_64);
     }
-#else // ARCHITECTURE_AMD64
-    cg.CMP(ES_CodeGenerator::IMMEDIATE(ptr), reg, ES_CodeGenerator::OPSIZE_POINTER);
-#endif // ARCHITECTURE_AMD64
 }
 
 static ES_CodeGenerator::Register
@@ -294,37 +262,10 @@ ConvertDoubleToInt(ES_Native *native, ES_Native::VirtualRegister *source, ES_Cod
 {
     ES_CodeGenerator &cg = native->cg;
 
-#ifdef IA32_X87_SUPPORT
-    ES_CodeGenerator::JumpTarget *nontrivial = slow_case;
-    ES_CodeGenerator::JumpTarget *trivial = cg.ForwardJump();
 
-    if (native->IS_FPMODE_X87)
-    {
-        ES_CodeGenerator::JumpTarget *nontrivial1 = cg.ForwardJump();
-        cg.FLD(REGISTER_VALUE(source));
-        cg.FLD(native->IntMin(cg));
-        cg.FUCOMI(1, TRUE);
-        cg.Jump(nontrivial1, ES_NATIVE_CONDITION_CARRY, TRUE, FALSE);
-        cg.FLD(native->IntMax(cg));
-        cg.FUCOMI(1, TRUE);
-        cg.Jump(trivial, ES_NATIVE_CONDITION_CARRY, TRUE, TRUE);
-        cg.SetJumpTarget(nontrivial1);
-        cg.FST(0, TRUE);
-        cg.Jump(nontrivial);
-        cg.SetJumpTarget(trivial);
-        cg.FIST(ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP, -4), TRUE, ES_CodeGenerator::OPSIZE_32);
-        cg.MOV(ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP, -4), target, ES_CodeGenerator::OPSIZE_32);
-    }
-#endif // IA32_X87_SUPPORT
-
-#ifdef IA32_SSE2_SUPPORT
     if (native->IS_FPMODE_SSE2)
     {
-#ifdef ARCHITECTURE_AMD64
         ES_CodeGenerator::XMM xmm = ES_CodeGenerator::REG_XMM15;
-#else // ARCHITECTURE_AMD64
-        ES_CodeGenerator::XMM xmm = ES_CodeGenerator::REG_XMM7;
-#endif // ARCHITECTURE_AMD64
 
         cg.MOVSD(REGISTER_VALUE(source), xmm);
 
@@ -341,10 +282,8 @@ ConvertDoubleToInt(ES_Native *native, ES_Native::VirtualRegister *source, ES_Cod
         cg.SAR(ES_CodeGenerator::IMMEDIATE(1), target, ES_CodeGenerator::OPSIZE_64);
         cg.SetOutOfOrderContinuationPoint(special_case);
 #else // ES_MAGIC_NUMBERS_DOUBLE2INT32
-#ifndef IA32_X87_SUPPORT
         ES_CodeGenerator::JumpTarget *nontrivial = slow_case;
         ES_CodeGenerator::JumpTarget *trivial = cg.ForwardJump();
-#endif // IA32_X87_SUPPORT
 
         cg.UCOMISD(use_int32_range ? native->IntMin(cg) : native->LongMin(cg), xmm);
         cg.Jump(nontrivial, ES_NATIVE_CONDITION_CARRY, TRUE, FALSE); // This also catches "unordered", that is, NaN.
@@ -354,23 +293,13 @@ ConvertDoubleToInt(ES_Native *native, ES_Native::VirtualRegister *source, ES_Cod
         cg.Jump(nontrivial, ES_NATIVE_CONDITION_NOT_ZERO, TRUE, FALSE);
         cg.SetJumpTarget(trivial);
         if (do_truncate)
-#ifdef ARCHITECTURE_AMD64
             cg.CVTTSD2SI(xmm, target, ES_CodeGenerator::OPSIZE_64);
-#else
-            cg.CVTTSD2SI(xmm, target, ES_CodeGenerator::OPSIZE_32);
-#endif
        else
-#ifdef ARCHITECTURE_AMD64
             cg.CVTSD2SI(xmm, target, ES_CodeGenerator::OPSIZE_64);
-#else
-            cg.CVTSD2SI(xmm, target, ES_CodeGenerator::OPSIZE_32);
-#endif
 #endif // ES_MAGIC_NUMBERS_DOUBLE2INT32
     }
-#endif // IA32_SSE2_SUPPORT
 }
 
-#ifdef ARCHITECTURE_AMD64
 
 ES_CodeGenerator::Operand
 ES_ArchitecureMixin::Zero(ES_CodeGenerator &cg)
@@ -465,90 +394,8 @@ ES_ArchitecureMixin::Magic(ES_CodeGenerator &cg)
 }
 
 #endif // ES_MAGIC_NUMBERS_DOUBLE2INT32
-#else // ARCHITECTURE_AMD64
 
-const double g_ES_zero = 0.0;
-const double g_ES_negative_zero = -0.0;
-const double g_ES_one = 1.0;
-const double g_ES_INT_MIN = INT_MIN;
-const double g_ES_INT_MAX = INT_MAX;
-const double g_ES_UINT_MAX = UINT_MAX;
-const double g_ES_UINT_MAX_plus_1 = 1.0 + UINT_MAX;
-const unsigned g_ES_NaN[2] = { 0, ESTYPE_DOUBLE };
-#ifdef ES_MAGIC_NUMBERS_DOUBLE2INT32
-const double g_ES_magic = 6755399441055744.0;
-#endif // ES_MAGIC_NUMBERS_DOUBLE2INT32
-
-ES_CodeGenerator::Operand
-ES_ArchitecureMixin::Zero(ES_CodeGenerator &cg)
-{
-    return ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_NONE, reinterpret_cast<UINTPTR>(&g_ES_zero));
-}
-
-ES_CodeGenerator::Operand
-ES_ArchitecureMixin::NegativeZero(ES_CodeGenerator &cg)
-{
-    return ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_NONE, reinterpret_cast<UINTPTR>(&g_ES_negative_zero));
-}
-
-ES_CodeGenerator::Operand
-ES_ArchitecureMixin::One(ES_CodeGenerator &cg)
-{
-    return ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_NONE, reinterpret_cast<UINTPTR>(&g_ES_one));
-}
-
-ES_CodeGenerator::Operand
-ES_ArchitecureMixin::IntMin(ES_CodeGenerator &cg)
-{
-    return ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_NONE, reinterpret_cast<UINTPTR>(&g_ES_INT_MIN));
-}
-
-ES_CodeGenerator::Operand
-ES_ArchitecureMixin::IntMax(ES_CodeGenerator &cg)
-{
-    return ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_NONE, reinterpret_cast<UINTPTR>(&g_ES_INT_MAX));
-}
-
-ES_CodeGenerator::Operand
-ES_ArchitecureMixin::LongMin(ES_CodeGenerator &cg)
-{
-    return ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_NONE, reinterpret_cast<UINTPTR>(&g_ES_INT_MIN));
-}
-
-ES_CodeGenerator::Operand
-ES_ArchitecureMixin::LongMax(ES_CodeGenerator &cg)
-{
-    return ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_NONE, reinterpret_cast<UINTPTR>(&g_ES_INT_MAX));
-}
-
-ES_CodeGenerator::Operand
-ES_ArchitecureMixin::NaN(ES_CodeGenerator &cg)
-{
-    return ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_NONE, reinterpret_cast<UINTPTR>(&g_ES_NaN));
-}
-
-ES_CodeGenerator::Operand
-ES_ArchitecureMixin::UintMaxPlus1(ES_CodeGenerator &cg)
-{
-    return ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_NONE, reinterpret_cast<UINTPTR>(&g_ES_UINT_MAX_plus_1));
-}
-
-#ifdef ES_MAGIC_NUMBERS_DOUBLE2INT32
-
-ES_CodeGenerator::Operand
-ES_ArchitecureMixin::Magic(ES_CodeGenerator &cg)
-{
-    return ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_NONE, reinterpret_cast<UINTPTR>(&g_ES_magic));
-}
-
-#endif // ES_MAGIC_NUMBERS_DOUBLE2INT32
-#endif // ARCHITECTURE_AMD64
-
-#if defined USE_FASTCALL_CALLING_CONVENTION || defined ARCHITECTURE_AMD64
 # define DEFAULT_USABLE_STACKSPACE 0
-#else // USE_FASTCALL_CALLING_CONVENTION || ARCHITECTURE_AMD64
-# define DEFAULT_USABLE_STACKSPACE (is_light_weight ? 0 : 8)
-#endif // USE_FASTCALL_CALLING_CONVENTION || ARCHITECTURE_AMD64
 
 #define IA32FUNCTIONCALL(arguments, function) IA32FunctionCall call(cg, arguments, reinterpret_cast<void (*)()>(&function), DEFAULT_USABLE_STACKSPACE)
 #define IA32FUNCTIONCALLP(arguments, function) IA32FunctionCall call(cg, arguments, reinterpret_cast<void (*)()>(function), DEFAULT_USABLE_STACKSPACE)
@@ -575,46 +422,12 @@ public:
     void AllocateStackSpace()
     {
         OP_ASSERT(op_strlen(arguments) <= 4);
-#ifndef ARCHITECTURE_AMD64
-# ifdef USE_FASTCALL_CALLING_CONVENTION
-        const char *args = arguments + es_minu(op_strlen(arguments), 2);
-# else // USE_FASTCALL_CALLING_CONVENTION
-        const char *args = arguments;
-# endif // USE_FASTCALL_CALLING_CONVENTION
-
-        while (*args)
-        {
-            if (*args == 'p')
-                stack_space += sizeof(void *);
-            else
-            {
-                OP_ASSERT(*args == 'i' || *args == 'u');
-                stack_space += sizeof(int);
-            }
-
-            ++args;
-        }
-
-# ifdef USE_FASTCALL_CALLING_CONVENTION
-        stack_space_freed_by_callee = stack_space;
-# endif // USE_FASTCALL_CALLING_CONVENTION
-
-        if (stack_space > usable_stack_space)
-        {
-            while ((stack_space - usable_stack_space) & (ES_STACK_ALIGNMENT - 1))
-                stack_space += sizeof(void *);
-
-            cg.SUB(ES_CodeGenerator::IMMEDIATE(stack_space - usable_stack_space), ES_CodeGenerator::REG_SP, ES_CodeGenerator::OPSIZE_POINTER);
-        }
-#endif // !ARCHITECTURE_AMD64
     }
 
     void AddArgument(const ES_CodeGenerator::Operand &op)
     {
         ES_CodeGenerator::OperandSize opsize = (arguments[argc] == 'p') ? ES_CodeGenerator::OPSIZE_POINTER : ES_CodeGenerator::OPSIZE_32;
-#ifdef ARCHITECTURE_AMD64
         OP_ASSERT(arguments[argc] != 'u' || op.type != ES_CodeGenerator::Operand::TYPE_IMMEDIATE64);
-#endif // ARCHITECTURE_AMD64
 #ifdef ARCHITECTURE_AMD64_UNIX
         switch (argc++)
         {
@@ -671,38 +484,6 @@ public:
         default:
             OP_ASSERT(FALSE);
         }
-#else // ARCHITECTURE_AMD64
-# ifdef USE_FASTCALL_CALLING_CONVENTION
-        if (argc == 0)
-            cg.MOV(op, ES_CodeGenerator::REG_CX, opsize);
-        else if (argc == 1)
-        {
-            OP_ASSERT(op.base != ES_CodeGenerator::REG_CX && op.index != ES_CodeGenerator::REG_CX);
-            cg.MOV(op, ES_CodeGenerator::REG_DX, opsize);
-        }
-        else
-# endif // USE_FASTCALL_CALLING_CONVENTION
-        {
-# ifdef USE_FASTCALL_CALLING_CONVENTION
-            OP_ASSERT(op.base != ES_CodeGenerator::REG_CX && op.index != ES_CodeGenerator::REG_CX);
-            OP_ASSERT(op.base != ES_CodeGenerator::REG_DX && op.index != ES_CodeGenerator::REG_DX);
-# endif // USE_FASTCALL_CALLING_CONVENTION
-
-            ES_CodeGenerator::Operand use_op;
-
-            if (op.type == ES_CodeGenerator::Operand::TYPE_MEMORY)
-            {
-                use_op = ES_CodeGenerator::REG_AX;
-                cg.MOV(op, use_op, opsize);
-            }
-            else
-                use_op = op;
-
-            cg.MOV(use_op, ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP, offset), opsize);
-            offset += opsize;
-        }
-
-        ++argc;
 #endif // ARCHITECTURE_AMD64_UNIX
     }
 
@@ -795,34 +576,18 @@ CopyValue(ES_CodeGenerator &cg, ES_CodeGenerator::Register source, unsigned sour
 {
     if (scratch2 != ES_CodeGenerator::REG_NONE)
     {
-#ifdef ES_VALUES_AS_NANS
-        cg.MOV(ES_CodeGenerator::MEMORY(source, source_offset + VALUE_VALUE_OFFSET), scratch1, ES_CodeGenerator::OPSIZE_32);
-        cg.MOV(ES_CodeGenerator::MEMORY(source, source_offset + VALUE_VALUE2_OFFSET), scratch2, ES_CodeGenerator::OPSIZE_32);
-        cg.MOV(scratch1, ES_CodeGenerator::MEMORY(target, target_offset + VALUE_VALUE_OFFSET), ES_CodeGenerator::OPSIZE_32);
-        cg.MOV(scratch2, ES_CodeGenerator::MEMORY(target, target_offset + VALUE_VALUE2_OFFSET), ES_CodeGenerator::OPSIZE_32);
-#else // ES_VALUES_AS_NANS
         cg.MOV(ES_CodeGenerator::MEMORY(source, source_offset + VALUE_TYPE_OFFSET), scratch1, ES_CodeGenerator::OPSIZE_32);
         cg.MOV(ES_CodeGenerator::MEMORY(source, source_offset + VALUE_VALUE_OFFSET), scratch2, ES_CodeGenerator::OPSIZE_64);
         cg.MOV(scratch1, ES_CodeGenerator::MEMORY(target, target_offset + VALUE_TYPE_OFFSET), ES_CodeGenerator::OPSIZE_32);
         cg.MOV(scratch2, ES_CodeGenerator::MEMORY(target, target_offset + VALUE_VALUE_OFFSET), ES_CodeGenerator::OPSIZE_64);
-#endif // ES_VALUES_AS_NANS
     }
     else
     {
-#ifndef ES_VALUES_AS_NANS
         cg.MOV(ES_CodeGenerator::MEMORY(source, source_offset + VALUE_TYPE_OFFSET), scratch1, ES_CodeGenerator::OPSIZE_32);
         cg.MOV(scratch1, ES_CodeGenerator::MEMORY(target, target_offset + VALUE_TYPE_OFFSET), ES_CodeGenerator::OPSIZE_32);
-#endif // ES_VALUES_AS_NANS
 
-#ifdef ARCHITECTURE_AMD64
         cg.MOV(ES_CodeGenerator::MEMORY(source, source_offset + VALUE_VALUE_OFFSET), scratch1, ES_CodeGenerator::OPSIZE_64);
         cg.MOV(scratch1, ES_CodeGenerator::MEMORY(target, target_offset + VALUE_VALUE_OFFSET), ES_CodeGenerator::OPSIZE_64);
-#else // ARCHITECTURE_AMD64
-        cg.MOV(ES_CodeGenerator::MEMORY(source, source_offset + VALUE_VALUE_OFFSET), scratch1, ES_CodeGenerator::OPSIZE_32);
-        cg.MOV(scratch1, ES_CodeGenerator::MEMORY(target, target_offset + VALUE_VALUE_OFFSET), ES_CodeGenerator::OPSIZE_32);
-        cg.MOV(ES_CodeGenerator::MEMORY(source, source_offset + VALUE_VALUE2_OFFSET), scratch1, ES_CodeGenerator::OPSIZE_32);
-        cg.MOV(scratch1, ES_CodeGenerator::MEMORY(target, target_offset + VALUE_VALUE2_OFFSET), ES_CodeGenerator::OPSIZE_32);
-#endif // ARCHITECTURE_AMD64
     }
 }
 
@@ -845,12 +610,8 @@ CopyDataToValue(ES_CodeGenerator &cg, ES_CodeGenerator::Register source, ES_Code
     CopyValue(cg, source, 0, target_vr, scratch, source_type);
     cg.EndOutOfOrderBlock();
 
-#ifdef ES_VALUES_AS_NANS
-    unsigned handled = (~(ES_STORAGE_BITS_DOUBLE | ES_STORAGE_BITS_WHATEVER) << ES_STORAGE_TYPE_SHIFT) & ES_STORAGE_TYPE_MASK;
-#else
     /* ES_STORAGE_BITS_WHATEVER is 0, hence the only 'untyped'. */
     unsigned handled = ES_STORAGE_TYPE_MASK;
-#endif // ES_VALUES_AS_NANS
 
     cg.TEST(ES_CodeGenerator::IMMEDIATE(handled), source_type, ES_CodeGenerator::OPSIZE_32);
     cg.Jump(handle_untyped->GetJumpTarget(), ES_NATIVE_CONDITION_ZERO, TRUE, FALSE);
@@ -868,11 +629,7 @@ CopyDataToValue(ES_CodeGenerator &cg, ES_CodeGenerator::Register source, ES_Code
 
     cg.SetJumpTarget(non_null_target);
 
-#ifdef ES_VALUES_AS_NANS
-    cg.OR(ES_CodeGenerator::IMMEDIATE(ES_VALUE_TYPE_INIT_MASK), source_type, ES_CodeGenerator::OPSIZE_32);
-#else
     cg.AND(ES_CodeGenerator::IMMEDIATE(ES_VALUE_TYPE_MASK), source_type, ES_CodeGenerator::OPSIZE_32);
-#endif // ES_VALUES_AS_NANS
     cg.MOV(scratch, VR_WITH_INDEX_VALUE(target_vr->index), ES_CodeGenerator::OPSIZE_POINTER);
     cg.MOV(source_type, VR_WITH_INDEX_TYPE(target_vr->index), ES_CodeGenerator::OPSIZE_32);
 
@@ -883,19 +640,12 @@ CopyDataToValue(ES_CodeGenerator &cg, ES_CodeGenerator::Register source, ES_Code
 static void
 CopyTypedDataToValue(ES_CodeGenerator &cg, ES_CodeGenerator::Register source, unsigned source_offset, ES_StorageType source_type, ES_CodeGenerator::Register target, unsigned target_offset, ES_CodeGenerator::Register scratch1, ES_CodeGenerator::Register scratch2 = ES_CodeGenerator::REG_NONE)
 {
-#ifdef ES_VALUES_AS_NANS
-    if (source_type == ES_STORAGE_WHATEVER || source_type == ES_STORAGE_DOUBLE)
-#else
     if (source_type == ES_STORAGE_WHATEVER)
-#endif // ES_VALUES_AS_NANS
         CopyValue(cg, source, source_offset, target, target_offset, scratch1, scratch2);
     else
     {
         ES_CodeGenerator::OperandSize size = ES_Layout_Info::SizeOf(source_type) > 4 ? ES_CodeGenerator::OPSIZE_64 : ES_CodeGenerator::OPSIZE_32;
 
-#ifndef ARCHITECTURE_AMD64
-        OP_ASSERT(size == ES_CodeGenerator::OPSIZE_32 || source_type == ES_STORAGE_UNDEFINED);
-#endif // ARCHITECTURE_AMD64
 
         if (source_type != ES_STORAGE_NULL && source_type != ES_STORAGE_UNDEFINED)
             cg.MOV(ES_CodeGenerator::MEMORY(source, source_offset), scratch1, size);
@@ -936,7 +686,6 @@ CopyValueToData2(ES_CodeGenerator &cg, ES_CodeGenerator::Register source, ES_Cod
     OP_ASSERT(size_4_target || size_8_target || size_16_target);
 
     ES_CodeGenerator::JumpTarget *done_target = NULL;
-#ifdef ARCHITECTURE_AMD64
     if (size_16_target)
     {
         cg.SetJumpTarget(size_16_target, align);
@@ -963,24 +712,6 @@ CopyValueToData2(ES_CodeGenerator &cg, ES_CodeGenerator::Register source, ES_Cod
         cg.MOV(ES_CodeGenerator::MEMORY(source), scratch1, ES_CodeGenerator::OPSIZE_32);
         cg.MOV(scratch1, ES_CodeGenerator::MEMORY(target, target_offset), ES_CodeGenerator::OPSIZE_32);
     }
-#else
-    if (size_4_target)
-    {
-        cg.SetJumpTarget(size_4_target, align);
-        cg.MOV(ES_CodeGenerator::MEMORY(source), scratch1, ES_CodeGenerator::OPSIZE_32);
-        cg.MOV(scratch1, ES_CodeGenerator::MEMORY(target, target_offset), ES_CodeGenerator::OPSIZE_32);
-        if (size_8_target)
-            cg.Jump(done_target ? done_target : (done_target = cg.ForwardJump()));
-    }
-    if (size_8_target)
-    {
-        cg.SetJumpTarget(size_8_target, align);
-        cg.MOV(ES_CodeGenerator::MEMORY(source), scratch1, ES_CodeGenerator::OPSIZE_32);
-        cg.MOV(scratch1, ES_CodeGenerator::MEMORY(target, target_offset), ES_CodeGenerator::OPSIZE_32);
-        cg.MOV(ES_CodeGenerator::MEMORY(source, 4), scratch1, ES_CodeGenerator::OPSIZE_32);
-        cg.MOV(scratch1, ES_CodeGenerator::MEMORY(target, target_offset + 4), ES_CodeGenerator::OPSIZE_32);
-    }
-#endif // ARCHITECTURE_AMD64
 
     if (done_target)
         cg.SetJumpTarget(done_target);
@@ -993,11 +724,7 @@ CopyValueToData(ES_CodeGenerator &cg, ES_CodeGenerator::Register source, unsigne
     CopyValue(cg, source, source_offset, target, target_offset, scratch, target_type);
     cg.EndOutOfOrderBlock();
 
-#ifdef ES_VALUES_AS_NANS
-    unsigned handled = (~(ES_STORAGE_BITS_DOUBLE | ES_STORAGE_BITS_WHATEVER) << ES_STORAGE_TYPE_SHIFT) & ES_STORAGE_TYPE_MASK;
-#else
     unsigned handled = (~ES_STORAGE_BITS_WHATEVER << ES_STORAGE_TYPE_SHIFT) & ES_STORAGE_TYPE_MASK;
-#endif // ES_VALUES_AS_NANS
     cg.TEST(ES_CodeGenerator::IMMEDIATE(handled), target_type, ES_CodeGenerator::OPSIZE_32);
     cg.Jump(handle_untyped->GetJumpTarget(), ES_NATIVE_CONDITION_ZERO, TRUE, FALSE);
 
@@ -1012,29 +739,21 @@ CopyValueToData(ES_CodeGenerator &cg, ES_CodeGenerator::Register source, unsigne
     cg.Jump(done_target);
     cg.SetJumpTarget(non_null);
 
-#ifdef ES_VALUES_AS_NANS
-    cg.OR(ES_CodeGenerator::IMMEDIATE(ES_VALUE_TYPE_INIT_MASK), scratch, ES_CodeGenerator::OPSIZE_32);
-#else
     cg.AND(ES_CodeGenerator::IMMEDIATE(ES_VALUE_TYPE_MASK), scratch, ES_CodeGenerator::OPSIZE_32);
-#endif // ES_VALUES_AS_NANS
 
     cg.CMP(scratch, ES_CodeGenerator::MEMORY(source, source_offset + VALUE_TYPE_OFFSET), ES_CodeGenerator::OPSIZE_32);
     cg.Jump(slow_case_target, ES_NATIVE_CONDITION_NOT_EQUAL, TRUE, FALSE);
 
-#ifdef ARCHITECTURE_AMD64
     ES_CodeGenerator::JumpTarget *jt_size_four = cg.ForwardJump();
 
     cg.TEST(ES_CodeGenerator::IMMEDIATE(4 << ES_STORAGE_SIZE_SHIFT), target_type, ES_CodeGenerator::OPSIZE_32);
-#endif // ARCHITECTURE_AMD64
     cg.MOV(ES_CodeGenerator::MEMORY(source, source_offset + VALUE_VALUE_OFFSET), scratch, ES_CodeGenerator::OPSIZE_32);
     cg.MOV(scratch, ES_CodeGenerator::MEMORY(target, target_offset), ES_CodeGenerator::OPSIZE_32);
-#ifdef ARCHITECTURE_AMD64
     cg.Jump(jt_size_four, ES_NATIVE_CONDITION_NOT_ZERO, TRUE, FALSE);
 
     cg.MOV(ES_CodeGenerator::MEMORY(source, source_offset + VALUE_VALUE_OFFSET + 4), scratch, ES_CodeGenerator::OPSIZE_32);
     cg.MOV(scratch, ES_CodeGenerator::MEMORY(target, target_offset + 4), ES_CodeGenerator::OPSIZE_32);
     cg.SetJumpTarget(jt_size_four);
-#endif // ARCHITECTURE_AMD64
 
     cg.SetJumpTarget(done_target);
     cg.SetOutOfOrderContinuationPoint(handle_untyped);
@@ -1043,21 +762,13 @@ CopyValueToData(ES_CodeGenerator &cg, ES_CodeGenerator::Register source, unsigne
 static void
 CopyValueToTypedData(ES_CodeGenerator &cg, ES_Native::VirtualRegister *source_vr, ES_CodeGenerator::Register target, unsigned target_offset, ES_StorageType target_type, ES_CodeGenerator::Register scratch1, ES_CodeGenerator::Register scratch2 = ES_CodeGenerator::REG_NONE)
 {
-#ifdef ES_VALUES_AS_NANS
-    if (target_type == ES_STORAGE_WHATEVER || target_type == ES_STORAGE_DOUBLE)
-#else
     if (target_type == ES_STORAGE_WHATEVER)
-#endif // ES_VALUES_AS_NANS
         CopyValue(cg, source_vr, target, target_offset, scratch1, scratch2);
     else if (target_type == ES_STORAGE_NULL)
         cg.MOV(ES_CodeGenerator::ZERO(), ES_CodeGenerator::MEMORY(target, target_offset), ES_CodeGenerator::OPSIZE_POINTER);
     else if (target_type != ES_STORAGE_UNDEFINED)
     {
-#ifdef ARCHITECTURE_AMD64
         ES_CodeGenerator::OperandSize size = ES_Layout_Info::SizeOf(target_type) == 4 ? ES_CodeGenerator::OPSIZE_32 : ES_CodeGenerator::OPSIZE_64;
-#else // ARCHITECTURE_AMD64
-        ES_CodeGenerator::OperandSize size = ES_CodeGenerator::OPSIZE_32;
-#endif // ARCHITECTURE_AMD64
         cg.MOV(REGISTER_VALUE(source_vr), scratch1, size);
         cg.MOV(scratch1, ES_CodeGenerator::MEMORY(target, target_offset), size);
     }
@@ -1114,9 +825,6 @@ ES_ArchitecureMixin::EmitAllocateObject(ES_Class *actual_klass, ES_Class *final_
     ES_CodeGenerator::OutOfOrderBlock *simple_allocation = cg.StartOutOfOrderBlock();
 
     {
-#if !defined(USE_FASTCALL_CALLING_CONVENTION) && !defined(ARCHITECTURE_AMD64)
-        BOOL is_light_weight = self->is_light_weight;
-#endif // !USE_FASTCALL_CALLING_CONVENTION && !ARCHITECTURE_AMD64
         IA32FUNCTIONCALL("ppu", AllocateSimple);
 
         call.AllocateStackSpace();
@@ -1156,13 +864,9 @@ ES_ArchitecureMixin::EmitAllocateObject(ES_Class *actual_klass, ES_Class *final_
     cg.MOV(ES_CodeGenerator::IMMEDIATE(data.object_bits), OBJECT_MEMBER(object, ES_Object, object_bits), ES_CodeGenerator::OPSIZE_32);
     cg.MOV(ES_CodeGenerator::IMMEDIATE(property_count), OBJECT_MEMBER(object, ES_Object, property_count), ES_CodeGenerator::OPSIZE_32);
 
-#ifdef ARCHITECTURE_AMD64
     ES_CodeGenerator::Register klass(current_top);
     MovePointerIntoRegister(cg, actual_klass, klass);
     cg.MOV(klass, OBJECT_MEMBER(object, ES_Object, klass), ES_CodeGenerator::OPSIZE_POINTER);
-#else // ARCHITECTURE_AMD64
-    cg.MOV(ES_CodeGenerator::IMMEDIATE(actual_klass), OBJECT_MEMBER(object, ES_Object, klass), ES_CodeGenerator::OPSIZE_POINTER);
-#endif // ARCHITECTURE_AMD64
 
     cg.MOV(properties, OBJECT_MEMBER(object, ES_Object, properties), ES_CodeGenerator::OPSIZE_POINTER);
     if (nindexed)
@@ -1357,146 +1061,6 @@ const unsigned char cv_ThrowFromMachineCode_sse2[] =
     0xc3                                // retq
 };
 
-#else // ARCHITECTURE_AMD64_UNIX
-
-const unsigned char cv_BytecodeToNativeTrampoline_sse2[] =
-{
-    0x55,                               // push   %ebp
-    0x53,                               // push   %ebx
-    0x56,                               // push   %esi
-    0x57,                               // push   %edi
-    0x8b, 0x7c, 0x24, 0x14,             // mov    0x14(%esp),%edi
-    0x8b, 0x2f,                         // mov    (%edi),%ebp
-    0x8b, 0x47, 0x0c,                   // mov    0xc(%edi),%eax
-    0xff, 0x30,                         // pushl  (%eax)
-    0x89, 0x20,                         // mov    %esp,(%eax)
-    0x68, 0x00, 0x00, 0x00, 0x00,       // push   $0x0
-    0x8b, 0x47, 0x08,                   // mov    0x8(%edi),%eax
-    0x89, 0x20,                         // mov    %esp,(%eax)
-    0xff, 0x77, 0x04,                   // pushl  0x4(%edi)
-    0x68, 0x00, 0x00, 0x00, 0x00,       // push   $0x0
-    0x8b, 0x5f, 0x10,                   // mov    0x10(%edi),%ebx
-    0x8b, 0x47, 0x14,                   // mov    0x14(%edi),%eax
-    0x8b, 0x77, 0x1c,                   // mov    0x1c(%edi),%esi
-    0x83, 0xec, 0x04,                   // sub    $0x4,%esp
-    0xff, 0x77, 0x20,                   // pushl  0x20(%edi)
-    0xff, 0x77, 0x18,                   // pushl  0x18(%edi)
-    0x8b, 0x7c, 0x24, 0x34,             // mov    0x34(%esp),%edi
-    0xff, 0xd0,                         // call   *%eax
-    0x83, 0xc4, 0x0c,                   // add    $0xc,%esp
-    0x8b, 0x7c, 0x24, 0x24,             // mov    0x24(%esp),%edi
-    0x83, 0xc4, 0x0c,                   // add    $0xc,%esp
-    0x8b, 0x47, 0x08,                   // mov    0x8(%edi),%eax
-    0xc7, 0x00, 0x00, 0x00, 0x00, 0x00, // movl   $0x0,(%eax)
-    0x8b, 0x47, 0x0c,                   // mov    0xc(%edi),%eax
-    0x8f, 0x00,                         // popl   (%eax)
-    0x5f,                               // pop    %edi
-    0x5e,                               // pop    %esi
-    0x5b,                               // pop    %ebx
-    0x5d,                               // pop    %ebp
-    0xb8, 0x01, 0x00, 0x00, 0x00,       // mov    $0x1,%eax
-    0xc3                                // ret
-};
-
-const unsigned char cv_ThrowFromMachineCode_sse2[] =
-{
-    0x8b, 0x7c, 0x24, 0x04,             // mov    0x4(%esp),%edi
-    0x8b, 0x2f,                         // mov    (%edi),%ebp
-    0x8b, 0x47, 0x04,                   // mov    0x4(%edi),%eax
-    0xc7, 0x00, 0x00, 0x00, 0x00, 0x00, // movl   $0x0,(%eax)
-    0x8b, 0x47, 0x08,                   // mov    0x8(%edi),%eax
-    0x8b, 0x20,                         // mov    (%eax),%esp
-    0x8f, 0x00,                         // popl   (%eax)
-    0x5f,                               // pop    %edi
-    0x5e,                               // pop    %esi
-    0x5b,                               // pop    %ebx
-    0x5d,                               // pop    %ebp
-    0xb8, 0x00, 0x00, 0x00, 0x00,       // mov    $0x0,%eax
-    0xc3                                // ret
-};
-
-const unsigned char cv_BytecodeToNativeTrampoline_x87[] =
-{
-    0x55,                               // push   %ebp
-    0x53,                               // push   %ebx
-    0x56,                               // push   %esi
-    0x57,                               // push   %edi
-    0x8b, 0x7c, 0x24, 0x14,             // mov    0x14(%esp),%edi
-    0x83, 0xec, 0x04,                   // sub    $0x4,%esp
-    0xd9, 0x3c, 0x24,                   // fnstcw (%esp)
-    0x66, 0x8b, 0x04, 0x24,             // mov    (%esp),%ax
-    0x66, 0x81, 0xc8, 0x3f, 0x0f,       // or     $0xf3f,%ax
-    0x66, 0x89, 0x44, 0x24, 0x02,       // mov    %ax,0x2(%esp)
-    0xd9, 0x6c, 0x24, 0x02,             // fldcw  0x2(%esp)
-    0x8b, 0x2f,                         // mov    (%edi),%ebp
-    0x8b, 0x47, 0x0c,                   // mov    0xc(%edi),%eax
-    0xff, 0x30,                         // pushl  (%eax)
-    0x89, 0x20,                         // mov    %esp,(%eax)
-    0x68, 0x00, 0x00, 0x00, 0x00,       // push   $0x0
-    0x8b, 0x47, 0x08,                   // mov    0x8(%edi),%eax
-    0x89, 0x20,                         // mov    %esp,(%eax)
-    0xff, 0x77, 0x04,                   // pushl  0x4(%edi)
-    0x68, 0x00, 0x00, 0x00, 0x00,       // push   $0x0
-    0x8b, 0x5f, 0x10,                   // mov    0x10(%edi),%ebx
-    0x8b, 0x47, 0x14,                   // mov    0x14(%edi),%eax
-    0x8b, 0x77, 0x1c,                   // mov    0x1c(%edi),%esi
-    0xff, 0x77, 0x20,                   // pushl  0x20(%edi)
-    0xff, 0x77, 0x18,                   // pushl  0x18(%edi)
-    0x8b, 0x7c, 0x24, 0x34,             // mov    0x34(%esp),%edi
-    0xff, 0xd0,                         // call   *%eax
-    0x83, 0xc4, 0x08,                   // add    $0x8,%esp
-    0x8b, 0x7c, 0x24, 0x28,             // mov    0x28(%esp),%edi
-    0x83, 0xc4, 0x0c,                   // add    $0xc,%esp
-    0x8b, 0x47, 0x08,                   // mov    0x8(%edi),%eax
-    0xc7, 0x00, 0x00, 0x00, 0x00, 0x00, // movl   $0x0,(%eax)
-    0x8b, 0x47, 0x0c,                   // mov    0xc(%edi),%eax
-    0x8f, 0x00,                         // popl   (%eax)
-    0xd9, 0x2c, 0x24,                   // fldcw  (%esp)
-    0x83, 0xc4, 0x04,                   // add    $0x4,%esp
-    0x5f,                               // pop    %edi
-    0x5e,                               // pop    %esi
-    0x5b,                               // pop    %ebx
-    0x5d,                               // pop    %ebp
-    0xb8, 0x01, 0x00, 0x00, 0x00,       // mov    $0x1,%eax
-    0xc3                                // ret
-};
-
-const unsigned char cv_ThrowFromMachineCode_x87[] =
-{
-    0x8b, 0x7c, 0x24, 0x04,             // mov    0x4(%esp),%edi
-    0x8b, 0x2f,                         // mov    (%edi),%ebp
-    0x8b, 0x47, 0x04,                   // mov    0x4(%edi),%eax
-    0xc7, 0x00, 0x00, 0x00, 0x00, 0x00, // movl   $0x0,(%eax)
-    0x8b, 0x47, 0x08,                   // mov    0x8(%edi),%eax
-    0x8b, 0x20,                         // mov    (%eax),%esp
-    0x8f, 0x00,                         // popl   (%eax)
-    0xd9, 0x2c, 0x24,                   // fldcw  (%esp)
-    0x83, 0xc4, 0x04,                   // add    $0x4,%esp
-    0x5f,                               // pop    %edi
-    0x5e,                               // pop    %esi
-    0x5b,                               // pop    %ebx
-    0x5d,                               // pop    %ebp
-    0xb8, 0x00, 0x00, 0x00, 0x00,       // mov    $0x0,%eax
-    0xc3                                // ret
-};
-
-const unsigned char cv_ReconstructNativeStackTrampoline[] =
-{
-    0x8b, 0x44, 0x24, 0x04,             // mov    0x4(%esp),%eax
-    0x8b, 0xd4,                         // mov    %esp,%edx
-    0x8b, 0x64, 0x24, 0x08,             // mov    0x8(%esp),%esp
-    0x83, 0xec, 0x0c,                   // sub    $0xc,%esp
-    0x83, 0xe4, 0xf0,                   // and    $0xfffffff0,%esp
-    0x89, 0x44, 0x24, 0x08,             // mov    %eax,0x8(%esp)
-    0x89, 0x54, 0x24, 0x04,             // mov    %edx,0x4(%esp)
-    0x89, 0x2c, 0x24,                   // mov    %ebp,(%esp)
-    0xff, 0xd6,                         // call   *%esi
-    0x83, 0xc4, 0x08,                   // add    $0x8,%esp
-    0x5e,                               // pop    %esi
-    0x8b, 0xe0,                         // mov    %eax,%esp
-    0xff, 0xe6                          // jmp    *%esi
-};
-
 #endif // ARCHITECTURE_AMD64_UNIX
 
 //#define DUMP_TRAMPOLINE_CODE_VECTORS
@@ -1505,7 +1069,6 @@ const unsigned char cv_ReconstructNativeStackTrampoline[] =
 static ES_CodeGenerator::Operand
 FunctionArgument(const char *format, unsigned index, unsigned stack_frame_offset)
 {
-#ifdef ARCHITECTURE_AMD64
     BOOL is_double = format[index] == 'd';
 
     for (unsigned previous = 0; previous < index; ++previous)
@@ -1527,27 +1090,6 @@ FunctionArgument(const char *format, unsigned index, unsigned stack_frame_offset
             OP_ASSERT(FALSE);
             return ES_CodeGenerator::Operand();
         }
-#else // ARCHITECTURE_AMD64
-    /* Return address. */
-    stack_frame_offset += sizeof(void *);
-
-    for (unsigned previous = 0; previous < index; ++previous)
-        switch (format[previous])
-        {
-        case 'd':
-            stack_frame_offset += sizeof(double);
-            break;
-
-        case 'p':
-            stack_frame_offset += sizeof(void *);
-            break;
-
-        default:
-            stack_frame_offset += sizeof(int);
-        }
-
-    return ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP, stack_frame_offset);
-#endif // ARCHITECTURE_AMD64
 }
 
 extern "C" { void ES_NativeDisassemble(unsigned char *, unsigned char *, int); }
@@ -1580,11 +1122,6 @@ DumpNativeCode(const char *key, ES_ExecutableMemory::Block *block)
 
 #ifndef DUMP_TRAMPOLINE_CODE_VECTORS
 #ifdef CONSTANT_DATA_IS_EXECUTABLE
-#ifdef IA32_X87_SUPPORT
-    if (IS_FPMODE_X87_STATIC)
-        cast.ptr = cv_BytecodeToNativeTrampoline_x87;
-    else
-#endif // IA32_X87_SUPPORT
         cast.ptr = cv_BytecodeToNativeTrampoline_sse2;
 #else // CONSTANT_DATA_IS_EXECUTABLE
     static const OpExecMemory *&g_block = g_ecma_bytecode_to_native_block;
@@ -1592,14 +1129,6 @@ DumpNativeCode(const char *key, ES_ExecutableMemory::Block *block)
     const unsigned char *ptr;
     unsigned len;
 
-#ifdef IA32_X87_SUPPORT
-    if (IS_FPMODE_X87_STATIC)
-    {
-        ptr = cv_BytecodeToNativeTrampoline_x87;
-        len = sizeof cv_BytecodeToNativeTrampoline_x87;
-    }
-    else
-#endif // IA32_X87_SUPPORT
     {
         ptr = cv_BytecodeToNativeTrampoline_sse2;
         len = sizeof cv_BytecodeToNativeTrampoline_sse2;
@@ -1626,7 +1155,6 @@ DumpNativeCode(const char *key, ES_ExecutableMemory::Block *block)
     const ES_CodeGenerator::Register pointers(ES_CodeGenerator::REG_DI);
     const ES_CodeGenerator::Register scratch(ES_CodeGenerator::REG_AX);
 
-#ifdef ARCHITECTURE_AMD64
 # ifdef ARCHITECTURE_AMD64_WINDOWS
     cg.PUSH(ES_CodeGenerator::REG_SI);
     cg.PUSH(ES_CodeGenerator::REG_DI);
@@ -1641,28 +1169,6 @@ DumpNativeCode(const char *key, ES_ExecutableMemory::Block *block)
 # else
     stack_space_allocated += 4 * sizeof(void *);
 # endif // ARCHITECTURE_AMD64_WINDOWS
-#else // ARCHITECTURE_AMD64
-    cg.PUSH(ES_CodeGenerator::REG_SI);
-    cg.PUSH(ES_CodeGenerator::REG_DI);
-
-    stack_space_allocated += 2 * sizeof(void *);
-
-    cg.MOV(FunctionArgument("pu", 0, stack_space_allocated), pointers, ES_CodeGenerator::OPSIZE_POINTER);
-
-#ifdef IA32_X87_SUPPORT
-    if (IS_FPMODE_X87_STATIC)
-    {
-        cg.SUB(ES_CodeGenerator::IMMEDIATE(4), ES_CodeGenerator::REG_SP, ES_CodeGenerator::OPSIZE_POINTER);
-        cg.FNSTCW(ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP));
-        cg.MOV(ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP), ES_CodeGenerator::REG_AX, ES_CodeGenerator::OPSIZE_16);
-        cg.OR(ES_CodeGenerator::IMMEDIATE(0xf3f), ES_CodeGenerator::REG_AX, ES_CodeGenerator::OPSIZE_16);
-        cg.MOV(ES_CodeGenerator::REG_AX, ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP, 2), ES_CodeGenerator::OPSIZE_16);
-        cg.FLDCW(ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP, 2));
-
-        stack_space_allocated += 4;
-    }
-#endif // IA32_X87_SUPPORT
-#endif // ARCHITECTURE_AMD64
 
 #define POINTER(name) ES_CodeGenerator::MEMORY(pointers, TRAMPOLINE_POINTER_##name * sizeof(void *))
 
@@ -1691,23 +1197,14 @@ DumpNativeCode(const char *key, ES_ExecutableMemory::Block *block)
     /* reg => EBX (see definition of REGISTER_FRAME_POINTER) */
     cg.MOV(POINTER(REGISTER_FRAME), REGISTER_FRAME_POINTER, ES_CodeGenerator::OPSIZE_POINTER);
 
-#ifdef ARCHITECTURE_AMD64
     /* g_ecma_instruction_handlers => R14 */
     cg.MOV(POINTER(INSTRUCTION_HANDLERS), INSTRUCTION_HANDLERS_POINTER, ES_CodeGenerator::OPSIZE_POINTER);
-#else // ARCHITECTURE_AMD64
-    cg.MOV(POINTER(TRAMPOLINE_DISPATCHER), scratch, ES_CodeGenerator::OPSIZE_POINTER);
-    cg.MOV(POINTER(RECONSTRUCT_NATIVE_STACK), ES_CodeGenerator::REG_SI, ES_CodeGenerator::OPSIZE_POINTER);
-    cg.PUSH(POINTER(STACK_LIMIT));
-    cg.PUSH(POINTER(NATIVE_DISPATCHER));
-    stack_space_allocated += 2 * sizeof(void *);
-#endif // ARCHITECTURE_AMD64
 
     /* argc => EDI (see definition of PARAMETERS_COUNT) */
     cg.MOV(FunctionArgument("pu", 1, stack_space_allocated), PARAMETERS_COUNT, ES_CodeGenerator::OPSIZE_32);
 
     unsigned dropped = 3 * sizeof(void *);
 
-#ifdef ARCHITECTURE_AMD64
     cg.PUSH(pointers, ES_CodeGenerator::OPSIZE_POINTER);
 
     stack_space_allocated += sizeof(void *);
@@ -1724,19 +1221,8 @@ DumpNativeCode(const char *key, ES_ExecutableMemory::Block *block)
     cg.MOV(POINTER(NATIVE_DISPATCHER), ES_CodeGenerator::REG_R12, ES_CodeGenerator::OPSIZE_POINTER);
     cg.MOV(POINTER(RECONSTRUCT_NATIVE_STACK), ES_CodeGenerator::REG_R13, ES_CodeGenerator::OPSIZE_POINTER);
     cg.CALL(POINTER(TRAMPOLINE_DISPATCHER));
-#else // ARCHITECTURE_AMD64
-    /* call the native code */
-    cg.CALL(scratch);
-    cg.ADD(ES_CodeGenerator::IMMEDIATE(2 * sizeof(void *)), ES_CodeGenerator::REG_SP, ES_CodeGenerator::OPSIZE_POINTER);
 
-    stack_space_allocated -= 2 * sizeof(void *);
-#endif // ARCHITECTURE_AMD64
-
-#ifdef ARCHITECTURE_AMD64
     cg.POP(pointers, ES_CodeGenerator::OPSIZE_POINTER);
-#else // ARCHITECTURE_AMD64
-    cg.MOV(FunctionArgument("pu", 0, stack_space_allocated), pointers, ES_CodeGenerator::OPSIZE_POINTER);
-#endif // ARCHITECTURE_AMD64
 
     cg.ADD(ES_CodeGenerator::IMMEDIATE(dropped), ES_CodeGenerator::REG_SP, ES_CodeGenerator::OPSIZE_POINTER);
 
@@ -1748,7 +1234,6 @@ DumpNativeCode(const char *key, ES_ExecutableMemory::Block *block)
     cg.POP(ES_CodeGenerator::MEMORY(scratch), ES_CodeGenerator::OPSIZE_POINTER);
 
     /* epilogue; restore previously saved registers and return true. */
-#ifdef ARCHITECTURE_AMD64
     cg.POP(ES_CodeGenerator::REG_R15);
     cg.POP(ES_CodeGenerator::REG_R14);
     cg.POP(ES_CodeGenerator::REG_R13);
@@ -1757,18 +1242,6 @@ DumpNativeCode(const char *key, ES_ExecutableMemory::Block *block)
     cg.POP(ES_CodeGenerator::REG_DI);
     cg.POP(ES_CodeGenerator::REG_SI);
 # endif // ARCHITECTURE_AMD64_WINDOWS
-#else // ARCHITECTURE_AMD64
-#ifdef IA32_X87_SUPPORT
-    if (IS_FPMODE_X87_STATIC)
-    {
-        cg.FLDCW(ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP));
-        cg.ADD(ES_CodeGenerator::IMMEDIATE(4), ES_CodeGenerator::REG_SP, ES_CodeGenerator::OPSIZE_POINTER);
-    }
-#endif // IA32_X87_SUPPORT
-
-    cg.POP(ES_CodeGenerator::REG_DI);
-    cg.POP(ES_CodeGenerator::REG_SI);
-#endif // ARCHITECTURE_AMD64
 
     cg.POP(ES_CodeGenerator::REG_BX);
     cg.POP(ES_CodeGenerator::REG_BP);
@@ -1810,7 +1283,6 @@ ES_Native::GetReconstructNativeStackTrampoline(BOOL prologue_entry_point)
 #else // DUMP_TRAMPOLINE_CODE_VECTORS
     ES_CodeGenerator cg(g_executableMemory);
 
-#ifdef ARCHITECTURE_AMD64
 #ifdef ARCHITECTURE_AMD64_UNIX
     ES_CodeGenerator::Register stack_pointer(ES_CodeGenerator::REG_SI), reconstruct_native_stack(ES_CodeGenerator::REG_R13);
 #else
@@ -1822,15 +1294,6 @@ ES_Native::GetReconstructNativeStackTrampoline(BOOL prologue_entry_point)
     cg.AND(ES_CodeGenerator::IMMEDIATE(~15), ES_CodeGenerator::ES_CodeGenerator::REG_SP, ES_CodeGenerator::OPSIZE_POINTER);
     cg.PUSH(PARAMETERS_COUNT);
     cg.SUB(ES_CodeGenerator::IMMEDIATE(8), ES_CodeGenerator::REG_SP, ES_CodeGenerator::OPSIZE_POINTER);
-#else // ARCHITECTURE_AMD64
-    ES_CodeGenerator::Register stack_pointer(ES_CodeGenerator::REG_DX), reconstruct_native_stack(ES_CodeGenerator::REG_SI);
-
-    cg.MOV(ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP, sizeof(void *)), ES_CodeGenerator::REG_AX, ES_CodeGenerator::OPSIZE_POINTER);
-    cg.MOV(ES_CodeGenerator::REG_SP, stack_pointer, ES_CodeGenerator::OPSIZE_POINTER);
-    cg.MOV(ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP, 2 * sizeof(void *)), ES_CodeGenerator::REG_SP, ES_CodeGenerator::OPSIZE_POINTER);
-    cg.AND(ES_CodeGenerator::IMMEDIATE(~15), ES_CodeGenerator::ES_CodeGenerator::REG_SP, ES_CodeGenerator::OPSIZE_POINTER);
-    cg.PUSH(ES_CodeGenerator::REG_AX);
-#endif // ARCHITECTURE_AMD64
 
     IA32FUNCTIONCALLR("pp", 0);
 
@@ -1840,16 +1303,10 @@ ES_Native::GetReconstructNativeStackTrampoline(BOOL prologue_entry_point)
     call.Call(reconstruct_native_stack);
     call.FreeStackSpace();
 
-#ifdef ARCHITECTURE_AMD64
     cg.ADD(ES_CodeGenerator::IMMEDIATE(8), ES_CodeGenerator::REG_SP, ES_CodeGenerator::OPSIZE_POINTER);
     cg.POP(PARAMETERS_COUNT);
     cg.MOV(ES_CodeGenerator::REG_AX, ES_CodeGenerator::REG_SP, ES_CodeGenerator::OPSIZE_POINTER);
     cg.JMP(ES_CodeGenerator::REG_R12);
-#else // ARCHITECTURE_AMD64
-    cg.POP(ES_CodeGenerator::REG_SI);
-    cg.MOV(ES_CodeGenerator::REG_AX, ES_CodeGenerator::REG_SP, ES_CodeGenerator::OPSIZE_POINTER);
-    cg.JMP(ES_CodeGenerator::REG_SI);
-#endif // ARCHITECTURE_AMD64
 
     cg.EnableDisassemble();
 
@@ -1872,11 +1329,6 @@ ES_Native::GetReconstructNativeStackTrampoline(BOOL prologue_entry_point)
 
 #ifndef DUMP_TRAMPOLINE_CODE_VECTORS
 #ifdef CONSTANT_DATA_IS_EXECUTABLE
-#ifdef IA32_X87_SUPPORT
-    if (IS_FPMODE_X87_STATIC)
-        cast.ptr = cv_ThrowFromMachineCode_x87;
-    else
-#endif // IA32_X87_SUPPORT
         cast.ptr = cv_ThrowFromMachineCode_sse2;
 #else // CONSTANT_DATA_IS_EXECUTABLE
     static const OpExecMemory *&g_block = g_ecma_throw_from_machine_code_block;
@@ -1884,14 +1336,6 @@ ES_Native::GetReconstructNativeStackTrampoline(BOOL prologue_entry_point)
     const void *ptr;
     unsigned len;
 
-#ifdef IA32_X87_SUPPORT
-    if (IS_FPMODE_X87_STATIC)
-    {
-        ptr = cv_ThrowFromMachineCode_x87;
-        len = sizeof cv_ThrowFromMachineCode_x87;
-    }
-    else
-#endif // IA32_X87_SUPPORT
     {
         ptr = cv_ThrowFromMachineCode_sse2;
         len = sizeof cv_ThrowFromMachineCode_sse2;
@@ -1918,9 +1362,6 @@ ES_Native::GetReconstructNativeStackTrampoline(BOOL prologue_entry_point)
 
 #define POINTER(name) ES_CodeGenerator::MEMORY(pointers, THROW_POINTER_##name * sizeof(void *))
 
-#ifndef ARCHITECTURE_AMD64
-    cg.MOV(FunctionArgument("p", 0, 0), pointers, ES_CodeGenerator::OPSIZE_POINTER);
-#endif // ARCHITECTURE_AMD64
 
     /* context => EBP */
     cg.MOV(POINTER(CONTEXT), CONTEXT_POINTER, ES_CodeGenerator::OPSIZE_POINTER);
@@ -1937,7 +1378,6 @@ ES_Native::GetReconstructNativeStackTrampoline(BOOL prologue_entry_point)
     cg.POP(ES_CodeGenerator::MEMORY(scratch), ES_CodeGenerator::OPSIZE_POINTER);
 
     /* epilogue; restore registers saved by the BytecodeToNativeTrampoline and return false. */
-#ifdef ARCHITECTURE_AMD64
     cg.POP(ES_CodeGenerator::REG_R15, ES_CodeGenerator::OPSIZE_POINTER);
     cg.POP(ES_CodeGenerator::REG_R14, ES_CodeGenerator::OPSIZE_POINTER);
     cg.POP(ES_CodeGenerator::REG_R13, ES_CodeGenerator::OPSIZE_POINTER);
@@ -1946,18 +1386,6 @@ ES_Native::GetReconstructNativeStackTrampoline(BOOL prologue_entry_point)
     cg.POP(ES_CodeGenerator::REG_DI, ES_CodeGenerator::OPSIZE_POINTER);
     cg.POP(ES_CodeGenerator::REG_SI, ES_CodeGenerator::OPSIZE_POINTER);
 # endif // ARCHITECTURE_AMD64_WINDOWS
-#else // ARCHITECTURE_AMD64
-#ifdef IA32_X87_SUPPORT
-    if (IS_FPMODE_X87_STATIC)
-    {
-        cg.FLDCW(ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP));
-        cg.ADD(ES_CodeGenerator::IMMEDIATE(4), ES_CodeGenerator::REG_SP, ES_CodeGenerator::OPSIZE_POINTER);
-    }
-#endif // IA32_X87_SUPPORT
-
-    cg.POP(ES_CodeGenerator::REG_DI, ES_CodeGenerator::OPSIZE_POINTER);
-    cg.POP(ES_CodeGenerator::REG_SI, ES_CodeGenerator::OPSIZE_POINTER);
-#endif // ARCHITECTURE_AMD64
 
     cg.POP(ES_CodeGenerator::REG_BX);
     cg.POP(ES_CodeGenerator::REG_BP);
@@ -1983,14 +1411,7 @@ ES_Native::GetReconstructNativeStackTrampoline(BOOL prologue_entry_point)
 {
     ES_CodeGenerator cg(g_executableMemory);
 
-#ifdef ARCHITECTURE_AMD64
     cg.ADDSD(ES_CodeGenerator::REG_XMM1, ES_CodeGenerator::REG_XMM0);
-#else // ARCHITECTURE_AMD64
-    cg.MOVSD(ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP, sizeof(void *)), ES_CodeGenerator::REG_XMM0);
-    cg.ADDSD(ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP, sizeof(void *) + sizeof(double)), ES_CodeGenerator::REG_XMM0);
-    cg.MOVSD(ES_CodeGenerator::REG_XMM0, ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP, sizeof(void *)));
-    cg.FLD(ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP, sizeof(void *)));
-#endif // ARCHITECTURE_AMD64
     cg.RET();
 
     return reinterpret_cast<double (*)(double, double)>(cg.GetCode()->address);
@@ -2001,14 +1422,7 @@ ES_Native::GetReconstructNativeStackTrampoline(BOOL prologue_entry_point)
 {
     ES_CodeGenerator cg(g_executableMemory);
 
-#ifdef ARCHITECTURE_AMD64
     cg.SUBSD(ES_CodeGenerator::REG_XMM1, ES_CodeGenerator::REG_XMM0);
-#else // ARCHITECTURE_AMD64
-    cg.MOVSD(ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP, sizeof(void *)), ES_CodeGenerator::REG_XMM0);
-    cg.SUBSD(ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP, sizeof(void *) + sizeof(double)), ES_CodeGenerator::REG_XMM0);
-    cg.MOVSD(ES_CodeGenerator::REG_XMM0, ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP, sizeof(void *)));
-    cg.FLD(ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP, sizeof(void *)));
-#endif // ARCHITECTURE_AMD64
     cg.RET();
 
     return reinterpret_cast<double (*)(double, double)>(cg.GetCode()->address);
@@ -2019,14 +1433,7 @@ ES_Native::GetReconstructNativeStackTrampoline(BOOL prologue_entry_point)
 {
     ES_CodeGenerator cg(g_executableMemory);
 
-#ifdef ARCHITECTURE_AMD64
     cg.MULSD(ES_CodeGenerator::REG_XMM1, ES_CodeGenerator::REG_XMM0);
-#else // ARCHITECTURE_AMD64
-    cg.MOVSD(ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP, sizeof(void *)), ES_CodeGenerator::REG_XMM0);
-    cg.MULSD(ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP, sizeof(void *) + sizeof(double)), ES_CodeGenerator::REG_XMM0);
-    cg.MOVSD(ES_CodeGenerator::REG_XMM0, ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP, sizeof(void *)));
-    cg.FLD(ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP, sizeof(void *)));
-#endif // ARCHITECTURE_AMD64
     cg.RET();
 
     return reinterpret_cast<double (*)(double, double)>(cg.GetCode()->address);
@@ -2037,14 +1444,7 @@ ES_Native::GetReconstructNativeStackTrampoline(BOOL prologue_entry_point)
 {
     ES_CodeGenerator cg(g_executableMemory);
 
-#ifdef ARCHITECTURE_AMD64
     cg.DIVSD(ES_CodeGenerator::REG_XMM1, ES_CodeGenerator::REG_XMM0);
-#else // ARCHITECTURE_AMD64
-    cg.MOVSD(ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP, sizeof(void *)), ES_CodeGenerator::REG_XMM0);
-    cg.DIVSD(ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP, sizeof(void *) + sizeof(double)), ES_CodeGenerator::REG_XMM0);
-    cg.MOVSD(ES_CodeGenerator::REG_XMM0, ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP, sizeof(void *)));
-    cg.FLD(ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP, sizeof(void *)));
-#endif // ARCHITECTURE_AMD64
     cg.RET();
 
     return reinterpret_cast<double (*)(double, double)>(cg.GetCode()->address);
@@ -2055,7 +1455,6 @@ ES_Native::GetReconstructNativeStackTrampoline(BOOL prologue_entry_point)
 {
     ES_CodeGenerator cg(g_executableMemory);
 
-#ifdef ARCHITECTURE_AMD64
     cg.SUB(ES_CodeGenerator::IMMEDIATE(8), ES_CodeGenerator::REG_SP, ES_CodeGenerator::OPSIZE_POINTER);
     cg.MOVSD(ES_CodeGenerator::REG_XMM0, ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP));
     cg.FLD(ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP));
@@ -2063,10 +1462,6 @@ ES_Native::GetReconstructNativeStackTrampoline(BOOL prologue_entry_point)
     cg.FST(ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP), TRUE);
     cg.MOVSD(ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP), ES_CodeGenerator::REG_XMM0);
     cg.ADD(ES_CodeGenerator::IMMEDIATE(8), ES_CodeGenerator::REG_SP, ES_CodeGenerator::OPSIZE_POINTER);
-#else // ARCHITECTURE_AMD64
-    cg.FLD(ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP, sizeof(void *)));
-    cg.FSIN();
-#endif // ARCHITECTURE_AMD64
     cg.RET();
 
     return reinterpret_cast<double (*)(double)>(cg.GetCode()->address);
@@ -2077,7 +1472,6 @@ ES_Native::GetReconstructNativeStackTrampoline(BOOL prologue_entry_point)
 {
     ES_CodeGenerator cg(g_executableMemory);
 
-#ifdef ARCHITECTURE_AMD64
     cg.SUB(ES_CodeGenerator::IMMEDIATE(8), ES_CodeGenerator::REG_SP, ES_CodeGenerator::OPSIZE_POINTER);
     cg.MOVSD(ES_CodeGenerator::REG_XMM0, ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP));
     cg.FLD(ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP));
@@ -2085,10 +1479,6 @@ ES_Native::GetReconstructNativeStackTrampoline(BOOL prologue_entry_point)
     cg.FST(ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP), TRUE);
     cg.MOVSD(ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP), ES_CodeGenerator::REG_XMM0);
     cg.ADD(ES_CodeGenerator::IMMEDIATE(8), ES_CodeGenerator::REG_SP, ES_CodeGenerator::OPSIZE_POINTER);
-#else // ARCHITECTURE_AMD64
-    cg.FLD(ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP, sizeof(void *)));
-    cg.FCOS();
-#endif // ARCHITECTURE_AMD64
     cg.RET();
 
     return reinterpret_cast<double (*)(double)>(cg.GetCode()->address);
@@ -2099,7 +1489,6 @@ ES_Native::GetReconstructNativeStackTrampoline(BOOL prologue_entry_point)
 {
     ES_CodeGenerator cg(g_executableMemory);
 
-#ifdef ARCHITECTURE_AMD64
     cg.SUB(ES_CodeGenerator::IMMEDIATE(8), ES_CodeGenerator::REG_SP, ES_CodeGenerator::OPSIZE_POINTER);
     cg.MOVSD(ES_CodeGenerator::REG_XMM0, ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP));
     cg.FLD(ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP));
@@ -2108,11 +1497,6 @@ ES_Native::GetReconstructNativeStackTrampoline(BOOL prologue_entry_point)
     cg.FST(ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP), TRUE);
     cg.MOVSD(ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP), ES_CodeGenerator::REG_XMM0);
     cg.ADD(ES_CodeGenerator::IMMEDIATE(8), ES_CodeGenerator::REG_SP, ES_CodeGenerator::OPSIZE_POINTER);
-#else // ARCHITECTURE_AMD64
-    cg.FLD(ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP, sizeof(void *)));
-    cg.FSINCOS();
-    cg.FDIV(0, 1, TRUE, FALSE);
-#endif // ARCHITECTURE_AMD64
     cg.RET();
     return reinterpret_cast<double (*)(double)>(cg.GetCode()->address);
 }
@@ -2128,14 +1512,6 @@ ES_Native::IsAddressInBytecodeToNativeTrampoline(void *address)
     const unsigned char *cv;
     unsigned cv_length;
 
-#ifdef IA32_X87_SUPPORT
-    if (IS_FPMODE_X87_STATIC)
-    {
-        cv = cv_BytecodeToNativeTrampoline_x87;
-        cv_length = ARRAY_SIZE(cv_BytecodeToNativeTrampoline_x87);
-    }
-    else
-#endif // IA32_X87_SUPPORT
     {
         cv = cv_BytecodeToNativeTrampoline_sse2;
         cv_length = ARRAY_SIZE(cv_BytecodeToNativeTrampoline_sse2);
@@ -2185,7 +1561,6 @@ ES_Native::InitializeNativeRegisters()
     native_registers[IA32_REGISTER_INDEX_DI].register_code = IA32_REGISTER_CODE_DI;
     native_registers[IA32_REGISTER_INDEX_SI].register_code = IA32_REGISTER_CODE_SI;
 
-#ifdef ARCHITECTURE_AMD64
     native_registers[IA32_REGISTER_INDEX_R8].register_code = IA32_REGISTER_CODE_R8;
     native_registers[IA32_REGISTER_INDEX_R9].register_code = IA32_REGISTER_CODE_R9;
     native_registers[IA32_REGISTER_INDEX_R10].register_code = IA32_REGISTER_CODE_R10;
@@ -2194,7 +1569,6 @@ ES_Native::InitializeNativeRegisters()
     native_registers[IA32_REGISTER_INDEX_R13].register_code = IA32_REGISTER_CODE_R13;
     //native_registers[IA32_REGISTER_INDEX_R14].register_code = IA32_REGISTER_CODE_R14;
     //native_registers[IA32_REGISTER_INDEX_R15].register_code = IA32_REGISTER_CODE_R15;
-#endif // ARCHITECTURE_AMD64
 
     if (ARCHITECTURE_HAS_FPU())
     {
@@ -2209,7 +1583,6 @@ ES_Native::InitializeNativeRegisters()
             native_registers[IA32_REGISTER_INDEX_XMM5].register_code = IA32_REGISTER_CODE_XMM5;
             native_registers[IA32_REGISTER_INDEX_XMM6].register_code = IA32_REGISTER_CODE_XMM6;
 
-#ifdef ARCHITECTURE_AMD64
             native_registers[IA32_REGISTER_INDEX_XMM7].register_code = IA32_REGISTER_CODE_XMM7;
             native_registers[IA32_REGISTER_INDEX_XMM8].register_code = IA32_REGISTER_CODE_XMM8;
             native_registers[IA32_REGISTER_INDEX_XMM9].register_code = IA32_REGISTER_CODE_XMM9;
@@ -2218,7 +1591,6 @@ ES_Native::InitializeNativeRegisters()
             native_registers[IA32_REGISTER_INDEX_XMM12].register_code = IA32_REGISTER_CODE_XMM12;
             native_registers[IA32_REGISTER_INDEX_XMM13].register_code = IA32_REGISTER_CODE_XMM13;
             native_registers[IA32_REGISTER_INDEX_XMM14].register_code = IA32_REGISTER_CODE_XMM14;
-#endif // ARCHITECTURE_AMD64
         }
     }
     stack_space_allocated = 0;
@@ -2230,55 +1602,31 @@ ES_Native::EmitLoadRegisterValue(NativeRegister *target, VirtualRegister *source
     ES_ValueType type = target->type == NativeRegister::TYPE_INTEGER ? ESTYPE_INT32 : ESTYPE_DOUBLE;
 
     if (type_check_fail)
-#ifdef ES_VALUES_AS_NANS
-        cg.CMP(ES_CodeGenerator::IMMEDIATE(type), REGISTER_TYPE(source), ES_CodeGenerator::OPSIZE_32);
-#else // ES_VALUES_AS_NANS
         cg.TEST(ES_CodeGenerator::IMMEDIATE(type), REGISTER_TYPE(source), ES_CodeGenerator::OPSIZE_32);
-#endif // ES_VALUES_AS_NANS
 
     if (target->type == NativeRegister::TYPE_INTEGER)
         cg.MOV(REGISTER_VALUE(source), Native2Operand(target), ES_CodeGenerator::OPSIZE_32);
-#ifdef IA32_X87_SUPPORT
-    else if (IS_FPMODE_X87)
-        cg.FLD(REGISTER_VALUE(source));
-#endif // IA32_X87_SUPPORT
-#ifdef IA32_SSE2_SUPPORT
     else if (IS_FPMODE_SSE2)
         cg.MOVSD(REGISTER_VALUE(source), static_cast<ES_CodeGenerator::XMM>(target->register_code));
-#endif // IA32_SSE2_SUPPORT
 
     if (type_check_fail)
-#ifdef ES_VALUES_AS_NANS
-        cg.Jump(type_check_fail, type == ESTYPE_DOUBLE ? ES_NATIVE_CONDITION_GREATER : ES_NATIVE_CONDITION_NOT_EQUAL, TRUE, FALSE);
-#else // ES_VALUES_AS_NANS
         cg.Jump(type_check_fail, ES_NATIVE_CONDITION_ZERO, TRUE, FALSE);
-#endif // ES_VALUES_AS_NANS
 }
 
 BOOL
 ES_Native::IsComplexStore(VirtualRegister *target, NativeRegister *source)
 {
-#ifdef ES_VALUES_AS_NANS
-    return (source->type != NativeRegister::TYPE_INTEGER && target->stack_frame_offset == INT_MAX);
-#else
     return FALSE;
-#endif // ES_VALUES_AS_NANS
 }
 
 void
 ES_Native::EmitSaveCondition()
 {
-#ifdef ES_VALUES_AS_NANS
-    cg.PUSHFD();
-#endif // ES_VALUES_AS_NANS
 }
 
 void
 ES_Native::EmitRestoreCondition()
 {
-#ifdef ES_VALUES_AS_NANS
-    cg.POPFD();
-#endif // ES_VALUES_AS_NANS
 }
 
 void
@@ -2300,56 +1648,24 @@ ES_Native::EmitStoreRegisterValue(VirtualRegister *target, NativeRegister *sourc
     }
     else if (target->stack_frame_offset == INT_MAX)
     {
-#ifdef IA32_X87_SUPPORT
-        if (IS_FPMODE_X87)
-        {
-#ifdef ES_VALUES_AS_NANS
-            cg.FUCOMI(0, FALSE);
-#endif // ES_VALUES_AS_NANS
-            cg.FST(REGISTER_VALUE(target, saved_condition), TRUE);
-        }
-#endif // IA32_X87_SUPPORT
-#ifdef IA32_SSE2_SUPPORT
         if (IS_FPMODE_SSE2)
         {
-#ifdef ES_VALUES_AS_NANS
-            cg.UCOMISD(Native2XMM(source), Native2XMM(source));
-#endif // ES_VALUES_AS_NANS
             cg.MOVSD(Native2XMM(source), REGISTER_VALUE(target, saved_condition));
         }
-#endif // IA32_SSE2_SUPPORT
 
-#ifdef ES_VALUES_AS_NANS
-        /* If the source double was NaN, and one of the NaNs we use to represent
-           other types of values, we need to normalize it to a NaN we recognize
-           as a double. */
-
-        ES_CodeGenerator::JumpTarget *not_NaN = cg.ForwardJump();
-        cg.Jump(not_NaN, ES_NATIVE_CONDITION_NOT_PARITY, TRUE, TRUE);
-        cg.MOV(ES_CodeGenerator::IMMEDIATE(ESTYPE_DOUBLE), REGISTER_TYPE(target), ES_CodeGenerator::OPSIZE_32);
-        cg.SetJumpTarget(not_NaN);
-#else // ES_VALUES_AS_NANS
         if (write_type)
             cg.MOV(ES_CodeGenerator::IMMEDIATE(ESTYPE_DOUBLE), REGISTER_TYPE(target), ES_CodeGenerator::OPSIZE_32);
-#endif // ES_VALUES_AS_NANS
     }
     else
     {
-#ifdef IA32_X87_SUPPORT
-        if (IS_FPMODE_X87)
-            cg.FST(REGISTER_VALUE(target, saved_condition), TRUE);
-#endif // IA32_X87_SUPPORT
-#ifdef IA32_SSE2_SUPPORT
         if (IS_FPMODE_SSE2)
             cg.MOVSD(Native2XMM(source), REGISTER_VALUE(target, saved_condition));
-#endif // IA32_SSE2_SUPPORT
     }
 }
 
 void
 ES_Native::EmitStoreGlobalObject(VirtualRegister *target)
 {
-#ifdef ARCHITECTURE_AMD64
     if (reinterpret_cast<UINTPTR>(code->global_object) <= UINT_MAX)
         cg.MOV(ES_CodeGenerator::IMMEDIATE(reinterpret_cast<UINTPTR>(code->global_object)), REGISTER_VALUE(target), ES_CodeGenerator::OPSIZE_POINTER);
     else
@@ -2357,9 +1673,6 @@ ES_Native::EmitStoreGlobalObject(VirtualRegister *target)
         MovePointerIntoRegister(cg, code->global_object, ES_CodeGenerator::REG_AX);
         cg.MOV(ES_CodeGenerator::REG_AX, REGISTER_VALUE(target), ES_CodeGenerator::OPSIZE_POINTER);
     }
-#else // ARCHITECTURE_AMD64
-        cg.MOV(ES_CodeGenerator::IMMEDIATE(code->global_object), REGISTER_VALUE(target), ES_CodeGenerator::OPSIZE_POINTER);
-#endif // ARCHITECTURE_AMD64
 
     cg.MOV(ES_CodeGenerator::IMMEDIATE(ESTYPE_OBJECT), REGISTER_TYPE(target), ES_CodeGenerator::OPSIZE_32);
 }
@@ -2382,15 +1695,9 @@ ES_Native::EmitConvertRegisterValue(NativeRegister *target, VirtualRegister *sou
             if (possible != handled)
                 EmitRegisterTypeCheck(source, ESTYPE_INT32, slow_case);
 
-#ifdef IA32_X87_SUPPORT
-            if (IS_FPMODE_X87)
-                cg.FILD(REGISTER_VALUE(source), ES_CodeGenerator::OPSIZE_32);
-#endif // IA32_X87_SUPPORT
 
-#ifdef IA32_SSE2_SUPPORT
             if (IS_FPMODE_SSE2)
                 cg.CVTSI2SD(REGISTER_VALUE(source), static_cast<ES_CodeGenerator::XMM>(target->register_code));
-#endif // IA32_SSE2_SUPPORT
         }
         else
         {
@@ -2405,15 +1712,9 @@ ES_Native::EmitConvertRegisterValue(NativeRegister *target, VirtualRegister *sou
                 cg.CMP(ES_CodeGenerator::IMMEDIATE(ESTYPE_INT32), REGISTER_TYPE(source), ES_CodeGenerator::OPSIZE_32);
                 cg.Jump(not_integer, ES_NATIVE_CONDITION_NOT_EQUAL);
 
-#ifdef IA32_X87_SUPPORT
-                if (IS_FPMODE_X87)
-                    cg.FILD(REGISTER_VALUE(source), ES_CodeGenerator::OPSIZE_32);
-#endif // IA32_X87_SUPPORT
 
-#ifdef IA32_SSE2_SUPPORT
                 if (IS_FPMODE_SSE2)
                     cg.CVTSI2SD(REGISTER_VALUE(source), static_cast<ES_CodeGenerator::XMM>(target->register_code));
-#endif // IA32_SSE2_SUPPORT
 
                 cg.Jump(was_integer);
                 cg.SetJumpTarget(not_integer);
@@ -2425,15 +1726,9 @@ ES_Native::EmitConvertRegisterValue(NativeRegister *target, VirtualRegister *sou
             {
                 set_NaN = cg.StartOutOfOrderBlock();
 
-#ifdef IA32_X87_SUPPORT
-                if (IS_FPMODE_X87)
-                    cg.FLD(NaN(cg));
-#endif // IA32_X87_SUPPORT
 
-#ifdef IA32_SSE2_SUPPORT
                 if (IS_FPMODE_SSE2)
                     cg.MOVSD(NaN(cg), static_cast<ES_CodeGenerator::XMM>(target->register_code));
-#endif // IA32_SSE2_SUPPORT
 
                 cg.EndOutOfOrderBlock();
 
@@ -2444,15 +1739,9 @@ ES_Native::EmitConvertRegisterValue(NativeRegister *target, VirtualRegister *sou
             if (possible != handled)
                 EmitRegisterTypeCheck(source, ESTYPE_DOUBLE, slow_case);
 
-#ifdef IA32_X87_SUPPORT
-            if (IS_FPMODE_X87)
-                cg.FLD(REGISTER_VALUE(source));
-#endif // IA32_X87_SUPPORT
 
-#ifdef IA32_SSE2_SUPPORT
             if (IS_FPMODE_SSE2)
                 cg.MOVSD(REGISTER_VALUE(source), static_cast<ES_CodeGenerator::XMM>(target->register_code));
-#endif // IA32_SSE2_SUPPORT
 
             if (was_integer)
                 cg.SetJumpTarget(was_integer);
@@ -2476,13 +1765,8 @@ ES_Native::EmitConvertRegisterValue(NativeRegister *target, VirtualRegister *sou
             {
                 is_integer = cg.ForwardJump();
 
-#ifdef ARCHITECTURE_AMD64
                 cg.TEST(ES_CodeGenerator::IMMEDIATE(ESTYPE_INT32 | ESTYPE_BOOLEAN), REGISTER_TYPE(source), ES_CodeGenerator::OPSIZE_32);
                 cg.Jump(is_integer, ES_NATIVE_CONDITION_NOT_ZERO);
-#else // ARCHITECTURE_AMD64
-                cg.CMP(ES_CodeGenerator::IMMEDIATE(ESTYPE_INT32), REGISTER_TYPE(source), ES_CodeGenerator::OPSIZE_32);
-                cg.Jump(is_integer, ES_NATIVE_CONDITION_EQUAL);
-#endif // ARCHITECTURE_AMD64
             }
 
             if ((handled & ESTYPE_BITS_NULL) != 0)
@@ -2542,9 +1826,6 @@ ES_Native::EmitSetRegisterType(VirtualRegister *target, ES_ValueType type)
 {
     OP_ASSERT(type != ESTYPE_INT32_OR_DOUBLE);
 
-#ifdef ES_VALUES_AS_NANS
-    if (type != ESTYPE_DOUBLE)
-#endif // ES_VALUES_AS_NANS
         cg.MOV(ES_CodeGenerator::IMMEDIATE(type), REGISTER_TYPE(target), ES_CodeGenerator::OPSIZE_32);
 }
 
@@ -2555,9 +1836,6 @@ ES_Native::EmitSetRegisterValue(VirtualRegister *virtual_register, const ES_Valu
         cg.MOV(ES_CodeGenerator::IMMEDIATE(value.IsInt32() ? value.GetInt32() : INT32(value.GetBoolean())), REGISTER_VALUE(virtual_register, saved_condition), ES_CodeGenerator::OPSIZE_32);
     else if (value.IsDouble())
     {
-#ifdef ES_VALUES_AS_NANS
-        if (!op_isnan(value.GetDouble()))
-#endif // ES_VALUES_AS_NANS
         {
             UINT32 hi, low;
 
@@ -2570,11 +1848,7 @@ ES_Native::EmitSetRegisterValue(VirtualRegister *virtual_register, const ES_Valu
     else
         OP_ASSERT(value.IsNull() || value.IsUndefined());
 
-#ifdef ES_VALUES_AS_NANS
-    if (write_type && !value.IsDouble() || op_isnan(value.GetDouble()))
-#else // ES_VALUES_AS_NANS
     if (write_type)
-#endif // ES_VALUES_AS_NANS
         cg.MOV(ES_CodeGenerator::IMMEDIATE(value.Type()), REGISTER_TYPE(virtual_register), ES_CodeGenerator::OPSIZE_32);
 }
 
@@ -2585,27 +1859,11 @@ ES_Native::EmitSetRegisterValueFromStackFrameStorage(VirtualRegister *vr)
     {
         if (vr->stack_frame_type == ESTYPE_DOUBLE)
         {
-#ifdef IA32_X87_SUPPORT
-            if (IS_FPMODE_X87)
-                cg.FST(REGISTER_VALUE(vr), TRUE);
-#endif // IA32_X87_SUPPORT
 
-#ifdef IA32_SSE2_SUPPORT
             if (IS_FPMODE_SSE2)
                 cg.MOVSD(REGISTER_VALUE(vr).xmm, VALUE_VALUE_INDEX(REGISTER_FRAME_POINTER, vr->index));
-#endif // IA32_SSE2_SUPPORT
 
-#ifdef ES_VALUES_AS_NANS
-            cg.MOV(VALUE_TYPE_INDEX(REGISTER_FRAME_POINTER, vr->index), ES_CodeGenerator::REG_AX, ES_CodeGenerator::OPSIZE_32);
-
-            ES_CodeGenerator::JumpTarget *not_NaN = cg.ForwardJump();
-            cg.CMP(ES_CodeGenerator::IMMEDIATE(ESTYPE_DOUBLE), ES_CodeGenerator::REG_AX, ES_CodeGenerator::OPSIZE_32);
-            cg.Jump(not_NaN, ES_NATIVE_CONDITION_LESS_EQUAL, TRUE, TRUE);
             cg.MOV(ES_CodeGenerator::IMMEDIATE(ESTYPE_DOUBLE), VALUE_TYPE_INDEX(REGISTER_FRAME_POINTER, vr->index), ES_CodeGenerator::OPSIZE_32);
-            cg.SetJumpTarget(not_NaN);
-#else // ES_VALUES_AS_NANS
-            cg.MOV(ES_CodeGenerator::IMMEDIATE(ESTYPE_DOUBLE), VALUE_TYPE_INDEX(REGISTER_FRAME_POINTER, vr->index), ES_CodeGenerator::OPSIZE_32);
-#endif // ES_VALUES_AS_NANS
         }
         else
         {
@@ -2615,28 +1873,12 @@ ES_Native::EmitSetRegisterValueFromStackFrameStorage(VirtualRegister *vr)
     }
     else if (vr->stack_frame_type == ESTYPE_DOUBLE)
     {
-#ifdef ARCHITECTURE_AMD64
         cg.MOV(REGISTER_VALUE(vr), ES_CodeGenerator::REG_AX, ES_CodeGenerator::OPSIZE_64);
 
         vr->stack_frame_offset = INT_MAX;
 
         cg.MOV(ES_CodeGenerator::IMMEDIATE(ESTYPE_DOUBLE), REGISTER_TYPE(vr), ES_CodeGenerator::OPSIZE_32);
         cg.MOV(ES_CodeGenerator::REG_AX, REGISTER_VALUE(vr), ES_CodeGenerator::OPSIZE_64);
-#else // ARCHITECTURE_AMD64
-        ES_CodeGenerator::JumpTarget *not_NaN = cg.ForwardJump();
-
-        cg.MOV(REGISTER_VALUE(vr), ES_CodeGenerator::REG_AX, ES_CodeGenerator::OPSIZE_32);
-        cg.MOV(REGISTER_VALUE2(vr), ES_CodeGenerator::REG_DX, ES_CodeGenerator::OPSIZE_32);
-
-        vr->stack_frame_offset = INT_MAX;
-
-        cg.MOV(ES_CodeGenerator::REG_AX, REGISTER_VALUE(vr), ES_CodeGenerator::OPSIZE_32);
-        cg.CMP(ES_CodeGenerator::IMMEDIATE(ESTYPE_DOUBLE), ES_CodeGenerator::REG_DX, ES_CodeGenerator::OPSIZE_32);
-        cg.Jump(not_NaN, ES_NATIVE_CONDITION_LESS_EQUAL, TRUE, TRUE);
-        cg.MOV(ES_CodeGenerator::IMMEDIATE(ESTYPE_DOUBLE), ES_CodeGenerator::REG_DX, ES_CodeGenerator::OPSIZE_32);
-        cg.SetJumpTarget(not_NaN);
-        cg.MOV(ES_CodeGenerator::REG_DX, REGISTER_TYPE(vr), ES_CodeGenerator::OPSIZE_32);
-#endif // ARCHITECTURE_AMD64
     }
     else
     {
@@ -2662,15 +1904,9 @@ ES_Native::EmitRegisterCopy(const Operand &source, const Operand &target, ES_Cod
         {
             OP_ASSERT(!source.codeword && !source.value);
 
-#ifdef IA32_X87_SUPPORT
-            if (IS_FPMODE_X87)
-                cg.FLD(Operand2Operand(source));
-#endif // IA32_X87_SUPPORT
 
-#ifdef IA32_SSE2_SUPPORT
             if (IS_FPMODE_SSE2)
                 cg.MOVSD(Operand2Operand(source), static_cast<ES_CodeGenerator::XMM>(target.native_register->register_code));
-#endif // IA32_SSE2_SUPPORT
         }
     }
     else if (source.codeword)
@@ -2679,23 +1915,12 @@ ES_Native::EmitRegisterCopy(const Operand &source, const Operand &target, ES_Cod
     {
         if (target.native_register->type == NativeRegister::TYPE_DOUBLE)
         {
-#ifdef IA32_X87_SUPPORT
-            if (IS_FPMODE_X87)
-            {
-                /* We have only one DOUBLE register, so it would be odd to be
-                   asked to copy the value from one to another... */
-                OP_ASSERT(source.native_register->type == NativeRegister::TYPE_INTEGER);
-                cg.FILD(Operand2Operand(source), ES_CodeGenerator::OPSIZE_32);
-            }
-#endif // IA32_X87_SUPPORT
 
-#ifdef IA32_SSE2_SUPPORT
             if (IS_FPMODE_SSE2)
                 if (source.native_register->type == NativeRegister::TYPE_DOUBLE)
                     cg.MOVSD(Operand2Operand(source), Operand2XMM(target));
                 else
                     cg.CVTSI2SD(Operand2Operand(source), Operand2XMM(target));
-#endif // IA32_SSE2_SUPPORT
         }
         else if (source.native_register->type == NativeRegister::TYPE_DOUBLE)
         {
@@ -2733,28 +1958,14 @@ ES_Native::EmitRegisterCopy(VirtualRegister *source, VirtualRegister *target)
     {
         type = source->stack_frame_type;
 
-#ifdef ES_VALUES_AS_NANS
-        if (source->stack_frame_type == ESTYPE_DOUBLE)
-        {
-            EmitLoadRegisterValue(NR(IA32_REGISTER_INDEX_XMM0), source, NULL);
-            EmitStoreRegisterValue(target, NR(IA32_REGISTER_INDEX_XMM0), TRUE);
-            return;
-        }
-#endif // ES_VALUES_AS_NANS
     }
 
-#ifdef ES_VALUES_AS_NANS
-    if (type != ESTYPE_UNDEFINED || GetType(source, type) && type != ESTYPE_INT32_OR_DOUBLE && type != ESTYPE_DOUBLE)
-#else // ES_VALUES_AS_NANS
     if (type != ESTYPE_UNDEFINED || GetType(source, type) && type != ESTYPE_INT32_OR_DOUBLE)
-#endif // ES_VALUES_AS_NANS
     {
         ES_CodeGenerator::OperandSize value_opsize = ES_CodeGenerator::OPSIZE_32;
 
-#ifndef ES_VALUES_AS_NANS
         if (type == ESTYPE_DOUBLE || type == ESTYPE_STRING || type == ESTYPE_OBJECT)
             value_opsize = ES_CodeGenerator::OPSIZE_64;
-#endif // ES_VALUES_AS_NANS
 
         cg.MOV(REGISTER_VALUE(source), ES_CodeGenerator::REG_AX, value_opsize);
         cg.MOV(ES_CodeGenerator::IMMEDIATE(type), REGISTER_TYPE(target), ES_CodeGenerator::OPSIZE_32);
@@ -2784,34 +1995,12 @@ ES_Native::EmitRegisterInt32Assign(const Operand &source, const Operand &target)
     {
         OP_ASSERT(source.codeword);
 
-#ifdef IA32_X87_SUPPORT
-        if (IS_FPMODE_X87)
-            if (source.codeword->immediate == 0)
-                cg.FLDZ();
-            else if (source.codeword->immediate == 1)
-                cg.FLD1();
-            else
-            {
-#ifdef ARCHITECTURE_AMD64
-                ES_CodeGenerator::Constant *constant = cg.NewConstant(source.codeword->immediate);
-                cg.FILD(ES_CodeGenerator::CONSTANT(constant), ES_CodeGenerator::OPSIZE_32);
-#else // ARCHITECTURE_AMD64
-                cg.FILD(ES_CodeGenerator::MEMORY(source.codeword), ES_CodeGenerator::OPSIZE_32);
-#endif // ARCHITECTURE_AMD64
-            }
-#endif // IA32_X87_SUPPORT
 
-#ifdef IA32_SSE2_SUPPORT
         if (IS_FPMODE_SSE2)
         {
-#ifdef ARCHITECTURE_AMD64
             ES_CodeGenerator::Constant *constant = cg.NewConstant(source.codeword->immediate);
             cg.CVTSI2SD(ES_CodeGenerator::CONSTANT(constant), Operand2XMM(target));
-#else // ARCHITECTURE_AMD64
-            cg.CVTSI2SD(ES_CodeGenerator::MEMORY(source.codeword), Operand2XMM(target), ES_CodeGenerator::OPSIZE_32);
-#endif // ARCHITECTURE_AMD64
         }
-#endif // IA32_SSE2_SUPPORT
     }
     else
     {
@@ -2833,54 +2022,23 @@ ES_Native::EmitRegisterDoubleAssign(const double *value, const Operand &target)
 {
     ES_CodeGenerator::Operand source;
 
-#ifdef ARCHITECTURE_AMD64
     source = ES_CodeGenerator::CONSTANT(cg.NewConstant(*value));
-#else // ARCHITECTURE_AMD64
-    source = ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_NONE, reinterpret_cast<UINTPTR>(value));
-#endif // ARCHITECTURE_AMD64
 
-#ifdef IA32_X87_SUPPORT
-    if (IS_FPMODE_X87)
-        if (target.native_register)
-            cg.FLD(source);
-        else
-        {
-#ifdef ARCHITECTURE_AMD64
-            cg.MOV(source, ES_CodeGenerator::REG_AX, ES_CodeGenerator::OPSIZE_64);
-            cg.MOV(ES_CodeGenerator::REG_AX, Operand2Operand(target), ES_CodeGenerator::OPSIZE_64);
-#else // ARCHITECTURE_AMD64
-            cg.FLD(source);
-            cg.FST(Operand2Operand(target), TRUE);
-#endif // ARCHITECTURE_AMD64
 
-#ifndef ES_VALUES_AS_NANS
-            cg.MOV(ES_CodeGenerator::IMMEDIATE(ESTYPE_DOUBLE), REGISTER_TYPE(target.virtual_register), ES_CodeGenerator::OPSIZE_32);
-#endif // ES_VALUES_AS_NANS
-        }
-#endif // IA32_X87_SUPPORT
-
-#ifdef IA32_SSE2_SUPPORT
     if (IS_FPMODE_SSE2)
         if (target.native_register)
             cg.MOVSD(source, static_cast<ES_CodeGenerator::XMM>(target.native_register->register_code));
         else
         {
-#ifdef ARCHITECTURE_AMD64
             cg.MOV(source, ES_CodeGenerator::REG_AX, ES_CodeGenerator::OPSIZE_64);
             cg.MOV(ES_CodeGenerator::IMMEDIATE(ESTYPE_DOUBLE), REGISTER_TYPE(target.virtual_register), ES_CodeGenerator::OPSIZE_32);
             cg.MOV(ES_CodeGenerator::REG_AX, Operand2Operand(target), ES_CodeGenerator::OPSIZE_64);
-#else // ARCHITECTURE_AMD64
-            cg.MOVSD(source, ES_CodeGenerator::REG_XMM0);
-            cg.MOVSD(ES_CodeGenerator::REG_XMM0, Operand2Operand(target));
-#endif // ARCHITECTURE_AMD64
         }
-#endif // IA32_SSE2_SUPPORT
 }
 
 void
 ES_Native::EmitRegisterStringAssign(JString *value, const Operand &target)
 {
-#ifdef ARCHITECTURE_AMD64
     if (target.native_register)
         cg.MOV(ES_CodeGenerator::CONSTANT(cg.NewConstant(value)), Operand2Operand(target), ES_CodeGenerator::OPSIZE_POINTER);
     else
@@ -2888,9 +2046,6 @@ ES_Native::EmitRegisterStringAssign(JString *value, const Operand &target)
         cg.MOV(ES_CodeGenerator::CONSTANT(cg.NewConstant(value)), ES_CodeGenerator::REG_AX, ES_CodeGenerator::OPSIZE_POINTER);
         cg.MOV(ES_CodeGenerator::REG_AX, Operand2Operand(target), ES_CodeGenerator::OPSIZE_POINTER);
     }
-#else // ARCHITECTURE_AMD64
-    cg.MOV(ES_CodeGenerator::IMMEDIATE(reinterpret_cast<UINTPTR>(value)), Operand2Operand(target), ES_CodeGenerator::OPSIZE_POINTER);
-#endif // ARCHITECTURE_AMD64
 
     if (target.virtual_register)
         EmitSetRegisterType(target.virtual_register, ESTYPE_STRING);
@@ -2919,42 +2074,8 @@ ES_Native::EmitRegisterTypeCheck(VirtualRegister *source, ES_ValueType value_typ
     else
         op_type = REGISTER_TYPE(source);
 
-#ifdef ES_VALUES_AS_NANS
-    if (value_type == ESTYPE_INT32_OR_DOUBLE)
-    {
-        if (invert_result)
-        {
-            cg.CMP(ES_CodeGenerator::IMMEDIATE(ESTYPE_INT32), op_type, ES_CodeGenerator::OPSIZE_32);
-            cg.Jump(slow_case, ES_NATIVE_CONDITION_EQUAL, TRUE, FALSE);
-            cg.CMP(ES_CodeGenerator::IMMEDIATE(ESTYPE_DOUBLE), op_type, ES_CodeGenerator::OPSIZE_32);
-            cg.Jump(slow_case, ES_NATIVE_CONDITION_LESS_EQUAL, TRUE, TRUE);
-        }
-        else
-        {
-            ES_CodeGenerator::JumpTarget *jt_match = cg.ForwardJump();
-
-            cg.CMP(ES_CodeGenerator::IMMEDIATE(ESTYPE_INT32), op_type, ES_CodeGenerator::OPSIZE_32);
-            cg.Jump(jt_match, ES_NATIVE_CONDITION_EQUAL, TRUE, TRUE);
-            cg.CMP(ES_CodeGenerator::IMMEDIATE(ESTYPE_DOUBLE), op_type, ES_CodeGenerator::OPSIZE_32);
-            cg.Jump(slow_case, ES_NATIVE_CONDITION_GREATER, TRUE, FALSE);
-            cg.SetJumpTarget(jt_match);
-        }
-    }
-    else
-    {
-        cg.CMP(ES_CodeGenerator::IMMEDIATE(value_type), op_type, ES_CodeGenerator::OPSIZE_32);
-        ES_NativeJumpCondition condition;
-        if (invert_result)
-            condition = value_type == ESTYPE_DOUBLE ? ES_NATIVE_CONDITION_NOT_GREATER : ES_NATIVE_CONDITION_EQUAL;
-        else
-            condition = value_type == ESTYPE_DOUBLE ? ES_NATIVE_CONDITION_GREATER : ES_NATIVE_CONDITION_NOT_EQUAL;
-
-        cg.Jump(slow_case, condition, TRUE, FALSE);
-    }
-#else // ES_VALUES_AS_NANS
     cg.TEST(ES_CodeGenerator::IMMEDIATE(value_type), op_type, ES_CodeGenerator::OPSIZE_32);
     cg.Jump(slow_case, invert_result ? ES_NATIVE_CONDITION_NOT_ZERO : ES_NATIVE_CONDITION_ZERO, TRUE, FALSE);
-#endif // ES_VALUES_AS_NANS
 }
 
 void
@@ -2963,13 +2084,8 @@ ES_Native::EmitToPrimitive(VirtualRegister *source)
     if (!current_slow_case)
         EmitSlowCaseCall();
 
-#ifdef ES_VALUES_AS_NANS
-    cg.CMP(ES_CodeGenerator::IMMEDIATE(ESTYPE_OBJECT), REGISTER_TYPE(source), ES_CodeGenerator::OPSIZE_32);
-    cg.Jump(current_slow_case->GetJumpTarget(), ES_NATIVE_CONDITION_EQUAL, TRUE, FALSE);
-#else // ES_VALUES_AS_NANS
     cg.TEST(ES_CodeGenerator::IMMEDIATE(ESTYPE_OBJECT), REGISTER_TYPE(source), ES_CodeGenerator::OPSIZE_32);
     cg.Jump(current_slow_case->GetJumpTarget(), ES_NATIVE_CONDITION_NOT_ZERO, TRUE, FALSE);
-#endif // ES_VALUES_AS_NANS
 }
 
 void
@@ -3082,7 +2198,6 @@ ES_Native::EmitInstructionHandlerCall()
     generic_instruction:
     default:
         {
-#ifdef ARCHITECTURE_AMD64
             cg.MOV(ES_CodeGenerator::MEMORY(INSTRUCTION_HANDLERS_POINTER, word->instruction * sizeof(g_ecma_instruction_handlers[0])), ES_CodeGenerator::REG_AX, ES_CodeGenerator::OPSIZE_POINTER);
 # ifdef ARCHITECTURE_AMD64_UNIX
             MovePointerIntoRegister(cg, word + 1, ES_CodeGenerator::REG_SI);
@@ -3092,15 +2207,6 @@ ES_Native::EmitInstructionHandlerCall()
             cg.MOV(CONTEXT_POINTER, ES_CodeGenerator::REG_CX, ES_CodeGenerator::OPSIZE_POINTER);
 # endif // ARCHITECTURE_AMD64_UNIX
             cg.CALL(ES_CodeGenerator::REG_AX);
-#else // ARCHITECTURE_AMD64
-            IA32FUNCTIONCALLP("pp", g_ecma_instruction_handlers[word->instruction]);
-
-            call.AllocateStackSpace();
-            call.AddArgument(CONTEXT_POINTER);
-            call.AddArgument(ES_CodeGenerator::IMMEDIATE(word + 1));
-            call.Call();
-            call.FreeStackSpace();
-#endif // ARCHITECTURE_AMD64
 
             /* Clear the in_constructor flag set prior to call */
             if (instruction == ESI_REDIRECTED_CALL && constructor)
@@ -3194,11 +2300,7 @@ ES_Native::EmitSlowCaseCall(BOOL failed_inlined_function)
         {
             DECLARE_NOTHING();
 
-#ifdef ARCHITECTURE_AMD64
             cg.MOV(ES_CodeGenerator::IMMEDIATE(1), OBJECT_MEMBER(CODE_POINTER, ES_Code, has_failed_inlined_function), ES_CodeGenerator::OPSIZE_32);
-#else // ARCHITECTURE_AMD64
-            cg.MOV(ES_CodeGenerator::IMMEDIATE(1), ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_NONE, reinterpret_cast<UINTPTR>(code) + ES_OFFSETOF(ES_Code, has_failed_inlined_function)), ES_CodeGenerator::OPSIZE_32);
-#endif // ARCHITECTURE_AMD64
         }
 
         EmitInstructionHandlerCall();
@@ -3261,18 +2363,12 @@ SetupNativeStackFrame(ES_CodeGenerator &cg, ES_Code *code, unsigned &stack_space
     cg.PUSH(REGISTER_FRAME_POINTER);
     local_stack_space_allocated += sizeof(void *);
 
-#ifdef ARCHITECTURE_AMD64
     /* code => R15 (see definition of CODE_POINTER) */
     MovePointerIntoRegister(cg, code, CODE_POINTER);
 
     /* Pointer to current ES_Code object. */
     cg.PUSH(CODE_POINTER);
     local_stack_space_allocated += sizeof(void *);
-#else // ARCHITECTURE_AMD64
-    /* Pointer to current ES_Code object. */
-    cg.PUSH(ES_CodeGenerator::IMMEDIATE(reinterpret_cast<UINTPTR>(code)), ES_CodeGenerator::OPSIZE_POINTER);
-    local_stack_space_allocated += sizeof(void *);
-#endif // ARCHITECTURE_AMD64
 
     if (code->type == ES_Code::TYPE_FUNCTION)
     {
@@ -3308,28 +2404,12 @@ SetupNativeStackFrame(ES_CodeGenerator &cg, ES_Code *code, unsigned &stack_space
     else
         has_variable_object = FALSE;
 
-#ifdef ARCHITECTURE_AMD64
     /* Align stack if necessary. */
     if ((local_stack_space_allocated + sizeof(void *)) & 15)
     {
         cg.SUB(ES_CodeGenerator::IMMEDIATE(sizeof(void *)), ES_CodeGenerator::REG_SP, ES_CodeGenerator::OPSIZE_POINTER);
         local_stack_space_allocated += sizeof(void *);
     }
-#elif defined USE_FASTCALL_CALLING_CONVENTION
-    /* Align stack if necessary. */
-    if ((local_stack_space_allocated + sizeof(void *)) & 7)
-    {
-        cg.SUB(ES_CodeGenerator::IMMEDIATE(sizeof(void *)), ES_CodeGenerator::REG_SP, ES_CodeGenerator::OPSIZE_POINTER);
-        local_stack_space_allocated += sizeof(void *);
-    }
-#else // USE_FASTCALL_CALLING_CONVENTION || ARCHITECTURE_AMD64
-    /* Allocate space for two pointer arguments (and align the stack pointer.) */
-    unsigned previously_allocated = local_stack_space_allocated;
-    local_stack_space_allocated += 2 * sizeof(void *);
-    while ((local_stack_space_allocated + sizeof(void *)) & (ES_STACK_ALIGNMENT - 1))
-        local_stack_space_allocated += sizeof(void *);
-    cg.SUB(ES_CodeGenerator::IMMEDIATE(local_stack_space_allocated - previously_allocated), ES_CodeGenerator::REG_SP, ES_CodeGenerator::OPSIZE_POINTER);
-#endif // USE_FASTCALL_CALLING_CONVENTION || ARCHITECTURE_AMD64
 
     if (!entry_point)
         stack_space_allocated = local_stack_space_allocated;
@@ -3553,11 +2633,7 @@ ES_Native::EmitInt32Arithmetic(Int32ArithmeticType type, const Operand &target, 
             }
             else
             {
-#ifdef ARCHITECTURE_AMD64
                 op_rhs = ES_CodeGenerator::CONSTANT(cg.NewConstant(static_cast<int>(op_rhs.immediate)));
-#else // ARCHITECTURE_AMD64
-                op_rhs = ES_CodeGenerator::MEMORY(rhs.codeword);
-#endif // ARCHITECTURE_AMD64
             }
         }
         else
@@ -3635,11 +2711,7 @@ ES_Native::EmitInt32IncOrDec(BOOL inc, const Operand &target, ES_CodeGenerator::
 
             ES_CodeGenerator::OutOfOrderBlock *ooo = cg.StartOutOfOrderBlock();
 
-#ifdef ARCHITECTURE_AMD64
             cg.MOV(ES_CodeGenerator::IMMEDIATE(1), OBJECT_MEMBER(CODE_POINTER, ES_Code, has_failed_preconditions), ES_CodeGenerator::OPSIZE_32);
-#else // ARCHITECTURE_AMD64
-            cg.MOV(ES_CodeGenerator::IMMEDIATE(1), ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_NONE, reinterpret_cast<UINTPTR>(code) + ES_OFFSETOF(ES_Code, has_failed_preconditions)), ES_CodeGenerator::OPSIZE_32);
-#endif // ARCHITECTURE_AMD64
 
             cg.Jump(overflow_target);
             cg.EndOutOfOrderBlock(FALSE);
@@ -3740,45 +2812,11 @@ ES_Native::EmitInt32Relational(RelationalType relational_type, const Operand &lh
         target = use_true_target;
     }
 
-#ifdef ES_VALUES_AS_NANS
-    ES_CodeGenerator::OutOfOrderBlock *trampoline = NULL;
-#endif // ES_VALUES_AS_NANS
 
     if (true_target || false_target)
     {
-#ifdef ES_VALUES_AS_NANS
-        if (arithmetic_block)
-        {
-            BOOL more_to_flush = FlushToVirtualRegisters(arithmetic_block, TRUE);
-
-            if (more_to_flush)
-            {
-                trampoline = cg.StartOutOfOrderBlock();
-
-                FlushToVirtualRegisters(arithmetic_block, FALSE, TRUE);
-
-                if (true_target)
-                {
-                    cg.Jump(true_target);
-                    if (target == true_target)
-                        target = trampoline->GetJumpTarget();
-                    true_target = trampoline->GetJumpTarget();
-                }
-                else
-                {
-                    cg.Jump(false_target);
-                    if (target == false_target)
-                        target = trampoline->GetJumpTarget();
-                    false_target = trampoline->GetJumpTarget();
-                }
-
-                cg.EndOutOfOrderBlock(FALSE);
-            }
-        }
-#else // ES_VALUES_AS_NANS
         if (arithmetic_block)
             FlushToVirtualRegisters(arithmetic_block);
-#endif // ES_VALUES_AS_NANS
     }
 
     cg.Jump(target, condition);
@@ -3798,10 +2836,6 @@ ES_Native::EmitInt32Relational(RelationalType relational_type, const Operand &lh
             cg.SetJumpTarget(use_true_target);
     }
 
-#ifdef ES_VALUES_AS_NANS
-    if (trampoline)
-        FlushToVirtualRegisters(arithmetic_block, FALSE, FALSE);
-#endif // ES_VALUES_AS_NANS
 }
 
 void
@@ -3809,95 +2843,7 @@ ES_Native::EmitDoubleArithmetic(DoubleArithmeticType type, const Operand &target
 {
     OP_ASSERT(target.native_register && (target.native_register == lhs.native_register || target.native_register == rhs.native_register));
 
-#ifdef IA32_X87_SUPPORT
-    if (IS_FPMODE_X87)
-    {
-        ES_CodeGenerator::Operand cg_source;
-        BOOL is_integer = FALSE;
-        BOOL reverse = FALSE;
 
-        if (lhs != rhs)
-        {
-            const Operand *other;
-
-            if (lhs.virtual_register)
-            {
-                reverse = TRUE;
-                other = &lhs;
-            }
-            else
-                other = &rhs;
-
-            OP_ASSERT(other->virtual_register);
-
-            if (other->value)
-            {
-                is_integer = FALSE;
-
-#ifdef ARCHITECTURE_AMD64
-                ES_CodeGenerator::Constant *constant = cg.NewConstant(other->value->GetDouble());
-                cg_source = ES_CodeGenerator::MEMORY(constant);
-#else // ARCHITECTURE_AMD64
-                cg_source = ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_NONE, reinterpret_cast<UINTPTR>(other->value) + VALUE_VALUE_OFFSET);
-#endif // ARCHITECTURE_AMD64
-            }
-            else if (other->codeword)
-            {
-                is_integer = TRUE;
-
-#ifdef ARCHITECTURE_AMD64
-                ES_CodeGenerator::Constant *constant = cg.NewConstant(other->codeword->immediate);
-                cg_source = ES_CodeGenerator::MEMORY(constant);
-#else // ARCHITECTURE_AMD64
-                cg_source = ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_NONE, reinterpret_cast<UINTPTR>(other->codeword));
-#endif // ARCHITECTURE_AMD64
-            }
-            else
-                cg_source = REGISTER_VALUE(other->virtual_register);
-        }
-
-        switch (type)
-        {
-        case DOUBLEARITHMETIC_ADD:
-            if (lhs == rhs)
-                cg.FADD(0, 0, FALSE);
-            else if (is_integer)
-                cg.FIADD(cg_source);
-            else
-                cg.FADD(cg_source);
-            break;
-        case DOUBLEARITHMETIC_SUB:
-            if (lhs == rhs)
-                cg.FSUB(0, 0, FALSE, FALSE);
-            else if (is_integer)
-                cg.FISUB(cg_source, reverse);
-            else
-                cg.FSUB(cg_source, reverse);
-            break;
-        case DOUBLEARITHMETIC_MUL:
-            if (lhs == rhs)
-                cg.FMUL(0, 0, FALSE);
-            else if (is_integer)
-                cg.FIMUL(cg_source);
-            else
-                cg.FMUL(cg_source);
-            break;
-        default:
-            if (lhs == rhs)
-                cg.FDIV(0, 0, FALSE, FALSE);
-            else if (is_integer)
-                cg.FIDIV(cg_source, reverse);
-            else
-                cg.FDIV(cg_source, reverse);
-            break;
-        }
-
-        if (as_condition)
-            cg.FUCOMI(0, TRUE);
-    }
-#endif // IA32_X87_SUPPORT
-
-#ifdef IA32_SSE2_SUPPORT
     if (IS_FPMODE_SSE2)
     {
         OP_ASSERT(type != DOUBLEARITHMETIC_SUB || type != DOUBLEARITHMETIC_DIV || target.native_register == lhs.native_register);
@@ -3935,7 +2881,6 @@ ES_Native::EmitDoubleArithmetic(DoubleArithmeticType type, const Operand &target
         if (as_condition)
             cg.UCOMISD(Zero(cg), cg_target);
     }
-#endif // IA32_SSE2_SUPPORT
 }
 
 void
@@ -3943,15 +2888,9 @@ ES_Native::EmitDoubleRelational(RelationalType relational_type, const Operand &l
 {
     BOOL swap_operands = FALSE;
 
-#ifdef IA32_X87_SUPPORT
-    if (IS_FPMODE_X87)
-        swap_operands = lhs.native_register != NULL;
-#endif // IA32_X87_SUPPORT
 
-#ifdef IA32_SSE2_SUPPORT
     if (IS_FPMODE_SSE2)
         swap_operands = lhs.native_register == NULL;
-#endif // IA32_SSE2_SUPPORT
 
     Operand use_lhs, use_rhs;
 
@@ -3979,39 +2918,7 @@ ES_Native::EmitDoubleRelational(RelationalType relational_type, const Operand &l
     if (rhs.virtual_register)
         UseInPlace(rhs.virtual_register);
 
-#ifdef IA32_X87_SUPPORT
-    if (IS_FPMODE_X87)
-        if (lhs == rhs)
-            cg.FUCOMI(0, TRUE);
-        else
-        {
-            ES_CodeGenerator::Operand cg_source;
 
-            if (use_lhs.codeword)
-                cg.FILD(ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_NONE, reinterpret_cast<UINTPTR>(use_lhs.codeword)), ES_CodeGenerator::OPSIZE_32);
-            else
-            {
-                if (use_lhs.value)
-                {
-#ifdef ARCHITECTURE_AMD64
-                    ES_CodeGenerator::Constant *constant = cg.NewConstant(use_lhs.value->GetNumAsDouble());
-                    cg_source = ES_CodeGenerator::CONSTANT(constant);
-#else // ARCHITECTURE_AMD64
-                    cg_source = ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_NONE, reinterpret_cast<UINTPTR>(use_lhs.value) + VALUE_VALUE_OFFSET);
-#endif // ARCHITECTURE_AMD64
-                }
-                else
-                    cg_source = Operand2Operand(use_lhs, TRUE);
-
-                cg.FLD(cg_source);
-            }
-
-            cg.FUCOMI(1, TRUE);
-            cg.FST(0, TRUE);
-        }
-#endif // IA32_X87_SUPPORT
-
-#ifdef IA32_SSE2_SUPPORT
     if (IS_FPMODE_SSE2)
     {
         OP_ASSERT(use_lhs.native_register && use_lhs.native_register->type == NativeRegister::TYPE_DOUBLE);
@@ -4020,7 +2927,6 @@ ES_Native::EmitDoubleRelational(RelationalType relational_type, const Operand &l
 
         cg.UCOMISD(Operand2Operand(use_rhs, TRUE), static_cast<ES_CodeGenerator::XMM>(use_lhs.native_register->register_code));
     }
-#endif // IA32_SSE2_SUPPORT
 
     ES_CodeGenerator::JumpTarget *use_true_target = true_target;
     ES_CodeGenerator::JumpTarget *use_false_target = false_target;
@@ -4065,45 +2971,11 @@ ES_Native::EmitDoubleRelational(RelationalType relational_type, const Operand &l
         target = use_true_target;
     }
 
-#ifdef ES_VALUES_AS_NANS
-    ES_CodeGenerator::OutOfOrderBlock *trampoline = NULL;
-#endif // ES_VALUES_AS_NANS
 
     if (true_target || false_target)
     {
-#ifdef ES_VALUES_AS_NANS
-        if (arithmetic_block)
-        {
-            BOOL more_to_flush = FlushToVirtualRegisters(arithmetic_block, TRUE);
-
-            if (more_to_flush && (true_target || false_target))
-            {
-                trampoline = cg.StartOutOfOrderBlock();
-
-                FlushToVirtualRegisters(arithmetic_block, FALSE, TRUE);
-
-                if (true_target)
-                {
-                    cg.Jump(true_target);
-                    if (target == true_target)
-                        target = trampoline->GetJumpTarget();
-                    true_target = trampoline->GetJumpTarget();
-                }
-                else
-                {
-                    cg.Jump(false_target);
-                    if (target == false_target)
-                        target = trampoline->GetJumpTarget();
-                    false_target = trampoline->GetJumpTarget();
-                }
-
-                cg.EndOutOfOrderBlock(FALSE);
-            }
-        }
-#else // ES_VALUES_AS_NANS
         if (arithmetic_block)
             FlushToVirtualRegisters(arithmetic_block);
-#endif // ES_VALUES_AS_NANS
     }
 
     ES_CodeGenerator::JumpTarget *nan_target, *skip = NULL;
@@ -4147,16 +3019,9 @@ ES_Native::EmitDoubleRelational(RelationalType relational_type, const Operand &l
             cg.SetJumpTarget(use_true_target);
     }
 
-#ifdef ES_VALUES_AS_NANS
-    if (trampoline)
-        FlushToVirtualRegisters(arithmetic_block, FALSE, FALSE);
-#endif // ES_VALUES_AS_NANS
 }
 
 #ifdef ARCHITECTURE_SSE
-#ifndef ARCHITECTURE_AMD64
-unsigned g_double_negate_mask_words[7] = { 0, 0, 0, 0, 0, 0, 0 }, *g_double_negate_mask = NULL;
-#endif // ARCHITECTURE_AMD64
 #endif // ARCHITECTURE_SSE
 
 void
@@ -4167,23 +3032,12 @@ ES_Native::EmitDoubleNegate(const Operand &target, const Operand &source, BOOL a
     if (source.virtual_register)
         UseInPlace(source.virtual_register);
 
-#ifdef IA32_X87_SUPPORT
-    if (IS_FPMODE_X87)
-    {
-        if (target != source)
-            cg.FLD(Operand2Operand(source, TRUE));
 
-        cg.FCHS();
-    }
-#endif // IA32_X87_SUPPORT
-
-#ifdef IA32_SSE2_SUPPORT
     if (IS_FPMODE_SSE2)
     {
         if (source != target)
             cg.MOVSD(Operand2Operand(source, TRUE), Operand2XMM(target));
 
-#ifdef ARCHITECTURE_AMD64
         if (!negate_mask)
             negate_mask = cg.NewConstant(op_implode_double(0x80000000u, 0), 0.0);
 
@@ -4196,22 +3050,7 @@ ES_Native::EmitDoubleNegate(const Operand &target, const Operand &source, BOOL a
 
             cg.UCOMISD(ES_CodeGenerator::CONSTANT(zero), Operand2XMM(target));
         }
-#else // ARCHITECTURE_AMD64
-        if (!g_double_negate_mask)
-        {
-            g_double_negate_mask = g_double_negate_mask_words;
-            while ((reinterpret_cast<UINTPTR>(g_double_negate_mask) & 0xfu) != 0)
-                ++g_double_negate_mask;
-            g_double_negate_mask[1] = 0x80000000u;
-        }
-
-        cg.XORPD(ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_NONE, reinterpret_cast<UINTPTR>(g_double_negate_mask)), Operand2XMM(target));
-
-        if (as_condition)
-            cg.UCOMISD(ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_NONE, reinterpret_cast<UINTPTR>(&g_ES_zero)), Operand2XMM(target));
-#endif // ARCHITECTURE_AMD64
     }
-#endif // IA32_SSE2_SUPPORT
 }
 
 void
@@ -4219,95 +3058,17 @@ ES_Native::EmitDoubleIncOrDec(BOOL inc, const Operand &target)
 {
     OP_ASSERT(target.native_register && target.native_register->type == NativeRegister::TYPE_DOUBLE);
 
-#ifdef IA32_X87_SUPPORT
-    if (IS_FPMODE_X87)
-    {
-        cg.FLD1();
 
-        if (inc)
-            cg.FADD(0, 1, TRUE);
-        else
-            cg.FSUB(0, 1, TRUE, FALSE);
-    }
-#endif // IA32_X87_SUPPORT
-
-#ifdef IA32_SSE2_SUPPORT
     if (IS_FPMODE_SSE2)
         if (inc)
             cg.ADDSD(One(cg), Operand2XMM(target));
         else
             cg.SUBSD(One(cg), Operand2XMM(target));
-#endif // IA32_SSE2_SUPPORT
 }
 
 void
 ES_Native::EmitNullOrUndefinedComparison(BOOL eq, VirtualRegister *vr, const Operand *value_target, ES_CodeGenerator::JumpTarget *true_target, ES_CodeGenerator::JumpTarget *false_target)
 {
-#ifdef ES_VALUES_AS_NANS
-    ES_CodeGenerator::JumpTarget *use_true_target, *use_false_target;
-
-    if (value_target)
-    {
-        use_true_target = NULL;
-        use_false_target = cg.ForwardJump();
-    }
-    else
-    {
-        use_true_target = true_target;
-        use_false_target = false_target;
-    }
-
-    if (use_true_target)
-    {
-        ES_CodeGenerator::JumpTarget *is_equal = eq ? use_true_target : cg.ForwardJump();
-        ES_CodeGenerator::JumpTarget *is_not_equal = eq ? cg.ForwardJump() : use_true_target;
-
-        cg.CMP(ES_CodeGenerator::IMMEDIATE(ESTYPE_NULL), REGISTER_TYPE(vr), ES_CodeGenerator::OPSIZE_32);
-        cg.Jump(is_equal, ES_NATIVE_CONDITION_EQUAL);
-        cg.CMP(ES_CodeGenerator::IMMEDIATE(ESTYPE_UNDEFINED), REGISTER_TYPE(vr), ES_CodeGenerator::OPSIZE_32);
-        cg.Jump(is_equal, ES_NATIVE_CONDITION_EQUAL);
-        cg.Jump(is_not_equal);
-
-        if (is_equal != use_true_target)
-            cg.SetJumpTarget(is_equal);
-        if (is_not_equal != use_true_target)
-            cg.SetJumpTarget(is_not_equal);
-    }
-    else
-    {
-        ES_CodeGenerator::JumpTarget *is_equal = eq ? cg.ForwardJump() : use_false_target;
-        ES_CodeGenerator::JumpTarget *is_not_equal = eq ? use_false_target : cg.ForwardJump();
-
-        cg.CMP(ES_CodeGenerator::IMMEDIATE(ESTYPE_NULL), REGISTER_TYPE(vr), ES_CodeGenerator::OPSIZE_32);
-        cg.Jump(is_equal, ES_NATIVE_CONDITION_EQUAL);
-        cg.CMP(ES_CodeGenerator::IMMEDIATE(ESTYPE_UNDEFINED), REGISTER_TYPE(vr), ES_CodeGenerator::OPSIZE_32);
-        cg.Jump(is_equal, ES_NATIVE_CONDITION_EQUAL);
-        cg.Jump(is_not_equal);
-
-        if (is_equal != use_false_target)
-            cg.SetJumpTarget(is_equal);
-        if (is_not_equal != use_false_target)
-            cg.SetJumpTarget(is_not_equal);
-    }
-
-    if (value_target)
-    {
-        use_true_target = true_target ? true_target : cg.ForwardJump();
-
-        cg.MOV(ES_CodeGenerator::IMMEDIATE(ESTYPE_BOOLEAN), REGISTER_TYPE(value_target->virtual_register), ES_CodeGenerator::OPSIZE_32);
-        cg.MOV(ES_CodeGenerator::IMMEDIATE(1), REGISTER_VALUE(value_target->virtual_register), ES_CodeGenerator::OPSIZE_32);
-        cg.Jump(use_true_target);
-        cg.SetJumpTarget(use_false_target);
-        cg.MOV(ES_CodeGenerator::IMMEDIATE(ESTYPE_BOOLEAN), REGISTER_TYPE(value_target->virtual_register), ES_CodeGenerator::OPSIZE_32);
-        cg.MOV(ES_CodeGenerator::ZERO(), REGISTER_VALUE(value_target->virtual_register), ES_CodeGenerator::OPSIZE_32);
-
-        if (false_target)
-            cg.Jump(false_target);
-
-        if (use_true_target != true_target)
-            cg.SetJumpTarget(use_true_target);
-    }
-#else // ES_VALUES_AS_NANS
     if (value_target)
         cg.XOR(ES_CodeGenerator::REG_AX, ES_CodeGenerator::REG_AX, ES_CodeGenerator::OPSIZE_32);
 
@@ -4330,25 +3091,16 @@ ES_Native::EmitNullOrUndefinedComparison(BOOL eq, VirtualRegister *vr, const Ope
         cg.Jump(true_target, eq ? ES_NATIVE_CONDITION_BELOW : ES_NATIVE_CONDITION_NOT_BELOW);
     else
         cg.Jump(false_target, !eq ? ES_NATIVE_CONDITION_BELOW : ES_NATIVE_CONDITION_NOT_BELOW);
-#endif // ARCHITECTURE_IA32
 }
 
 void
 ES_Native::EmitStrictNullOrUndefinedComparison(BOOL eq, VirtualRegister *vr, ES_ValueType type, ES_CodeGenerator::JumpTarget *true_target, ES_CodeGenerator::JumpTarget *false_target)
 {
-#ifdef ES_VALUES_AS_NANS
-    cg.CMP(ES_CodeGenerator::IMMEDIATE(type), REGISTER_TYPE(vr), ES_CodeGenerator::OPSIZE_32);
-    if (true_target)
-        cg.Jump(true_target, eq ? ES_NATIVE_CONDITION_EQUAL : ES_NATIVE_CONDITION_NOT_EQUAL);
-    else
-        cg.Jump(false_target, !eq ? ES_NATIVE_CONDITION_EQUAL : ES_NATIVE_CONDITION_NOT_EQUAL);
-#else // ES_VALUES_AS_NANS
     cg.TEST(ES_CodeGenerator::IMMEDIATE(type), REGISTER_TYPE(vr), ES_CodeGenerator::OPSIZE_32);
     if (true_target)
         cg.Jump(true_target, eq ? ES_NATIVE_CONDITION_NOT_ZERO : ES_NATIVE_CONDITION_ZERO);
     else
         cg.Jump(false_target, !eq ? ES_NATIVE_CONDITION_NOT_ZERO : ES_NATIVE_CONDITION_ZERO);
-#endif // ARCHITECTURE_IA32
 }
 
 void
@@ -4373,15 +3125,6 @@ ES_Native::EmitComparison(BOOL eq, BOOL strict, VirtualRegister *lhs, VirtualReg
 
     ES_CodeGenerator::JumpTarget *jt_slow_case = cg.ForwardJump();
 
-#ifdef ES_VALUES_AS_NANS
-    /* A plain comparison between the type fields can't be trusted as 'not
-       strictly equal' if both operands are doubles but can be if only one is.
-       So we pick a random operand and check if it is a double, and if so fails
-       to slow case.  (Typically, comparisons between numbers will not come this
-       way because they are handled by arithmetic blocks.)  */
-    cg.CMP(ES_CodeGenerator::IMMEDIATE(ESTYPE_DOUBLE), ES_CodeGenerator::REG_AX, ES_CodeGenerator::OPSIZE_32);
-    cg.Jump(jt_slow_case, ES_NATIVE_CONDITION_NOT_GREATER, TRUE, FALSE);
-#endif // ES_VALUES_AS_NANS
 
     cg.CMP(REGISTER_TYPE(lhs), ES_CodeGenerator::REG_AX, ES_CodeGenerator::OPSIZE_32);
     /* Strict (in)equality cannot be determined either by just comparing type tags;
@@ -4422,26 +3165,8 @@ ES_Native::EmitComparison(BOOL eq, BOOL strict, VirtualRegister *lhs, VirtualReg
                 cg.SetJumpTarget(jt_next);
             jt_next = cg.ForwardJump();
 
-#ifdef ES_VALUES_AS_NANS
-            if ((handled_types & (ESTYPE_BITS_BOOLEAN | ESTYPE_BITS_INT32)) == (ESTYPE_BITS_BOOLEAN | ESTYPE_BITS_INT32))
-            {
-                ES_CodeGenerator::JumpTarget *jt_handled = cg.ForwardJump();
-                cg.CMP(ES_CodeGenerator::IMMEDIATE(ESTYPE_BOOLEAN), ES_CodeGenerator::REG_AX, ES_CodeGenerator::OPSIZE_32);
-                cg.Jump(jt_handled, ES_NATIVE_CONDITION_EQUAL);
-                cg.CMP(ES_CodeGenerator::IMMEDIATE(ESTYPE_INT32), ES_CodeGenerator::REG_AX, ES_CodeGenerator::OPSIZE_32);
-                cg.Jump(jt_next, ES_NATIVE_CONDITION_NOT_EQUAL);
-                cg.SetJumpTarget(jt_handled);
-            }
-            else
-            {
-                ES_ValueType type = (handled_types & ESTYPE_BITS_BOOLEAN) ? ESTYPE_BOOLEAN : ESTYPE_INT32;
-                cg.CMP(ES_CodeGenerator::IMMEDIATE(type), ES_CodeGenerator::REG_AX, ES_CodeGenerator::OPSIZE_32);
-                cg.Jump(jt_next, ES_NATIVE_CONDITION_NOT_EQUAL);
-            }
-#else // ES_VALUES_AS_NANS
             cg.TEST(ES_CodeGenerator::IMMEDIATE(((handled_types & ESTYPE_BITS_BOOLEAN) ? ESTYPE_BOOLEAN : 0) | ((handled_types & ESTYPE_BITS_INT32) ? ESTYPE_INT32 : 0)), ES_CodeGenerator::REG_AX, ES_CodeGenerator::OPSIZE_32);
             cg.Jump(jt_next, ES_NATIVE_CONDITION_ZERO);
-#endif // ES_VALUES_AS_NANS
 
             cg.MOV(REGISTER_VALUE(lhs), ES_CodeGenerator::REG_DX, ES_CodeGenerator::OPSIZE_32);
             cg.CMP(REGISTER_VALUE(rhs), ES_CodeGenerator::REG_DX, ES_CodeGenerator::OPSIZE_32);
@@ -4464,8 +3189,6 @@ ES_Native::EmitComparison(BOOL eq, BOOL strict, VirtualRegister *lhs, VirtualReg
             const ES_CodeGenerator::Register reg_lhs = ES_CodeGenerator::REG_SI, reg_rhs = ES_CodeGenerator::REG_DX;
 #elif defined(ARCHITECTURE_AMD64_WINDOWS)
             const ES_CodeGenerator::Register reg_lhs = ES_CodeGenerator::REG_DX, reg_rhs = ES_CodeGenerator::REG_R8;
-#else // ARCHITECTURE_AMD64
-            const ES_CodeGenerator::Register reg_lhs = ES_CodeGenerator::REG_DX, reg_rhs = ES_CodeGenerator::REG_DI;
 #endif // ARCHITECTURE_AMD64
 
             cg.MOV(REGISTER_VALUE(lhs), reg_lhs, ES_CodeGenerator::OPSIZE_POINTER);
@@ -4513,8 +3236,6 @@ ES_Native::EmitComparison(BOOL eq, BOOL strict, VirtualRegister *lhs, VirtualReg
 #ifdef ARCHITECTURE_AMD64_UNIX
             const ES_CodeGenerator::Register reg_lhs = ES_CodeGenerator::REG_DI, reg_rhs = ES_CodeGenerator::REG_SI;
 #elif defined(ARCHITECTURE_AMD64_WINDOWS)
-            const ES_CodeGenerator::Register reg_lhs = ES_CodeGenerator::REG_CX, reg_rhs = ES_CodeGenerator::REG_DX;
-#else // ARCHITECTURE_AMD64
             const ES_CodeGenerator::Register reg_lhs = ES_CodeGenerator::REG_CX, reg_rhs = ES_CodeGenerator::REG_DX;
 #endif // ARCHITECTURE_AMD64
 
@@ -4581,8 +3302,6 @@ ES_Native::EmitComparison(BOOL eq, BOOL strict, VirtualRegister *lhs, VirtualReg
     const ES_CodeGenerator::Register reg_lhs = ES_CodeGenerator::REG_SI, reg_rhs = ES_CodeGenerator::REG_DX;
 #elif defined(ARCHITECTURE_AMD64_WINDOWS)
     const ES_CodeGenerator::Register reg_lhs = ES_CodeGenerator::REG_DX, reg_rhs = ES_CodeGenerator::REG_R8;
-#else // ARCHITECTURE_AMD64
-    const ES_CodeGenerator::Register reg_lhs = ES_CodeGenerator::REG_DX, reg_rhs = ES_CodeGenerator::REG_AX;
 #endif // ARCHITECTURE_AMD64
 
     cg.LEA(VALUE_INDEX_MEMORY(REGISTER_FRAME_POINTER, lhs->index), reg_lhs, ES_CodeGenerator::OPSIZE_POINTER);
@@ -4792,9 +3511,6 @@ ES_Native::EmitInstanceOf(VirtualRegister *vr_object, VirtualRegister *vr_constr
 void
 ES_Native::EmitConditionalJump(ES_CodeGenerator::JumpTarget *true_target, ES_CodeGenerator::JumpTarget *false_target, BOOL check_implicit_boolean, ArithmeticBlock *arithmetic_block)
 {
-#ifdef ES_VALUES_AS_NANS
-    BOOL more_to_flush = FALSE;
-#endif // ES_VALUES_AS_NANS
 
     if (check_implicit_boolean)
     {
@@ -4803,31 +3519,7 @@ ES_Native::EmitConditionalJump(ES_CodeGenerator::JumpTarget *true_target, ES_Cod
     }
     else if (arithmetic_block)
     {
-#ifdef ES_VALUES_AS_NANS
-        more_to_flush = FlushToVirtualRegisters(arithmetic_block, TRUE);
-
-        if (more_to_flush)
-        {
-            ES_CodeGenerator::OutOfOrderBlock *trampoline = cg.StartOutOfOrderBlock();
-
-            FlushToVirtualRegisters(arithmetic_block, FALSE, TRUE);
-
-            if (true_target)
-            {
-                cg.Jump(true_target);
-                true_target = trampoline->GetJumpTarget();
-            }
-            else
-            {
-                cg.Jump(false_target);
-                false_target = trampoline->GetJumpTarget();
-            }
-
-            cg.EndOutOfOrderBlock(FALSE);
-        }
-#else // ES_VALUES_AS_NANS
         FlushToVirtualRegisters(arithmetic_block);
-#endif // ES_VALUES_AS_NANS
     }
 
     if (true_target)
@@ -4835,10 +3527,6 @@ ES_Native::EmitConditionalJump(ES_CodeGenerator::JumpTarget *true_target, ES_Cod
     else
         cg.Jump(false_target, ES_NATIVE_CONDITION_ZERO);
 
-#ifdef ES_VALUES_AS_NANS
-    if (more_to_flush)
-        FlushToVirtualRegisters(arithmetic_block, FALSE, FALSE);
-#endif // ES_VALUES_AS_NANS
 }
 
 void
@@ -4848,23 +3536,14 @@ ES_Native::EmitConditionalJumpOnValue(VirtualRegister *value, ES_CodeGenerator::
 
     cg.MOV(REGISTER_VALUE(value), ES_CodeGenerator::REG_AX, ES_CodeGenerator::OPSIZE_32);
 
-#ifdef ES_VALUES_AS_NANS
-    cg.CMP(ES_CodeGenerator::IMMEDIATE(ESTYPE_BOOLEAN), REGISTER_TYPE(value), ES_CodeGenerator::OPSIZE_32);
-    cg.Jump(simple_case, ES_NATIVE_CONDITION_EQUAL, TRUE, TRUE);
-    cg.CMP(ES_CodeGenerator::IMMEDIATE(ESTYPE_INT32), REGISTER_TYPE(value), ES_CodeGenerator::OPSIZE_32);
-    cg.Jump(simple_case, ES_NATIVE_CONDITION_EQUAL, TRUE, TRUE);
-#else // ES_VALUES_AS_NANS
     cg.TEST(ES_CodeGenerator::IMMEDIATE(ESTYPE_BOOLEAN | ESTYPE_INT32), REGISTER_TYPE(value), ES_CodeGenerator::OPSIZE_32);
     cg.Jump(simple_case, ES_NATIVE_CONDITION_NOT_ZERO, TRUE, TRUE);
-#endif // ES_VALUES_AS_NANS
 
     IA32FUNCTIONCALL("p", ES_Value_Internal::ReturnAsBoolean);
 
 #ifdef ARCHITECTURE_AMD64_UNIX
     const ES_CodeGenerator::Register pointer = ES_CodeGenerator::REG_DI;
 #elif defined(ARCHITECTURE_AMD64_WINDOWS)
-    const ES_CodeGenerator::Register pointer = ES_CodeGenerator::REG_CX;
-#else // ARCHITECTURE_AMD64
     const ES_CodeGenerator::Register pointer = ES_CodeGenerator::REG_CX;
 #endif // ARCHITECTURE_AMD64
 
@@ -4896,14 +3575,9 @@ EmitInitProperty(ES_CodeGenerator &cg, ES_Code *code, ES_CodeWord *word, const E
         {
             JString *value = code->GetString(word[2].index);
 
-#ifdef ARCHITECTURE_AMD64
             MovePointerIntoRegister(cg, value, scratch1);
             cg.MOV(ES_CodeGenerator::IMMEDIATE(ESTYPE_STRING), op_type, ES_CodeGenerator::OPSIZE_32);
             cg.MOV(scratch1, op_value, ES_CodeGenerator::OPSIZE_POINTER);
-#else // ARCHITECTURE_AMD64
-            cg.MOV(ES_CodeGenerator::IMMEDIATE(ESTYPE_STRING), op_type, ES_CodeGenerator::OPSIZE_32);
-            cg.MOV(ES_CodeGenerator::IMMEDIATE(value), op_value, ES_CodeGenerator::OPSIZE_POINTER);
-#endif // ARCHITECTURE_AMD64
         }
         break;
 
@@ -4911,21 +3585,11 @@ EmitInitProperty(ES_CodeGenerator &cg, ES_Code *code, ES_CodeWord *word, const E
         {
             double &value = code->data->doubles[word[2].index];
 
-#ifdef ES_VALUES_AS_NANS
-            if (op_isnan(value))
-                cg.MOV(ES_CodeGenerator::IMMEDIATE(ESTYPE_DOUBLE), op_type, ES_CodeGenerator::OPSIZE_32);
-            else
-            {
-                cg.MOVSD(ES_CodeGenerator::MEMORY(&value), ES_CodeGenerator::REG_XMM0);
-                cg.MOVSD(ES_CodeGenerator::REG_XMM0, op_value);
-            }
-#else // ES_VALUES_AS_NANS
             ES_CodeGenerator::Constant *constant = cg.NewConstant(value);
 
             cg.MOVSD(ES_CodeGenerator::CONSTANT(constant), ES_CodeGenerator::REG_XMM0);
             cg.MOV(ES_CodeGenerator::IMMEDIATE(ESTYPE_DOUBLE), op_type, ES_CodeGenerator::OPSIZE_32);
             cg.MOVSD(ES_CodeGenerator::REG_XMM0, op_value);
-#endif // ES_VALUES_AS_NANS
         }
         break;
 
@@ -4995,13 +3659,11 @@ JumpToSize(ES_CodeGenerator &cg, unsigned size, ES_CodeGenerator::JumpTarget *&s
             size_8_target = cg.ForwardJump();
         cg.Jump(size_8_target);
         break;
-#ifndef ES_VALUES_AS_NANS
     case 16:
         if (!size_16_target)
             size_16_target = cg.ForwardJump();
         cg.Jump(size_16_target);
         break;
-#endif // ES_VALUES_AS_NANS
     default: OP_ASSERT(!"Should never happen");
     }
 }
@@ -5014,26 +3676,13 @@ ES_Native::EmitTypeConversionHandlers(ES_Native::VirtualRegister *source_vr, ES_
     {
         int_to_double_block = cg.StartOutOfOrderBlock();
         cg.SetJumpTarget(int_to_double_target);
-#ifdef IA32_X87_SUPPORT
-        if (IS_FPMODE_X87)
-        {
-            cg.FILD(REGISTER_VALUE(source_vr), ES_CodeGenerator::OPSIZE_32);
-            cg.FST(ES_CodeGenerator::MEMORY(properties, offset), TRUE);
-        }
-#endif // IA32_X87_SUPPORT
 
-#ifdef IA32_SSE2_SUPPORT
         if (IS_FPMODE_SSE2)
         {
-#ifdef ARCHITECTURE_AMD64
             ES_CodeGenerator::XMM xmm = ES_CodeGenerator::REG_XMM15;
-#else // ARCHITECTURE_AMD64
-            ES_CodeGenerator::XMM xmm = ES_CodeGenerator::REG_XMM7;
-#endif // ARCHITECTURE_AMD64
             cg.CVTSI2SD(REGISTER_VALUE(source_vr), xmm);
             cg.MOVSD(xmm, ES_CodeGenerator::MEMORY(properties, offset));
         }
-#endif // IA32_SSE2_SUPPORT
         cg.EndOutOfOrderBlock();
     }
 
@@ -5229,12 +3878,9 @@ ES_Native::EmitCall(VirtualRegister *this_vr, VirtualRegister *function_vr, unsi
 #ifdef ARCHITECTURE_AMD64_UNIX
             ES_CodeGenerator::Register argv(ES_CodeGenerator::REG_DX);
             ES_CodeGenerator::Register return_value(ES_CodeGenerator::REG_CX);
-#elif defined ARCHITECTURE_AMD64_WINDOWS
+#elif defined(ARCHITECTURE_AMD64_WINDOWS)
             ES_CodeGenerator::Register argv(ES_CodeGenerator::REG_R8);
             ES_CodeGenerator::Register return_value(ES_CodeGenerator::REG_R9);
-#else
-            ES_CodeGenerator::Register argv(ES_CodeGenerator::REG_DI);
-            ES_CodeGenerator::Register return_value(ES_CodeGenerator::REG_SI);
 #endif
 
             cg.LEA(ES_CodeGenerator::MEMORY(REGISTER_FRAME_POINTER, sizeof(ES_Value_Internal) * (this_vr->index + 2)), argv, ES_CodeGenerator::OPSIZE_POINTER);
@@ -5309,9 +3955,7 @@ ES_Native::EmitCall(VirtualRegister *this_vr, VirtualRegister *function_vr, unsi
                 goto normal_builtin_call;
 
             if ((profile_data & (ESTYPE_BITS_INT32 | ESTYPE_BITS_STRING)) == 0
-#ifdef IA32_SSE2_SUPPORT
                 && (!ARCHITECTURE_HAS_FPU() || (profile_data & ESTYPE_BITS_DOUBLE) == 0)
-#endif // IA32_SSE2_SUPPORT
                )
                 goto normal_builtin_call;
         }
@@ -5331,7 +3975,6 @@ ES_Native::EmitCall(VirtualRegister *this_vr, VirtualRegister *function_vr, unsi
 
             ES_CodeGenerator::JumpTarget *is_int32 = NULL, *is_double = NULL;
 
-#ifdef IA32_SSE2_SUPPORT
             BOOL result_in_xmm0 = TRUE;
 
             if (IS_FPMODE_SSE2 && (builtin == ES_BUILTIN_FN_sqrt || cg.SupportsSSE41() && (builtin == ES_BUILTIN_FN_floor || builtin == ES_BUILTIN_FN_ceil)))
@@ -5383,7 +4026,6 @@ ES_Native::EmitCall(VirtualRegister *this_vr, VirtualRegister *function_vr, unsi
                 StoreDoubleInRegister(this, ES_CodeGenerator::REG_XMM0, this_vr);
             }
             else
-#endif // IA32_SSE2_SUPPORT
             {
                 if (builtin == ES_BUILTIN_FN_log)
                     cg.FLDLN2();
@@ -5451,10 +4093,7 @@ ES_Native::EmitCall(VirtualRegister *this_vr, VirtualRegister *function_vr, unsi
                 cg.FST(REGISTER_VALUE(this_vr), TRUE);
             }
 
-#ifdef ES_VALUES_AS_NANS
-#else // ES_VALUES_AS_NANS
             cg.MOV(ES_CodeGenerator::IMMEDIATE(ESTYPE_DOUBLE), REGISTER_TYPE(this_vr), ES_CodeGenerator::OPSIZE_32);
-#endif // ES_VALUES_AS_NANS
 
             if (is_int32)
             {
@@ -5463,19 +4102,13 @@ ES_Native::EmitCall(VirtualRegister *this_vr, VirtualRegister *function_vr, unsi
                 cg.Jump(skip);
                 cg.SetJumpTarget(is_int32);
 
-#ifdef IA32_SSE2_SUPPORT
                 if (result_in_xmm0)
                 {
-#ifdef ARCHITECTURE_AMD64
                     cg.CVTTSD2SI(ES_CodeGenerator::REG_XMM0, ES_CodeGenerator::REG_AX, ES_CodeGenerator::OPSIZE_64);
-#else // ARCHITECTURE_AMD64
-                    cg.CVTTSD2SI(ES_CodeGenerator::REG_XMM0, ES_CodeGenerator::REG_AX, ES_CodeGenerator::OPSIZE_32);
-#endif // ARCHITECTURE_AMD64
 
                     cg.MOV(ES_CodeGenerator::REG_AX, REGISTER_VALUE(this_vr), ES_CodeGenerator::OPSIZE_32);
                 }
                 else
-#endif // IA32_SSE2_SUPPORT
                     cg.FIST(REGISTER_VALUE(this_vr), TRUE, ES_CodeGenerator::OPSIZE_32);
 
                 cg.MOV(ES_CodeGenerator::IMMEDIATE(ESTYPE_INT32), REGISTER_TYPE(this_vr), ES_CodeGenerator::OPSIZE_32);
@@ -5603,8 +4236,6 @@ ES_Native::EmitCall(VirtualRegister *this_vr, VirtualRegister *function_vr, unsi
 #ifdef ARCHITECTURE_AMD64_UNIX
             ES_CodeGenerator::Register reg(ES_CodeGenerator::REG_DI);
 #elif defined(ARCHITECTURE_AMD64_WINDOWS)
-            ES_CodeGenerator::Register reg(ES_CodeGenerator::REG_CX);
-#else // ARCHITECTURE_AMD64
             ES_CodeGenerator::Register reg(ES_CodeGenerator::REG_CX);
 #endif // ARCHITECTURE_AMD64
 
@@ -5919,10 +4550,8 @@ ES_Native::EmitCall(VirtualRegister *this_vr, VirtualRegister *function_vr, unsi
 
         cg.SUB(ES_CodeGenerator::IMMEDIATE(VALUE_INDEX_TO_OFFSET(this_vr->index)), REGISTER_FRAME_POINTER, ES_CodeGenerator::OPSIZE_POINTER);
 
-#ifdef ARCHITECTURE_AMD64
         //MovePointerIntoRegister(cg, code, CODE_POINTER);
         cg.MOV(ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP, StackSpaceAllocated() - 3 * sizeof(void *)), CODE_POINTER, ES_CodeGenerator::OPSIZE_POINTER);
-#endif // ARCHITECTURE_AMD64
     }
 }
 
@@ -6003,9 +4632,7 @@ ES_Native::EmitRedirectedCall(VirtualRegister *function_vr, VirtualRegister *app
             cg.SetJumpTarget(done);
     }
 
-#ifdef ARCHITECTURE_AMD64
     cg.MOV(ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP, StackSpaceAllocated() - 3 * sizeof(void *)), CODE_POINTER, ES_CodeGenerator::OPSIZE_POINTER);
-#endif // ARCHITECTURE_AMD64
 }
 
 void
@@ -6041,9 +4668,7 @@ ES_Native::EmitApply(VirtualRegister *apply_vr, VirtualRegister *this_vr, Virtua
 
     cg.SUB(ES_CodeGenerator::IMMEDIATE(VALUE_INDEX_TO_OFFSET(this_vr->index)), REGISTER_FRAME_POINTER, ES_CodeGenerator::OPSIZE_POINTER);
 
-#ifdef ARCHITECTURE_AMD64
     cg.MOV(ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP, StackSpaceAllocated() - 3 * sizeof(void *)), CODE_POINTER, ES_CodeGenerator::OPSIZE_POINTER);
-#endif // ARCHITECTURE_AMD64
 }
 
 void
@@ -6081,27 +4706,15 @@ ES_Native::EmitInlinedCallPrologue(VirtualRegister *this_vr, VirtualRegister *fu
     if (!function_fetched)
     {
         cg.MOV(ES_CodeGenerator::IMMEDIATE(ESTYPE_OBJECT), REGISTER_TYPE(function_vr), ES_CodeGenerator::OPSIZE_32);
-#ifdef ARCHITECTURE_AMD64
         MovePointerIntoRegister(cg, function, ES_CodeGenerator::REG_AX);
         cg.MOV(ES_CodeGenerator::REG_AX, REGISTER_VALUE(function_vr), ES_CodeGenerator::OPSIZE_POINTER);
-#else // ARCHITECTURE_AMD64
-        cg.MOV(ES_CodeGenerator::IMMEDIATE(function), REGISTER_VALUE(function_vr), ES_CodeGenerator::OPSIZE_POINTER);
-#endif // ARCHITECTURE_AMD64
     }
 
-#ifdef ARCHITECTURE_AMD64
     cg.MOV(ES_CodeGenerator::IMMEDIATE(1), OBJECT_MEMBER(CODE_POINTER, ES_Code, has_failed_inlined_function), ES_CodeGenerator::OPSIZE_32);
-#else // ARCHITECTURE_AMD64
-    cg.MOV(ES_CodeGenerator::IMMEDIATE(1), ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_NONE, reinterpret_cast<UINTPTR>(code) + ES_OFFSETOF(ES_Code, has_failed_inlined_function)), ES_CodeGenerator::OPSIZE_32);
-#endif // ARCHITECTURE_AMD64
 
     /* Update profile data to indicate that the instruction failed inlining. */
-#ifdef ARCHITECTURE_AMD64
     MovePointerIntoRegister(cg, mark_failure, ES_CodeGenerator::REG_AX);
     cg.OR(ES_CodeGenerator::IMMEDIATE(ES_CodeStatic::GET_FAILED_INLINE), ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_AX), ES_CodeGenerator::OPSIZE_8);
-#else
-    cg.OR(ES_CodeGenerator::IMMEDIATE(ES_CodeStatic::GET_FAILED_INLINE), ES_CodeGenerator::MEMORY((void*)mark_failure), ES_CodeGenerator::OPSIZE_8);
-#endif // ARCHITECTURE_AMD64
 
     IA32FUNCTIONCALL("pu", ES_Execution_Context::ForceUpdateNativeDispatcher);
 
@@ -6124,9 +4737,7 @@ ES_Native::EmitInlinedCallEpilogue(VirtualRegister *this_vr, VirtualRegister *fu
 {
     cg.SUB(ES_CodeGenerator::IMMEDIATE(VALUE_INDEX_TO_OFFSET(this_vr->index)), REGISTER_FRAME_POINTER, ES_CodeGenerator::OPSIZE_POINTER);
 
-#ifdef ARCHITECTURE_AMD64
     cg.MOV(ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP, StackSpaceAllocated() - 3 * sizeof(void *)), CODE_POINTER, ES_CodeGenerator::OPSIZE_POINTER);
-#endif // ARCHITECTURE_AMD64
 }
 
 void
@@ -6205,9 +4816,7 @@ ES_Native::EmitInt32IndexedGet(VirtualRegister *target_vr, VirtualRegister *obje
         cg.CMP(index, OBJECT_MEMBER(properties, ES_Compact_Indexed_Properties, capacity), ES_CodeGenerator::OPSIZE_32);
         cg.Jump(current_slow_case->GetJumpTarget(), ES_NATIVE_CONDITION_BELOW_EQUAL, TRUE, FALSE);
 
-#ifdef ARCHITECTURE_AMD64
         cg.SHL(ES_CodeGenerator::IMMEDIATE(1), index, ES_CodeGenerator::OPSIZE_POINTER);
-#endif // ARCHITECTURE_AMD64
 
         cg.LEA(ES_CodeGenerator::MEMORY(properties, index, ES_CodeGenerator::SCALE_8, ES_OFFSETOF(ES_Compact_Indexed_Properties, values[0])), index, ES_CodeGenerator::OPSIZE_POINTER);
     }
@@ -6364,9 +4973,7 @@ ES_Native::EmitInt32IndexedPut(VirtualRegister *object_vr, VirtualRegister *inde
 
         ES_CodeGenerator::OutOfOrderBlock *overflowed_length = cg.StartOutOfOrderBlock();
 
-#ifndef ES_VALUES_AS_NANS
         cg.MOV(ES_CodeGenerator::IMMEDIATE(ESTYPE_DOUBLE), ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_DI, VALUE_TYPE_OFFSET));
-#endif // ES_VALUES_AS_NANS
 
         cg.MOV(ES_CodeGenerator::IMMEDIATE(0x41E00000), ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_DI, VALUE_VALUE_OFFSET));
         cg.MOV(ES_CodeGenerator::ZERO(), ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_DI, VALUE_VALUE2_OFFSET));
@@ -6408,9 +5015,7 @@ ES_Native::EmitInt32IndexedPut(VirtualRegister *object_vr, VirtualRegister *inde
 
     if (index_vr || is_push)
     {
-#ifdef ARCHITECTURE_AMD64
         cg.SHL(ES_CodeGenerator::IMMEDIATE(1), index, ES_CodeGenerator::OPSIZE_POINTER);
-#endif // ARCHITECTURE_AMD64
 
         cg.LEA(ES_CodeGenerator::MEMORY(indexed_properties, index, ES_CodeGenerator::SCALE_8, ES_OFFSETOF(ES_Compact_Indexed_Properties, values[0])), index, ES_CodeGenerator::OPSIZE_POINTER);
     }
@@ -6429,25 +5034,10 @@ ES_Native::EmitInt32IndexedPut(VirtualRegister *object_vr, VirtualRegister *inde
             cg.MOV(ES_CodeGenerator::IMMEDIATE(1), VALUE_VALUE(index), ES_CodeGenerator::OPSIZE_32);
         else if (!value.IsNull())
         {
-#ifdef ARCHITECTURE_AMD64
             ES_CodeGenerator::OperandSize size = (value.IsBoolean() || value.IsInt32()) ? ES_CodeGenerator::OPSIZE_32 : ES_CodeGenerator::OPSIZE_64;
 
             cg.MOV(REGISTER_VALUE(source_vr), object, size);
             cg.MOV(object, VALUE_VALUE(index), size);
-#else // ARCHITECTURE_AMD64
-            if (!value.IsDouble())
-            {
-                cg.MOV(REGISTER_VALUE(source_vr), object, ES_CodeGenerator::OPSIZE_32);
-                cg.MOV(object, VALUE_VALUE(index), ES_CodeGenerator::OPSIZE_32);
-            }
-            else
-            {
-                cg.MOV(REGISTER_VALUE(source_vr), object, ES_CodeGenerator::OPSIZE_32);
-                cg.MOV(REGISTER_VALUE2(source_vr), properties, ES_CodeGenerator::OPSIZE_32);
-                cg.MOV(object, VALUE_VALUE(index), ES_CodeGenerator::OPSIZE_32);
-                cg.MOV(properties, VALUE_VALUE2(index), ES_CodeGenerator::OPSIZE_32);
-            }
-#endif // ARCHITECTURE_AMD64
         }
     }
     else
@@ -6585,60 +5175,27 @@ static void
 ConvertUint32ToDouble(ES_Native *native, ES_Native::VirtualRegister *target_vr, ES_CodeGenerator::Register &value)
 {
     ES_CodeGenerator &cg = native->cg;
-#ifdef IA32_X87_SUPPORT
-    if (native->IS_FPMODE_X87)
-    {
-        cg.MOV(value, REGISTER_VALUE(target_vr), ES_CodeGenerator::OPSIZE_32);
-        cg.FILD(REGISTER_VALUE(target_vr));
-        cg.FADD(native->UintMaxPlus1(cg));
-        cg.FST(REGISTER_VALUE(target_vr), TRUE, ES_CodeGenerator::OPSIZE_64);
-    }
-#endif // IA32_X87_SUPPORT
 
-#ifdef IA32_SSE2_SUPPORT
     if (native->IS_FPMODE_SSE2)
     {
-#ifdef ARCHITECTURE_AMD64
         ES_CodeGenerator::XMM xmm = ES_CodeGenerator::REG_XMM15;
         cg.CVTSI2SD(value, xmm, ES_CodeGenerator::OPSIZE_64);
         cg.MOV(ESTYPE_DOUBLE, REGISTER_TYPE(target_vr));
-#else // ARCHITECTURE_AMD64
-        ES_CodeGenerator::XMM xmm = ES_CodeGenerator::REG_XMM7;
-        cg.CVTSI2SD(value, xmm);
-        cg.ADDSD(native->UintMaxPlus1(cg), xmm);
-#endif // ARCHITECTURE_AMD64
         cg.MOVSD(xmm, REGISTER_VALUE(target_vr));
     }
-#endif // IA32_SSE2_SUPPORT
 }
 
 static void
 ConvertSingleToDouble(ES_Native *native, ES_Native::VirtualRegister *target_vr, const ES_CodeGenerator::Operand &value)
 {
     ES_CodeGenerator &cg = native->cg;
-#ifdef IA32_X87_SUPPORT
-    if (native->IS_FPMODE_X87)
-    {
-        cg.FLD(value, ES_CodeGenerator::OPSIZE_32);
-        cg.FST(REGISTER_VALUE(target_vr), TRUE, ES_CodeGenerator::OPSIZE_64);
-#ifndef ES_VALUES_AS_NANS
-        cg.MOV(ES_CodeGenerator::IMMEDIATE(ESTYPE_DOUBLE), REGISTER_TYPE(target_vr));
-#endif // ES_VALUES_AS_NANS
-    }
-#endif // IA32_X87_SUPPORT
 
-#ifdef IA32_SSE2_SUPPORT
     if (native->IS_FPMODE_SSE2)
     {
-#ifdef ARCHITECTURE_AMD64
         ES_CodeGenerator::XMM xmm = ES_CodeGenerator::REG_XMM15;
-#else // ARCHITECTURE_AMD64
-        ES_CodeGenerator::XMM xmm = ES_CodeGenerator::REG_XMM7;
-#endif // ARCHITECTURE_AMD64
         cg.CVTSS2SD(value, xmm);
         StoreDoubleInRegister(native, xmm, target_vr);
     }
-#endif // IA32_SSE2_SUPPORT
 }
 
 void
@@ -6852,22 +5409,10 @@ static void
 ConvertIntToFloat(ES_Native *native, ES_Native::VirtualRegister *source_vr, const ES_CodeGenerator::Operand &target, ES_CodeGenerator::OperandSize size)
 {
     ES_CodeGenerator &cg = native->cg;
-#ifdef IA32_X87_SUPPORT
-    if (native->IS_FPMODE_X87)
-    {
-        cg.FILD(REGISTER_VALUE(source_vr));
-        cg.FST(target, TRUE, size);
-    }
-#endif // IA32_X87_SUPPORT
 
-#ifdef IA32_SSE2_SUPPORT
     if (native->IS_FPMODE_SSE2)
     {
-#ifdef ARCHITECTURE_AMD64
         ES_CodeGenerator::XMM xmm = ES_CodeGenerator::REG_XMM15;
-#else // ARCHITECTURE_AMD64
-        ES_CodeGenerator::XMM xmm = ES_CodeGenerator::REG_XMM7;
-#endif // ARCHITECTURE_AMD64
 
         if (size == ES_CodeGenerator::OPSIZE_32)
         {
@@ -6880,33 +5425,19 @@ ConvertIntToFloat(ES_Native *native, ES_Native::VirtualRegister *source_vr, cons
             cg.MOVSD(xmm, target);
         }
     }
-#endif // IA32_SSE2_SUPPORT
 }
 
 static void
 ConvertDoubleToSingle(ES_Native *native, ES_Native::VirtualRegister *source_vr, const ES_CodeGenerator::Operand &target)
 {
     ES_CodeGenerator &cg = native->cg;
-#ifdef IA32_X87_SUPPORT
-    if (native->IS_FPMODE_X87)
-    {
-        cg.FLD(REGISTER_VALUE(source_vr), ES_CodeGenerator::OPSIZE_64);
-        cg.FST(target, TRUE, ES_CodeGenerator::OPSIZE_32);
-    }
-#endif // IA32_X87_SUPPORT
 
-#ifdef IA32_SSE2_SUPPORT
     if (native->IS_FPMODE_SSE2)
     {
-#ifdef ARCHITECTURE_AMD64
         ES_CodeGenerator::XMM xmm = ES_CodeGenerator::REG_XMM15;
-#else // ARCHITECTURE_AMD64
-        ES_CodeGenerator::XMM xmm = ES_CodeGenerator::REG_XMM7;
-#endif // ARCHITECTURE_AMD64
         cg.CVTSD2SS(REGISTER_VALUE(source_vr), xmm);
         cg.MOVSS(xmm, target);
     }
-#endif // IA32_SSE2_SUPPORT
 }
 
 static int
@@ -7201,16 +5732,8 @@ ES_Native::EmitInt32TypedArrayPut(VirtualRegister *object_vr, VirtualRegister *i
                     ConvertDoubleToSingle(this, source_vr, ES_CodeGenerator::MEMORY(indexed_properties, offset, ES_CodeGenerator::SCALE_1, constant_index * operand_size));
                 else
                 {
-#ifdef ARCHITECTURE_AMD64
                     cg.MOV(REGISTER_VALUE(source_vr), value, operand_size);
                     cg.MOV(value, ES_CodeGenerator::MEMORY(indexed_properties, offset, ES_CodeGenerator::SCALE_1, constant_index * operand_size), operand_size);
-#else // ARCHITECTURE_AMD64
-                    ES_CodeGenerator::Register scratch(ES_CodeGenerator::REG_SI);
-                    cg.MOV(REGISTER_VALUE(source_vr), value, ES_CodeGenerator::OPSIZE_32);
-                    cg.MOV(REGISTER_VALUE2(source_vr), scratch, ES_CodeGenerator::OPSIZE_32);
-                    cg.MOV(value, ES_CodeGenerator::MEMORY(indexed_properties, offset, ES_CodeGenerator::SCALE_1, constant_index * operand_size + VALUE_VALUE_OFFSET), ES_CodeGenerator::OPSIZE_32);
-                    cg.MOV(scratch, ES_CodeGenerator::MEMORY(indexed_properties, offset, ES_CodeGenerator::SCALE_1, constant_index * operand_size + VALUE_VALUE2_OFFSET), ES_CodeGenerator::OPSIZE_32);
-#endif // ARCHITECTURE_AMD64
                 }
             }
 
@@ -7295,12 +5818,8 @@ ES_Native::EmitGetEnumerated(VirtualRegister *target_vr, VirtualRegister *object
     cg.CMP(index, OBJECT_MEMBER(property, ES_Compact_Indexed_Properties, capacity), ES_CodeGenerator::OPSIZE_32);
     cg.Jump(current_slow_case->GetJumpTarget(), ES_NATIVE_CONDITION_BELOW_EQUAL);
 
-#ifdef ES_VALUES_AS_NANS
-    cg.LEA(ES_CodeGenerator::MEMORY(property, index, ES_CodeGenerator::SCALE_8, ES_OFFSETOF(ES_Compact_Indexed_Properties, values)), property, ES_CodeGenerator::OPSIZE_POINTER);
-#else // ES_VALUES_AS_NANS
     cg.SHL(ES_CodeGenerator::IMMEDIATE(4), index, ES_CodeGenerator::OPSIZE_POINTER);
     cg.LEA(ES_CodeGenerator::MEMORY(property, index, ES_CodeGenerator::SCALE_1, ES_OFFSETOF(ES_Compact_Indexed_Properties, values)), property, ES_CodeGenerator::OPSIZE_POINTER);
-#endif // ES_VALUES_AS_NANS
 
     cg.CMP(ES_CodeGenerator::IMMEDIATE(ESTYPE_UNDEFINED), ES_CodeGenerator::MEMORY(property, VALUE_TYPE_OFFSET), ES_CodeGenerator::OPSIZE_32);
     cg.Jump(current_slow_case->GetJumpTarget(), ES_NATIVE_CONDITION_EQUAL);
@@ -7448,15 +5967,10 @@ ES_Native::EmitPrimitiveNamedGet(VirtualRegister *target_vr, ES_Object *check_ob
 
     if (function)
     {
-#ifdef ARCHITECTURE_AMD64
         MovePointerIntoRegister(cg, function, object);
 
         cg.MOV(ES_CodeGenerator::IMMEDIATE(ESTYPE_OBJECT), REGISTER_TYPE(target_vr), ES_CodeGenerator::OPSIZE_32);
         cg.MOV(object, REGISTER_VALUE(target_vr), ES_CodeGenerator::OPSIZE_POINTER);
-#else // ARCHITECTURE_AMD64
-        cg.MOV(ES_CodeGenerator::IMMEDIATE(ESTYPE_OBJECT), REGISTER_TYPE(target_vr), ES_CodeGenerator::OPSIZE_32);
-        cg.MOV(ES_CodeGenerator::IMMEDIATE(function), REGISTER_VALUE(target_vr), ES_CodeGenerator::OPSIZE_POINTER);
-#endif // ARCHITECTURE_AMD64
     }
     else if (property_object)
     {
@@ -7498,12 +6012,8 @@ ES_Native::EmitFetchFunction(VirtualRegister *target_vr, ES_Object *function, Vi
     {
         cg.MOV(ES_CodeGenerator::IMMEDIATE(ESTYPE_OBJECT), REGISTER_TYPE(target_vr), ES_CodeGenerator::OPSIZE_32);
 
-#ifdef ARCHITECTURE_AMD64
         MovePointerIntoRegister(cg, function, object);
         cg.MOV(object, REGISTER_VALUE(target_vr), ES_CodeGenerator::OPSIZE_POINTER);
-#else // ARCHITECTURE_AMD64
-        cg.MOV(ES_CodeGenerator::IMMEDIATE(function), REGISTER_VALUE(target_vr), ES_CodeGenerator::OPSIZE_POINTER);
-#endif // ARCHITECTURE_AMD64
     }
 }
 
@@ -7548,12 +6058,8 @@ ES_EmitGetCacheNegativeBranch(ES_CodeGenerator &cg, const ES_Native::GetCacheGro
         jump_when_finished = TRUE;
     }
 
-#ifdef ARCHITECTURE_AMD64
     MovePointerIntoRegister(cg, entry.prototype, object);
     cg.MOV(OBJECT_MEMBER(object, ES_Object, properties), value, ES_CodeGenerator::OPSIZE_POINTER);
-#else // ARCHITECTURE_AMD64
-    cg.MOV(ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_NONE, reinterpret_cast<UINTPTR>(entry.prototype) + ES_OFFSETOF(ES_Object, properties)), value, ES_CodeGenerator::OPSIZE_POINTER);
-#endif // ARCHITECTURE_AMD64
 
     if (!actual_group->single_offset && entry.prototype_offset)
         cg.ADD(ES_CodeGenerator::IMMEDIATE(entry.prototype_offset), value, ES_CodeGenerator::OPSIZE_POINTER);
@@ -8095,10 +6601,8 @@ ES_Native::EmitNamedPut(VirtualRegister *object_vr, VirtualRegister *source_vr, 
                 }
                 else if (!skip_write)
                 {
-#ifndef ES_VALUES_AS_NANS
                     if (type != ES_STORAGE_WHATEVER)
                         cg.ADD(ES_CodeGenerator::IMMEDIATE(VALUE_VALUE_OFFSET), source, ES_CodeGenerator::OPSIZE_POINTER);
-#endif
                     JumpToSize(cg, size, size_4_target, size_8_target, size_16_target);
                 }
 
@@ -8287,11 +6791,7 @@ ES_Native::EmitGlobalGet(VirtualRegister *target_vr, unsigned class_id, unsigned
         ES_CodeGenerator::Register properties(ES_CodeGenerator::REG_SI);
         ES_StorageType type = ES_Value_Internal::StorageTypeFromCachedTypeBits(cached_type);
 
-#ifdef ARCHITECTURE_AMD64
         cg.MOV(OBJECT_MEMBER(CODE_POINTER, ES_Code, global_object), object, ES_CodeGenerator::OPSIZE_POINTER);
-#else // ARCHITECTURE_AMD64
-        cg.MOV(ES_CodeGenerator::IMMEDIATE(reinterpret_cast<UINTPTR>(code->global_object)), object, ES_CodeGenerator::OPSIZE_POINTER);
-#endif // ARCHITECTURE_AMD64
 
         cg.MOV(OBJECT_MEMBER(object, ES_Object, klass), object_class, ES_CodeGenerator::OPSIZE_POINTER);
         cg.CMP(ES_CodeGenerator::IMMEDIATE(class_id), OBJECT_MEMBER(object_class, ES_Class, class_id), ES_CodeGenerator::OPSIZE_32);
@@ -8337,11 +6837,7 @@ ES_Native::EmitGlobalPut(VirtualRegister *source_vr, unsigned class_id, unsigned
         ES_CodeGenerator::Register properties(ES_CodeGenerator::REG_SI);
         ES_StorageType type = ES_Value_Internal::StorageTypeFromCachedTypeBits(cached_type);
 
-#ifdef ARCHITECTURE_AMD64
         cg.MOV(OBJECT_MEMBER(CODE_POINTER, ES_Code, global_object), object, ES_CodeGenerator::OPSIZE_POINTER);
-#else // ARCHITECTURE_AMD64
-        cg.MOV(ES_CodeGenerator::IMMEDIATE(reinterpret_cast<UINTPTR>(code->global_object)), object, ES_CodeGenerator::OPSIZE_POINTER);
-#endif // ARCHITECTURE_AMD64
 
         ES_CodeGenerator::JumpTarget *null_target = NULL, *int_to_double_target = NULL, *slow_case = current_slow_case->GetJumpTarget();
         cg.MOV(OBJECT_MEMBER(object, ES_Object, klass), object_class, ES_CodeGenerator::OPSIZE_POINTER);
@@ -8365,7 +6861,6 @@ ES_Native::EmitGlobalPut(VirtualRegister *source_vr, unsigned class_id, unsigned
 static void
 LoadVariableValues(ES_CodeGenerator &cg, ES_Value_Internal **variable_values, ES_CodeGenerator::Register r)
 {
-#ifdef ARCHITECTURE_AMD64
     if (reinterpret_cast<UINTPTR>(variable_values) <= INT_MAX)
         cg.MOV(ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_NONE, static_cast<int>(reinterpret_cast<UINTPTR>(variable_values))), r, ES_CodeGenerator::OPSIZE_POINTER);
     else
@@ -8373,9 +6868,6 @@ LoadVariableValues(ES_CodeGenerator &cg, ES_Value_Internal **variable_values, ES
         MovePointerIntoRegister(cg, variable_values, r);
         cg.MOV(ES_CodeGenerator::MEMORY(r), r, ES_CodeGenerator::OPSIZE_POINTER);
     }
-#else // ARCHITECTURE_AMD64
-    cg.MOV(ES_CodeGenerator::MEMORY(variable_values), r, ES_CodeGenerator::OPSIZE_POINTER);
-#endif // ARCHITECTURE_AMD64
 }
 
 void
@@ -8387,22 +6879,14 @@ ES_Native::EmitGlobalImmediateGet(VirtualRegister *target, unsigned index, BOOL 
 
         ES_CodeGenerator::OutOfOrderBlock *failed_inlined_function = cg.StartOutOfOrderBlock();
 
-#ifdef ARCHITECTURE_AMD64
         cg.MOV(ES_CodeGenerator::IMMEDIATE(1), OBJECT_MEMBER(CODE_POINTER, ES_Code, has_failed_inlined_function), ES_CodeGenerator::OPSIZE_32);
-#else // ARCHITECTURE_AMD64
-        cg.MOV(ES_CodeGenerator::IMMEDIATE(1), ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_NONE, reinterpret_cast<UINTPTR>(code) + ES_OFFSETOF(ES_Code, has_failed_inlined_function)), ES_CodeGenerator::OPSIZE_32);
-#endif // ARCHITECTURE_AMD64
 
         EmitInstructionHandlerCall();
 
         cg.EndOutOfOrderBlock(FALSE);
 
-#ifdef ARCHITECTURE_AMD64
         MovePointerIntoRegister(cg, code->global_object, ES_CodeGenerator::REG_AX);
         cg.CMP(ES_CodeGenerator::IMMEDIATE(code->global_object->immediate_function_serial_nr), OBJECT_MEMBER(ES_CodeGenerator::REG_AX, ES_Global_Object, immediate_function_serial_nr), ES_CodeGenerator::OPSIZE_32);
-#else // ARCHITECTURE_AMD64
-        cg.CMP(ES_CodeGenerator::IMMEDIATE(code->global_object->immediate_function_serial_nr), ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_NONE, reinterpret_cast<UINTPTR>(code->global_object) + ES_OFFSETOF(ES_Global_Object, immediate_function_serial_nr)), ES_CodeGenerator::OPSIZE_32);
-#endif // ARCHITECTURE_AMD64
 
         cg.Jump(failed_inlined_function->GetJumpTarget(), ES_NATIVE_CONDITION_NOT_EQUAL, TRUE, FALSE);
     }
@@ -8450,15 +6934,10 @@ ES_Native::EmitFormatString(VirtualRegister *target, VirtualRegister *source, un
     if (!current_slow_case)
         EmitSlowCaseCall();
 
-#ifdef ARCHITECTURE_AMD64
     cg.MovePointerIntoRegister(&code->format_string_caches[cache_index].from, ES_CodeGenerator::REG_AX);
     cg.MovePointerIntoRegister(&code->format_string_caches[cache_index].to, ES_CodeGenerator::REG_DX);
     cg.MOV(ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_AX), ES_CodeGenerator::REG_AX, ES_CodeGenerator::OPSIZE_POINTER);
     cg.MOV(ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_DX), ES_CodeGenerator::REG_DX, ES_CodeGenerator::OPSIZE_POINTER);
-#else // ARCHITECTURE_AMD64
-    cg.MOV(ES_CodeGenerator::MEMORY(&code->format_string_caches[cache_index].from), ES_CodeGenerator::REG_AX, ES_CodeGenerator::OPSIZE_POINTER);
-    cg.MOV(ES_CodeGenerator::MEMORY(&code->format_string_caches[cache_index].to), ES_CodeGenerator::REG_DX, ES_CodeGenerator::OPSIZE_POINTER);
-#endif // ARCHITECTURE_AMD64
 
     cg.CMP(ES_CodeGenerator::REG_AX, REGISTER_VALUE(source), ES_CodeGenerator::OPSIZE_POINTER);
     cg.Jump(current_slow_case->GetJumpTarget(), ES_NATIVE_CONDITION_NOT_EQUAL);
@@ -8491,8 +6970,6 @@ ES_Native::EmitTableSwitch(VirtualRegister *value, int minimum, int maximum, ES_
         ES_CodeGenerator::Register r(ES_CodeGenerator::REG_SI);
 #elif defined(ARCHITECTURE_AMD64_WINDOWS)
         ES_CodeGenerator::Register r(ES_CodeGenerator::REG_DX);
-#else // ARCHITECTURE_AMD64
-        ES_CodeGenerator::Register r(ES_CodeGenerator::REG_DX);
 #endif // ARCHITECTURE_AMD64
 
         cg.LEA(VALUE_INDEX_MEMORY(REGISTER_FRAME_POINTER, value->index), r, ES_CodeGenerator::OPSIZE_POINTER);
@@ -8511,13 +6988,8 @@ ES_Native::EmitTableSwitch(VirtualRegister *value, int minimum, int maximum, ES_
         {
             cg.EndOutOfOrderBlock();
 
-#ifdef ES_VALUES_AS_NANS
-            cg.CMP(ES_CodeGenerator::IMMEDIATE(ESTYPE_DOUBLE), REGISTER_TYPE(value), ES_CodeGenerator::OPSIZE_32);
-            cg.Jump(convert_double->GetJumpTarget(), ES_NATIVE_CONDITION_NOT_GREATER);
-#else // ES_VALUES_AS_NANS
             cg.TEST(ES_CodeGenerator::IMMEDIATE(ESTYPE_DOUBLE), REGISTER_TYPE(value), ES_CodeGenerator::OPSIZE_32);
             cg.Jump(convert_double->GetJumpTarget(), ES_NATIVE_CONDITION_NOT_ZERO);
-#endif // ES_VALUES_AS_NANS
 
             if (known_type != ESTYPE_INT32_OR_DOUBLE)
                 EmitRegisterTypeCheck(value, ESTYPE_INT32, default_target);
@@ -8557,11 +7029,7 @@ ES_Native::EmitPreConditionsStart(unsigned cw_index)
 
     ES_CodeGenerator::OutOfOrderBlock *slow_case = cg.StartOutOfOrderBlock();
 
-#ifdef ARCHITECTURE_AMD64
     cg.MOV(ES_CodeGenerator::IMMEDIATE(1), OBJECT_MEMBER(CODE_POINTER, ES_Code, has_failed_preconditions), ES_CodeGenerator::OPSIZE_32);
-#else // ARCHITECTURE_AMD64
-    cg.MOV(ES_CodeGenerator::IMMEDIATE(1), ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_NONE, reinterpret_cast<UINTPTR>(code) + ES_OFFSETOF(ES_Code, has_failed_preconditions)), ES_CodeGenerator::OPSIZE_32);
-#endif // ARCHITECTURE_AMD64
 
     IA32FUNCTIONCALL("pu", ES_Execution_Context::ForceUpdateNativeDispatcher);
 
@@ -8678,7 +7146,6 @@ ES_Native::EmitEntryPoint(BOOL custom_light_weight_entry)
             return NULL;
     }
 #ifdef ES_STACK_RECONSTRUCTION_SUPPORTED
-#ifdef ARCHITECTURE_AMD64
     else if (prologue_entry_point)
     {
         ES_CodeGenerator::JumpTarget *real_entry_point = cg.Here();
@@ -8691,7 +7158,6 @@ ES_Native::EmitEntryPoint(BOOL custom_light_weight_entry)
 
         return ooo->GetJumpTarget();
     }
-#endif // ARCHITECTURE_AMD64
 #else // ES_STACK_RECONSTRUCTION_SUPPORTED
     else if (prologue_entry_point)
     {
@@ -8728,12 +7194,8 @@ ES_Native::EmitInlineResumption(unsigned class_id, VirtualRegister *object_vr, E
     cg.Jump(entry_point_jump_target, ES_NATIVE_CONDITION_EQUAL, TRUE, FALSE);
 
     /* Update profile data to indicate that the instruction failed inlining. */
-#ifdef ARCHITECTURE_AMD64
     MovePointerIntoRegister(cg, mark_failure, scratch);
     cg.OR(ES_CodeGenerator::IMMEDIATE(ES_CodeStatic::GET_FAILED_INLINE), ES_CodeGenerator::MEMORY(scratch), ES_CodeGenerator::OPSIZE_8);
-#else
-    cg.OR(ES_CodeGenerator::IMMEDIATE(ES_CodeStatic::GET_FAILED_INLINE), ES_CodeGenerator::MEMORY((void*)mark_failure), ES_CodeGenerator::OPSIZE_8);
-#endif // ARCHITECTURE_AMD64
     cg.Jump(failure);
 
     cg.EndOutOfOrderBlock(FALSE);
@@ -8776,19 +7238,9 @@ ES_ArchitecureMixin::StackSpaceAllocated()
         stack_space_allocated += sizeof(void *);
     }
 
-#ifdef ARCHITECTURE_AMD64
     /* Align stack if necessary. */
     if ((stack_space_allocated + sizeof(void *)) & 15)
         stack_space_allocated += sizeof(void *);
-#elif defined USE_FASTCALL_CALLING_CONVENTION
-    /* Align stack if necessary. */
-    if ((stack_space_allocated + sizeof(void *)) & 7)
-        stack_space_allocated += sizeof(void *);
-#else // USE_FASTCALL_CALLING_CONVENTION || ARCHITECTURE_AMD64
-    stack_space_allocated += 2 * sizeof(void *);
-    while ((stack_space_allocated + sizeof(void *)) & (ES_STACK_ALIGNMENT - 1))
-        stack_space_allocated += sizeof(void *);
-#endif // USE_FASTCALL_CALLING_CONVENTION || ARCHITECTURE_AMD64
 
     return stack_space_allocated;
 }
@@ -8856,10 +7308,8 @@ ES_Native::GeneratePrologue()
                 cg.SetOutOfOrderContinuationPoint(prepare_this);
             }
 
-#ifdef ARCHITECTURE_AMD64
             if (light_weight_accesses_cached_globals)
                 MovePointerIntoRegister(cg, code, CODE_POINTER);
-#endif // ARCHITECTURE_AMD64
         }
         else
         {
@@ -8868,9 +7318,7 @@ ES_Native::GeneratePrologue()
                ES_Execution_Context::ReconstructNativeStack(). */
             if (loop_dispatcher)
             {
-#ifdef ARCHITECTURE_AMD64
                 MovePointerIntoRegister(cg, code, CODE_POINTER);
-#endif // ARCHITECTURE_AMD64
             }
             else
 #endif // ES_STACK_RECONSTRUCTION_SUPPORTED
@@ -8981,9 +7429,7 @@ ES_Native::GeneratePrologue()
             call.Call();
             call.FreeStackSpace();
 
-#ifdef ARCHITECTURE_AMD64
             cg.MOV(ES_CodeGenerator::MEMORY(ES_CodeGenerator::REG_SP, stack_space_allocated - (has_variable_object ? 6 : 5) * sizeof(void *)), PARAMETERS_COUNT, ES_CodeGenerator::OPSIZE_POINTER);
-#endif // ARCHITECTURE_AMD64
 
             cg.EndOutOfOrderBlock();
 
@@ -9129,8 +7575,6 @@ ES_Native::GeneratePrologue()
 #elif defined(ARCHITECTURE_AMD64_WINDOWS)
                 MovePointerIntoRegister(cg, constructor_class, ES_CodeGenerator::REG_DX);
                 call.AddArgument(ES_CodeGenerator::REG_DX);
-#else // ARCHITECTURE_AMD64_UNIX
-                call.AddArgument(ES_CodeGenerator::IMMEDIATE(constructor_class));
 #endif // ARCHITECTURE_AMD64_UNIX
                 call.Call();
                 call.FreeStackSpace();
@@ -9169,11 +7613,7 @@ ES_Native::GeneratePrologue()
 
         call.AllocateStackSpace();
         call.AddArgument(CONTEXT_POINTER);
-#ifdef ARCHITECTURE_AMD64
         call.AddArgument(CODE_POINTER);
-#else // ARCHITECTURE_AMD64
-        call.AddArgument(ES_CodeGenerator::IMMEDIATE(reinterpret_cast<UINTPTR>(code)));
-#endif // ARCHITECTURE_AMD64
         call.AddArgument(REGISTER_FRAME_POINTER);
         call.Call();
         call.FreeStackSpace();
@@ -9204,11 +7644,7 @@ ES_Native::GenerateEpilogue()
 
         call.AllocateStackSpace();
         call.AddArgument(CONTEXT_POINTER);
-#ifdef ARCHITECTURE_AMD64
         call.AddArgument(CODE_POINTER);
-#else // ARCHITECTURE_AMD64
-        call.AddArgument(ES_CodeGenerator::IMMEDIATE(reinterpret_cast<UINTPTR>(code)));
-#endif // ARCHITECTURE_AMD64
         call.AddArgument(REGISTER_FRAME_POINTER);
         call.Call();
         call.FreeStackSpace();
@@ -9314,22 +7750,9 @@ ES_NativeStackFrame::GetFrameSize(ES_Code *code, BOOL include_return_address)
             frame_size += sizeof(void *);
     }
 
-#ifdef ARCHITECTURE_AMD64
     /* Align stack if necessary: */
     if ((frame_size + sizeof(void *)) & 15)
         frame_size += sizeof(void *);
-#elif defined USE_FASTCALL_CALLING_CONVENTION
-    /* Align stack if necessary: */
-    if ((frame_size + sizeof(void *)) & 7)
-        frame_size += sizeof(void *);
-#else // USE_FASTCALL_CALLING_CONVENTION || ARCHITECTURE_AMD64
-    /* Space for two arguments for function calls: */
-    frame_size += 2 * sizeof(void *);
-
-    /* Align stack if necessary: */
-    while ((frame_size + sizeof(void *)) & (ES_STACK_ALIGNMENT - 1))
-        frame_size += sizeof(void *);
-#endif // USE_FASTCALL_CALLING_CONVENTION || ARCHITECTURE_AMD64
 
     if (include_return_address)
         frame_size += sizeof(void *);

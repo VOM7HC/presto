@@ -56,11 +56,6 @@
 # include "modules/widgets/OpButton.h"
 #endif
 
-#ifdef _PHOTON_
-# include "modules/widgets/OpButton.h"
-# include "modules/widgets/OpEdit.h"
-# include "platforms/photon/pi_impl/photon_opwindow.h"
-#endif // _PHOTON_
 
 #include "modules/hardcore/mh/messages.h"
 

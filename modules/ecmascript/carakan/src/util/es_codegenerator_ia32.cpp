@@ -57,7 +57,6 @@ unsigned char OPs_SHR1[] = { 0, 0, 0xd1, 5, 0, 0, 0, 0 };
 unsigned char OPs_SHRCL[] = { 0, 0, 0xd3, 5, 0, 0, 0, 0 };
 unsigned char OPs_IMUL[] = { 0xaf, 0, 0, 0, 0, 0, 0, 0 };
 
-#ifdef ARCHITECTURE_AMD64
 
 static unsigned char
 CalculateREX(const ES_CodeGenerator::Operand &rm, const ES_CodeGenerator::Operand &reg, ES_CodeGenerator::OperandSize size)
@@ -87,7 +86,6 @@ CalculateREX(const ES_CodeGenerator::Operand &rm, const ES_CodeGenerator::Operan
     return REX;
 }
 
-#endif // ARCHITECTURE_AMD64
 
 static unsigned char
 CalculateModRM(const ES_CodeGenerator::Operand &rm, const ES_CodeGenerator::Operand &reg)
@@ -144,7 +142,6 @@ CalculateSIB(const ES_CodeGenerator::Operand &rm)
     return SIB;
 }
 
-#ifdef ARCHITECTURE_AMD64
 
 inline BOOL
 ES_CodeGenerator::Operand::UseREX() const
@@ -167,26 +164,7 @@ ES_CodeGenerator::Operand::UseREX() const
     }
 }
 
-#endif // ARCHITECTURE_AMD64
 
-#ifndef ARCHITECTURE_AMD64
-#if defined _MSC_VER && _MSC_VER < 1700
-extern "C" BOOL __sse2_available;
-#else // _MSC_VER
-const unsigned char cv_SupportsSSE2[] = {
-    0x50 + ES_CodeGenerator::REG_BX,            // push   $ebx
-    0xb8, 0x01, 0x00, 0x00, 0x00,               // mov    $0x1,%eax
-    0x0f, 0xa2,                                 // cpuid
-    0x58 + ES_CodeGenerator::REG_BX,            // pop    $ebx
-    0xf7, 0xc2, 0x00, 0x00, 0x00, 0x04,         // test   $0x4000000,%edx
-    0x74, 0x06,                                 // je     +6
-    0xb8, 0x01, 0x00, 0x00, 0x00,               // mov    $0x1,%eax
-    0xc3,                                       // ret
-    0x33, 0xc0,                                 // xor    %eax,%eax
-    0xc3                                        // ret
-};
-#endif // _MSC_VER
-#endif // ARCHITECTURE_AMD64
 
 const unsigned char cv_SupportsSSE41[] = {
     0x50 + ES_CodeGenerator::REG_BX,            // push   $ebx
@@ -239,36 +217,8 @@ ES_CodeGenerator::SupportsSSE2()
 {
 #ifdef PRETEND_NO_FPU
     return FALSE;
-#elif defined(ARCHITECTURE_AMD64)
-    return TRUE;
 #else
-# ifdef ES_OVERRIDE_FPMODE
-    if (g_pcjs->GetStringPref(PrefsCollectionJS::FPMode).CompareI("x87") == 0)
-        return FALSE;
-# endif // ES_OVERRIDE_FPMODE
-
-# if defined _MSC_VER && _MSC_VER < 1700
-    return __sse2_available;
-# else // _MSC_VER
-    union Cast
-    {
-        const void *ptr;
-        BOOL (*fn)();
-    } cast;
-
-#  ifdef CONSTANT_DATA_IS_EXECUTABLE
-    cast.ptr = cv_SupportsSSE2;
-#  else // CONSTANT_DATA_IS_EXECUTABLE
-    static const OpExecMemory *&g_block = g_ecma_sse2_block;
-
-    if (!g_block && OpStatus::IsError(SetupSSECheckFunction(g_block, cv_SupportsSSE2, sizeof cv_SupportsSSE2)))
-        return FALSE;
-
-    cast.ptr = static_cast<unsigned char *>(g_block->address);
-#  endif // CONSTANT_DATA_IS_EXECUTABLE
-
-    return cast.fn();
-# endif // _MSC_VER
+    return TRUE;
 #endif // ES_OVERRIDE_FPMODE
 }
 
@@ -359,7 +309,6 @@ ES_CodeGenerator::MOV(const Operand &source, const Operand &target, OperandSize 
         {
             Reserve();
 
-#ifdef ARCHITECTURE_AMD64
             if (reinterpret_cast<UINTPTR>(source.pointer) > UINT_MAX)
                 size = OPSIZE_64;
             else
@@ -367,7 +316,6 @@ ES_CodeGenerator::MOV(const Operand &source, const Operand &target, OperandSize 
 
             if (target.UseREX() || size == OPSIZE_64)
                 WriteByte(CalculateREX(target, Operand(REG_NONE), size));
-#endif // ARCHITECTURE_AMD64
 
             WriteByte(0xb8 + (target.base & 7));
             Write(source.pointer);
@@ -389,20 +337,16 @@ ES_CodeGenerator::MOV(const Operand &source, const Operand &target, OperandSize 
         {
             Reserve();
 
-#ifdef ARCHITECTURE_AMD64
             OP_ASSERT(!(source.type == Operand::TYPE_IMMEDIATE64) || size == OPSIZE_64);
 
             if (target.UseREX() || source.type == Operand::TYPE_IMMEDIATE64)
                 WriteByte(CalculateREX(target, Operand(REG_NONE), size));
-#endif // ARCHITECTURE_AMD64
 
             WriteByte(0xb8 + (target.base & 7));
 
-#ifdef ARCHITECTURE_AMD64
             if (source.type == Operand::TYPE_IMMEDIATE64)
                 Write(source.immediate);
             else
-#endif // ARCHITECTURE_AMD64
                 WriteImmediate(source.immediate, size);
 
             return;
@@ -410,10 +354,8 @@ ES_CodeGenerator::MOV(const Operand &source, const Operand &target, OperandSize 
     }
     else if (source.type == Operand::TYPE_MEMORY && source.pointer && target.base == ES_CodeGenerator::REG_AX)
     {
-#ifdef ARCHITECTURE_AMD64
         if (size == OPSIZE_64)
             WriteByte(CalculateREX(Operand(REG_NONE), Operand(REG_NONE), size));
-#endif // ARCHITECTURE_AMD64
 
         WriteByte(0xa1);
         Write(source.pointer);
@@ -434,10 +376,8 @@ ES_CodeGenerator::MOV(const Operand &source, const Operand &target, OperandSize 
 
         OP_ASSERT(reg.base < REG_SP);
 
-#ifdef ARCHITECTURE_AMD64
         if (source.UseREX() || target.UseREX())
             WriteByte(CalculateREX(rm, reg, OPSIZE_8));
-#endif // ARCHITECTURE_AMD64
 
         WriteByte(op);
         WriteModRM(rm, reg);
@@ -459,7 +399,7 @@ ES_CodeGenerator::MOVDQ(const Operand &source, const Operand &target, OperandSiz
 
     if (source.type == ES_CodeGenerator::Operand::TYPE_XMM && target.type == ES_CodeGenerator::Operand::TYPE_XMM)
     {
-#if defined ARCHITECTURE_AMD64 && defined ARCHITECTURE_SSE
+#if defined(ARCHITECTURE_SSE)
         if (source.xmm >= ES_CodeGenerator::REG_XMM8 || target.xmm >= ES_CodeGenerator::REG_XMM8)
             WriteByte(CalculateREX(target, source, size));
 #endif // ARCHITECTURE_AMD64 && ARCHITECTURE_SSE
@@ -477,10 +417,8 @@ ES_CodeGenerator::MOVSX(const Operand &source, const Operand &target, OperandSiz
 {
     Reserve();
 
-#ifdef ARCHITECTURE_AMD64
     if (rsize == OPSIZE_64 || source.UseREX() || target.UseREX())
         WriteByte(CalculateREX(target, source, rsize));
-#endif // ARCHITECTURE_AMD64
 
     WriteByte(0x0f);
     WriteByte(msize == OPSIZE_8 ? 0xbe : 0xbf);
@@ -493,10 +431,8 @@ ES_CodeGenerator::MOVZX(const Operand &source, const Operand &target, OperandSiz
 {
     Reserve();
 
-#ifdef ARCHITECTURE_AMD64
     if (rsize == OPSIZE_64 || source.UseREX() || target.UseREX())
         WriteByte(CalculateREX(target, source, rsize));
-#endif // ARCHITECTURE_AMD64
 
     WriteByte(0x0f);
     WriteByte(msize == OPSIZE_8 ? 0xb6 : 0xb7);
@@ -507,15 +443,11 @@ ES_CodeGenerator::MOVZX(const Operand &source, const Operand &target, OperandSiz
 void
 ES_CodeGenerator::MovePointerIntoRegister(void *ptr, ES_CodeGenerator::Register reg)
 {
-#ifdef ARCHITECTURE_AMD64
     if (reinterpret_cast<UINTPTR>(ptr) <= UINT_MAX)
         /* 32-bit operation automatically zeroes the upper 32 bits of the 64-bit register. */
         MOV(Operand(static_cast<int>(reinterpret_cast<UINTPTR>(ptr))), reg, ES_CodeGenerator::OPSIZE_32);
     else
         MOV(IMMEDIATE(reinterpret_cast<UINTPTR>(ptr)), reg, ES_CodeGenerator::OPSIZE_64);
-#else // ARCHITECTURE_AMD64
-    MOV(IMMEDIATE(ptr), reg, ES_CodeGenerator::OPSIZE_POINTER);
-#endif // ARCHITECTURE_AMD64
 }
 
 void
@@ -525,10 +457,8 @@ ES_CodeGenerator::ADD(const Operand &source, const Operand &target, OperandSize 
     {
         Reserve();
 
-#ifdef ARCHITECTURE_AMD64
         if (size == OPSIZE_64)
             WriteByte(0x48); // REX.W
-#endif // ARCHITECTURE_AMD64
 
         WriteByte(0x05);
         WriteImmediate(source.immediate, size);
@@ -544,10 +474,8 @@ ES_CodeGenerator::ADC(const Operand &source, const Operand &target, OperandSize 
     {
         Reserve();
 
-#ifdef ARCHITECTURE_AMD64
         if (size == OPSIZE_64)
             WriteByte(0x48); // REX.W
-#endif // ARCHITECTURE_AMD64
 
         WriteByte(0x15);
         WriteImmediate(source.immediate, size);
@@ -563,10 +491,8 @@ ES_CodeGenerator::SUB(const Operand &source, const Operand &target, OperandSize 
     {
         Reserve();
 
-#ifdef ARCHITECTURE_AMD64
         if (size == OPSIZE_64)
             WriteByte(0x48); // REX.W
-#endif // ARCHITECTURE_AMD64
 
         WriteByte(0x2d);
         WriteImmediate(source.immediate, size);
@@ -582,10 +508,8 @@ ES_CodeGenerator::SBB(const Operand &source, const Operand &target, OperandSize 
     {
         Reserve();
 
-#ifdef ARCHITECTURE_AMD64
         if (size == OPSIZE_64)
             WriteByte(0x48); // REX.W
-#endif // ARCHITECTURE_AMD64
 
         WriteByte(0x1d);
         WriteImmediate(source.immediate, size);
@@ -632,10 +556,8 @@ ES_CodeGenerator::SHL(const Operand &count, const Operand &target, OperandSize s
 
         OP_ASSERT(count.type == Operand::TYPE_REGISTER && count.base == REG_CX);
 
-#ifdef ARCHITECTURE_AMD64
         if (target.UseREX() || size == OPSIZE_64)
             WriteByte(CalculateREX(target, Dummy(4), size));
-#endif // ARCHITECTURE_AMD64
 
         WriteByte(0xd3);
         WriteModRM(target, Dummy(4));
@@ -657,10 +579,8 @@ ES_CodeGenerator::SAR(const Operand &count, const Operand &target, OperandSize s
 
         OP_ASSERT(count.type == Operand::TYPE_REGISTER && count.base == REG_CX);
 
-#ifdef ARCHITECTURE_AMD64
         if (target.UseREX() || size == OPSIZE_64)
             WriteByte(CalculateREX(target, Dummy(7), size));
-#endif // ARCHITECTURE_AMD64
 
         WriteByte(0xd3);
         WriteModRM(target, Dummy(7));
@@ -682,10 +602,8 @@ ES_CodeGenerator::SHR(const Operand &count, const Operand &target, OperandSize s
 
         OP_ASSERT(count.type == Operand::TYPE_REGISTER && count.base == REG_CX);
 
-#ifdef ARCHITECTURE_AMD64
         if (target.UseREX() || size == OPSIZE_64)
             WriteByte(CalculateREX(target, Dummy(5), size));
-#endif // ARCHITECTURE_AMD64
 
         WriteByte(0xd3);
         WriteModRM(target, Dummy(5));
@@ -698,10 +616,8 @@ ES_CodeGenerator::NEG(const Operand &target, OperandSize size)
 {
     Reserve();
 
-#ifdef ARCHITECTURE_AMD64
     if (target.UseREX() || size == OPSIZE_64)
         WriteByte(CalculateREX(target, Dummy(3), size));
-#endif // ARCHITECTURE_AMD64
 
     WriteByte(0xf7);
     WriteModRM(target, Dummy(3));
@@ -713,10 +629,8 @@ ES_CodeGenerator::NOT(const Operand &target, OperandSize size)
 {
     Reserve();
 
-#ifdef ARCHITECTURE_AMD64
     if (target.UseREX() || size == OPSIZE_64)
         WriteByte(CalculateREX(target, Dummy(2), size));
-#endif // ARCHITECTURE_AMD64
 
     WriteByte(0xf7);
     WriteModRM(target, Dummy(2));
@@ -728,10 +642,8 @@ ES_CodeGenerator::INC(const Operand &target, OperandSize size)
 {
     Reserve();
 
-#ifdef ARCHITECTURE_AMD64
     if (target.UseREX() || size == OPSIZE_64)
         WriteByte(CalculateREX(target, Dummy(0), size));
-#endif // ARCHITECTURE_AMD64
 
     WriteByte(0xff);
     WriteModRM(target, Dummy(0));
@@ -743,10 +655,8 @@ ES_CodeGenerator::DEC(const Operand &target, OperandSize size)
 {
     Reserve();
 
-#ifdef ARCHITECTURE_AMD64
     if (target.UseREX() || size == OPSIZE_64)
         WriteByte(CalculateREX(Dummy(0), target, size));
-#endif // ARCHITECTURE_AMD64
 
     WriteByte(0xff);
     WriteModRM(target, Dummy(1));
@@ -774,10 +684,8 @@ ES_CodeGenerator::IMUL(const Operand &source, OperandSize size)
 
     Reserve();
 
-#ifdef ARCHITECTURE_AMD64
     if (source.UseREX() || size == OPSIZE_64)
         WriteByte(CalculateREX(Dummy(5), source, size));
-#endif // ARCHITECTURE_AMD64
 
     WriteByte(0xf7);
     WriteModRM(source, Dummy(5));
@@ -792,10 +700,8 @@ ES_CodeGenerator::IMUL(const Operand &source, int immediate, const Operand &targ
 
     Reserve();
 
-#ifdef ARCHITECTURE_AMD64
     if (source.UseREX() || size == OPSIZE_64)
         WriteByte(CalculateREX(source, target, size));
-#endif // ARCHITECTURE_AMD64
 
     WriteByte(immediate >= -128 && immediate <= 127 ? 0x6b : 0x69);
     WriteModRM(source, target);
@@ -813,10 +719,8 @@ ES_CodeGenerator::IDIV(const Operand &source, OperandSize size)
 {
     Reserve();
 
-#ifdef ARCHITECTURE_AMD64
     if (source.UseREX() || size == OPSIZE_64)
         WriteByte(CalculateREX(source, Dummy(7), size));
-#endif // ARCHITECTURE_AMD64
 
     WriteByte(0xf7);
     WriteModRM(source, Dummy(7));
@@ -843,10 +747,8 @@ ES_CodeGenerator::JMP(const Operand &target)
 {
     Reserve();
 
-#ifdef ARCHITECTURE_AMD64
     if (target.UseREX())
         WriteByte(CalculateREX(target, Dummy(4), OPSIZE_32));
-#endif // ARCHITECTURE_AMD64
 
     WriteByte(0xff);
     WriteModRM(target, Dummy(4));
@@ -878,10 +780,8 @@ ES_CodeGenerator::CMOV(const Operand &source, const Operand &target, Condition c
 {
     Reserve();
 
-#ifdef ARCHITECTURE_AMD64
     if (size == OPSIZE_64 || source.UseREX() || target.UseREX())
         WriteByte(CalculateREX(source, target, size));
-#endif // ARCHITECTURE_AMD64
 
     WriteByte(0x0f);
     WriteByte(OPs_CMOVcc[condition]);
@@ -914,10 +814,8 @@ ES_CodeGenerator::SET(const Operand &target, Condition condition)
 {
     Reserve();
 
-#ifdef ARCHITECTURE_AMD64
     if (target.UseREX())
         WriteByte(CalculateREX(target, Dummy(0), OPSIZE_32));
-#endif // ARCHITECTURE_AMD64
 
     WriteByte(0x0f);
     WriteByte(OPs_SETcc[condition]);
@@ -932,10 +830,8 @@ ES_CodeGenerator::FLD(const Operand &source, OperandSize size)
 
     Reserve();
 
-#ifdef ARCHITECTURE_AMD64
     if (source.UseREX())
         WriteByte(CalculateREX(source, Dummy(0), OPSIZE_32));
-#endif // ARCHITECTURE_AMD64
 
     if (size == OPSIZE_32)
         WriteByte(0xd9);
@@ -956,10 +852,8 @@ ES_CodeGenerator::FILD(const Operand &source, OperandSize size)
 
     Operand dummy(Operand::TYPE_NONE, size == 64 ? 5 : 0);
 
-#ifdef ARCHITECTURE_AMD64
     if (source.UseREX())
         WriteByte(CalculateREX(source, dummy, OPSIZE_32));
-#endif // ARCHITECTURE_AMD64
 
     if (size == OPSIZE_32)
         WriteByte(0xdb);
@@ -1005,10 +899,8 @@ ES_CodeGenerator::FST(const Operand &target, BOOL pop, OperandSize size)
 
     unsigned code = pop ? 3 : 2;
 
-#ifdef ARCHITECTURE_AMD64
     if (target.UseREX())
         WriteByte(CalculateREX(target, Operand(Operand::TYPE_NONE, code), OPSIZE_32));
-#endif // ARCHITECTURE_AMD64
 
     if (size == OPSIZE_32)
         WriteByte(0xd9);
@@ -1035,10 +927,8 @@ ES_CodeGenerator::GenericMemX87(const Operand &mem, int opcode, int reg)
 {
     Reserve();
 
-#ifdef ARCHITECTURE_AMD64
     if (mem.UseREX())
         WriteByte(CalculateREX(mem, Operand(Operand::TYPE_NONE, reg), OPSIZE_32));
-#endif // ARCHITECTURE_AMD64
 
     WriteByte(opcode);
 
@@ -1426,10 +1316,8 @@ ES_CodeGenerator::GenericSSE2(unsigned prefix, unsigned op, const Operand &sourc
 
     WriteByte(prefix);
 
-#ifdef ARCHITECTURE_AMD64
     if (source.UseREX() || target >= REG_XMM8 || size == OPSIZE_64)
         WriteByte(CalculateREX(source, Operand(target), size));
-#endif // ARCHITECTURE_AMD64
 
     WriteByte(0x0f);
     WriteByte(op);
@@ -1465,11 +1353,7 @@ ES_CodeGenerator::MOVD(XMM source, const Operand &target)
 void
 ES_CodeGenerator::MOVQ(XMM source, const Operand &target)
 {
-#ifdef ARCHITECTURE_AMD64
     GenericSSE2(0x66, 0x7e, target, source, OPSIZE_64);
-#else
-    GenericSSE2(0x66, 0xd6, target, source);
-#endif // ARCHITECTURE_AMD64
 }
 
 void
@@ -1507,10 +1391,8 @@ ES_CodeGenerator::CVTSD2SI(const Operand &source, Register target, OperandSize s
 
     WriteByte(0xf2);
 
-#ifdef ARCHITECTURE_AMD64
     if (source.UseREX() || target >= REG_R8 || size == OPSIZE_64)
         WriteByte(CalculateREX(source, Operand(Operand::TYPE_REGISTER, target), size));
-#endif // ARCHITECTURE_AMD64
 
     WriteByte(0x0f);
     WriteByte(0x2d);
@@ -1530,10 +1412,8 @@ ES_CodeGenerator::CVTTSD2SI(const Operand &source, Register target, OperandSize 
 
     WriteByte(0xf2);
 
-#ifdef ARCHITECTURE_AMD64
     if (source.UseREX() || target >= REG_R8 || size == OPSIZE_64)
         WriteByte(CalculateREX(source, Operand(Operand::TYPE_REGISTER, target), size));
-#endif // ARCHITECTURE_AMD64
 
     WriteByte(0x0f);
     WriteByte(0x2c);
@@ -1552,10 +1432,8 @@ ES_CodeGenerator::CVTTSS2SI(const Operand &source, Register target, OperandSize 
 
     WriteByte(0xf3);
 
-#ifdef ARCHITECTURE_AMD64
     if (source.UseREX() || target >= REG_R8 || size == OPSIZE_64)
         WriteByte(CalculateREX(source, Operand(Operand::TYPE_REGISTER, target), size));
-#endif // ARCHITECTURE_AMD64
 
     WriteByte(0x0f);
     WriteByte(0x2c);
@@ -1659,10 +1537,8 @@ ES_CodeGenerator::ROUNDSD(const Operand &source, XMM target, RoundMode mode)
 
     WriteByte(0x66);
 
-#ifdef ARCHITECTURE_AMD64
     if (source.UseREX() || target >= REG_XMM8)
         WriteByte(CalculateREX(source, Operand(target), OPSIZE_32));
-#endif // ARCHITECTURE_AMD64
 
     WriteByte(0x0f);
     WriteByte(0x3a);
@@ -1696,10 +1572,8 @@ ES_CodeGenerator::CALL(const Operand &target)
 #endif // ARCHITECTURE_AMD64_WINDOWS
     Reserve();
 
-#ifdef ARCHITECTURE_AMD64
     if (target.UseREX())
         WriteByte(CalculateREX(target, Dummy(2), OPSIZE_32));
-#endif // ARCHITECTURE_AMD64
 
     WriteByte(0xff);
     WriteModRM(target, Dummy(2));
@@ -1714,7 +1588,6 @@ ES_CodeGenerator::CALL(void *f)
 {
     Reserve();
 
-#ifdef ARCHITECTURE_AMD64
     if (reinterpret_cast<UINTPTR>(f) <= UINT_MAX)
         /* 32-bit operation automatically zeroes the upper 32 bits of the 64-bit register. */
         MOV(IMMEDIATE(reinterpret_cast<UINTPTR>(f)), REG_AX, OPSIZE_32);
@@ -1725,20 +1598,6 @@ ES_CodeGenerator::CALL(void *f)
     }
 
     CALL(REG_AX);
-#else // ARCHITECTURE_AMD64
-    WriteByte(0xe8);
-
-    if (f)
-    {
-        Block::RelativeCall *relative_call = OP_NEWGRO_L(Block::RelativeCall, (), arena);
-        relative_call->offset = GetBufferUsed() - current_block->start;
-        relative_call->address = f;
-        relative_call->next = current_block->relative_calls;
-        current_block->relative_calls = relative_call;
-    }
-
-    Write(static_cast<int>(0));
-#endif // ARCHITECTURE_AMD64
 }
 
 void
@@ -1778,10 +1637,8 @@ ES_CodeGenerator::PUSH(const Operand &op, OperandSize size)
 
     if (op.type == Operand::TYPE_REGISTER && size == OPSIZE_POINTER)
     {
-#ifdef ARCHITECTURE_AMD64
         if (op.UseREX())
             WriteByte(CalculateREX(op, Dummy(0), OPSIZE_32));
-#endif // ARCHITECTURE_AMD64
 
         WriteByte(0x50 + (op.base & 7));
     }
@@ -1789,21 +1646,13 @@ ES_CodeGenerator::PUSH(const Operand &op, OperandSize size)
     {
         WriteByte(0x68);
 
-#ifdef ARCHITECTURE_AMD64
         OP_ASSERT(!op.pointer);
-#else // ARCHITECTURE_AMD64
-        if (op.pointer)
-            Write(op.pointer);
-        else
-#endif // ARCHITECTURE_AMD64
             WriteImmediate(op.immediate, size);
     }
     else
     {
-#ifdef ARCHITECTURE_AMD64
         if (op.UseREX())
             WriteByte(CalculateREX(op, Dummy(6), OPSIZE_32));
-#endif // ARCHITECTURE_AMD64
 
         WriteByte(0xff);
         WriteModRM(op, Dummy(6));
@@ -1824,19 +1673,15 @@ ES_CodeGenerator::POP(const Operand &op, OperandSize size)
 
     if (op.type == Operand::TYPE_REGISTER && size == OPSIZE_POINTER)
     {
-#ifdef ARCHITECTURE_AMD64
         if (op.UseREX())
             WriteByte(CalculateREX(op, Dummy(0), OPSIZE_32));
-#endif // ARCHITECTURE_AMD64
 
         WriteByte(0x58 + (op.base & 7));
     }
     else
     {
-#ifdef ARCHITECTURE_AMD64
         if (op.UseREX())
             WriteByte(CalculateREX(op, Dummy(6), OPSIZE_32));
-#endif // ARCHITECTURE_AMD64
 
         WriteByte(0x8f);
         WriteModRM(op, Dummy(0));
@@ -2048,20 +1893,6 @@ ES_CodeGenerator::GetCode(OpExecMemoryManager *execmem, void* /* constant_reg */
 
         op_memcpy(buffer, old_buffer + block->start, length);
 
-#ifdef ES_CODEGENERATOR_RELATIVE_CALLS
-        Block::RelativeCall *relative_call = block->relative_calls;
-        while (relative_call)
-        {
-            unsigned char *old_buffer = buffer;
-
-            buffer += relative_call->offset;
-            OP_ASSERT(buffer[0] == 0 && buffer[1] == 0 && buffer[2] == 0 && buffer[3] == 0);
-            Write(static_cast<int>(static_cast<unsigned char *>(relative_call->address) - (static_cast<unsigned char *>(buffer) + 4)));
-
-            buffer = old_buffer;
-            relative_call = relative_call->next;
-        }
-#endif // ES_CODEGENERATOR_RELATIVE_CALLS
 
         block->actual_start = buffer - memory;
 
@@ -2174,7 +2005,6 @@ ES_CodeGenerator::GetCode(OpExecMemoryManager *execmem, void* /* constant_reg */
 
                 constant->AddInstance(offset, arena);
 
-#ifdef ARCHITECTURE_AMD64
                 buffer = memory + offset;
 
                 switch (constant->type)
@@ -2196,19 +2026,14 @@ ES_CodeGenerator::GetCode(OpExecMemoryManager *execmem, void* /* constant_reg */
                     Write(constant->value.p);
                     break;
                 }
-#endif // ARCHITECTURE_AMD64
 
                 Constant::Use *use = constant->first_use;
                 do
                 {
                     buffer = memory + use->block->actual_start + use->offset;
 
-#ifdef ARCHITECTURE_AMD64
                     unsigned rip_base = buffer - memory + 4;
                     Write(static_cast<int>(offset - rip_base));
-#else // ARCHITECTURE_AMD64
-                    Write(static_cast<int>(reinterpret_cast<INTPTR>(memory + offset)));
-#endif // ARCHITECTURE_AMD64
                 }
                 while ((use = use->next_per_constant) != NULL);
 
@@ -2293,7 +2118,6 @@ ES_CodeGenerator::Write(unsigned u)
     *buffer++ = u >> 24;
 }
 
-#ifdef ARCHITECTURE_AMD64
 
 inline void
 ES_CodeGenerator::Write(INTPTR i)
@@ -2308,7 +2132,6 @@ ES_CodeGenerator::Write(INTPTR i)
     *buffer++ = i >> 56;
 }
 
-#endif // ARCHITECTURE_AMD64
 
 inline void
 ES_CodeGenerator::Write(double d)
@@ -2324,11 +2147,7 @@ ES_CodeGenerator::Write(double d)
 inline void
 ES_CodeGenerator::Write(const void *p)
 {
-#ifdef ARCHITECTURE_AMD64
     Write(reinterpret_cast<INTPTR>(p));
-#else // ARCHITECTURE_AMD64
-    Write(static_cast<int>(reinterpret_cast<INTPTR>(p)));
-#endif // ARCHITECTURE_AMD64
 }
 
 inline void
@@ -2376,10 +2195,8 @@ ES_CodeGenerator::WriteImmediate(INTPTR immediate, OperandSize size)
         Write(static_cast<short>(immediate));
         break;
 
-#ifdef ARCHITECTURE_AMD64
     case OPSIZE_64:
         OP_ASSERT(immediate >= INT_MIN && immediate <= INT_MAX);
-#endif // ARCHITECTURE_AMD64
 
     case OPSIZE_32:
         Write(static_cast<int>(immediate));
@@ -2407,23 +2224,15 @@ ES_CodeGenerator::Generic2Operands(unsigned char OPs[4], const Operand &op1, con
 
     Operand::Type op1_type = op1.type;
 
-#ifdef ARCHITECTURE_AMD64
     if (op1_type == Operand::TYPE_IMMEDIATE64)
     {
         OP_ASSERT(size == OPSIZE_32 || static_cast<int>(op1.immediate) == op1.immediate);
         op1_type = Operand::TYPE_IMMEDIATE;
     }
-#endif // ARCHITECTURE_AMD64
 
     if (op1_type == Operand::TYPE_IMMEDIATE)
     {
-#ifdef ARCHITECTURE_AMD64
         OP_ASSERT(!op1.pointer);
-#else // ARCHITECTURE_AMD64
-        if (op1.pointer)
-            immediate = reinterpret_cast<INTPTR>(op1.pointer);
-        else
-#endif // ARCHITECTURE_AMD64
             immediate = op1.immediate;
 
         imm8 = immediate >= -128 && immediate <= 127 && OPs[size == OPSIZE_8 ? OP_RM8_IMM8 : OP_RM32_IMM8] != 0;
@@ -2447,10 +2256,8 @@ ES_CodeGenerator::Generic2Operands(unsigned char OPs[4], const Operand &op1, con
         reg = &op1;
     }
 
-#ifdef ARCHITECTURE_AMD64
     if (size == OPSIZE_64 || rm->UseREX() || reg->UseREX())
         WriteByte(CalculateREX(*rm, *reg, size));
-#endif // ARCHITECTURE_AMD64
 
     if (extra_prefix != 0)
         WriteByte(extra_prefix);

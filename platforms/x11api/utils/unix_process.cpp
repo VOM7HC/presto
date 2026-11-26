@@ -17,10 +17,6 @@
 # include <sys/prctl.h>
 #endif // __linux__
 
-#if defined(__FreeBSD__)
-# include <sys/types.h>
-# include <unistd.h>
-#endif // __FreeBSD__
 
 
 OP_STATUS UnixProcess::SetCallingProcessName(const OpStringC8& new_name)
@@ -47,8 +43,6 @@ OP_STATUS UnixProcess::SetCallingProcessName(const OpStringC8& new_name)
 		return OpStatus::ERR;
 	}
 
-#elif defined(__FreeBSD__)
-	setproctitle("-%s", new_name.CStr());
 #else
 	OP_ASSERT(!"Not implemented SetCallingProcessName");
 #endif // __linux__ && PR_SET_NAME
@@ -63,20 +57,8 @@ OP_STATUS UnixProcess::GetExecPath(OpString8& exec)
 	char procfs_link[PATH_MAX]; // ARRAY OK molsson 2011-12-08
 	int  endpos;
 
-#if defined(__FreeBSD__) || defined(__NetBSD__)
-	// *bsd
-	op_sprintf(procfs_link, "/proc/%i/file", getpid());
-	endpos = readlink(procfs_link, buf, sizeof(buf));
-#else
 	// linux
 	endpos = readlink("/proc/self/exe", buf, sizeof(buf));
-	if (endpos <= 0)
-	{
-		// solaris
-		op_sprintf(procfs_link, "/proc/%i/path/a.out", getpid());
-		endpos = readlink(procfs_link, buf, sizeof(buf));
-	}
-#endif
 
 	if (endpos <= 0)
 		return OpStatus::ERR;

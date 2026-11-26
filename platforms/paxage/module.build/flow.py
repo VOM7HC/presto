@@ -63,8 +63,6 @@ def packageSetup(self, pgo):
         binaries.append('liboperakde4.so')
     if config.withPlugins:
         binaries.append('operapluginwrapper-native')
-        if config.withDualPluginWrapper:
-            binaries += ['operapluginwrapper-ia32-linux']
     if config.withAutoUpdateChecker:
         binaries.append('opera_autoupdatechecker')
     deps = [linkBinary(binary=b, pgo=pgo) for b in binaries] + [languageFile(language=language) for language in config.languages] + [encodingBin()]

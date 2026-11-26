@@ -1,16 +1,10 @@
 @@# -*- mode: conf -*-
 
-@@ifdef FreeBSD
- @@define ETC /usr/local/etc
-@@else
- @@define ETC /etc
-@@endif
+@@define ETC /etc
 
 @@define TRADITIONAL_ARCH @@{CONF:arch}
 @@ifdef x86_64
  @@ifdef deb
-  @@define TRADITIONAL_ARCH amd64
- @@elifdef FreeBSD
   @@define TRADITIONAL_ARCH amd64
  @@endif
 @@endif

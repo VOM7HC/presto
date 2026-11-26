@@ -8,7 +8,7 @@
  * Morten Stenshorne, Espen Sand, Edward Welbourne
  *
  * Platform dependency: UNIX (or, at least, POSIX).
- * Needs fork(), signal() (sigset on Sun), execvp(), waitpid(), _exit()
+ * Needs fork(), signal() execvp(), waitpid(), _exit()
  */
 #include "core/pch.h"
 
@@ -27,11 +27,7 @@
 #include <sys/wait.h>
 #include <stdlib.h>
 
-#if defined(__FreeBSD__) || defined(__NetBSD__)
-# define sighandler_t sig_t
-#elif defined(__CYGWIN__)
-# define sighandler_t _sig_func_ptr
-#elif !defined(_GNU_SOURCE)
+#if !defined(_GNU_SOURCE)
 typedef void (*sighandler_t)(int);
 #endif
 

@@ -29,6 +29,6 @@ def libraries(binary='opera'):
     if binary == 'opera':
         libs += map(util.PkgConfig, ['freetype2', 'fontconfig', 'sm', 'ice', 'xext', 'xrender'])
         libs += map(util.StandardLibrary, ['pthread', 'rt'])
-        if config.targetPlatform.isLinux: # dlopen/dlsym/dlclose are in libc on FreeBSD
+        if config.targetPlatform.isLinux: # dlopen/dlsym/dlclose are in libc
             libs += [util.StandardLibrary('dl')]
     return libs

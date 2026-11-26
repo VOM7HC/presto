@@ -261,13 +261,8 @@ extern BOOL es_is_in_slow_path;
 # define DIV_DOUBLES(a, b) ((a) / (b))
 #endif // ADD_DOUBLES
 
-#ifdef SIXTY_FOUR_BIT
 # define GET_CODE_PARAM Code()
 # define SET_CODE_PARAM , Code()
-#else // SIXTY_FOUR_BIT
-# define GET_CODE_PARAM
-# define SET_CODE_PARAM
-#endif // SIXTY_FOUR_BIT
 
 #ifdef _DEBUG
 unsigned g_instructions_executed = 0;
@@ -2680,12 +2675,10 @@ ES_Execution_Context::Eq(ES_Value_Internal *src1, ES_Value_Internal *src2)
             implicit_bool = TRUE;
             break;
         default:
-#ifndef ES_VALUES_AS_NANS
             OP_ASSERT(!"Unknown typetag");
             implicit_bool = FALSE;
             break;
         case ESTYPE_DOUBLE:
-#endif // ES_VALUES_AS_NANS
             implicit_bool = EqDouble(src1->GetDouble(), src2->GetDouble());
             break;
         case ESTYPE_INT32:
@@ -2886,11 +2879,9 @@ ES_Execution_Context::EqStrict(ES_Execution_Context *context, ES_Value_Internal 
         case ESTYPE_NULL:
             return TRUE;
         default:
-#ifndef ES_VALUES_AS_NANS
             OP_ASSERT(!"Unknown typetag");
             return FALSE;
         case ESTYPE_DOUBLE:
-#endif // ES_VALUES_AS_NANS
             return EqDouble(src1->GetDouble(), src2->GetDouble());
         case ESTYPE_INT32:
             return src1->GetInt32() == src2->GetInt32();
@@ -2907,10 +2898,6 @@ ES_Execution_Context::EqStrict(ES_Execution_Context *context, ES_Value_Internal 
         if (src1->IsDouble())
             if (src2->IsInt32())
                 return EqDouble(src1->GetDouble(), INT2DOUBLE(src2->GetInt32()));
-#ifdef ES_VALUES_AS_NANS
-            else if (src2->IsDouble())
-                return EqDouble(src1->GetDouble(), src2->GetDouble());
-#endif // ES_VALUES_AS_NANS
             else
                 return FALSE;
         else if (src1->IsInt32() && src2->IsDouble())

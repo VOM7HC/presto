@@ -16,13 +16,6 @@
 #include <time.h>
 #include <sys/types.h>
 #include <sys/timeb.h>
-#if defined(__MINGW32__)
-#include <sys/time.h>
-#define localtime_r( _clock, _result ) \
-        ( *(_result) = *localtime( (_clock) ), \
-          (_result) )
-
-#endif 
 
 #ifndef OP_ASSERT
 void OP_ASSERT( int x )

@@ -156,13 +156,8 @@ public:
 
 	/** Test whether a given thread handle has the reserved not-a-thread handle value. */
 	static bool IsNullThread(THREAD_HANDLE handle)
-#ifdef __hpux__
-		{ return !op_memcmp(&handle, &cma_c_null, sizeof(pthread_t)); }
-# define THREAD_HANDLE_NULL cma_c_null
-#else
 		{ return handle == 0; }
 # define THREAD_HANDLE_NULL 0
-#endif
 };
 
 /** Implement a condition variable.

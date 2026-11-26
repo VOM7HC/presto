@@ -10,8 +10,8 @@ def targetPlatform():
 class AutoPlatform(object):
 
     def wordsize(self):
-        bytes = len(format(sys.maxint, 'x')) / 2
-        assert bytes in (4, 8)
+        bytes = len(format(sys.maxsize, 'x')) // 2
+        assert bytes == 8, 'Opera on Linux is 64-bit only'
         return bytes * 8
 
     def bigendian(self):

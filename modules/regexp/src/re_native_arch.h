@@ -11,7 +11,5 @@
 
 #include "modules/ecmascript/carakan/src/es_pch.h"
 #include "modules/regexp/src/re_native_ia32.h"
-#include "modules/regexp/src/re_native_arm.h"
-#include "modules/regexp/src/re_native_mips.h"
 
 #endif // RE_NATIVE_ARCH_H

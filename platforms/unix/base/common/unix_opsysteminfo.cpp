@@ -59,10 +59,6 @@ pthread_t UnixOpSystemInfo::m_main_thread;
 #include <sys/socket.h>
 #include <sys/utsname.h>
 
-#if defined(__FreeBSD__) || defined(__NetBSD__)
-#include <sys/types.h> // CTL_HW and HW_PHYSMEM
-#include <sys/sysctl.h>
-#endif
 
 #include "modules/util/handy.h"
 
@@ -133,25 +129,6 @@ UINT32 UnixOpSystemInfo::GetPhysicalMemorySizeMB()
 			fclose(fp);
 		}
 		m_system_memory_in_mb = mem_in_kb > 0 ? mem_in_kb / 1024 : 0;
-# elif defined(__FreeBSD__) || defined(__NetBSD__)
-		int mib[2];
-		mib[0]=CTL_HW;
-		mib[1]=HW_PHYSMEM;
-		size_t len;
-
-		size_t mem_in_bytes = 0;
-
-		if( sysctl(mib, 2, NULL, &len, NULL, 0) != -1 )
-		{
-			if( len == sizeof(mem_in_bytes) )
-			{
-				if( sysctl(mib, 2, &mem_in_bytes, &len, NULL, 0) == -1 )
-				{
-					mem_in_bytes = 0;
-				}
-			}
-		}
-		m_system_memory_in_mb = mem_in_bytes > 0 ? mem_in_bytes / 1048567 : 0;
 # else
 		OP_NEW_DBG("UnixOpSystemInfo::GetPhysicalMemorySizeMB()", "unimplemented");
 		m_system_memory_in_mb = 128;
@@ -738,15 +715,8 @@ OP_STATUS UnixOpSystemInfo::GetBinaryPath(OpString *path)
 	char buf[PATH_MAX];
 	int  endpos = 0;
 
-#if defined(__FreeBSD__) || defined(__NetBSD__)
-	// *bsd
-	char procfs_link[PATH_MAX];
-	snprintf(procfs_link, sizeof(procfs_link), "/proc/%i/file", getpid());
-    endpos = readlink(procfs_link, buf, sizeof(buf));
-#else
 	// linux
     endpos = readlink("/proc/self/exe", buf, sizeof(buf));
-#endif
 
 	if (endpos < 0)
 		return OpStatus::ERR;
@@ -795,19 +765,11 @@ unsigned int UnixOpSystemInfo::GetCPUFeatures()
 
 
 	asm ("mov $1, %%eax\n\t"
-#ifndef SIXTY_FOUR_BIT
-		"pushl %%ebx\n\t"
-#endif
 		"cpuid\n\t"
-#ifndef SIXTY_FOUR_BIT
-		"popl %%ebx\n\t"
-#endif
 		: "=c"(ecx), "=d"(edx)
 		:
 		 :"%eax"
-#ifdef SIXTY_FOUR_BIT
 		  , "%ebx"
-#endif
 );
 
 	if (ecx & SSE3_MASK)

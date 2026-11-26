@@ -2035,9 +2035,6 @@ ES_Execution_Context::DoCallBytecodeToNativeTrampoline(ES_Code *calling_code, ES
     pointers[ES_Native::TRAMPOLINE_POINTER_NATIVE_DISPATCHER] = native_dispatcher;
     pointers[ES_Native::TRAMPOLINE_POINTER_RECONSTRUCT_NATIVE_STACK] = cast.ptr;
     pointers[ES_Native::TRAMPOLINE_POINTER_STACK_LIMIT] = stack_limit;
-#ifdef ES_FUNCTION_CONSTANT_DATA_SECTION
-    pointers[ES_Native::TRAMPOLINE_POINTER_DATA_SECTION_REGISTER] = ncblock->GetDataSectionRegister();
-#endif // ES_FUNCTION_CONSTANT_DATA_SECTION
 
     BOOL result = BytecodeToNativeTrampoline(pointers, arguments_count);
 

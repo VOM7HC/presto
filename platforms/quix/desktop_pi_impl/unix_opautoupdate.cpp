@@ -24,9 +24,7 @@ OpAutoUpdatePI* OpAutoUpdatePI::Create()
 
 OP_STATUS UnixOpAutoUpdate::GetOSName(OpString& os)
 {
-#if defined(__FreeBSD__)
-	return os.Set("FreeBSD");
-#elif defined(__linux__)
+#if defined(__linux__)
 	return os.Set("Linux");
 #else
 #error "Fix me: unsupported OS name"
@@ -38,12 +36,8 @@ OP_STATUS UnixOpAutoUpdate::GetOSName(OpString& os)
 OP_STATUS UnixOpAutoUpdate::GetOSVersion(OpString& version)
 {
 	version.Empty();
-#if defined(__FreeBSD__)
-	return version.AppendFormat(UNI_L("%d"), __FreeBSD__); // FreeBSD major version, compile-time
-#else
 	// Doesn't make sense for Linux
 	return OpStatus::OK;
-#endif
 }
 
 
@@ -51,10 +45,6 @@ OP_STATUS UnixOpAutoUpdate::GetArchitecture(OpString& arch)
 {
 #if defined(__x86_64__)
 	return arch.Set("x86-64");
-#elif defined(__sparc__)
-	return arch.Set("sparc");
-#elif defined(__PPC__)
-	return arch.Set("ppc");
 #else
 #error "Fix me: unsupported architecture"
 	return OpStatus::ERR;

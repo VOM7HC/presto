@@ -43,14 +43,9 @@
 # define _PTHREADS_
 #endif
 
-#if !defined(__FreeBSD__) && !defined(__NetBSD__)
 # ifndef HAVE_MALLOC_H
 #  define HAVE_MALLOC_H 1
 # endif
-#endif
-#ifdef __CYGWIN__
-# define HAVE_STRCASE
-#endif
 #ifndef HAVE_NL_LANGINFO
 /* Present in glibc, known OK on: Linux, FreeBSD. */
 # define HAVE_NL_LANGINFO

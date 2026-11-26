@@ -77,24 +77,13 @@ class ES_Execution_Context;
  * object.  The operation is_boxed() uses this fact.
  *
  * IMPORTANT: The native code generation depends on the exact order and values
- * in this enumeration, in particular if !ES_VALUES_AS_NANS.  For instance:
+ * in this enumeration.  For instance:
  * IsNullOrUndefined() is implemented by subtracting 2 from the type and
  * checking the carry flag, which works if only ESTYPE_NULL and ESTYPE_UNDEFINED
  * are below two.
  */
 enum ES_ValueType
 {
-#if defined(ES_VALUES_AS_NANS)
-    ESTYPE_DOUBLE          = 0x7ffffff7, // Must be first. Never stored, just for return from Type().
-    ESTYPE_INT32_OR_DOUBLE = 0x7ffffff8, // For type analysis only; never used on actual values.
-    ESTYPE_INT32           = 0x7ffffff9,
-    ESTYPE_UNDEFINED       = 0x7ffffffa,
-    ESTYPE_NULL            = 0x7ffffffb,
-    ESTYPE_BOOLEAN         = 0x7ffffffc,
-    ESTYPE_BOXED           = 0x7ffffffd, // Some traced type without further type information; any subtype of ES_Boxed must have a higher value.
-    ESTYPE_STRING          = 0x7ffffffe,
-    ESTYPE_OBJECT          = 0x7fffffff
-#else
     // These have "bit-field" style values to enable simple multiple
     // type identification in machine code using bitwise and.
     ESTYPE_UNDEFINED       = 0,   // Useful for this to be zero, for initialization purposes
@@ -106,21 +95,10 @@ enum ES_ValueType
     ESTYPE_BOXED           = 16,  // Some traced type without further type information; any subtype of ES_Boxed must have a higher value.
     ESTYPE_STRING          = 32,
     ESTYPE_OBJECT          = 64
-#endif
 };
 
 enum ES_ValueTypeBits
 {
-#ifdef ES_VALUES_AS_NANS
-    ESTYPE_BITS_OBJECT          = 1,
-    ESTYPE_BITS_STRING          = 2,
-    ESTYPE_BITS_BOXED           = 4,
-    ESTYPE_BITS_BOOLEAN         = 8,
-    ESTYPE_BITS_NULL            = 16,
-    ESTYPE_BITS_UNDEFINED       = 32,
-    ESTYPE_BITS_INT32           = 64,
-    ESTYPE_BITS_DOUBLE          = 128,
-#else // ES_VALUES_AS_NANS
     ESTYPE_BITS_UNDEFINED       = 1,
     ESTYPE_BITS_NULL            = 2,
     ESTYPE_BITS_DOUBLE          = 4,
@@ -129,7 +107,6 @@ enum ES_ValueTypeBits
     ESTYPE_BITS_BOXED           = 32,
     ESTYPE_BITS_STRING          = 64,
     ESTYPE_BITS_OBJECT          = 128,
-#endif // ES_VALUES_AS_NANS
     ESTYPE_BITS_ALL_TYPES       = 255
 };
 
@@ -184,11 +161,7 @@ enum ES_StorageTypeBits
 enum ES_CachedTypeBits
 {
     ES_VALUE_TYPE_MASK        = 0x000000ff,
-#ifdef ES_VALUES_AS_NANS
-    ES_VALUE_TYPE_INIT_MASK   = 0x7fffff00,
-#else
     ES_VALUE_TYPE_INIT_MASK   = 0x00000000,
-#endif
     ES_VALUE_TYPE_SHIFT       = 0,
     ES_STORAGE_TYPE_MASK      = 0x000fff00,
     ES_STORAGE_TYPE_SHIFT     = 8,
@@ -209,9 +182,7 @@ union ES_ValueUnion
     ES_Boxed*       boxed;    // For GC tracing: JString and ES_Object are subclasses of ES_Boxed
     JString*        string;
     ES_Object*      object;
-#if !defined(ES_VALUES_AS_NANS)
     double          number;
-#endif
 };
 
 /**
@@ -224,25 +195,9 @@ union ES_ValueUnion
 class ES_Value_Internal
 {
 public:
-#if !defined(ES_VALUES_AS_NANS)
     ES_ValueType private_type;
     unsigned private_extra;
     ES_ValueUnion private_value;
-#else
-    union
-    {
-        double double_value;
-        struct {
-#if IEEE_BITS_HI // the sign + exponent part are at higher address (as in 8087)
-            ES_ValueUnion value;
-            ES_ValueType   type;
-#else            // the sign + exponent part are at lowerr address (as in Mac)
-            ES_ValueType   type;
-            ES_ValueUnion value;
-#endif
-        } other;
-    };
-#endif
 
     ES_Value_Internal() { SetUndefined(); }
     ES_Value_Internal(INT32 i) { SetInt32(i); }
@@ -259,8 +214,7 @@ public:
     /**< @return the type of the value */
 
     inline ES_ValueType TypeTag() const;
-    /**< @return the type tag of the value.
-       Note: it will never return ESTYPE_DOUBLE if ES_VALUES_AS_NANS is defined. */
+    /**< @return the type tag of the value. */
 
     static inline unsigned TypeBits(ES_ValueType type);
     static inline ES_ValueType TypeFromBits(unsigned bits);
@@ -487,7 +441,6 @@ public:
     */
 
 
-#ifndef ES_VALUES_AS_NANS
     inline unsigned GetExtra() const;
     /**< Return the extra 32-bit integer stored in what would otherwise have been padding.
          @return this value's extra storage */
@@ -500,7 +453,6 @@ public:
        @param type is ESTYPE_BOXED, ESTYPE_STRING, or ESTYPE_OBJECT
        @return the contained value cast to ES_Boxed*
     */
-#endif
 
     inline ES_Boxed* GetDecodedBoxed() const;
     /**< Value must be an ESTYPE_BOXED, ES_STRING or ES_OBJECT
@@ -667,14 +619,12 @@ public:
 
 # endif // ECMASCRIPT_DECOMPILER
 
-#ifndef ES_VALUES_AS_NANS
     inline ES_Value_Internal& operator=(const ES_Value_Internal& rhs)
     {
         this->private_type = rhs.private_type;
         this->private_value = rhs.private_value;
         return *this;
     }
-#endif // ES_VALUES_AS_NANS
 
     static inline void Memcpy(ES_Value_Internal &dst, char *src, ES_StorageType type);
     static inline void Memcpy(char *dst, const ES_Value_Internal &src, ES_StorageType type);

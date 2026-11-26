@@ -364,11 +364,7 @@ int PosixLocale::NumberFormat(uni_char *buffer, size_t limit,
 		if (0 == tmpbuf)
 			return 0;
 
-#ifdef SIXTY_FOUR_BIT
 #define OFLfmt "lu"
-#else
-#define OFLfmt "llu"
-#endif
 		unlen = snprintf(tmpbuf, tmpbuflen,
 #ifndef POSIX_SNPRINTF_BROKEN_QUOTE
 						 with_thousands_sep ? "%'" OFLfmt :

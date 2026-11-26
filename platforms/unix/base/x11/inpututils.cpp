@@ -305,7 +305,7 @@ namespace InputUtils
 				case 131: /* HJCV - Korean*/
 					virtual_key = OP_KEY_INVALID; break;
 
-				// Solaris compatibility
+				// XF86 audio and power keycodes
 				case 121: virtual_key = OP_KEY_XF86XK_AUDIO_MUTE; break;
 				case 122: virtual_key = OP_KEY_XF86XK_AUDIO_LOWER_VOLUME; break;
 				case 123: virtual_key = OP_KEY_XF86XK_AUDIO_RAISE_VOLUME; break;

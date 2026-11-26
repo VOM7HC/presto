@@ -37,13 +37,6 @@ namespace PrinterParser
 	
 	void ParseCUPS(OpVector<PrinterListEntry>& printerList, 
 						  OpString8& etcLpDefault);
-	
-	void ParseEtcLpPrinters(OpVector<PrinterListEntry>& printerList, 
-							const OpStringC& path);
-
-	void ParsePrintersConf(OpVector<PrinterListEntry>& printerList, 
-						   OpString8& defaultPrinter,
-						   const OpStringC& filePath);
 
 };
 

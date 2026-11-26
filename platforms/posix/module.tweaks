@@ -284,8 +284,6 @@ TWEAK_POSIX_GHBN_BUFFER			eddy
 	Define: GHBN_BUFFER_SIZE
 	Category: setting
 	Depends on: TWEAK_POSIX_GHBN_2R7
-	Depends on: TWEAK_POSIX_GHBN_2R6
-	Depends on: TWEAK_POSIX_GHBN_R5
 	Disabled for: desktop, mini, minimal, smartphone, tv
 
 TWEAK_POSIX_GHBN_2R7			eddy
@@ -296,53 +294,8 @@ TWEAK_POSIX_GHBN_2R7			eddy
 	Define: POSIX_GHBN_2R7
 	Category: setting,standards
 	Depends on: TWEAK_POSIX_DNS_GETHOSTBYNAME
-	Conflicts with: TWEAK_POSIX_GHBN_2R6
-	Conflicts with: TWEAK_POSIX_GHBN_R5
-	Conflicts with: TWEAK_POSIX_GHBN_R3
 	Conflicts with: TWEAK_POSIX_GHBN2
 	Enabled for: desktop, mini, minimal, smartphone, tv
-
-TWEAK_POSIX_GHBN_2R6			eddy
-	Selects the version of gethostbyname2_r() which takes only six arguments,
-	returns a hostent* pointer and reports error in errno (as provided on
-	QNX).
-
-	Define: POSIX_GHBN_2R6
-	Category: setting,standards
-	Depends on: TWEAK_POSIX_DNS_GETHOSTBYNAME
-	Conflicts with: TWEAK_POSIX_GHBN_2R7
-	Conflicts with: TWEAK_POSIX_GHBN_R5
-	Conflicts with: TWEAK_POSIX_GHBN_R3
-	Conflicts with: TWEAK_POSIX_GHBN2
-	Disabled for: desktop, mini, minimal, smartphone, tv
-
-TWEAK_POSIX_GHBN_R5			eddy
-	Selects the version of gethostbyname_r() which takes five arguments,
-	returns a hostent* pointer and reports error in errno (as provided on
-	SunOS or Solaris).
-
-	Define: POSIX_GHBN_R5
-	Category: setting,standards
-	Depends on: TWEAK_POSIX_DNS_GETHOSTBYNAME
-	Conflicts with: TWEAK_POSIX_GHBN_2R7
-	Conflicts with: TWEAK_POSIX_GHBN_2R6
-	Conflicts with: TWEAK_POSIX_GHBN_R3
-	Conflicts with: TWEAK_POSIX_GHBN2
-	Disabled for: desktop, mini, minimal, smartphone, tv
-
-TWEAK_POSIX_GHBN_R3			eddy
-	Selects the version of gethostbyname_r() which takes three arguments,
-	returns an integer error code and delivers host information via a
-	hostent* parameter (as provided by HP/UX).
-
-	Define: POSIX_GHBN_R3
-	Category: setting,standards
-	Depends on: TWEAK_POSIX_DNS_GETHOSTBYNAME
-	Conflicts with: TWEAK_POSIX_GHBN_2R7
-	Conflicts with: TWEAK_POSIX_GHBN_2R6
-	Conflicts with: TWEAK_POSIX_GHBN_R5
-	Conflicts with: TWEAK_POSIX_GHBN2
-	Disabled for: desktop, mini, minimal, smartphone, tv
 
 TWEAK_POSIX_GHBN2			eddy
 	Selects simple gethostbyname2 (for which we need to deal with
@@ -354,9 +307,6 @@ TWEAK_POSIX_GHBN2			eddy
 	Category: setting,standards
 	Depends on: TWEAK_POSIX_DNS_GETHOSTBYNAME
 	Conflicts with: TWEAK_POSIX_GHBN_2R7
-	Conflicts with: TWEAK_POSIX_GHBN_2R6
-	Conflicts with: TWEAK_POSIX_GHBN_R5
-	Conflicts with: TWEAK_POSIX_GHBN_R3
 	Disabled for: desktop, mini, minimal, smartphone, tv
 
 TWEAK_POSIX_GLOBAL_ASSERT_EAR		eddy
@@ -1315,16 +1265,6 @@ TWEAK_POSIX_USE_IFREQ_IOCTL		eddy
 	Depends on: API_POSIX_NETIF
 	Enabled for: desktop, mini, minimal, smartphone, tv
 
-TWEAK_POSIX_USE_LIFREQ_IOCTL		eddy
-	Use the struct lifreq ioctl (SIOCGLIFNUM and SIOCGLIFCONF, supported by
-	Solaris) to determine local IP address.  Is believed to support IPv6.
-	See note on TWEAK_POSIX_USE_GETIFADDRS.
-
-	Define: POSIX_USE_LIFREQ_IOCTL
-	Category: setting
-	Depends on: API_POSIX_NETIF
-	Disabled for: desktop, mini, minimal, smartphone, tv
-
 TWEAK_POSIX_USE_MREQN			eddy
 	Linux, since kernel version 2.2, provides a struct ip_mreqn which
 	extends the standard struct ip_mreq usefully; enable this tweak to
@@ -1353,7 +1293,6 @@ TWEAK_POSIX_USE_PROC_CPUINFO        jadahl
 	features at runtime.
 
 	Define: POSIX_USE_PROC_CPUINFO
-	Depends on: API_PI_OPSYSTEMINFO_CPU_ARCHITECTURE
 	Depends on: API_PI_OPSYSTEMINFO_CPU_FEATURES
 	Disabled for: desktop, mini, minimal, smartphone, tv
 

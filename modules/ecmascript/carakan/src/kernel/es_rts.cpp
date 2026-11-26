@@ -23,11 +23,6 @@ ESRT::Initialize()
 	/* PHASE 1: Initialization, in case we need to abort later */
 
 	rt_data->NaN = op_nan(NULL);
-#ifdef ES_VALUES_AS_NANS
-	ES_Value_Internal double_val;
-	double_val.SetNan();
-	rt_data->NaN = double_val.double_value;
-#endif
 	rt_data->NegativeZero = op_implode_double(0x80000000UL, 0x00000000UL);
 #ifdef IEEE_DENORMALS
 	rt_data->DoubleMin = op_implode_double(0x00000000UL, 0x00000001UL);

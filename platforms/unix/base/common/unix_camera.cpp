@@ -28,21 +28,14 @@
 #include <sys/socket.h>
 #include <errno.h>
 #include <unistd.h>
-#ifndef __FreeBSD__
 #include <linux/netlink.h>
-#endif // __FreeBSD__
 
 namespace
 {
 	const unsigned CAMERA_CAPTURE_TIMEOUT   = 40; /**< Default equal to 25 fps. */
 	const char DEVICE_V4L_PATH_FORMAT[]		= "/dev/%s";
-#if defined(__FreeBSD__)
-	const uni_char V4L_DEVICES_SEARCH_DIR[] = UNI_L("/dev");
-	const uni_char DEVICE_V4L_PATTERN[]     = UNI_L("video*");
-#else
 	const uni_char V4L_DEVICES_SEARCH_DIR[] = UNI_L("/sys/class/video4linux");
 	const uni_char DEVICE_V4L_PATTERN[]     = UNI_L("*");
-#endif
 
 	int xioctl(int fd, int request, void* arg)
 	{
@@ -91,16 +84,13 @@ OP_STATUS OpCameraManager::Create(OpCameraManager** new_camera_manager)
 
 UnixOpCameraManager::UnixOpCameraManager()
 	: m_device_listener(NULL)
-#ifndef __FreeBSD__
 	, m_netlink_socket(-1)
-#endif // __FreeBSD__
 {
 	GetCameraDevices();
 }
 
 UnixOpCameraManager::~UnixOpCameraManager()
 {
-#ifndef __FreeBSD__
 	if (m_netlink_socket >= 0)
 	{
 		if (g_posix_selector)
@@ -110,10 +100,8 @@ UnixOpCameraManager::~UnixOpCameraManager()
 		close(m_netlink_socket);
 		m_netlink_socket = -1;
 	}
-#endif // __FreeBSD__
 }
 
-#ifndef __FreeBSD__
 
 void UnixOpCameraManager::InitNetlinkListener()
 {
@@ -216,7 +204,6 @@ void UnixOpCameraManager::OnReadReady(int fd)
 	}
 }
 
-#endif // __FreeBSD__
 
 void UnixOpCameraManager::GetCameraDevices()
 {
@@ -248,9 +235,7 @@ OP_STATUS UnixOpCameraManager::GetCameraDevices(OpVector<OpCamera>* camera_devic
 		OpStatus::Ignore(camera_devices->Add(camera));
 	}
 
-#ifndef __FreeBSD__
 	InitNetlinkListener();
-#endif // __FreeBSD__
 	return OpStatus::OK;
 }
 

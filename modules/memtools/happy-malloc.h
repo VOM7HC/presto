@@ -16,9 +16,7 @@
 
 #include <stdio.h>
 
-#if defined(_PHOTON_)
-# define QNX
-#elif defined (MSWIN)
+#if defined (MSWIN)
 /* Nothing to define */
 #else
 # define REENTRANT
@@ -37,10 +35,6 @@
 //#define SYNTHESIZE_SYSTEMATIC_FAILURE /* Synthesize failures based on call stack info */
 //#define NEVER_FREE_MEMORY             /* Use with some care */
 
-#ifdef _PHOTON_
-# define EXCLUDE_PHOTON_LIBRARIES    	/* From synthesized failures */
-# define PHOTON_CUTOFF 2048             /*   but only if smaller than this */
-#endif
 
 #ifdef CHECK_FREELIST_CORRUPTION
 # ifndef DETECT_UNDERRUNS

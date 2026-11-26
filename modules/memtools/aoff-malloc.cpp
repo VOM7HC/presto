@@ -15,7 +15,6 @@
  * know about with POLICY in the code.
  *
  * Platforms currently supported:
- *   QNX
  *   Unix/Linux
  *   WIn32
  */
@@ -33,9 +32,7 @@
 
 //#define LOG_OOM_EVENTS                          /* log all OOM events to ./oomlog.aoff */
 
-#if defined(_PHOTON_)
-# define QNX
-#elif defined (MSWIN)
+#if defined (MSWIN)
 # include <unistd.h>
 #else
 # define UNIX
@@ -232,9 +229,6 @@ void *internal_malloc( size_t nbytes )
   return p;
 }
 
-#if defined (__QNX__) && defined (DINKUM)
-_C_STD_BEGIN
-#endif __QNX__ && DINKUM
 void *malloc( size_t nbytes )
 {
   return internal_malloc( nbytes );
@@ -298,9 +292,6 @@ void free( void *datum )
     free_instrumented( datum, &stats.nbytes_free_total, &stats.nbytes_alloc );
   SET_CHECKSUM();
 }
-#if defined (__QNX__) && defined (DINKUM)
-_C_STD_END
-#endif __QNX__ && DINKUM
 
 #if defined(CPLUSPLUS)
 
@@ -696,9 +687,7 @@ static void free_instrumented( void *datum, INT64 *acct, INT64 *nact )
 
 static void *allocate_from_os( size_t nbytes )
 {
-#if defined(QNX)
-  return _smalloc( nbytes );
-#elif defined(UNIX)
+#if defined(UNIX)
   void *p = sbrk( nbytes );
   if (p == (void*)-1)
     return 0;

@@ -13,7 +13,6 @@
    The enumeration ES_NativeJumpCondition needs to have ES_NATIVE_UNCONDITIONAL
    as one of the enumerators.  It's integer value is insignificant.
 
-   Optionally define ES_FUNCTION_CONSTANT_DATA_SECTION to place constants into
    separate per function sections that are addressed relative a dedicated base
    register. The default is to intersperse constants with the code and use PC
    relative addressing.
@@ -71,15 +70,6 @@ public:
     void Finalize(OpExecMemoryManager *execmem, const OpExecMemory *code);
     /**< Finalize the executable memory by making it read-only and executable. */
 
-#ifdef ES_FUNCTION_CONSTANT_DATA_SECTION
-    OP_STATUS CreateDataSection(ES_NativeCodeBlock *ncblock);
-    /**< Allocate and populate the constant data section.
-
-         May return ERR_NOT_SUPPORTED if the section grows larger than
-         ES_DATA_SECTION_MAX_SIZE. It's preferred that ES_Native::CheckLimits()
-         tries to detect this situation beforehand thus avoiding a costly
-         code generation. */
-#endif // ES_FUNCTION_CONSTANT_DATA_SECTION
 
     /** Helper class representing a constant stored in memory near the final
         generated code.  Typical use case is when instruction set limitations
@@ -97,11 +87,7 @@ public:
         {
             address_of = NULL;
             first_use = NULL;
-#ifdef ES_FUNCTION_CONSTANT_DATA_SECTION
-            instance = NULL;
-#else // ES_FUNCTION_CONSTANT_DATA_SECTION
             first_instance = NULL;
-#endif // ES_FUNCTION_CONSTANT_DATA_SECTION
         }
 
         unsigned size;
@@ -140,13 +126,6 @@ public:
         void AddUse(ES_CodeGenerator_Base::Block *block, unsigned offset, OpMemGroup *arena);
         /**< Records a reference to the constant. */
 
-#ifdef ES_FUNCTION_CONSTANT_DATA_SECTION
-        int offset;
-        /**< Offset from base register. */
-
-        void *instance;
-        /**< Pointer to the location in the final generated data section. */
-#else // ES_FUNCTION_CONSTANT_DATA_SECTION
         /** Helper class representing an instance of the constant. */
         class Instance
         {
@@ -164,7 +143,6 @@ public:
 
         void AddInstance(unsigned offset, OpMemGroup *arena);
         /**< Records an instance of the constant. */
-#endif // ES_FUNCTION_CONSTANT_DATA_SECTION
 
         enum Type { TYPE_INT, TYPE_DOUBLE, TYPE_2DOUBLE, TYPE_POINTER, TYPE_BLOB };
 
@@ -265,27 +243,6 @@ public:
              MachineInstruction element after this block in the final generated
              code. */
 
-#ifdef ES_CODEGENERATOR_RELATIVE_CALLS
-        /* Relative call resolution: */
-
-        /** Helper class representing a relative call inside this block, used
-            during final code generation to fix the call's offset. */
-        class RelativeCall
-        {
-        public:
-            unsigned offset;
-            /**< Offset into the block of the first MachineInstruction of the
-                 call. */
-            void *address;
-            /**< Absolute address of the function to call. */
-
-            RelativeCall *next;
-            /**< Next relative call. */
-        };
-
-        RelativeCall *relative_calls;
-        /**< First relative call in the block, or NULL if there are none. */
-#endif // ES_CODEGENERATOR_RELATIVE_CALLS
 
 #ifdef NATIVE_DISASSEMBLER_ANNOTATION_SUPPORT
         /* Disassembly annotation. */
@@ -307,27 +264,6 @@ public:
         Annotation *annotations;
 #endif // NATIVE_DISASSEMBLER_ANNOTATION_SUPPORT
 
-#ifdef ES_FUNCTION_CONSTANT_DATA_SECTION
-        /** Helper class to represent where the base register is loaded with
-            a pointer to the constant data section. */
-        class DataSectionPointer
-        {
-        public:
-            unsigned offset;
-            /**< Offset into the block to where the the load occured.
-                 Exactly what this points to and how the load is resolved
-                 depends on the architecture. */
-
-            DataSectionPointer *next;
-            /**< Next load. */
-        };
-
-        DataSectionPointer *first_data_section_pointer;
-        /**< The list of data section pointer loads in the block. */
-
-        void AddDataSectionPointerLoad(unsigned offset, OpMemGroup *arena);
-        /**< Register a data section load at the given offset in the block. */
-#endif // ES_FUNCTION_CONSTANT_DATA_SECTION
 
         /* Administrative: */
 

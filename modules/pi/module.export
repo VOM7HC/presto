@@ -313,18 +313,6 @@ API_PI_EXPAND_ENV_VARIABLES		mstensho
     Defines     : PI_EXPAND_ENV_VARIABLES
     Depends on  : nothing
 
-API_PI_OPSYSTEMINFO_CPU_ARCHITECTURE     jadahl
-
-    Enables runtime detection of CPU Architecture using GetCPUArchitecture().
-
-    This can be useful if Opera was built for an older architecture for
-    backward compatibility but wants to use specific architectural features
-    if available. For example when built for ARMv5 you can still use ARMv7
-    features if Opera is run on an ARMv7 device.
-
-    Defines     : OPSYSTEMINFO_CPU_ARCHITECTURE
-    Depends on  : ARCHITECTURE_ARM
-
 API_PI_OPSYSTEMINFO_CPU_FEATURES         jadahl
 
     Enables runtime detection of CPU features using GetCPUFeatures().
@@ -334,7 +322,6 @@ API_PI_OPSYSTEMINFO_CPU_FEATURES         jadahl
     instructions) if available.
 
     Defines     : OPSYSTEMINFO_CPU_FEATURES
-    Depends on  : ARCHITECTURE_ARM
     Depends on  : ARCHITECTURE_IA32
 
 API_PI_TELEPHONYNETWORKINFO			wmaslowski

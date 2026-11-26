@@ -90,23 +90,6 @@
 # define REG_ARG_SOURCE ES_CodeGenerator::REG_DX
 # define REG_ARG_INDEX  ES_CodeGenerator::REG_R8
 # define REG_ARG_LENGTH ES_CodeGenerator::REG_R9
-#else
-# ifdef RE_USE_PCMPxSTRx_INSTRUCTIONS
-#  define REG_LENGTH    ES_CodeGenerator::REG_BX
-# else // RE_USE_PCMPxSTRx_INSTRUCTIONS
-#  define REG_LENGTH    ES_CodeGenerator::REG_CX
-# endif // RE_USE_PCMPxSTRx_INSTRUCTIONS
-
-# define REG_RESULT     ES_CodeGenerator::REG_DI
-# define REG_STRING     ES_CodeGenerator::REG_SI
-# define REG_INDEX      ES_CodeGenerator::REG_DX
-
-# define REG_SCRATCH1   ES_CodeGenerator::REG_DI
-# ifdef RE_USE_PCMPxSTRx_INSTRUCTIONS
-#   define REG_SCRATCH2 ES_CodeGenerator::REG_CX
-# else // RE_USE_PCMPxSTRx_INSTRUCTIONS
-#   define REG_SCRATCH2 ES_CodeGenerator::REG_BX
-# endif // RE_USE_PCMPxSTRx_INSTRUCTIONS
 #endif // ARCHITECTURE_AMD64_UNIX
 
 class RE_ArchitectureMixin

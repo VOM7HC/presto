@@ -24,10 +24,6 @@
 #include <linux/wireless.h>
 #endif // __linux__
 
-#if defined(__FreeBSD__) || defined(__NetBSD__)
-#include <net/if.h>
-#include <net80211/ieee80211_ioctl.h>
-#endif // __FreeBSD__ or __NetBSD__
 
 
 namespace
@@ -50,7 +46,7 @@ namespace
 } // namespace
 
 
-// Currently only wifi-scraping using ioctl on linux and freebsd is supported,
+// Currently only wifi-scraping using ioctl on linux is supported,
 // all other implementations fall-back to ip-based location
 
 /* static */ OP_STATUS
@@ -58,7 +54,7 @@ OpGeolocationWifiDataProvider::Create(
 		OpGeolocationWifiDataProvider *& new_obj,
 		OpGeolocationDataListener *listener)
 {
-#if defined(__linux__) || defined(__FreeBSD__) || defined(__NetBSD__)
+#if defined(__linux__)
 	UnixWifiDataProvider * new_provider =
 		OP_NEW(UnixWifiDataProvider, (listener));
 	RETURN_OOM_IF_NULL(new_provider);
@@ -470,85 +466,6 @@ OP_STATUS UnixWifiDataProvider::GetChannelFromEvent(const char* events_buffer,
 	return OpStatus::ERR;
 }
 
-#elif defined(__FreeBSD__) || defined(__NetBSD__)
-
-OP_STATUS UnixWifiDataProvider::GetDeviceScanResults(const char* iw_name,
-											  OpWifiData & data)
-{
-	ieee80211req iw_request;
-
-	char *buffer = m_buffer;
-
-	iw_request.i_data = buffer;
-	iw_request.i_len = m_buffer_size;
-	strncpy(iw_request.i_name, iw_name, sizeof(iw_request.i_name));
-	iw_request.i_type = IEEE80211_IOC_SCAN_RESULTS;
-
-	if (ioctl(m_socket, SIOCG80211, &iw_request) != 0)
-	{
-		Log("SIOCG80211 ioctl: %s\n", strerror(errno));
-		// "Invalid argument" - no read privileges
-		// "Device not configured" - interface is not wireless or doesn't exist
-		return OpStatus::ERR;
-	}
-	size_t length = iw_request.i_len;
-	if (!length)
-	{
-		// Buffer is too small to report _any_ results OR
-		// wireless is off / there are no networks around.
-		// Freebsd will try to cram as much results as
-		// possible into buffer of given size, so we have to
-		// make it as big as reasonably possible in the first place
-		// to get better accuracy.
-		Log("[%s] No wireless networks detected.\n", iw_name);
-		return OpStatus::ERR;
-	}
-	char *current_result_ptr = buffer;
-	do
-	{
-		const ieee80211req_scan_result *scan_result = reinterpret_cast
-			< const ieee80211req_scan_result * >(current_result_ptr);
-
-		OpWifiData::AccessPointData *op_ap_data = OP_NEW(
-				OpWifiData::AccessPointData, ());
-		RETURN_OOM_IF_NULL(op_ap_data);
-
-		OP_STATUS st1 = OpStatus::ERR;
-		OP_STATUS st2 = OpStatus::ERR;
-		if (scan_result->isr_ssid_len <= IEEE80211_NWID_LEN)
-			st1 = op_ap_data->ssid.Set(
-				(current_result_ptr+scan_result->isr_ie_off),
-				scan_result->isr_ssid_len);
-
-		OP_ASSERT(IEEE80211_ADDR_LEN == 6);
-		op_ap_data->mac_address.Empty();
-		st2 = op_ap_data->mac_address.AppendFormat(
-				UNI_L("%02X-%02X-%02X-%02X-%02X-%02X"),
-				scan_result->isr_bssid[0],
-				scan_result->isr_bssid[1],
-				scan_result->isr_bssid[2],
-				scan_result->isr_bssid[3],
-				scan_result->isr_bssid[4],
-				scan_result->isr_bssid[5]);
-
-		int noise = scan_result->isr_noise;
-		int signal = scan_result->isr_rssi/2 + noise;
-		op_ap_data->signal_strength = signal;
-		op_ap_data->snr = signal-noise;
-		if (OpStatus::IsSuccess(st1) && OpStatus::IsSuccess(st2))
-			if (OpStatus::IsError( data.wifi_towers.Add(op_ap_data) ))
-				OP_DELETE(op_ap_data);
-		LogU("%s  ", op_ap_data->mac_address.CStr());
-		Log( "signal: %d dBm  noise: %d dBm ", signal, noise);
-		LogU("essid: \"%s\"\n", op_ap_data->ssid.CStr());
-		current_result_ptr += scan_result->isr_len;
-		length -= scan_result->isr_len;
-	} while (length >= sizeof(ieee80211req_scan_result));
-
-	Log("\n");
-	return OpStatus::OK;
-}
-
 #else
 
 
@@ -558,7 +475,7 @@ OP_STATUS UnixWifiDataProvider::GetDeviceScanResults(const char* iw_name,
 	return OpStatus::ERR_NOT_SUPPORTED;
 }
 
-#endif // __linux__ or __FreeBSD__ or __NetBSD__
+#endif // __linux__
 
 #ifdef PLATFORM_COLLECT_WIFI_DATA
 

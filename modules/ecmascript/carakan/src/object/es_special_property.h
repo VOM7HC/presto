@@ -110,11 +110,6 @@ public:
 
     ES_Value_Internal *property;
 
-#ifndef SIXTY_FOUR_BIT
-    void *padding;
-    /**< Makes sizeof(ES_Special_Aliased) a multiple of 8 to be able to split an
-       array of ES_Special_Aliased. */
-#endif // SIXTY_FOUR_BIT
 };
 
 /**

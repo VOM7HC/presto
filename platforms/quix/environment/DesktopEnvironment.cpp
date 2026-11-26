@@ -147,8 +147,6 @@ bool DesktopEnvironment::IsGnome3Running()
 
 #if defined(__linux__)
 		bool found = (line == "Name:\tgnome-shell");
-#elif defined(__FreeBSD__)
-		bool found = (line.Compare("gnome-shell ", 12) == 0);
 #else
 		bool found = false;
 #endif // __linux__

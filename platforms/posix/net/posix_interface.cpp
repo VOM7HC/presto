@@ -10,11 +10,6 @@
 #include "platforms/posix/net/posix_interface.h"
 #include <net/if.h>
 
-#ifdef POSIX_USE_LIFREQ_IOCTL
-#include <sys/sockio.h>
-#define USING_SOCKET_IOCTL
-#endif // POSIX_USE_LIFREQ_IOCTL
-
 #ifdef POSIX_USE_IFREQ_IOCTL
 #include <sys/ioctl.h>
 #define USING_SOCKET_IOCTL
@@ -435,7 +430,6 @@ static OP_STATUS IfreqIoctl(PosixNetLookup::Store * carrier, int sock)
 	 * member name, a dot and a union member name.  Joy. */
 	int index = 0;
 	while ((here.ifr_ifindex = ++index), 1 + ioctl(sock, SIOCGIFNAME, &here))
-		// http://docsun.cites.uiuc.edu/sun_docs/C/solaris_9/SUNWdev/NETPROTO/p40.html
 		if (1 + ioctl(sock, SIOCGIFFLAGS, &here) &&
 			(here.ifr_flags & IFF_LOOPBACK) == 0 &&
 			(here.ifr_flags & (IFF_BROADCAST | IFF_POINTOPOINT)))
@@ -686,96 +680,6 @@ static OP_STATUS IfConfIoctl(PosixNetLookup::Store * carrier, int sock)
 }
 #endif // POSIX_USE_IFCONF_IOCTL
 
-#ifdef POSIX_USE_LIFREQ_IOCTL
-// See: http://docs.sun.com/app/docs/doc/816-5177/if-tcp-7p?a=view
-static OP_STATUS DigestLifreq(PosixNetLookup::Store * carrier,
-							  int sock4, int type,
-							  struct lifreq *data,
-							  const struct lifnum &ifn)
-{
-	struct lifconf ifc;
-	ifc.lifc_len = ifn.lifn_count * sizeof(struct lifreq);
-	ifc.lifc_buf = (caddr_t)data;
-	ifc.lifc_family = ifn.lifn_family;
-	ifc.lifc_flags = 0;
-	if (1 + ioctl(sock4, SIOCGLIFCONF, &ifc) == 0)
-		return OpStatus::ERR;
-
-#ifdef POSIX_SUPPORT_IPV6
-	TransientSocket sock6(PF_INET6, type);
-#endif
-
-	for (int i = 0; i < ifn.lifn_count; i++)
-	{
-		struct lifreq &here = data[i];
-		PosixNetworkAddress local;
-		int sock;
-		switch (here.lifr_addr.ss_family)
-		{
-		case AF_INET:
-			RETURN_IF_ERROR(StoreIPv4(local, &here.lifr_addr));
-			sock = sock4;
-			break;
-#ifdef POSIX_SUPPORT_IPV6
-#define POSIX_NETIF_PROBES_IPv6
-		case AF_INET6:
-			if (IsIPv6OK()) {
-				RETURN_IF_ERROR(StoreIPv6(local, &here.lifr_addr));
-				RETURN_IF_ERROR(sock6.check());
-				sock = sock6.get();
-				break;
-			}
-			continue;
-#endif
-		default: OP_ASSERT(!"Unrecognised family for local IP address"); continue;
-		}
-
-		// Solaris has SIOCSLIFNAME but no SIOCGLIFNAME !
-		if (1 + ioctl(sock, SIOCGLIFFLAGS, &here) &&
-			(here.lifr_flags & IFF_LOOPBACK) == 0 &&
-			(here.lifr_flags & (IFF_BROADCAST | IFF_POINTOPOINT)))
-		{
-			bool up = (here.lifr_flags & IFF_UP) != 0;
-			if (1 + ioctl(sock, SIOCGLIFINDEX, &here))
-				RETURN_IF_ERROR(carrier->AddPosixNetIF(&local,
-													   here.lifr_name,
-													   here.lifr_index,
-													   up));
-		}
-	}
-
-	return OpStatus::OK;
-}
-
-static OP_STATUS LifreqIoctl(PosixNetLookup::Store * carrier, int sock, int type)
-{
-	struct lifnum ifn;
-#ifdef POSIX_SUPPORT_IPV6
-	ifn.lifn_family = AF_UNSPEC;
-#else
-	ifn.lifn_family = AF_INET;
-#endif
-	ifn.lifn_flags = 0;
-	ifn.lifn_count = 0;
-	if (1 + ioctl(sock, SIOCGLIFNUM, &ifn) == 0) // ioctl returns -1 on failure
-		return OpStatus::ERR;
-
-	if (ifn.lifn_count > 0)
-	{
-		struct lifreq * buffer = reinterpret_cast<struct lifreq *>(
-			op_calloc(ifn.lifn_count, sizeof(struct lifreq)));
-		if (!buffer)
-			return OpStatus::ERR_NO_MEMORY;
-
-		OP_STATUS res = DigestLifreq(carrier, sock, type, buffer, ifn);
-		op_free(buffer);
-		RETURN_IF_ERROR(res);
-	}
-
-	return OpStatus::OK;
-}
-#endif // POSIX_USE_LIFREQ_IOCTL
-
 #ifdef POSIX_NETIF_PROBES_IPv6
 /**
  * Wrapper round a Store, that delegates AddPosixNetIF to it, but checks each
@@ -842,11 +746,6 @@ OP_STATUS PosixNetLookup::Enumerate(Store * carrier, int type)
 #ifdef POSIX_USE_IFREQ_IOCTL
 	if (OpStatus::IsSuccess(err))
 		err = IfreqIoctl(carrier, sock.get());
-#endif
-
-#ifdef POSIX_USE_LIFREQ_IOCTL
-	if (OpStatus::IsSuccess(err))
-		err = LifreqIoctl(carrier, sock.get(), type);
 #endif
 
 #ifdef POSIX_NETIF_PROBES_IPv6

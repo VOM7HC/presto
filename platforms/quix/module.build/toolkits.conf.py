@@ -33,7 +33,7 @@ class KDE4(util.Library):
         self._libraryPaths = util.runOnce([configTool, '--path', 'lib']).strip().split(':')
 
     def configTool(self):
-        return '/usr/local/kde4/bin/kde4-config' if config.targetPlatform.isFreeBSD else 'kde4-config'
+        return 'kde4-config'
 
     def includePaths(self):
         return self._includePaths

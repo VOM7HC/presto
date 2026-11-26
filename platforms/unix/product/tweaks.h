@@ -21,10 +21,6 @@
 
 
 
-#ifdef   __FreeBSD__ // FreeBSD always allows different architectures for plugins (Linux and FreeBSD)
-# undef   TWEAK_ABOUT_PLUGINS_SHOW_ARCHITECTURE
-# define  TWEAK_ABOUT_PLUGINS_SHOW_ARCHITECTURE                            YES
-#endif
 
 #undef   TWEAK_DISPLAY_SCROLLWHEEL_STEPSIZE
 #define  TWEAK_DISPLAY_SCROLLWHEEL_STEPSIZE                                YES
@@ -66,20 +62,11 @@
  */
 #ifdef __linux__
 # define  BUILDNUMSUFFIX                                                 "Linux"
-#elif defined __FreeBSD__
-# define  BUILDNUMSUFFIX                                                 "FreeBSD"
-#elif defined __NetBSD__
-# define  BUILDNUMSUFFIX                                                 "NetBSD"
 #else
 # error "Need to set BUILDNUMSUFFIX appropriate to the platform."
 # define  BUILDNUMSUFFIX                                                 "Unix"
 #endif
 
-#ifdef __FreeBSD__ // allegedly lacks fdatasync
-# undef   TWEAK_POSIX_FDATASYNC
-# define  TWEAK_POSIX_FDATASYNC                                            YES
-# define  PosixFDataSync                                                   fsync // an adequate, if slow, substitute for fdatasync
-#endif
 
 #ifndef __linux__
 # undef   TWEAK_POSIX_GHBN_2R7
@@ -111,10 +98,6 @@
 # define  TWEAK_POSIX_SELECTOR_SELECT_FALLBACK                             NO
 #endif
 
-#if defined(__FreeBSD__)
-# undef   TWEAK_POSIX_SELECTOR_KQUEUE
-# define  TWEAK_POSIX_SELECTOR_KQUEUE                                      YES
-#endif
 
 #undef   TWEAK_POSIX_WINSYS
 #define  TWEAK_POSIX_WINSYS                                                YES

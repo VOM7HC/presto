@@ -3,34 +3,24 @@
 
 ## Build
 
-Apply patches for your OS and use 
+Read the notes for your platform, then build.
 
-* `./flower -v -j 1` - on *nix systems 
-* visual studio and sln file in `platforms` on Microsoft Windows OSes
+- **Linux (x86-64 only):** see [Linux x86-64 build notes](#linux-x86-64-build-notes). The release command used for the verified build is:
+
+  ```bash
+  PYTHON=python3 ./flower --release --without-kde4 --without-gstreamer --package=deb
+  ```
+
+  `PYTHON` must name a Python 3 interpreter. Add `-v` to print each command and `-j N` to run N jobs in parallel. The binary is written to `build/bin/opera` and the packages to `packages/`.
+- **Windows (x64 and ARM64):** open `platforms/windows/Opera_vc2010.sln` in Visual Studio. See [Windows x64 and ARM64 build notes](#windows-x64-and-arm64-build-notes) and [patches/VSInstructions.md](patches/VSInstructions.md) for the VS2010 and VS2015 steps. That guide still describes some 32-bit steps, which no longer apply.
+- **macOS (x86_64 and arm64):** see [macOS x86_64 and arm64 build notes](#macos-x86_64-and-arm64-build-notes).
 
 ## Patches
 
-You can get all patches here: 
-https://github.com/PrestoXen/openopera-patches
+Patches for Opera 12.15 are in [patches/](patches/). Before you apply any of them, read [patches/README.md](patches/README.md): it lists which patches apply cleanly to this tree, which are already included, and which no longer apply. You can also get the collection from [openopera-patches](https://github.com/PrestoXen/openopera-patches).
 
-If you found a bug in original presto code, submit issue here:
-https://github.com/PrestoXen/openopera-issues
+If you found a bug in the original Presto code, report it at [openopera-issues](https://github.com/PrestoXen/openopera-issues).
 
-## Mirrors
-
-Torrent in i2p (setup i2p-router and use i2psnark)
-```
-magnet:?xt=urn:btih:664901345132aa13322bf4eb5a03192dc4a16b40&tr=http://5m3pd32zx43xk3uz6hvrdksj6tlg7abnjsc3j5kkd2yzctet4nmq.b32.i2p/announce
-```
-Please, support this torrent by seeding it, even if you already obtained source in different place
-
-https://notabug.org/141243/presto - mirror of old version of this repo - found on ycombinator 
-
-## Discussions
-
-* https://geektimes.ru/post/284588/ (ru) (many useful tips)
-* https://boards.4channel.org/g/thread/74446228 (new thread)
-* https://www.reddit.com/r/operabrowser/comments/5nk69m/presto_engine_source_code_available_on_github/ (en) (many build tips translated from geektimes)
 
 ---
 
@@ -179,7 +169,7 @@ Build system
 Architecture-specific code
 - libvpx keeps its existing x64 SIMD paths and adds ARM64 NEON variance and
   SAD kernels. Other ARM64 codec operations use the scalar implementation.
-- The legacy ECMAScript stack-switch vectors cover x86 and 32-bit ARM. ARM64
+- The legacy ECMAScript stack-switch vectors cover x86-64 only (32-bit x86 and ARM vectors were removed). ARM64
   uses the existing Win32-thread context-switch backend until native ARM64
   vectors are available.
 - ARM64 crashlog writing and MemGuard hooks are currently disabled.
@@ -193,24 +183,94 @@ The Windows project files were checked for valid XML and matching solution
 configurations. The ARM64 Release solution build was compiled on native
 Windows ARM64; feature-level runtime tests were not run.
 
-## Linux and FreeBSD: 64-bit only
+## Linux x86-64 build notes
 
-- Crash logging: `crashlog_linux32.cpp` and `crashlog_freebsd32.cpp` removed;
-  `crashlog_linux64.cpp` and `crashlog_freebsd64.cpp` remain.
-- Plugins: the X11 plugin loader rejects 32-bit ELF plugins (`EM_386`), and the
-  `COMPONENT_PLUGIN_LINUX_IA32` component is removed.
-- Autoupdate and About text: the `i386` strings are removed. Only `x86-64` (and
-  the existing non-x86 values) remain.
-- Build: the 32-bit `-march=i686` flags are removed from the quix GCC config.
-  The unix crashlog import rule requires `__x86_64__`.
-- Packaging (`platforms/paxage`): the package arch is always `x86_64`. The
-  `i386` manifest targets and `pluginpath-*-i386.ini` files are removed. The
-  Perl tests were switched to `x86_64` fixtures but could not be run here.
+Requirements (Debian/Ubuntu package names):
 
-Left as is: Solaris `i386` checks, `CONTEXT_i386` constants in
-`platforms/unix/tools/log2dmp.cpp` (parses 32-bit crash dumps), the vendored
-libvpx and GStreamer headers, and the `ARCHITECTURE_IA32` and `THIRTY_TWO_BIT`
-macros, which also cover x86-64.
+- `build-essential`, `pkg-config`, `python3`, `yasm`, `zip`, `fakeroot`, `dpkg-dev`
+- Perl with `XML::Twig` (`libxml-twig-perl`)
+- Development packages: `libfreetype-dev`, `libfontconfig-dev`, `libsm-dev`,
+  `libice-dev`, `libxext-dev`, `libxrender-dev`, `libx11-dev`, `libgtk2.0-dev`,
+  `libgtk-3-dev`, `libsqlite3-dev`, `libtinyxml-dev`, `libcurl4-openssl-dev`,
+  `libcups2-dev`
+
+Build (from the repository root):
+
+```bash
+PYTHON=python3 ./flower -j 8 --release --without-kde4 --without-gstreamer --package=deb
+```
+
+Output: `build/bin/` holds the binaries, and `packages/opera-next_12.15.9999_amd64.deb`
+is the Debian package.
+
+Notes:
+
+- KDE4 and GStreamer are skipped. KDE4 is not installed on a typical system. The
+  GStreamer plugin sources need GStreamer 0.10 headers, which current distributions
+  do not ship.
+- Linux C++ is built as `gnu++98` with `-fpermissive` (`platforms/flower/module.build/00-gcc.conf.py`),
+  the standard this code base was written for.
+- Applied in this tree: `patches/LinuxBuildFix.patch`, `patches/FixFreeType.patch`, and the
+  `LinuxReleaseFix.patch` flags in `00-gcc.conf.py`. `JSExecutionFix.patch` makes the same
+  change, so it is not applied separately. `FalseNullFix.patch`, `Delete_[]_non-array_type.patch`
+  and the optional patches (VP9, ClickToActivate, LoadImagesParser) are not applied.
+- `flower` runs on Python 3 with the fixes in `platforms/flower/output.py` and `platforms/flower/util.py`.
+- The GTK libraries (`liboperagtk2.so`, `liboperagtk3.so`) load at runtime and are not
+  listed in the package's `Depends`.
+
+## Linux: 64-bit only
+
+The Linux build is x86-64 only. No 32-bit target, flag, package, plugin or
+library path is built or shipped.
+
+- Build: `platforms/flower/module.build/00-platform.conf.py` asserts an 8-byte word size.
+  The Linux GCC driver adds `-m64` (`platforms/quix/module.build/gcc.conf.py`). libvpx is
+  configured for `x86_64-linux-gcc` on Linux.
+- Plugins: the 32-bit (ia32) wrapper is removed. There is no `--with-dual-plugin-wrapper`
+  option, no `operapluginwrapper-ia32-linux` binary and no `plugins-dual` package target.
+  `pluginwrapperswitcher.sh` always starts the native wrapper. The X11 plugin loader skips
+  32-bit ELF plugins (`ELFCLASS32`). The `lib32` plugin search paths are removed from
+  `pluginpath-*.ini`.
+- Crash logging: `crashlog_linux32.cpp` is removed. The 32-bit
+  minidump converter `platforms/unix/tools/log2dmp.cpp` is removed.
+- Packaging: the package architecture is `amd64` (`x86_64`). The `i386` manifest targets and
+  `pluginpath-*-i386.ini` files are gone. The 32-bit `libc6` workaround in
+  `platforms/paxage/src/Handlers/Debian.pm` is removed. Debian packages use xz compression,
+  since `dpkg-deb -Zlzma` is obsolete. The GStreamer 0.10 dependency is dropped because this
+  build does not include GStreamer.
+- Tools and tests: the ns4plugins test plugin is built for 64 bits only. The standalone
+  ECMAScript build accepts `ARCHITECTURE=AMD64` only.
+- Code: the zip loader keeps only its 64-bit size validation. `happy-malloc` uses a 64-bit
+  library address range.
+- 32-bit ARM code is removed: the ECMAScript and regexp ARM backends, the libvega ARM
+  assembly, the ARM and Thumb stack-switch vectors, and the `ARCHITECTURE_ARM` feature.
+  `ARCHITECTURE_IA32` stays because the x86-64 JIT is built on it. Its 32-bit branches
+  are removed.
+- QNX and HP-UX leftovers are removed: `TWEAK_POSIX_GHBN_2R6` (QNX) and
+  `TWEAK_POSIX_GHBN_R3` (HP-UX) with their resolver branches, the memtools QNX allocator
+  blocks, and the Photon block in `modules/widgets/OpWidget.cpp`.
+- Solaris: the Solaris code in Opera-owned sources is removed. That covers the `#ifdef sun`
+  blocks in `platforms/posix`, the SunOS `gethostbyname_r` variant and its `TWEAK_POSIX_GHBN_R5`
+  tweak, the `struct lifreq` interface ioctl path (`TWEAK_POSIX_USE_LIFREQ_IOCTL`), the Solaris
+  `/proc/<pid>/path/a.out` fallback, and the SysV printer-config parsing (`/etc/lp`,
+  `/etc/printers.conf`).
+- Autoupdate and About text: Opera-owned strings have no `i386` entries, and `x86-64` remains. The vendored OpenSSL copy under `adjunct/autoupdate` keeps its upstream i386 build files.
+
+Left as is:
+
+- The x86 family names for CPU features and the carakan IA32 backend (`ARCHITECTURE_IA32`,
+  `SYSTEM_ARCHITECTURE_IA32`, `CPU_FEATURES_IA32_*`). They cover x86-64 too.
+- The code that rejects 32-bit plugins (`unix_oppluginlibrary.cpp`, `WindowsOpPluginLibrary.cpp`).
+  The loader still has to recognize them in order to skip them.
+- Vendored third-party code (libvpx, the OpenSSL copies, GLib headers, hunspell, sqlite,
+  dtoa, dlmalloc, the valgrind header). Their upstream 32-bit branches are inactive on x86-64.
+- The `i686` entries in `modules/url/module.tweaks` are User-Agent parsing examples.
+- Windows and macOS 32-bit branches (`SIXTY_FOUR_BIT`, `_M_IX86`, `TARGET_CPU_X86`, for example in `platforms/crashlog/src/crashlog_mac32.cpp`). They are not compiled on Linux, so they are unverified here.
+- Other retired platforms are not part of this pass. EPOC (Symbian), `_WIN32_WCE` and BREW conditions remain in shared code.
+- Vendored third-party code keeps most of its upstream OS branches (libvpx, the OpenSSL copies). Three vendored files were edited: `lea_malloc/malloc.c` and `modules/libopeay/crypto/dso/dso_dlfcn.c` drop their NetBSD conditions, and `modules/ns4plugins/test_plugin/nptypes.h` drops the `__sun` condition. Sun's JNI
+  headers, the `ELFOSABI_SOLARIS` entry in the ELF OS-ABI table, the Sun copyright notices in the
+  IAccessible2 IDL files, and tweak descriptions that name Solaris as a historical example remain.
+  No Solaris build target exists.
 
 ## macOS: 64-bit plugins only
 

@@ -239,15 +239,6 @@ ES_Native::AllocateRegister(RegisterAllocation::Type allocation_type, NativeRegi
         native_register = NULL;
 
     if (!native_register)
-#ifdef IA32_X87_SUPPORT
-        if (register_type == NativeRegister::TYPE_DOUBLE && IS_FPMODE_X87)
-        {
-            native_register = NR(integer_registers_count);
-
-            OP_ASSERT(!native_register->current_allocation || native_register->current_allocation->end != cw_index || native_register->current_allocation->type == RegisterAllocation::TYPE_WRITE);
-        }
-        else
-#endif // IA32_X87_SUPPORT
         {
             NativeRegister *candidate = NULL;
             unsigned candidate_meaningfulness = 0;
@@ -1014,10 +1005,6 @@ ES_Native::AllocateRegistersInArithmeticBlock(ArithmeticBlock *arithmetic_block)
                             rhs_nr = lhs_nr;
                             rhs_done = TRUE;
                         }
-#ifdef IA32_X87_SUPPORT
-                        else if (IS_FPMODE_X87)
-                            rhs_done = TRUE;
-#endif // IA32_X87_SUPPORT
                     }
                     else
                     {
@@ -1031,10 +1018,6 @@ ES_Native::AllocateRegistersInArithmeticBlock(ArithmeticBlock *arithmetic_block)
                             lhs_nr = rhs_nr;
                             lhs_done = TRUE;
                         }
-#ifdef IA32_X87_SUPPORT
-                        else if (IS_FPMODE_X87)
-                            lhs_done = TRUE;
-#endif // IA32_X87_SUPPORT
                     }
                 }
                 /* If performing operation in-place, set either the left hand
@@ -1093,10 +1076,6 @@ ES_Native::AllocateRegistersInArithmeticBlock(ArithmeticBlock *arithmetic_block)
                             rhs_done = TRUE;
                             rhs_nr = lhs_nr;
                         }
-#ifdef IA32_X87_SUPPORT
-                        else if (IS_FPMODE_X87)
-                            rhs_done = TRUE;
-#endif // IA32_X87_SUPPORT
                     }
                     else
                         lhs_nr = NULL;

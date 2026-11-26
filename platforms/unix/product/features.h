@@ -35,7 +35,7 @@
 #undef   FEATURE_INTERNAL_TEXTSHAPER
 #define  FEATURE_INTERNAL_TEXTSHAPER                                       YES
 
-#if defined(_DEBUG) && !defined(__PIC__) && (defined(linux) || defined(__FreeBSD__) || defined(__NetBSD__))
+#if defined(_DEBUG) && !defined(__PIC__) && (defined(linux))
 # undef   FEATURE_MEMORY_DEBUGGING
 # define  FEATURE_MEMORY_DEBUGGING                                         YES
 #endif

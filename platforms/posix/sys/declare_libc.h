@@ -109,8 +109,8 @@
 #define op_qsort(b, n, s, c)		qsort(b, n, s, c)
 # endif
 # if SYSTEM_QSORT_S == YES
-#  if defined(__FreeBSD__)
-/* FreeBSD's qsort_r() uses a different argument order than the
+#  if defined(__APPLE__)
+/* macOS's qsort_r() uses the BSD argument order, unlike the
  * MS-style qsort_s().  We need to transpose the last two
  * arguments: */
 #define op_qsort_s(b, n, s, c, d) qsort_r(b, n, s, d, c)

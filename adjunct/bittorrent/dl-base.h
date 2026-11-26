@@ -14,7 +14,7 @@
 # include "modules/util/adt/opvector.h"
 
 #ifndef SIZE_UNKNOWN
-#if defined (UNIX) && !defined(__FreeBSD__)
+#if defined (UNIX)
 #define SIZE_UNKNOWN UINT64_MAX
 #elif defined (_WINDOWS_)
 #define SIZE_UNKNOWN	0xFFFFFFFFFFFFFFFF

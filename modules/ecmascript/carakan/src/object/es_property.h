@@ -26,9 +26,6 @@ public:
     ES_Value_Internal slots[1];
 
 private:
-#ifdef ES_VALUES_AS_NANS
-    unsigned *GetSerials() { return reinterpret_cast<unsigned *>(reinterpret_cast<char *>(slots) + capacity*sizeof(ES_Value_Internal)); }
-#endif // ES_VALUES_AS_NANS
     void SetSerialNr(unsigned index, unsigned serial);
     /**< Record the insertion order of the property, relative the most recently
          inserted indexed property.

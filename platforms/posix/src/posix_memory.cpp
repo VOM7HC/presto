@@ -234,7 +234,6 @@ void OpMemory::DestroySegment(const OpMemory::OpMemSegment* memseg)
 /* Linux has MAP_ANONYMOUS with MAP_ANON as an alias; FreeBSD only has it as
  * MAP_ANON.  So use MAP_ANON.
  */
-/* FIXME: Solaris ? */
 
 // static
 const OpMemory::OpMemSegment* OpMemory::CreateVirtualSegment(size_t minimum)

@@ -275,7 +275,6 @@ ES_Value_Internal::AsBoolean() const
 
     switch (Type())
     {
-#ifndef ES_VALUES_AS_NANS
     case ESTYPE_DOUBLE:
         boolean.SetBoolean(!(op_isnan(GetDouble()) || GetDouble() == 0));
         break;
@@ -283,11 +282,6 @@ ES_Value_Internal::AsBoolean() const
     default:
         OP_ASSERT(!"Illegal value type in value; booleans handled in-line");
         // FALLTHROUGH
-#else
-    default: //case ESTYPE_DOUBLE:
-        boolean.SetBoolean(!(op_isnan(GetDouble()) || GetDouble() == 0));
-        break;
-#endif
     case ESTYPE_UNDEFINED:
     case ESTYPE_NULL:
         boolean.SetFalse();
@@ -320,9 +314,7 @@ ES_Value_Internal::AsStringSlow(ES_Context *context) const
     // sect 9.8
 
     JString* string = NULL;
-#ifndef ES_VALUES_AS_NANS
     JString** strings = context->rt_data->strings;
-#endif
 
     switch (Type())
     {
@@ -365,7 +357,6 @@ ES_Value_Internal::AsStringSlow(ES_Context *context) const
     }
 
     default:
-#ifndef ES_VALUES_AS_NANS
         OP_ASSERT(!"Illegal value type in value, strings are handled inline");
 
         // Don't crash, this happens if eg a toString() returns an Object, as
@@ -376,7 +367,6 @@ ES_Value_Internal::AsStringSlow(ES_Context *context) const
         break;
 
     case ESTYPE_DOUBLE:
-#endif
         string = tostring(context, GetDouble());
         break;
     }

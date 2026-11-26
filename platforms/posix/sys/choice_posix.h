@@ -54,7 +54,7 @@
 #define SYSTEM_STRNICMP					POSIX_SYS_USE_NATIVE
 
 /* In the spirit of POSIX, albeit not yet in a public standard: */
-# if defined(__FreeBSD__) || defined(__NetBSD__)
+# if defined(__APPLE__)
 #define SYSTEM_STRLCAT					YES
 #define SYSTEM_STRLCPY					YES
 # else

@@ -55,7 +55,6 @@ RE_Native::EmitGlobalPrologue ()
 {
   stack_space_used = sizeof(void *);
 
-#ifdef ARCHITECTURE_AMD64
 #  ifdef RE_USE_PCMPxSTRx_INSTRUCTIONS
   cg.PUSH (ES_CodeGenerator::REG_BX);
   cg.MOV (REG_ARG_LENGTH, REG_LENGTH, ES_CodeGenerator::OPSIZE_32);
@@ -69,17 +68,6 @@ RE_Native::EmitGlobalPrologue ()
   cg.MOV (REG_ARG_INDEX, REG_INDEX, ES_CodeGenerator::OPSIZE_32);
   cg.MOV (REG_ARG_LENGTH, REG_LENGTH, ES_CodeGenerator::OPSIZE_32);
 # endif // ARCHITECTURE_AMD64_WINDOWS
-#else // ARCHITECTURE_AMD64
-  cg.PUSH (ES_CodeGenerator::REG_BX);
-  cg.PUSH (ES_CodeGenerator::REG_DI);
-  cg.PUSH (ES_CodeGenerator::REG_SI);
-
-  stack_space_used += 3 * sizeof(void *);
-
-  cg.MOV (ES_CodeGenerator::MEMORY (ES_CodeGenerator::REG_SP, stack_space_used + sizeof (void *)), REG_STRING, ES_CodeGenerator::OPSIZE_POINTER);
-  cg.MOV (ES_CodeGenerator::MEMORY (ES_CodeGenerator::REG_SP, stack_space_used + sizeof (void *) + sizeof (unsigned)), REG_INDEX, ES_CodeGenerator::OPSIZE_32);
-  cg.MOV (ES_CodeGenerator::MEMORY (ES_CodeGenerator::REG_SP, stack_space_used + sizeof (void *) + 2 * sizeof (unsigned)), REG_LENGTH, ES_CodeGenerator::OPSIZE_32);
-#endif // ARCHITECTURE_AMD64
 
 #ifdef RE_USE_PCMPxSTRx_INSTRUCTIONS
   if (cg.SupportsSSE42 ())
@@ -147,7 +135,6 @@ RE_Native::EmitGlobalPrologue ()
     cg.Jump (jt_start);
 
   jt_failure = cg.Here (TRUE);
-#ifdef ARCHITECTURE_AMD64
 #  ifdef RE_USE_PCMPxSTRx_INSTRUCTIONS
   cg.POP (ES_CodeGenerator::REG_BX);
 #  endif // RE_USE_PCMPxSTRx_INSTRUCTIONS
@@ -155,11 +142,6 @@ RE_Native::EmitGlobalPrologue ()
   cg.POP (ES_CodeGenerator::REG_SI);
   cg.POP (ES_CodeGenerator::REG_DI);
 #  endif // ARCHITECTURE_AMD64_WINDOWS
-#else // ARCHITECTURE_AMD64
-  cg.POP (ES_CodeGenerator::REG_SI);
-  cg.POP (ES_CodeGenerator::REG_DI);
-  cg.POP (ES_CodeGenerator::REG_BX);
-#endif // ARCHITECTURE_AMD64
   cg.XOR (ES_CodeGenerator::REG_AX, ES_CodeGenerator::REG_AX, ES_CodeGenerator::OPSIZE_32);
   cg.RET ();
 
@@ -167,15 +149,11 @@ RE_Native::EmitGlobalPrologue ()
     {
       jt_success = cg.Here (TRUE);
 
-#ifndef ARCHITECTURE_AMD64
-      cg.MOV (ES_CodeGenerator::MEMORY (ES_CodeGenerator::REG_SP, stack_space_used), REG_RESULT, ES_CodeGenerator::OPSIZE_POINTER);
-#endif // ARCHITECTURE_AMD64
 
       cg.MOV (REG_INDEX, ES_CodeGenerator::MEMORY (REG_RESULT), ES_CodeGenerator::OPSIZE_32);
       cg.MOV (ES_CodeGenerator::IMMEDIATE (segment_length), ES_CodeGenerator::MEMORY (REG_RESULT, sizeof (unsigned)), ES_CodeGenerator::OPSIZE_32);
 
       cg.MOV (ES_CodeGenerator::IMMEDIATE (1), ES_CodeGenerator::REG_AX, ES_CodeGenerator::OPSIZE_32);
-#ifdef ARCHITECTURE_AMD64
 #  ifdef RE_USE_PCMPxSTRx_INSTRUCTIONS
       cg.POP (ES_CodeGenerator::REG_BX);
 #  endif // RE_USE_PCMPxSTRx_INSTRUCTIONS
@@ -183,26 +161,17 @@ RE_Native::EmitGlobalPrologue ()
       cg.POP (ES_CodeGenerator::REG_SI);
       cg.POP (ES_CodeGenerator::REG_DI);
 #  endif // ARCHITECTURE_AMD64_WINDOWS
-#else // ARCHITECTURE_AMD64
-      cg.POP (ES_CodeGenerator::REG_SI);
-      cg.POP (ES_CodeGenerator::REG_DI);
-      cg.POP (ES_CodeGenerator::REG_BX);
-#endif // ARCHITECTURE_AMD64
       cg.RET ();
     }
   else if (segment_variable_length)
     {
       jt_success = cg.Here (TRUE);
 
-#ifndef ARCHITECTURE_AMD64
-      cg.MOV (ES_CodeGenerator::MEMORY (ES_CodeGenerator::REG_SP, stack_space_used), REG_RESULT, ES_CodeGenerator::OPSIZE_POINTER);
-#endif // ARCHITECTURE_AMD64
 
       cg.MOV (REG_INDEX, ES_CodeGenerator::MEMORY (REG_RESULT), ES_CodeGenerator::OPSIZE_32);
       cg.MOV (REG_LENGTH, ES_CodeGenerator::MEMORY (REG_RESULT, sizeof (unsigned)), ES_CodeGenerator::OPSIZE_32);
 
       cg.MOV (ES_CodeGenerator::IMMEDIATE (1), ES_CodeGenerator::REG_AX, ES_CodeGenerator::OPSIZE_32);
-#ifdef ARCHITECTURE_AMD64
 #  ifdef RE_USE_PCMPxSTRx_INSTRUCTIONS
       cg.POP (ES_CodeGenerator::REG_BX);
 #  endif // RE_USE_PCMPxSTRx_INSTRUCTIONS
@@ -210,11 +179,6 @@ RE_Native::EmitGlobalPrologue ()
       cg.POP (ES_CodeGenerator::REG_SI);
       cg.POP (ES_CodeGenerator::REG_DI);
 #  endif // ARCHITECTURE_AMD64_WINDOWS
-#else // ARCHITECTURE_AMD64
-      cg.POP (ES_CodeGenerator::REG_SI);
-      cg.POP (ES_CodeGenerator::REG_DI);
-      cg.POP (ES_CodeGenerator::REG_BX);
-#endif // ARCHITECTURE_AMD64
       cg.RET ();
     }
   else
@@ -259,9 +223,6 @@ RE_Native::EmitSegmentSuccessEpilogue ()
 {
   cg.SetJumpTarget (jt_segment_success);
 
-#ifndef ARCHITECTURE_AMD64
-  cg.MOV (ES_CodeGenerator::MEMORY (ES_CodeGenerator::REG_SP, stack_space_used), REG_RESULT, ES_CodeGenerator::OPSIZE_POINTER);
-#endif // ARCHITECTURE_AMD64
 
   cg.MOV (REG_INDEX, ES_CodeGenerator::MEMORY (REG_RESULT), ES_CodeGenerator::OPSIZE_32);
 
@@ -271,7 +232,6 @@ RE_Native::EmitSegmentSuccessEpilogue ()
     cg.MOV (REG_LENGTH, ES_CodeGenerator::MEMORY (REG_RESULT, sizeof (unsigned)), ES_CodeGenerator::OPSIZE_32);
 
   cg.MOV (ES_CodeGenerator::IMMEDIATE (1), ES_CodeGenerator::REG_AX, ES_CodeGenerator::OPSIZE_32);
-#ifdef ARCHITECTURE_AMD64
 #  ifdef RE_USE_PCMPxSTRx_INSTRUCTIONS
   cg.POP (ES_CodeGenerator::REG_BX);
 #  endif // RE_USE_PCMPxSTRx_INSTRUCTIONS
@@ -279,11 +239,6 @@ RE_Native::EmitSegmentSuccessEpilogue ()
   cg.POP (ES_CodeGenerator::REG_SI);
   cg.POP (ES_CodeGenerator::REG_DI);
 #  endif // ARCHITECTURE_AMD64_WINDOWS
-#else // ARCHITECTURE_AMD64
-  cg.POP (ES_CodeGenerator::REG_SI);
-  cg.POP (ES_CodeGenerator::REG_DI);
-  cg.POP (ES_CodeGenerator::REG_BX);
-#endif // ARCHITECTURE_AMD64
   cg.RET ();
 }
 
@@ -596,11 +551,6 @@ RE_Native::EmitMatchClass (unsigned offset, RE_Class *cls, ES_CodeGenerator::Jum
       cg.PUSH (ES_CodeGenerator::REG_CX);
       cg.MOV (ES_CodeGenerator::IMMEDIATE (cls), ES_CodeGenerator::REG_CX, ES_CodeGenerator::OPSIZE_POINTER);
       cg.MOV (REG_CHARACTER, ES_CodeGenerator::REG_DX, ES_CodeGenerator::OPSIZE_32);
-#else // ES_USE_STDCALL
-      cg.PUSH (ES_CodeGenerator::REG_DX);
-      cg.PUSH (ES_CodeGenerator::REG_CX);
-      cg.PUSH (REG_CHARACTER);
-      cg.PUSH (ES_CodeGenerator::IMMEDIATE (cls));
 #endif // ES_USE_FASTCALL
 
       cg.CALL (ViolateFunctionPointer (&RE_Class::ContainsCharacter));
@@ -620,11 +570,6 @@ RE_Native::EmitMatchClass (unsigned offset, RE_Class *cls, ES_CodeGenerator::Jum
       cg.POP (ES_CodeGenerator::REG_CX);
       cg.POP (ES_CodeGenerator::REG_DX);
 #elif defined ES_USE_FASTCALL
-      cg.TEST (ES_CodeGenerator::REG_AX, ES_CodeGenerator::REG_AX, ES_CodeGenerator::OPSIZE_32);
-      cg.POP (ES_CodeGenerator::REG_CX);
-      cg.POP (ES_CodeGenerator::REG_DX);
-#else // ES_USE_STDCALL
-      cg.ADD (ES_CodeGenerator::IMMEDIATE (2 * sizeof(void *)), ES_CodeGenerator::REG_SP);
       cg.TEST (ES_CodeGenerator::REG_AX, ES_CodeGenerator::REG_AX, ES_CodeGenerator::OPSIZE_32);
       cg.POP (ES_CodeGenerator::REG_CX);
       cg.POP (ES_CodeGenerator::REG_DX);
@@ -709,14 +654,12 @@ RE_Native::EmitMatchClass (unsigned offset, RE_Class *cls, ES_CodeGenerator::Jum
       cg.TEST (ES_CodeGenerator::IMMEDIATE (~BITMAP_MASK), REG_CHARACTER, ES_CodeGenerator::OPSIZE_32);
       cg.Jump (high_character, ES_NATIVE_CONDITION_NOT_ZERO);
 
-#ifdef ARCHITECTURE_AMD64
       if (reinterpret_cast<UINTPTR> (cls->GetBitmap ()) > INT_MAX)
         {
           cg.MovePointerIntoRegister (cls->GetBitmap (), REG_SCRATCH1);
           cg.CMP (ES_CodeGenerator::IMMEDIATE (!!inverted), ES_CodeGenerator::MEMORY (REG_SCRATCH1, REG_CHARACTER, ES_CodeGenerator::SCALE_1), ES_CodeGenerator::OPSIZE_8);
         }
       else
-#endif // ARCHITECTURE_AMD64
         cg.CMP (ES_CodeGenerator::IMMEDIATE (!!inverted), ES_CodeGenerator::MEMORY (REG_CHARACTER, reinterpret_cast<UINTPTR> (cls->GetBitmap ())), ES_CodeGenerator::OPSIZE_8);
 
       if (success)
@@ -958,9 +901,6 @@ RE_Native::EmitAssertLineEnd (unsigned offset, ES_CodeGenerator::JumpTarget *suc
 void
 RE_Native::EmitCaptureStart (unsigned capture_index, unsigned offset, bool initialize_end)
 {
-#ifndef ARCHITECTURE_AMD64
-  cg.MOV (ES_CodeGenerator::MEMORY (ES_CodeGenerator::REG_SP, stack_space_used), REG_RESULT, ES_CodeGenerator::OPSIZE_POINTER);
-#endif // ARCHITECTURE_AMD64
 
   ES_CodeGenerator::Operand start (ES_CodeGenerator::MEMORY (REG_RESULT, (capture_index + 1) * 2 * sizeof (unsigned)));
   ES_CodeGenerator::Operand length (ES_CodeGenerator::MEMORY (REG_RESULT, (capture_index + 1) * 2 * sizeof (unsigned) + sizeof (unsigned)));
@@ -980,9 +920,6 @@ RE_Native::EmitCaptureStart (unsigned capture_index, unsigned offset, bool initi
 void
 RE_Native::EmitCaptureEnd (unsigned capture_index, unsigned offset)
 {
-#ifndef ARCHITECTURE_AMD64
-  cg.MOV (ES_CodeGenerator::MEMORY (ES_CodeGenerator::REG_SP, stack_space_used), REG_RESULT, ES_CodeGenerator::OPSIZE_POINTER);
-#endif // ARCHITECTURE_AMD64
 
   ES_CodeGenerator::Operand start (ES_CodeGenerator::MEMORY (REG_RESULT, (capture_index + 1) * 2 * sizeof (unsigned)));
   ES_CodeGenerator::Operand length (ES_CodeGenerator::MEMORY (REG_RESULT, (capture_index + 1) * 2 * sizeof (unsigned) + sizeof (unsigned)));
@@ -999,9 +936,6 @@ RE_Native::EmitCaptureEnd (unsigned capture_index, unsigned offset)
 void
 RE_Native::EmitCaptureReset (unsigned capture_index)
 {
-#ifndef ARCHITECTURE_AMD64
-  cg.MOV (ES_CodeGenerator::MEMORY (ES_CodeGenerator::REG_SP, stack_space_used), REG_RESULT, ES_CodeGenerator::OPSIZE_POINTER);
-#endif // ARCHITECTURE_AMD64
 
   ES_CodeGenerator::Operand length (ES_CodeGenerator::MEMORY (REG_RESULT, (capture_index + 1) * 2 * sizeof (unsigned) + sizeof (unsigned)));
 
@@ -1011,9 +945,6 @@ RE_Native::EmitCaptureReset (unsigned capture_index)
 void
 RE_Native::EmitResetUnreachedCaptures (unsigned first_reached, unsigned last_reached, unsigned captures_count)
 {
-#ifndef ARCHITECTURE_AMD64
-  cg.MOV (ES_CodeGenerator::MEMORY (ES_CodeGenerator::REG_SP, stack_space_used), REG_RESULT, ES_CodeGenerator::OPSIZE_POINTER);
-#endif // ARCHITECTURE_AMD64
 
   for (unsigned capture_index = 0; capture_index < captures_count; ++capture_index)
     if (capture_index < first_reached || capture_index > last_reached)
@@ -1026,9 +957,6 @@ RE_Native::EmitResetUnreachedCaptures (unsigned first_reached, unsigned last_rea
 void
 RE_Native::EmitResetSkippedCaptures (unsigned first_skipped, unsigned last_skipped)
 {
-#ifndef ARCHITECTURE_AMD64
-  cg.MOV (ES_CodeGenerator::MEMORY (ES_CodeGenerator::REG_SP, stack_space_used), REG_RESULT, ES_CodeGenerator::OPSIZE_POINTER);
-#endif // ARCHITECTURE_AMD64
 
   for (unsigned capture_index = first_skipped; capture_index <= last_skipped; ++capture_index)
     {

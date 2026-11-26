@@ -1,5 +1,5 @@
 How to clone gst-opera fully:
-(instead of reading this guide, under Windows you can just run gst-opera_clone.bat, Linux users can also try gst-opera_clone.sh)
+(instead of reading this guide, under Windows you can just run GST-Opera_clone.bat, Linux users can also try GST-Opera_clone.sh)
 
 IF you're reading this you probably noticed how trying to fully clone the Opera version of gstreamer (gst-opera) gives a lot of errors, I'll explain how to work around these below.
 

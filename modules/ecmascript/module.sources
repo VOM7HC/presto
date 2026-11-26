@@ -41,8 +41,6 @@ carakan/src/compiler/es_native.cpp
 carakan/src/compiler/es_native_codegen.cpp
 carakan/src/compiler/es_native_regalloc.cpp
 carakan/src/compiler/es_native_ia32.cpp
-carakan/src/compiler/es_native_arm.cpp
-carakan/src/compiler/es_native_mips.cpp
 carakan/src/compiler/es_native_stack_frame.cpp
 carakan/src/compiler/es_parser.cpp
 carakan/src/compiler/es_parser_expr.cpp
@@ -80,8 +78,6 @@ carakan/src/object/es_arguments.cpp
 carakan/src/util/es_bcdebugger.cpp
 carakan/src/util/es_bclogger.cpp
 carakan/src/util/es_codegenerator_ia32.cpp
-carakan/src/util/es_codegenerator_arm.cpp
-carakan/src/util/es_codegenerator_mips.cpp
 #carakan/src/util/es_native_disass.c # [no-jumbo;no-pch] ; used for debugging on lingogi, uncomment if needed
 carakan/src/util/es_strtod.cpp
 carakan/src/util/es_util.cpp

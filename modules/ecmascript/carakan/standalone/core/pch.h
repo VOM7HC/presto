@@ -57,9 +57,6 @@
 //# define USE_CXX_EXCEPTIONS
 //#endif
 
-#ifdef ARCHITECTURE_MIPS
-#define NEEDS_RISC_ALIGNMENT
-#endif
 
 #if defined(ARCHITECTURE_AMD64) || defined(MSWIN)
 #define STDLIB_SIXTY_FOUR_BIT_TIME_T 1
@@ -251,13 +248,8 @@ typedef unsigned short UINT16;
 typedef unsigned char UINT8;
 #ifndef UNIX
 // Note: we'll have to change this in 64bit non-Linux environment:
-#ifndef SIXTY_FOUR_BIT
-typedef unsigned int UINTPTR;
-typedef   signed int  INTPTR; // referenced (but undefined) in OpHashtable.cpp
-#else
 typedef intptr_t INTPTR;
 typedef uintptr_t UINTPTR;
-#endif
 #endif
 
 #ifndef MSWIN

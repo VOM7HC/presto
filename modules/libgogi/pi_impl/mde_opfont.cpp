@@ -28,8 +28,8 @@
 #   include "modules/libfreetype/include/freetype/ftoutln.h"
 #  else // FT_INTERNAL_FREETYPE
 #   include <ft2build.h>
-#   include <freetype/ftglyph.h>
-#   include <freetype/ftoutln.h>
+#   include FT_GLYPH_H
+#   include FT_OUTLINE_H
 #  endif // FT_INTERNAL_FREETYPE
 # endif // MDF_FREETYPE_SUPPORT && MDEFONT_MODULE
 # ifdef MDF_AGFA_SUPPORT

@@ -682,7 +682,7 @@ void PosixHostResolver::Worker::DigestAddrs(struct addrinfo *const info, const c
 #endif // POSIX_DNS_GETADDRINFO
 
 #ifdef POSIX_DNS_GETHOSTBYNAME
-# if defined(POSIX_GHBN2) || defined(POSIX_GHBN_2R6) || defined(POSIX_GHBN_2R7)
+# if defined(POSIX_GHBN2) || defined(POSIX_GHBN_2R7)
 #define USING_GHBN2
 # endif
 
@@ -692,9 +692,6 @@ class HostByName
 {
 #ifdef GHBN_BUFFER_SIZE
 	char m_buffer[GHBN_BUFFER_SIZE];	// ARRAY OK 2010-08-12 markuso
-	struct hostent m_hostent;
-#elif defined(POSIX_GHBN_R3)
-	struct hostent_data m_buffer;
 	struct hostent m_hostent;
 #endif
 	const char *const m_name;
@@ -723,45 +720,6 @@ inline struct hostent *HostByName::Get(int type)
 	else if (res)
 		m_error = 0;
 	return res;
-}
-# elif defined(POSIX_GHBN_2R6) // QNX
-inline struct hostent *HostByName::Get(int type)
-{
-	errno = 0;
-	struct hostent *res = gethostbyname2_r(m_name, type, &m_hostent,
-										   m_buffer, GHBN_BUFFER_SIZE,
-										   &m_error);
-	if (errno == ENOMEM || errno == ENOBUFS)
-		m_oom = true;
-	else if (res)
-		m_error = 0;
-	return res;
-}
-# elif defined(POSIX_GHBN_R5) // SunOS
-inline struct hostent *HostByName::Get()
-{
-	errno = 0;
-	struct hostent *res = gethostbyname_r(m_name, &m_hostent,
-										  m_buffer, GHBN_BUFFER_SIZE,
-										  &m_error);
-	if (errno == ENOMEM || errno == ENOBUFS)
-		m_oom = true;
-	else if (res)
-		m_error = 0;
-	return res;
-}
-# elif defined(POSIX_GHBN_R3) // HP/UX
-inline struct hostent *HostByName::Get()
-{
-	int err = gethostbyname_r(m_name, &m_hostent, &m_buffer);
-	if (err == 0)
-	{
-		m_error = 0;
-		return &m_hostent;
-	}
-	if (err == ENOMEM || err == ENOBUFS)
-		m_oom = true;
-	return 0;
 }
 # elif defined(POSIX_GHBN2) // not thread-safe
 inline struct hostent *HostByName::Get(int type)

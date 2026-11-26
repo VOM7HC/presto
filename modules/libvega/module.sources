@@ -54,7 +54,6 @@ src/canvas/canvaswebglshader.cpp
 src/canvas/canvaswebgltexture.cpp
 
 src/x86/vegaasmapi_x86.cpp
-src/arm/vegaasmapi_arm.cpp
 
 #[no-jumbo]
 src/x86/vegacommon_x86_sse2.cpp
@@ -65,13 +64,3 @@ src/x86/vegasamplerlerp_x86_ssse3.cpp
 src/x86/vegasamplernearest_x86_ssse3.cpp
 src/x86/vegastore_x86_sse2.cpp
 #[no-jumbo;no-pch]
-src/arm/vegamove_armv6.S
-src/arm/vegacompositeover_armv6.S
-src/arm/vegasamplernearest_armv6.S
-src/arm/vegasamplerlerp_armv6.S
-src/arm/vegafmtconvert_armv6.S
-src/arm/vegamove_neon.S
-src/arm/vegacompositeover_neon.S
-src/arm/vegasamplernearest_neon.S
-src/arm/vegasamplerlerp_neon.S
-src/arm/vegafmtconvert_neon.S

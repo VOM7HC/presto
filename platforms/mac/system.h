@@ -70,7 +70,7 @@ enum { osEvt = 15 };
 
 /* Endianness aand float format defined by make on unix. Not part of the posix system. */
 #define SYSTEM_BIG_ENDIAN			((TARGET_CPU_PPC||TARGET_CPU_PPC64) ? YES : NO)
-#if defined(__x86_64__) || defined(__i386__) || defined(__aarch64__)
+#if defined(__x86_64__) || defined(__aarch64__)
 #define SYSTEM_IEEE_8087			YES
 #else
 #define SYSTEM_IEEE_8087			NO
@@ -95,7 +95,6 @@ enum { osEvt = 15 };
 #undef SYSTEM_MEMMEM
 #define SYSTEM_MEMMEM						NO /* Mac tweak. We don't have this*/
 
-#define __FreeBSD__ /* reverse parameter order to qsort_r */
 #include "platforms/posix/sys/posix_declare.h" /* *after* fixing up SYSTEM_* defines. */
 
 /* Objective-C headers (pulled in via BOOL in posix_declare.h, and by the
@@ -105,7 +104,6 @@ enum { osEvt = 15 };
 #undef NO
 #define YES 1
 #define NO 0
-#undef __FreeBSD__
 
 /* Disable plugin options not available in 64-bit. */
 #if SYSTEM_64BIT

@@ -17,7 +17,9 @@
  * anachronism, and implements work-arounds for some known historical bugs.
  */
 
-#define SYSTEM_CONSTANT_DATA_IS_EXECUTABLE	YES
+/* NO: recent GCC and ld place constant data in .rodata, which is not executable,
+ * so machine code must be allocated at runtime (as on Windows). */
+#define SYSTEM_CONSTANT_DATA_IS_EXECUTABLE	NO
 #define SYSTEM_FORCE_INLINE					YES
 #define SYSTEM_INT64						YES
 #define SYSTEM_INT64_LITERAL				YES

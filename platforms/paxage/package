@@ -312,7 +312,7 @@ Path to the F<run> directory.
 
 =item os
 
-Operating system. Either C<Linux> or C<FreeBSD>.
+Operating system, C<Linux>.
 
 =item output
 

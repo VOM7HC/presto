@@ -31,10 +31,6 @@ public:
     union
     {
 #ifdef ES_DIRECT_THREADING
-# ifndef SIXTY_FOUR_BIT
-        void *instruction;
-        /**< Instruction code. */
-# endif // SIXTY_FOUR_BIT
 #else // ES_DIRECT_THREADING
         ES_Instruction instruction;
         /**< Instruction code. */

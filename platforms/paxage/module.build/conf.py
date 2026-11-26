@@ -81,8 +81,6 @@ def packageTargets():
     targets = []
     if config.withPlugins:
         targets.append('plugins')
-        if config.withDualPluginWrapper:
-            targets.append('plugins-dual')
     if config.withGTK2:
         targets.append('liboperagtk2')
     if config.withGTK3:
@@ -102,8 +100,6 @@ class AutoPlatform(default.AutoPlatform):
     def packageOS(self):
         if self.isLinux:
             return 'Linux'
-        if self.isFreeBSD:
-            return 'FreeBSD'
         assert False, 'Unsupported OS'
 
     def packageArch(self):
@@ -112,6 +108,4 @@ class AutoPlatform(default.AutoPlatform):
     def packageTypes(self):
         if self.isLinux:
             return ['deb', 'rpm', 'tar']
-        if self.isFreeBSD:
-            return ['tar']
         assert False, 'Unsupported OS'

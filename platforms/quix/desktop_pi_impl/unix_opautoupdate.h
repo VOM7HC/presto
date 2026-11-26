@@ -29,7 +29,7 @@ public:
       *
       * @param os (in/out) Name of the OS
       *
-      * Example of values: FreeBSD, Linux, MacOS, Windows
+      * Example of values: Linux, MacOS, Windows
       *
       * @return OP_STATUS Returns OpStatus::OK on success, otherwise OpStatus::ERR.
       */

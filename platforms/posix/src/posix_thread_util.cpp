@@ -13,11 +13,6 @@
 #include "platforms/posix/posix_thread_util.h"
 #include "modules/pi/OpSystemInfo.h"
 
-# ifdef __hpux__ // HP's almost-POSIX threads:
-#define pthread_attr_init(a) pthread_attr_create(a)
-#define pthread_attr_destroy(x) // no-op
-#define pthread_create(h, a, e, a) pthread_create(h, *a, e, a)
-# endif // __hpux__
 
 # ifdef DEBUG_ENABLE_OPASSERT
 // Expression is either zero (success) or an errno value:

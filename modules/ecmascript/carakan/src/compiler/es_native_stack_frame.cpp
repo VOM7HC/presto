@@ -14,7 +14,7 @@
 #include "modules/ecmascript/carakan/src/compiler/es_native_arch.h"
 
 #ifdef ES_NATIVE_SUPPORT
-#if defined(ARCHITECTURE_ARM) || defined(ARCHITECTURE_IA32) || defined(ARCHITECTURE_MIPS)
+#if defined(ARCHITECTURE_IA32)
 
 /* static */ ES_CodeWord *
 ES_NativeStackFrame::GetCodeWord(ES_NativeStackFrame *stack_frame, ES_NativeStackFrame *previous_stack_frame)
@@ -39,9 +39,6 @@ ES_NativeStackFrame::GetArgumentsCount(ES_NativeStackFrame *stack_frame)
 
     if (code->type == ES_Code::TYPE_FUNCTION)
     {
-#ifdef ARCHITECTURE_MIPS
-        return reinterpret_cast<UINTPTR *>(stack_frame)[-4];
-#else
         int index;
 
         if (code->CanHaveVariableObject())
@@ -50,7 +47,6 @@ ES_NativeStackFrame::GetArgumentsCount(ES_NativeStackFrame *stack_frame)
             index = -4;
 
         return reinterpret_cast<UINTPTR *>(stack_frame)[index];
-#endif
     }
     else
         return 0;
@@ -94,16 +90,11 @@ ES_NativeStackFrame::InitializeFrame(void *frame_start, ES_FrameStackIterator fr
     *--ptr = frame.GetRegisterFrame();
     *--ptr = code;
     *--ptr = frame.GetArgumentsObject();
-#ifdef ARCHITECTURE_MIPS
-    *--ptr = reinterpret_cast<void *>(static_cast<UINTPTR>(frame.GetArgumentsCount()));
-#endif
 
     if (code->CanHaveVariableObject())
         *--ptr = frame.GetVariableObject();
 
-#ifndef ARCHITECTURE_MIPS
     *--ptr = reinterpret_cast<void *>(static_cast<UINTPTR>(frame.GetArgumentsCount()));
-#endif
 }
 
 /* static */ void
@@ -125,5 +116,5 @@ ES_NativeStackFrame::GetDepth(ES_NativeStackFrame *stack_frame)
     return depth;
 }
 
-#endif // ARCHITECTURE_ARM || ARCHITECTURE_IA32 || ARCHITECTURE_MIPS
+#endif // ARCHITECTURE_IA32
 #endif // ES_NATIVE_SUPPORT

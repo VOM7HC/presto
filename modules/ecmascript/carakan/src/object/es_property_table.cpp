@@ -232,11 +232,7 @@ ES_Property_Value_Table::InsertL(ES_Context *context, ES_Property_Value_Table *&
     Property_Data_Cell &cell = table->property_value[table->used++];
     cell.value = value;
     cell.info = info;
-#ifdef ES_VALUES_AS_NANS
-    cell.serial = serial;
-#else
     cell.value.SetExtra(serial);
-#endif
 }
 
 void
@@ -274,17 +270,13 @@ ES_Property_Value_Table::Delete(JString *name)
             {
                 if (ident != NULL)
                 {
-#ifndef ES_VALUES_AS_NANS
                     unsigned serial = property_value[i].value.GetExtra();
-#endif // ES_VALUES_AS_NANS
 
                     unsigned new_index = index++;
                     property_value[new_index] = property_value[i];
                     property_value[new_index].info.SetIndex(ES_LayoutIndex(new_index));
 
-#ifndef ES_VALUES_AS_NANS
                     property_value[new_index].value.SetExtra(serial);
-#endif // ES_VALUES_AS_NANS
 
 
                     ident = NULL;

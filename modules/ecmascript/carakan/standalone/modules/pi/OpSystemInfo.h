@@ -9,11 +9,7 @@ public:
 	{
 		CPU_FEATURES_NONE = 0
 
-#if defined ARCHITECTURE_ARM
-		, CPU_FEATURES_ARM_VFPV2 = (1 << 0)	///< ARM VFPv2 floating point
-		, CPU_FEATURES_ARM_VFPV3 = (1 << 1)	///< ARM VFPv3 floating point
-		, CPU_FEATURES_ARM_NEON  = (1 << 2)	///< Support for ARM NEON SIMD instructions
-#elif defined ARCHITECTURE_IA32
+#if defined ARCHITECTURE_IA32
 		, CPU_FEATURES_IA32_SSE2   = (1 << 0)
 		, CPU_FEATURES_IA32_SSE3   = (1 << 1)
 		, CPU_FEATURES_IA32_SSSE3  = (1 << 2)
@@ -31,13 +27,11 @@ public:
 	 */
 	virtual unsigned int GetCPUFeatures()
         {
-# if defined ARCHITECTURE_ARM_VFP
-	    return CPU_FEATURES_ARM_VFPV3;
-# elif defined ARCHITECTURE_IA32
+# if defined ARCHITECTURE_IA32
 	    return CPU_FEATURES_IA32_SSE4_2;
 # else
 	    return CPU_FEATURES_NONE;
-# endif // ARCHITECTURE_ARM_VFP
+# endif // ARCHITECTURE_IA32
 	}
 #endif // OPSYSTEMINFO_CPU_FEATURES
 };

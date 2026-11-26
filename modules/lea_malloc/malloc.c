@@ -653,7 +653,7 @@ extern "C" {
 
 
 #ifdef LACKS_UNISTD_H
-#if !defined(__FreeBSD__) && !defined(__OpenBSD__) && !defined(__NetBSD__) && !defined(WIN32) && !defined(DARWIN)
+#if !defined(__FreeBSD__) && !defined(__OpenBSD__) && !defined(WIN32) && !defined(DARWIN)
 #if __STD_C
 extern Void_t*     sbrk(ptrdiff_t);
 #else

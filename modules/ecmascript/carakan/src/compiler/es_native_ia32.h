@@ -52,23 +52,19 @@ enum IA32RegisterIndex
     IA32_REGISTER_INDEX_DX,
     IA32_REGISTER_INDEX_DI,
     IA32_REGISTER_INDEX_SI,
-#ifdef ARCHITECTURE_AMD64
     IA32_REGISTER_INDEX_R8,
     IA32_REGISTER_INDEX_R9,
     IA32_REGISTER_INDEX_R10,
     IA32_REGISTER_INDEX_R11,
     IA32_REGISTER_INDEX_R12,
     IA32_REGISTER_INDEX_R13,
-#endif // ARCHITECTURE_AMD64
     IA32_REGISTER_INDEX_CX,
 
     /*
     IA32_REGISTER_INDEX_BX,
     IA32_REGISTER_INDEX_BP,
-#ifdef ARCHITECTURE_AMD64
     IA32_REGISTER_INDEX_R14,
     IA32_REGISTER_INDEX_R15,
-#endif // ARCHITECTURE_AMD64
     */
 
     IA32_INTEGER_REGISTER_COUNT,
@@ -81,7 +77,6 @@ enum IA32RegisterIndex
     IA32_REGISTER_INDEX_XMM4,
     IA32_REGISTER_INDEX_XMM5,
     IA32_REGISTER_INDEX_XMM6,
-#ifdef ARCHITECTURE_AMD64
     IA32_REGISTER_INDEX_XMM7,
     IA32_REGISTER_INDEX_XMM8,
     IA32_REGISTER_INDEX_XMM9,
@@ -90,7 +85,6 @@ enum IA32RegisterIndex
     IA32_REGISTER_INDEX_XMM12,
     IA32_REGISTER_INDEX_XMM13,
     IA32_REGISTER_INDEX_XMM14,
-#endif // ARCHITECTURE_AMD64
 #endif // ARCHITECTURE_SSE
 
     IA32_REGISTER_COUNT,
@@ -106,7 +100,6 @@ enum IA32RegisterIndex
 #define IA32_REGISTER_CODE_BP ES_CodeGenerator::REG_BP
 #define IA32_REGISTER_CODE_SI ES_CodeGenerator::REG_SI
 #define IA32_REGISTER_CODE_DI ES_CodeGenerator::REG_DI
-#ifdef ARCHITECTURE_AMD64
 # define IA32_REGISTER_CODE_R8 ES_CodeGenerator::REG_R8
 # define IA32_REGISTER_CODE_R9 ES_CodeGenerator::REG_R9
 # define IA32_REGISTER_CODE_R10 ES_CodeGenerator::REG_R10
@@ -115,7 +108,6 @@ enum IA32RegisterIndex
 # define IA32_REGISTER_CODE_R13 ES_CodeGenerator::REG_R13
 # define IA32_REGISTER_CODE_R14 ES_CodeGenerator::REG_R14
 # define IA32_REGISTER_CODE_R15 ES_CodeGenerator::REG_R15
-#endif // ARCHITECTURE_AMD64
 
 #ifdef ARCHITECTURE_SSE
 # define IA32_REGISTER_CODE_XMM0 ES_CodeGenerator::REG_XMM0
@@ -126,7 +118,6 @@ enum IA32RegisterIndex
 # define IA32_REGISTER_CODE_XMM5 ES_CodeGenerator::REG_XMM5
 # define IA32_REGISTER_CODE_XMM6 ES_CodeGenerator::REG_XMM6
 # define IA32_REGISTER_CODE_XMM7 ES_CodeGenerator::REG_XMM7
-#ifdef ARCHITECTURE_AMD64
 #  define IA32_REGISTER_CODE_XMM8 ES_CodeGenerator::REG_XMM8
 #  define IA32_REGISTER_CODE_XMM9 ES_CodeGenerator::REG_XMM9
 #  define IA32_REGISTER_CODE_XMM10 ES_CodeGenerator::REG_XMM10
@@ -135,20 +126,14 @@ enum IA32RegisterIndex
 #  define IA32_REGISTER_CODE_XMM13 ES_CodeGenerator::REG_XMM13
 #  define IA32_REGISTER_CODE_XMM14 ES_CodeGenerator::REG_XMM14
 #  define IA32_REGISTER_CODE_XMM15 ES_CodeGenerator::REG_XMM15
-#endif // ARCHITECTURE_AMD64
 #endif // ARCHITECTURE_SSE
 
 #define ARCHITECTURE_SPECIALIZED_ARGUMENTS_COUNT 2
 const unsigned ARCHITECTURE_ARGUMENT_VALUE_REGISTERS[] = { IA32_REGISTER_INDEX_DI, IA32_REGISTER_INDEX_SI };
 
 #ifdef ES_DUMP_REGISTER_ALLOCATIONS
-#ifdef ARCHITECTURE_AMD64
 const char *const ARCHITECTURE_INTEGER_REGISTER_NAMES[] = { "EAX", "ECX", "EDX", "EBX", "ESP", "EBP", "ESI", "EDI", "R8", "R9", "R10", "R11", "R12", "R13", "R14", "R15" };
 const char *const ARCHITECTURE_DOUBLE_REGISTER_NAMES[] = { "XMM0", "XMM1", "XMM2", "XMM3", "XMM4", "XMM5", "XMM6", "XMM7", "XMM8", "XMM9", "XMM10", "XMM11", "XMM12", "XMM13", "XMM14", "XMM15" };
-#else // ARCHITECTURE_AMD64
-const char *const ARCHITECTURE_INTEGER_REGISTER_NAMES[] = { "EAX", "ECX", "EDX", "EBX", "ESP", "EBP", "ESI", "EDI" };
-const char *const ARCHITECTURE_DOUBLE_REGISTER_NAMES[] = { "XMM0", "XMM1", "XMM2", "XMM3", "XMM4", "XMM5", "XMM6", "XMM7" };
-#endif // ARCHITECTURE_AMD64
 #endif // ES_DUMP_REGISTER_ALLOCATIONS
 
 #ifdef _STANDALONE
@@ -158,11 +143,7 @@ extern BOOL g_force_fpmode_x87;
 #define ARCHITECTURE_CAP_FPU
 #define ARCHITECTURE_HAS_FPU() (fpmode == FPMODE_SSE2)
 
-#ifndef ARCHITECTURE_AMD64
-# define IA32_X87_SUPPORT
-#endif // ARCHITECTURE_AMD64
 
-#define IA32_SSE2_SUPPORT
 
 class ES_ArchitecureMixin
 {
@@ -175,7 +156,6 @@ public:
 #endif // _STANDALONE
           stack_space_allocated(0)
         , jump_to_continuation_point(FALSE)
-#ifdef ARCHITECTURE_AMD64
         , negate_mask(NULL)
         , zero(NULL)
         , negative_zero(NULL)
@@ -188,7 +168,6 @@ public:
 #ifdef ES_MAGIC_NUMBERS_DOUBLE2INT32
         , magic(NULL)
 #endif // ES_MAGIC_NUMBERS_DOUBLE2INT32
-#endif // ARCHITECTURE_AMD64
     {
     }
 
@@ -211,7 +190,6 @@ public:
     ES_CodeGenerator::Operand Magic(ES_CodeGenerator &cg);
 #endif // ES_MAGIC_NUMBERS_DOUBLE2INT32
 
-#ifdef ARCHITECTURE_AMD64
     ES_CodeGenerator::Constant *negate_mask;
     ES_CodeGenerator::Constant *zero;
     ES_CodeGenerator::Constant *negative_zero;
@@ -225,7 +203,6 @@ public:
 #ifdef ES_MAGIC_NUMBERS_DOUBLE2INT32
     ES_CodeGenerator::Constant *magic;
 #endif // ES_MAGIC_NUMBERS_DOUBLE2INT32
-#endif // ARCHITECTURE_AMD64
 
     unsigned StackSpaceAllocated();
 
@@ -237,10 +214,8 @@ public:
 
     void EmitAllocateObject(ES_Class *actual_klass, ES_Class *final_klass, unsigned property_count, unsigned *nindexed, ES_Compact_Indexed_Properties *representation, ES_CodeGenerator::JumpTarget *slow_case);
 
-#if defined IA32_X87_SUPPORT || defined IA32_SSE2_SUPPORT
     inline BOOL IsFPModeX87() const;
     inline BOOL IsFPModeSSE2() const;
-#endif
 
     ES_CodeGenerator::JumpTarget *current_slow_case_main;
     /**< A jump target for jumping to the current slow case, bypassing the
@@ -248,43 +223,20 @@ public:
          current slow case. */
 };
 
-#if defined IA32_X87_SUPPORT || defined IA32_SSE2_SUPPORT
 inline BOOL
 ES_ArchitecureMixin::IsFPModeX87() const
 {
-# if defined IA32_X87_SUPPORT && defined IA32_SSE2_SUPPORT
-    return fpmode == FPMODE_X87;
-# elif defined IA32_X87_SUPPORT
-    return TRUE;
-# elif defined IA32_SSE2_SUPPORT
     return FALSE;
-# endif
 }
 
 inline BOOL
 ES_ArchitecureMixin::IsFPModeSSE2() const
 {
-#if defined IA32_X87_SUPPORT && defined IA32_SSE2_SUPPORT
-    return fpmode == FPMODE_SSE2;
-#elif defined IA32_X87_SUPPORT
-    return FALSE;
-#elif defined IA32_SSE2_SUPPORT
     return TRUE;
-#endif
 }
-#endif // defined IA32_X87_SUPPORT || defined IA32_SSE2_SUPPORT
 
-#if defined IA32_X87_SUPPORT || defined IA32_SSE2_SUPPORT
 # define IS_FPMODE_X87 IsFPModeX87()
 # define IS_FPMODE_SSE2 IsFPModeSSE2()
-#endif
-#if defined IA32_X87_SUPPORT && defined IA32_SSE2_SUPPORT
-# ifdef _STANDALONE
-#  define IS_FPMODE_X87_STATIC (!ES_CodeGenerator::SupportsSSE2() || g_force_fpmode_x87)
-# else // _STANDALONE
-#  define IS_FPMODE_X87_STATIC !ES_CodeGenerator::SupportsSSE2()
-# endif // _STANDALONE
-#endif
 
 #endif // ES_NATIVE_SUPPORT
 #endif // ARCHITECTURE_IA32

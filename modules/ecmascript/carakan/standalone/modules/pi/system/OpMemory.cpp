@@ -17,9 +17,6 @@
 # define MAP_ANONYMOUS MAP_ANON
 #endif
 
-#if defined(OPMEMORY_EXECUTABLE_SEGMENT) && defined(ARCHITECTURE_MIPS)
-#include <sys/cachectl.h>
-#endif
 
 /* static */ void
 OpMemory::DestroySegment(const OpMemSegment* seg)
@@ -192,15 +189,7 @@ OP_STATUS OpMemory::WriteExecDone(const OpMemSegment* mseg, void* ptr, size_t si
 	OP_ASSERT(rc == 0);
 #endif // _DEBUG
 
-#ifdef ARCHITECTURE_ARM
-	/* GCC apparently defines this function.  Solves mysterious problems. */
-	__clear_cache(ptr, static_cast<char *>(ptr) + size);
-#endif // ARCHITECTURE_ARM
 
-#ifdef ARCHITECTURE_MIPS
-	// Flush instruction cache.
-	cacheflush(ptr, size, ICACHE);
-#endif
 
 	return OpStatus::OK;
 }

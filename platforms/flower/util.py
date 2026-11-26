@@ -350,7 +350,8 @@ def runOnce(command, input=None):
                 return subprocess.Popen(args, close_fds=True,
                                         stdin=subprocess.PIPE if input else None,
                                         stdout=subprocess.PIPE,
-                                        stderr=subprocess.PIPE)
+                                        stderr=subprocess.PIPE,
+                                        universal_newlines=True)
             flow.Process.__init__(self, start)
 
         @property
@@ -545,7 +546,15 @@ class PkgConfig(Library):
         command = [pkgConfig, '--cflags', '--libs', name]
         if static:
             command.append('--static')
-        for opt in runOnce(command).split():
+        opts = []
+        for word in runOnce(command).split():
+            # pkg-config may print "-isystem DIR" as two words (e.g. libcurl's
+            # krb5 include directory); keep the pair together as an include path.
+            if opts and opts[-1] == '-isystem':
+                opts[-1] = '-I' + word
+            else:
+                opts.append(word)
+        for opt in opts:
             if opt.startswith('-D'):
                 parts = opt[2:].split('=', 1)
                 self._defines[parts[0]] = parts[1] if len(parts) > 1 else None

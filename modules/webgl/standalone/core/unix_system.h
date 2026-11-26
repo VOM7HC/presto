@@ -184,7 +184,7 @@
 #define HAVE_INT64
 #define SYSTEM_UINT64					YES
 #define HAVE_UINT64
-# if defined(__alpha__) || defined(__x86_64__)
+# if defined(__x86_64__)
 #  define SYSTEM_64BIT                                  YES
 # else
 #  define SYSTEM_64BIT                                  NO

@@ -185,9 +185,9 @@ protected:
 	OpString	m_build_number;		// Build number of the currently running Opera application
 	OpString	m_language;			// Language (code) of the currently running Opera application
 	OpString	m_edition;			// Special build edition (e.g. t-online) ([ISP] Id=)
-	OpString	m_os_name;			// Name of the operating system, i.e. Windows, MacOS, Linux, FreeBSD, as defined by http://www.opera.com/download/index.dml?custom=yes
+	OpString	m_os_name;			// Name of the operating system, i.e. Windows, MacOS, Linux, as defined by http://www.opera.com/download/index.dml?custom=yes
 	OpString	m_os_version;		// Operating system version (e.g. 10.4.3, 5.1)
-	OpString	m_architecture;		// Architecture, i386/ppc ...
+	OpString	m_architecture;		// Architecture, e.g. x86-64, arm64
 	OpString	m_package_type;		// Type of package installed (*nix only), i.e. static, shared, gcc3, gcc4
 	OpString	m_gcc_version;		// gcc version (*nix only)
 	OpString	m_qt_version;		// QT version (*nix only)

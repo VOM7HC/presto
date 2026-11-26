@@ -2586,10 +2586,6 @@ ES_Native::Finish(ES_NativeCodeBlock *ncblock)
 {
     void *constant_reg = NULL;
 
-#ifdef ES_FUNCTION_CONSTANT_DATA_SECTION
-    RETURN_IF_ERROR(cg.CreateDataSection(ncblock));
-    constant_reg = ncblock->GetDataSectionRegister();
-#endif // ES_FUNCTION_CONSTANT_DATA_SECTION
 
     const OpExecMemory *block = cg.GetCode(context->heap->GetExecutableMemory(), constant_reg);
 

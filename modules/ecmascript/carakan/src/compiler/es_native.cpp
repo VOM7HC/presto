@@ -70,10 +70,6 @@ EnableNativeDisassemble(ES_CodeGenerator &cg, ES_Code *code)
 ES_NativeCodeBlock::ES_NativeCodeBlock(ES_Context *context, Type type)
     : type(type),
       block(NULL)
-#ifdef ES_FUNCTION_CONSTANT_DATA_SECTION
-    , data_section(NULL)
-    , base_register_offset(0)
-#endif // ES_FUNCTION_CONSTANT_DATA_SECTION
 {
     data.function_code = NULL;
     context->heap->AddNativeDispatcher(this);
@@ -87,9 +83,6 @@ ES_NativeCodeBlock::~ES_NativeCodeBlock()
     if (block)
         OpExecMemoryManager::Free(block);
 
-#ifdef ES_FUNCTION_CONSTANT_DATA_SECTION
-    op_free(data_section);
-#endif // ES_FUNCTION_CONSTANT_DATA_SECTION
 }
 
 void
@@ -532,13 +525,8 @@ ES_Native::FindLoopIO(JString *name)
     return loop_io;
 }
 
-#ifdef SIXTY_FOUR_BIT
 # define GET_CLASS_ARG code
 # define GET_IDENTIFIER_ARG code
-#else // SIXTY_FOUR_BIT
-# define GET_CLASS_ARG
-# define GET_IDENTIFIER_ARG
-#endif // SIXTY_FOUR_BIT
 
 BOOL
 ES_Native::CreateNativeLoopDispatcher(unsigned loop_index0)
@@ -1172,17 +1160,9 @@ ES_Native::InitializeVirtualRegisters()
     }
 }
 
-#ifdef ES_VALUES_AS_NANS
-BOOL
-ES_Native::FlushToVirtualRegisters(ArithmeticBlock *arithmetic_block, BOOL only_integers, BOOL keep_states)
-#else // ES_VALUES_AS_NANS
 void
 ES_Native::FlushToVirtualRegisters(ArithmeticBlock *arithmetic_block)
-#endif // ES_VALUES_AS_NANS
 {
-#ifdef ES_VALUES_AS_NANS
-    BOOL anything_left_to_flush = FALSE;
-#endif // ES_VALUES_AS_NANS
 
     for (unsigned index = 0; index < virtual_registers_count; ++index)
     {
@@ -1234,20 +1214,10 @@ ES_Native::FlushToVirtualRegisters(ArithmeticBlock *arithmetic_block)
 
             if (allocation)
             {
-#ifdef ES_VALUES_AS_NANS
-                if (only_integers && allocation->native_register->type == NativeRegister::TYPE_DOUBLE)
-                {
-                    anything_left_to_flush = TRUE;
-                    continue;
-                }
-#endif // ES_VALUES_AS_NANS
 
                 FreeStackFrameStorage(vr);
                 EmitStoreRegisterValue(vr, allocation->native_register);
 
-#ifdef ES_VALUES_AS_NANS
-                if (!keep_states)
-#endif // ES_VALUES_AS_NANS
                     allocation->type = RegisterAllocation::TYPE_READ;
             }
         }
@@ -1255,9 +1225,6 @@ ES_Native::FlushToVirtualRegisters(ArithmeticBlock *arithmetic_block)
 
     unsigned stored_cw_index = cw_index;
 
-#ifdef ES_VALUES_AS_NANS
-    ArithmeticBlock::DelayedCopy *unprocessed = NULL;
-#endif // ES_VALUES_AS_NANS
 
     if (ArithmeticBlock::DelayedCopy *copy = arithmetic_block->first_delayed_copy)
     {
@@ -1267,16 +1234,6 @@ ES_Native::FlushToVirtualRegisters(ArithmeticBlock *arithmetic_block)
         {
             next = copy->next;
 
-#ifdef ES_VALUES_AS_NANS
-            if (only_integers && copy->source->stack_frame_offset != INT_MAX && copy->source->stack_frame_type == ESTYPE_DOUBLE)
-            {
-                copy->next = unprocessed;
-                unprocessed = copy;
-
-                anything_left_to_flush = TRUE;
-            }
-            else
-#endif // ES_VALUES_AS_NANS
             {
                 cw_index = copy->cw_index;
 
@@ -1291,22 +1248,13 @@ ES_Native::FlushToVirtualRegisters(ArithmeticBlock *arithmetic_block)
 
     cw_index = stored_cw_index;
 
-#ifdef ES_VALUES_AS_NANS
-    arithmetic_block->first_delayed_copy = unprocessed;
-#else // ES_VALUES_AS_NANS
     arithmetic_block->first_delayed_copy = NULL;
-#endif // ES_VALUES_AS_NANS
 
     for (unsigned index = 0, stop = virtual_registers_count; index < stop; ++index)
     {
         VirtualRegister *vr = VR(index);
 
         if (vr->stack_frame_offset != INT_MAX)
-#ifdef ES_VALUES_AS_NANS
-            if (only_integers && vr->stack_frame_type == ESTYPE_DOUBLE)
-                anything_left_to_flush = TRUE;
-            else
-#endif // ES_VALUES_AS_NANS
             {
                 int stored_stack_frame_offset = vr->stack_frame_offset;
 
@@ -1314,16 +1262,10 @@ ES_Native::FlushToVirtualRegisters(ArithmeticBlock *arithmetic_block)
 
                 vr->stack_frame_offset = stored_stack_frame_offset;
 
-#ifdef ES_VALUES_AS_NANS
-                if (!keep_states)
-#endif // ES_VALUES_AS_NANS
                     FreeStackFrameStorage(vr);
             }
     }
 
-#ifdef ES_VALUES_AS_NANS
-    return anything_left_to_flush;
-#endif // ES_VALUES_AS_NANS
 }
 
 BOOL

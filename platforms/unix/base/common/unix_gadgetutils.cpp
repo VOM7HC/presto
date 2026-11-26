@@ -60,15 +60,8 @@ OP_STATUS PlatformGadgetUtils::GetOperaExecPath(OpString& exec)
 	char buf[PATH_MAX];
 	int  endpos;
 
-#if defined(__FreeBSD__) || defined(__NetBSD__)
-	// *bsd
-	char procfs_link[PATH_MAX];
-	snprintf(procfs_link, PATH_MAX, "/proc/%i/file", getpid());
-    endpos = readlink(procfs_link, buf, sizeof(buf));
-#else
 	// linux
     endpos = readlink("/proc/self/exe", buf, sizeof(buf));
-#endif
 	if (endpos < 0)
 		return OpStatus::ERR;
 

@@ -36,10 +36,6 @@ OP_STATUS PosixUAComponentManager::Construct()
 
 		RETURN_IF_ERROR(m_os_ver.Set(POSIX_WINSYS_PREFIX));
 		RETURN_IF_ERROR(m_os_ver.AppendFormat("%s ", systemname));
-#ifdef __FreeBSD__ // Moose likes to fragment the BSD world as much as possible:
-		if (buf.release)
-			RETURN_IF_ERROR(m_os_ver.AppendFormat("%s ", buf.release));
-#endif
 		RETURN_IF_ERROR(m_os_ver.AppendFormat("%s", buf.machine));
 	}
 	else // Fall-backs:

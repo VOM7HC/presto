@@ -19,7 +19,7 @@ public:
 	 *
 	 * @param os (in/out) Name of the OS
 	 *
-	 * Example of values: FreeBSD, Linux, MacOS, Windows
+	 * Example of values: Linux, MacOS, Windows
 	 *
 	 * @return OP_STATUS Returns OpStatus::OK on success, otherwise OpStatus::ERR.
 	 */
@@ -43,7 +43,7 @@ public:
 	 *
 	 * @param arch (in/out) Name of architecture
 	 *
-	 * Example of values: i386, ppc, sparc, x86-64
+	 * Example of values: x86-64, arm64
 	 *	 
 	 * @return OP_STATUS Returns OpStatus::OK on success, otherwise OpStatus::ERR.
 	 */

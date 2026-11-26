@@ -128,12 +128,9 @@ OP_STATUS UnixOpPluginLibrary::GetComponentType(const char* dirpath, const char*
 	// We start by assuming a native plugin
 	type = COMPONENT_PLUGIN;
 
-	// On x86-64 Linux and FreeBSD it's possible to run (non-native) LinuxIA32 plugins
-#ifdef ARCHITECTURE_IA32
-	// x86-64 only: 32-bit (EM_386) plugins are not offered, there is no 32-bit plugin wrapper.
-	if (identifier.GetMachine() == ElfIdentifier::EM_386)
+	// The browser and its plugin wrapper are 64-bit only: 32-bit (ELFCLASS32) plugins are not offered.
+	if (identifier.GetClass() == ElfIdentifier::ELFCLASS32)
 		return OpStatus::ERR;
-#endif // ARCHITECTURE_IA32
 
 	return OpStatus::OK;
 }

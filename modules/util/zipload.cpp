@@ -31,15 +31,8 @@
 #define ZIP_FILENAME_UTF8			(1 << 11)	// General purpose bit 11: UTF-8 encoded name
 
 /** Macro to ensure the number can be representable in addressable memory */
-#if defined THIRTY_TWO_BIT && defined HAVE_UINT64
-# define VALIDATE_SIZE(variable, value) \
-	UINT32 variable; \
-	if ((value) >= 0xFFFFFFFFU) return OpStatus::ERR_NOT_SUPPORTED; \
-	variable = static_cast<UINT32>(value);
-#else
 # define VALIDATE_SIZE(variable, value) \
 	UINT64 variable = (value);
-#endif
 
 /***********************************************************************************
 **

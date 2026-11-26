@@ -147,10 +147,6 @@ extern unsigned g_class_linear_growth, g_class_growth_rate, g_max_property_cache
 
 //#define ES_FEATURE__ERROR_MESSAGES
 
-// You wouldn't want to define this on platforms where sizeof(void*) >= sizeof(double):
-#ifndef SIXTY_FOUR_BIT
-#	define ES_VALUES_AS_NANS
-#endif
 
 #define SOURCE_CHUNK_SIZE 1024
 
@@ -300,9 +296,6 @@ class URL;
 # define ALWAYS_INLINE inline
 #endif // _DEBUG
 
-#ifdef ES_GCC_STACK_REALIGNMENT
-#  define REALIGN_STACK __attribute__ ((force_align_arg_pointer))
-#endif // ES_GCC_STACK_REALIGNMENT
 
 #if defined _MSC_VER
 #  define NOINLINE __declspec(noinline)
@@ -448,20 +441,15 @@ typedef int sourceloc_t;
 // Temporary architecture definitions
 #ifndef _STANDALONE
 # ifdef ARCHITECTURE_IA32
-#  ifdef SIXTY_FOUR_BIT
 #   define ARCHITECTURE_AMD64
 #   if defined(MSWIN) || defined(WINGOGI)
 #    define ARCHITECTURE_AMD64_WINDOWS
 #   else
 #    define ARCHITECTURE_AMD64_UNIX
 #   endif // MSWIN || WINGOGI
-#  endif // SIXTY_FOUR_BIT
 #  define ARCHITECTURE_SSE
 # endif // ARCHITECTURE_IA32
 #
-# ifdef ARCHITECTURE_ARM
-#  define ARCHITECTURE_ARM_VFP
-# endif // ARCHITECTURE_ARM
 
 #if defined _STANDALONE && !defined MSWIN
 # define CONSTANT_DATA_IS_EXECUTABLE

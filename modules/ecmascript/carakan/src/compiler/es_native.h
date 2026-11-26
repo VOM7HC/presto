@@ -64,25 +64,6 @@ public:
     void SetExecMemory(const OpExecMemory *b) { block = b; }
     void *GetAddress() { return block->address; }
 
-#ifdef ES_FUNCTION_CONSTANT_DATA_SECTION
-    void SetDataSection(void *ds, int register_offset) { data_section = ds; base_register_offset = register_offset; }
-    /**< Set the data section associated with this block of code.
-
-         @param ds Pointer to the data section. ES_NativeCodeBlock takes
-             ownership of the memory.
-
-         @param register_offset Offsets the base register relative to the data
-             section start.
-
-             For large data sections it may be necessary to use negative offsets
-             to achieve the full range of register relative addressing. In that case
-             use register_offset to let the base register point into the middle of
-             the data section.
-    */
-
-    void *GetDataSectionRegister() { return (char *) data_section + base_register_offset; }
-    /**< Returns the address that should be loaded into the base register. */
-#endif // ES_FUNCTION_CONSTANT_DATA_SECTION
 
     void SetFunctionCode(ES_FunctionCode *function_code);
     void SetFunctionObject(ES_Function *function_object);
@@ -106,13 +87,6 @@ private:
     Type type;
     const OpExecMemory *block;
 
-#ifdef ES_FUNCTION_CONSTANT_DATA_SECTION
-    void *data_section;
-    /**< Pointer to the data section associated with this code. */
-
-    int base_register_offset;
-    /**< Base register offset relative to the data section start. */
-#endif // ES_FUNCTION_CONSTANT_DATA_SECTION
 
     union
     {
@@ -182,9 +156,6 @@ public:
         TRAMPOLINE_POINTER_NATIVE_DISPATCHER,     // real dispatcher
         TRAMPOLINE_POINTER_RECONSTRUCT_NATIVE_STACK,
         TRAMPOLINE_POINTER_STACK_LIMIT,
-#ifdef ES_FUNCTION_CONSTANT_DATA_SECTION
-        TRAMPOLINE_POINTER_DATA_SECTION_REGISTER,
-#endif // ES_FUNCTION_CONSTANT_DATA_SECTION
         TRAMPOLINE_POINTERS_COUNT
     };
 
@@ -757,11 +728,7 @@ public:
 
     OP_STATUS Finish(ES_NativeCodeBlock *ncblock);
 
-#ifdef ES_VALUES_AS_NANS
-    BOOL FlushToVirtualRegisters(ArithmeticBlock *arithmetic_block, BOOL only_integers = FALSE, BOOL keep_states = FALSE);
-#else // ES_VALUES_AS_NANS
     void FlushToVirtualRegisters(ArithmeticBlock *arithmetic_block);
-#endif // ES_VALUES_AS_NANS
 
     BOOL IsType(VirtualRegister *virtual_register, ES_ValueType type);
     /**< Return TRUE if the specified virtual register is known to contain a

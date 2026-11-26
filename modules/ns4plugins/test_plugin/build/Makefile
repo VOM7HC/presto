@@ -1,7 +1,6 @@
 # -*- Mode: Makefile; tab-width: 4 -*-
 # vim: syntax=make ts=4
 
-npo_ARCH = 32
 npo_SRC_BASE	= ..
 include sources.mk
 npo_OBJTEMP		= $(npo_SRC:.cpp=.o)
@@ -23,11 +22,6 @@ endif
 endif
 
 npo_CXXFLAGS	+= -Wall -W -g -fPIC
-
-ifeq ($(npo_ARCH), 32)
-npo_CXXFLAGS	+= -m32
-npo_LDFLAGS		+= -m32
-endif
 
 default:	all
 all:		$(npo_TARGET)

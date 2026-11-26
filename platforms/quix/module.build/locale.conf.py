@@ -20,6 +20,4 @@ class AutoPlatform(default.AutoPlatform):
     def lngSystem(self):
         if self.isLinux:
             return 'Linux'
-        if self.isFreeBSD:
-            return 'FreeBSD'
         assert False, 'Unsupported OS'

@@ -50,8 +50,6 @@ SRC=\
     modules/regexp/src/re_searcher.cpp \
     modules/regexp/src/re_native.cpp \
     modules/regexp/src/re_native_ia32.cpp \
-    modules/regexp/src/re_native_arm.cpp \
-    modules/regexp/src/re_native_mips.cpp \
     modules/ecmascript/carakan/src/util/es_native_disass.c \
     modules/memory/src/memory_fundamentals.cpp \
     modules/memory/src/memory_segment.cpp \
@@ -97,8 +95,6 @@ SRC=\
     modules/ecmascript/carakan/src/compiler/es_native_codegen.cpp \
     modules/ecmascript/carakan/src/compiler/es_native_regalloc.cpp \
     modules/ecmascript/carakan/src/compiler/es_native_ia32.cpp \
-    modules/ecmascript/carakan/src/compiler/es_native_arm.cpp \
-    modules/ecmascript/carakan/src/compiler/es_native_mips.cpp \
     modules/ecmascript/carakan/src/compiler/es_native_stack_frame.cpp \
     modules/ecmascript/carakan/src/compiler/es_parser.cpp \
     modules/ecmascript/carakan/src/compiler/es_parser_expr.cpp \
@@ -140,9 +136,7 @@ SRC=\
     modules/ecmascript/carakan/src/object/es_special_property.cpp \
     modules/ecmascript/carakan/src/util/es_bcdebugger.cpp \
     modules/ecmascript/carakan/src/util/es_bclogger.cpp \
-    modules/ecmascript/carakan/src/util/es_codegenerator_arm.cpp \
     modules/ecmascript/carakan/src/util/es_codegenerator_ia32.cpp \
-    modules/ecmascript/carakan/src/util/es_codegenerator_mips.cpp \
     modules/ecmascript/carakan/src/util/es_strtod.cpp \
     modules/ecmascript/carakan/src/util/es_util.cpp \
     modules/ecmascript/carakan/src/util/es_tempbuf.cpp \
@@ -194,11 +188,6 @@ OBJ_STANDALONE=$(OBJ_STANDALONE_CPP) $(OBJ_STANDALONE_C)
 
 INCLUDE += -Iobj/$(OUTPUT)/include -I. -I$(ROOT)
 
-ifeq ($(shell uname -m), ppc)
-ARCHITECTURE=POWERPC
-DISABLE_NATIVE_SUPPORT=YES
-endif
-
 CCFLAGS += -DUNIX -DLINGOGI -DWCHAR_IS_UNICHAR -fshort-wchar -DECMASCRIPT_STANDALONE_COMPILER -MMD -fno-exceptions
 CCFLAGS_CPP += -fno-rtti
 
@@ -230,31 +219,6 @@ endif
 
 ARCHITECTURE ?= auto
 
-ifeq ($(ARCHITECTURE), ARM)
-CCFLAGS += -DARCHITECTURE_ARM -DARCHITECTURE_ARM_VFP -Wno-psabi
-ARCHITECTURE_NAME = arm
-endif
-
-ifeq ($(ARCHITECTURE), THUMB)
-CCFLAGS += -DARCHITECTURE_THUMB -mthumb
-ARCHITECTURE_NAME = thumb
-endif
-
-ifeq ($(ARCHITECTURE), SUPERH)
-CCFLAGS += -DARCHITECTURE_SUPERH
-ARCHITECTURE_NAME = superh
-endif
-
-ifeq ($(ARCHITECTURE), MIPS)
-CCFLAGS += -DARCHITECTURE_MIPS
-ARCHITECTURE_NAME = mips
-endif
-
-ifeq ($(ARCHITECTURE), POWERPC)
-CCFLAGS += -DARCHITECTURE_POWERPC -DIEEE_MC68k
-ARCHITECTURE_NAME = powerpc
-endif
-
 ifneq (, $(findstring $(ARCHITECTURE), IA32 AMD64 auto))
 ARCHITECTURE_NAME = ia32
 CCFLAGS += -DARCHITECTURE_IA32 -DARCHITECTURE_SSE
@@ -270,9 +234,7 @@ ARCHITECTURE = $(AUTO_ARCHITECTURE)
 endif
 
 ifeq ($(ARCHITECTURE), IA32)
-ifneq ($(AUTO_ARCHITECTURE), IA32)
-CCFLAGS_ARCH = -m32
-endif
+$(error The standalone build is 64-bit only; use ARCHITECTURE=AMD64)
 endif
 
 ifeq ($(ARCHITECTURE), AMD64)
@@ -280,11 +242,6 @@ CCFLAGS_ARCH = -DSIXTY_FOUR_BIT -DARCHITECTURE_AMD64 -DARCHITECTURE_AMD64_UNIX
 endif
 endif
 
-ifeq ($(shell uname -s), Darwin)
-ifeq ($(ARCHITECTURE), IA32)
-CCFLAGS += -DES_GCC_STACK_REALIGNMENT
-endif
-endif
 
 ifeq ($(NATIVE_DISASS), YES)
 CCFLAGS += -DNATIVE_DISASSEMBLER_SUPPORT

@@ -47,9 +47,6 @@ PosixSystemInfo::PosixSystemInfo()
 # ifdef OPSYSTEMINFO_CPU_FEATURES
     , m_cpu_features(CPU_FEATURES_NONE)
 # endif // OPSYSTEMINFO_CPU_FEATURES
-# ifdef OPSYSTEMINFO_CPU_ARCHITECTURE
-    , m_cpu_architecture(CPU_ARCHITECTURE_UNKNOWN)
-# endif // OPSYSTEMINFO_CPU_ARCHITECTURE
 #endif // POSIX_USE_PROC_CPUINFO
 	  // m_zone initializes itself
 {
@@ -690,10 +687,6 @@ void PosixSystemInfo::InitCPUInfo()
 # ifdef OPSYSTEMINFO_CPU_FEATURES
     int cpu_features = -1;
 # endif // OPSYSTEMINFO_CPU_FEATURES
-# ifdef OPSYSTEMINFO_CPU_ARCHITECTURE
-    CPUArchitecture cpu_architecture = CPU_ARCHITECTURE_UNKNOWN;
-    BOOL cpu_architecture_found = FALSE;
-# endif // OPSYSTEMINFO_CPU_ARCHITECTURE
 
     while (!f.Eof())
     {
@@ -712,11 +705,9 @@ void PosixSystemInfo::InitCPUInfo()
                 key.Strip();
 
 # ifdef OPSYSTEMINFO_CPU_FEATURES
-#  ifdef ARCHITECTURE_ARM
-                if (key.Equals("Features"))
-#  elif defined(ARCHITECTURE_IA32)
+#  if defined(ARCHITECTURE_IA32)
                 if (key.Equals("flags"))
-#  endif // ARCHITECTURE_ARM || ARCHITECTURE_IA32
+#  endif // ARCHITECTURE_IA32
                 {
                     OpAutoPtr< OtlCountedList<OpData> > flags(key_value->Last().Split(' '));
                     if (flags.get())
@@ -724,17 +715,13 @@ void PosixSystemInfo::InitCPUInfo()
                         int cpu_features_tmp = 0;
                         for (OtlCountedList<OpData>::Range r=flags->All(); r; ++r)
                         {
-#  ifdef ARCHITECTURE_ARM
-                            if      (r->Equals("vfpv3")) cpu_features_tmp |= CPU_FEATURES_ARM_VFPV3;
-                            else if (r->Equals("vfp")) cpu_features_tmp |= CPU_FEATURES_ARM_VFPV2;
-                            else if (r->Equals("neon"))  cpu_features_tmp |= CPU_FEATURES_ARM_NEON;
-#  elif defined(ARCHITECTURE_IA32)
+#  if defined(ARCHITECTURE_IA32)
                             if      (r->Equals("sse2"))   cpu_features_tmp |= CPU_FEATURES_IA32_SSE2;
                             else if (r->Equals("sse3"))   cpu_features_tmp |= CPU_FEATURES_IA32_SSE3;
                             else if (r->Equals("ssse3"))  cpu_features_tmp |= CPU_FEATURES_IA32_SSSE3;
                             else if (r->Equals("sse4_1")) cpu_features_tmp |= CPU_FEATURES_IA32_SSE4_1;
                             else if (r->Equals("sse4_2")) cpu_features_tmp |= CPU_FEATURES_IA32_SSE4_2;
-#  endif // ARCHITECTURE_ARM || ARCHITECTURE_IA32
+#  endif // ARCHITECTURE_IA32
                         }
 
                         if (cpu_features == -1)
@@ -745,36 +732,10 @@ void PosixSystemInfo::InitCPUInfo()
                 }
 # endif // OPSYSTEMINFO_CPU_FEATURES
 
-# ifdef OPSYSTEMINFO_CPU_ARCHITECTURE
-                if (key.Equals("CPU architecture"))
-                {
-                    CPUArchitecture architecture_tmp = CPU_ARCHITECTURE_UNKNOWN;
-                    long archNum;
-                    if (OpStatus::IsSuccess(key_value->Last().ToLong(&archNum)))
-                    {
-                        if      (archNum == 5) architecture_tmp = CPU_ARCHITECTURE_ARMV5;
-                        else if (archNum == 6) architecture_tmp = CPU_ARCHITECTURE_ARMV6;
-                        else if (archNum >= 7) architecture_tmp = CPU_ARCHITECTURE_ARMV7;
-                    }
-
-                    if (!cpu_architecture_found)
-                    {
-                        cpu_architecture_found = TRUE;
-                        cpu_architecture = architecture_tmp;
-                    }
-                    else if (cpu_architecture != architecture_tmp)
-                    {
-                        cpu_architecture = CPU_ARCHITECTURE_UNKNOWN;
-                    }
-                }
-# endif // OPSYSTEMINFO_CPU_ARCHITECTURE
             }
         }
     }
 
-# ifdef OPSYSTEMINFO_CPU_ARCHITECTURE
-    m_cpu_architecture = cpu_architecture;
-# endif // OPSYSTEMINFO_CPU_ARCHITECTURE
 # ifdef OPSYSTEMINFO_CPU_FEATURES
     m_cpu_features = cpu_features == -1 ? 0 : static_cast<unsigned int>(cpu_features);
 # endif // OPSYSTEMINFO_CPU_FEATURES

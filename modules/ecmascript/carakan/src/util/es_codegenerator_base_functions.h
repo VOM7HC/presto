@@ -47,102 +47,6 @@ ES_CodeGenerator_Base::Finalize(OpExecMemoryManager *execmem, const OpExecMemory
     execmem->FinalizeL(code);
 }
 
-#ifdef ES_FUNCTION_CONSTANT_DATA_SECTION
-OP_STATUS ES_CodeGenerator_Base::CreateDataSection(ES_NativeCodeBlock *ncblock)
-{
-    if (!first_constant)
-        return OpStatus::OK;
-
-    Constant *constant = first_constant;
-
-    unsigned size = 0;
-    int base_register_offset = 0;
-
-    char *data_section;
-
-#ifdef DEBUG_ENABLE_OPASSERT
-    unsigned initial_aligment = constant->alignment;
-#endif
-
-    while (constant)
-    {
-        if (constant->first_use || constant->address_of)
-        {
-            // It's assumed that constants are naturally aligned and sorted largest first.
-            OP_ASSERT(!(size & (constant->alignment - 1)));
-
-            constant->offset = size;
-            size += constant->size;
-        }
-        constant = constant->next;
-    }
-
-    if (!size)
-        return OpStatus::OK;
-
-    if (size > ES_DATA_SECTION_MAX_SIZE)
-        return OpStatus::ERR_NOT_SUPPORTED;
-
-    if (size > ES_DATA_SECTION_MAX_POSITIVE_OFFSET)
-        base_register_offset = size / 2;
-
-    data_section = (char *) op_malloc(size);
-
-    if (!data_section)
-        return OpStatus::ERR_NO_MEMORY;
-
-    OP_ASSERT(((INTPTR) data_section & (initial_aligment - 1)) == 0);
-
-    ncblock->SetDataSection(data_section, base_register_offset);
-
-    constant = first_constant;
-    while (constant)
-    {
-        if (constant->first_use || constant->address_of)
-        {
-            switch (constant->type)
-            {
-            case Constant::TYPE_INT:
-                reinterpret_cast<int *>(data_section)[0] = constant->value.i;
-                break;
-
-            case Constant::TYPE_DOUBLE:
-                reinterpret_cast<double *>(data_section)[0] = constant->value.d;
-                break;
-
-            case Constant::TYPE_2DOUBLE:
-                reinterpret_cast<double *>(data_section)[0] = constant->value.d2.d1;
-                reinterpret_cast<double *>(data_section)[1] = constant->value.d2.d2;
-                break;
-
-            case Constant::TYPE_POINTER:
-                reinterpret_cast<const void **>(data_section)[0] = constant->value.p;
-                break;
-            }
-
-            constant->instance = data_section;
-            constant->offset -= base_register_offset;
-
-            data_section += constant->size;
-        }
-        constant = constant->next;
-    }
-
-    constant = first_constant;
-    while (constant)
-    {
-        if (constant->address_of)
-        {
-            OP_ASSERT(constant->address_of->type == Constant::TYPE_POINTER);
-            *((void **) constant->address_of->instance) = constant->instance;
-        }
-
-        constant = constant->next;
-    }
-
-    return OpStatus::OK;
-}
-#endif // ES_FUNCTION_CONSTANT_DATA_SECTION
 
 void
 ES_CodeGenerator_Base::StartPrologue()
@@ -399,7 +303,6 @@ ES_CodeGenerator_Base::Constant::AddUse(ES_CodeGenerator_Base::Block *block, uns
     block->constant_use = &use->next_per_block;
 }
 
-#ifndef ES_FUNCTION_CONSTANT_DATA_SECTION
 void
 ES_CodeGenerator_Base::Constant::AddInstance(unsigned offset, OpMemGroup *arena)
 {
@@ -409,7 +312,6 @@ ES_CodeGenerator_Base::Constant::AddInstance(unsigned offset, OpMemGroup *arena)
     instance->next = first_instance;
     first_instance = instance;
 }
-#endif // !ES_FUNCTION_CONSTANT_DATA_SECTION
 
 ES_CodeGenerator_Base::Constant *
 ES_CodeGenerator_Base::NewConstant(int i, unsigned alignment)
@@ -504,12 +406,7 @@ ES_CodeGenerator_Base::AddressOf(Constant *constant)
 void *
 ES_CodeGenerator_Base::GetBlobStorage(void *base, Constant *constant)
 {
-#ifdef ES_FUNCTION_CONSTANT_DATA_SECTION
-        OP_ASSERT(constant->type == Constant::TYPE_BLOB);
-        return constant->instance;
-#else // ES_FUNCTION_CONSTANT_DATA_SECTION
         return (constant->first_use || constant->address_of) ? static_cast<char *>(base) + constant->first_instance->offset : NULL;
-#endif // ES_FUNCTION_CONSTANT_DATA_SECTION
 }
 
 #ifdef NATIVE_DISASSEMBLER_ANNOTATION_SUPPORT
@@ -528,18 +425,6 @@ ES_CodeGenerator_Base::Annotate(const uni_char *string, unsigned length)
 
 #endif // NATIVE_DISASSEMBLER_ANNOTATION_SUPPORT
 
-#ifdef ES_FUNCTION_CONSTANT_DATA_SECTION
-void
-ES_CodeGenerator_Base::Block::AddDataSectionPointerLoad(unsigned offset, OpMemGroup *arena)
-{
-    DataSectionPointer *load = OP_NEWGRO_L(DataSectionPointer, (), arena);
-
-    load->offset = offset;
-
-    load->next = first_data_section_pointer;
-    first_data_section_pointer = load;
-}
-#endif // ES_FUNCTION_CONSTANT_DATA_SECTION
 
 ES_CodeGenerator_Base::Block *
 ES_CodeGenerator_Base::AddBlock(BOOL start_prologue)
@@ -555,15 +440,9 @@ ES_CodeGenerator_Base::AddBlock(BOOL start_prologue)
     block->end = UINT_MAX;
     block->actual_start = UINT_MAX;
     block->jump_condition = ES_NATIVE_NOT_A_JUMP;
-#ifdef ES_CODEGENERATOR_RELATIVE_CALLS
-    block->relative_calls = NULL;
-#endif // ES_CODEGENERATOR_RELATIVE_CALLS
 #ifdef NATIVE_DISASSEMBLER_ANNOTATION_SUPPORT
     block->annotations = NULL;
 #endif // NATIVE_DISASSEMBLER_ANNOTATION_SUPPORT
-#ifdef ES_FUNCTION_CONSTANT_DATA_SECTION
-    block->first_data_section_pointer = NULL;
-#endif // ES_FUNCTION_CONSTANT_DATA_SECTION
     block->next_with_jump = NULL;
     block->first_constant_use = NULL;
     block->constant_use = &block->first_constant_use;

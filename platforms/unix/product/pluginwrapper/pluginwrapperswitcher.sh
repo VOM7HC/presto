@@ -1,19 +1,9 @@
 #!/bin/sh
 #
-# This script chooses a plugin wrapper based on the arguments given to it
+# Starts the plugin wrapper. Opera on Linux is 64-bit only and ships only the
+# native (x86-64) wrapper, so the wrapper is always "native". Any -type
+# argument is passed through to the wrapper unchanged.
 
-wrappertype="native"
-takenext=""
-for arg in "$@"; do
-	if [ $takenext ]; then
-		wrappertype=${arg}
-		break
-	fi
-	if [ "${arg}" = "-type" ]; then
-		takenext="yes"
-	fi
-done
-
-wrapper="$0"-"${wrappertype}"
+wrapper="$0"-native
 
 exec ${OPERA_PLUGINWRAPPER_PREFIX} "$wrapper" "$@"

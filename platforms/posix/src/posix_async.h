@@ -56,7 +56,7 @@
 #ifdef POSIX_OK_DNS
 #include "modules/pi/network/OpHostResolver.h"
 # if defined(THREAD_SUPPORT) && defined(POSIX_DNS_GETHOSTBYNAME)
-#  if ! (defined(POSIX_GHBN_2R7) || defined(POSIX_GHBN_2R6) || defined(POSIX_GHBN_R5) || defined(POSIX_GHBN_R3))
+#  if !defined(POSIX_GHBN_2R7)
 #define POSIX_DNS_LOCKING // Using a gethostbyname variant that isn't thread-safe, in threaded environment.
 #  endif
 # endif // THREAD_SUPPORT && gethostbyname

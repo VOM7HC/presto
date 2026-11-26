@@ -54,9 +54,6 @@ enum ES_NativeJumpCondition
 
 enum { ES_NATIVE_MAXIMUM_INSTRUCTION_LENGTH = 15 };
 
-#ifndef ARCHITECTURE_AMD64
-#define ES_CODEGENERATOR_RELATIVE_CALLS
-#endif // ARCHITECTURE_AMD64
 
 #include "modules/ecmascript/carakan/src/util/es_codegenerator_base.h"
 
@@ -83,7 +80,6 @@ public:
         REG_SI,
         REG_DI,
 
-#ifdef ARCHITECTURE_AMD64
         REG_R8,
         REG_R9,
         REG_R10,
@@ -92,7 +88,6 @@ public:
         REG_R13,
         REG_R14,
         REG_R15,
-#endif // ARCHITECTURE_AMD64
 
         REG_MAXIMUM
     };
@@ -128,11 +123,7 @@ public:
         SCALE_4 = 2,
         SCALE_8 = 3,
 
-#ifdef ARCHITECTURE_AMD64
         SCALE_POINTER = SCALE_8
-#else // ARCHITECTURE_AMD64
-        SCALE_POINTER = SCALE_4
-#endif // ARCHITECTURE_AMD64
     };
 
     enum OperandSize
@@ -141,13 +132,8 @@ public:
         OPSIZE_16 = 2,
         OPSIZE_32 = 4,
         OPSIZE_64 = 8,
-#ifdef ARCHITECTURE_AMD64
         OPSIZE_DEFAULT = OPSIZE_32,
         OPSIZE_POINTER = OPSIZE_64,
-#else // ARCHITECTURE_AMD64
-        OPSIZE_DEFAULT = OPSIZE_32,
-        OPSIZE_POINTER = OPSIZE_32
-#endif // ARCHITECTURE_AMD64
     };
 
     class Operand
@@ -167,24 +153,13 @@ public:
         Operand(Register base, Register index, Scale scale) : type(TYPE_MEMORY), base(base), index(index), scale(scale), disp(0), immediate(0), pointer(0) {}
         Operand(Register base, Register index, Scale scale, int disp) : type(TYPE_MEMORY), base(base), index(index), scale(scale), disp(disp), immediate(0), pointer(0) {}
         Operand(const void *pointer, Type type) : type(type), base(REG_NONE), index(REG_NONE), scale(SCALE_1), disp(0), immediate(0), pointer(pointer) {}
-#ifdef ARCHITECTURE_AMD64
         Operand(int immediate) : type(TYPE_IMMEDIATE), base(REG_NONE), index(REG_NONE), scale(SCALE_1), disp(0), immediate(immediate), pointer(0) {}
         Operand(INTPTR immediate) : type(TYPE_IMMEDIATE64), base(REG_NONE), index(REG_NONE), scale(SCALE_1), disp(0), immediate(immediate), pointer(0) {}
         Operand(Constant *constant) : type(TYPE_CONSTANT), base(REG_NONE), index(REG_NONE), scale(SCALE_1), disp(INT_MAX), immediate(0), pointer(0), constant(constant) {}
-#else // ARCHITECTURE_AMD64
-        Operand(INTPTR immediate) : type(TYPE_IMMEDIATE), base(REG_NONE), index(REG_NONE), scale(SCALE_1), disp(0), immediate(immediate), pointer(0) {}
-        Operand(Constant *constant) : type(TYPE_CONSTANT), base(REG_NONE), index(REG_NONE), scale(SCALE_1), disp(INT_MAX), immediate(0), pointer(0), constant(constant) {}
-#endif // ARCHITECTURE_AMD64
 
-#ifdef ARCHITECTURE_AMD64
         inline BOOL UseREX() const;
-#endif // ARCHITECTURE_AMD64
 
-#ifdef ARCHITECTURE_AMD64
         BOOL UseSIB() const { return type == TYPE_MEMORY && ((base & 7) == REG_SP || base == REG_NONE || index != REG_NONE); }
-#else // ARCHITECTURE_AMD64
-        BOOL UseSIB() const { return type == TYPE_MEMORY && ((base & 7) == REG_SP || index != REG_NONE); }
-#endif // ARCHITECTURE_AMD64
         BOOL UseDisp8() const { return type == TYPE_MEMORY && ((disp != 0 || (base & 7) == REG_BP) && disp >= -128 && disp <= 127 && base != REG_NONE); }
         BOOL UseDisp32() const { return type == TYPE_MEMORY && disp != 0 && (disp < -128 || disp > 127 || base == REG_NONE) || type == TYPE_CONSTANT; }
 
@@ -212,16 +187,9 @@ public:
     static Operand REGISTER(Register reg) { return Operand(Operand::TYPE_REGISTER, reg); }
     static Operand MEMORY(Register base, int disp = 0) { return Operand(base, disp); }
     static Operand MEMORY(Register base, Register index, Scale scale, int disp = 0) { return Operand(base, index, scale, disp); }
-#ifdef ARCHITECTURE_AMD64
     static Operand MEMORY(const void *pointer) { return Operand(pointer, Operand::TYPE_MEMORY); }
     static Operand CONSTANT(Constant *constant) { return Operand(constant); }
     static Operand IMMEDIATE(INTPTR immediate) { if (immediate >= INT_MIN && immediate <= INT_MAX) return Operand(static_cast<int>(immediate)); else return Operand(immediate); }
-#else // ARCHITECTURE_AMD64
-    static Operand MEMORY(const void *pointer) { return Operand(REG_NONE, reinterpret_cast<INTPTR>(pointer)); }
-    static Operand IMMEDIATE(INTPTR immediate) { return Operand(immediate); }
-    static Operand IMMEDIATE(void *pointer) { return Operand(pointer, Operand::TYPE_IMMEDIATE); }
-    static Operand CONSTANT(Constant *constant) { return Operand(constant); }
-#endif // ARCHITECTURE_AMD64
     static Operand ZERO() { return IMMEDIATE(static_cast<INTPTR>(0)); }
 
     static BOOL IsSameRegister(const Operand &op1, const Operand &op2) { return op1.type == Operand::TYPE_REGISTER && op2.type == Operand::TYPE_REGISTER && op1.base == op2.base; }
@@ -386,9 +354,7 @@ private:
     inline void Write(short i);
     inline void Write(int i);
     inline void Write(unsigned u);
-#ifdef ARCHITECTURE_AMD64
     inline void Write(INTPTR i);
-#endif // ARCHITECTURE_AMD64
     inline void Write(double d);
     inline void Write(const void *p);
 

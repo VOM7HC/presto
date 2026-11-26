@@ -9,12 +9,6 @@
 #ifdef POSIX_OK_SIGNAL
 #include "platforms/posix/posix_signal_watcher.h"
 
-#ifdef sun
-/* On sun, actual signal is one-shot, reverting to SIG_DFL, which is terminate;
- * sun's sigset does what signal does elsewhere, so use it instead. */
-#define signal sigset
-#endif
-
 void PosixSignalWatcher::SigClear()
 {
 	sigemptyset(m_mask);

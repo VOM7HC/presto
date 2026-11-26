@@ -149,7 +149,7 @@ BOOL PosixFolderLister::Next()
 	union
 	{
 		struct dirent d;
-		/* DSK-253570: Solaris's readdir_r will happily copy more data into
+		/* DSK-253570: some readdir_r implementations copy more data into
 		 * d_name than the declared size of the array; so make sure we at least
 		 * own the space it'll be using, to prevent it doing any harm when it
 		 * does this.  Fortunately, d_name is the last field in the struct ...

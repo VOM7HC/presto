@@ -11,23 +11,9 @@
 
 #ifdef ES_NATIVE_SUPPORT
 
-#if IEEE_BITS_HI
-#  define VALUE_DVALUEH_OFFSET 4
-#  define VALUE_DVALUEL_OFFSET 0
-#else // IEEE_BITS_HI
-#  define VALUE_DVALUEH_OFFSET 0
-#  define VALUE_DVALUEL_OFFSET 4
-#endif // IEEE_BITS_HI
-
-#ifdef ES_VALUES_AS_NANS
-#  define VALUE_TYPE_OFFSET VALUE_DVALUEH_OFFSET
-#  define VALUE_IVALUE_OFFSET VALUE_DVALUEL_OFFSET
-#  define VALUE_DVALUE_OFFSET 0
-#else // ES_VALUES_AS_NANS
 #  define VALUE_TYPE_OFFSET 0
 #  define VALUE_IVALUE_OFFSET 8
 #  define VALUE_DVALUE_OFFSET 8
-#endif // ES_VALUES_AS_NANS
 
 #if defined(_DEBUG) && defined(NATIVE_DISASSEMBLER_SUPPORT)
 # define ES_DUMP_REGISTER_ALLOCATIONS
@@ -97,11 +83,7 @@ ES_NativeStackFrame::GetVariableObject(ES_NativeStackFrame *stack_frame)
 {
     ES_Code *code = GetCode(stack_frame);
     if (code->type == ES_Code::TYPE_FUNCTION && code->CanHaveVariableObject())
-#ifdef ARCHITECTURE_MIPS
-        return reinterpret_cast<ES_Object **>(stack_frame)[-5];
-#else
         return reinterpret_cast<ES_Object **>(stack_frame)[-4];
-#endif
     else
         return NULL;
 }
@@ -111,11 +93,7 @@ ES_NativeStackFrame::SetVariableObject(ES_NativeStackFrame *stack_frame, ES_Obje
 {
     OP_ASSERT(GetCode(stack_frame)->type == ES_Code::TYPE_FUNCTION && GetCode(stack_frame)->CanHaveVariableObject());
 
-#ifdef ARCHITECTURE_MIPS
-    reinterpret_cast<ES_Object **>(stack_frame)[-5] = variable_object;
-#else
     reinterpret_cast<ES_Object **>(stack_frame)[-4] = variable_object;
-#endif
 }
 
 /* static */ inline ES_NativeStackFrame *
@@ -126,13 +104,7 @@ ES_NativeStackFrame::GetNextFrame(ES_NativeStackFrame *stack_frame)
 
 /* Only one of these will actually define anything. */
 #include "modules/ecmascript/carakan/src/compiler/es_native_ia32.h"
-#include "modules/ecmascript/carakan/src/compiler/es_native_arm.h"
-#include "modules/ecmascript/carakan/src/compiler/es_native_mips.h"
 
-#if 0
-#include "modules/ecmascript/carakan/src/util/es_codegenerator_superh.h"
-#include "modules/ecmascript/carakan/src/util/es_codegenerator_powerpc.h"
-#endif // 0
 
 #endif // ES_NATIVE_SUPPORT
 #endif // ES_NATIVE_ARCH_H

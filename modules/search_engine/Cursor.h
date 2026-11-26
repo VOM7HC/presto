@@ -435,7 +435,7 @@ public:
 	}
 
 	/**
-	 * typecasting to anything else than char * might cause a bus error on sparc solaris
+	 * typecasting to anything else than char * might cause a bus error on some SPARC systems
 	 * because of byte alignment
 	 * @return address of the field's data
 	 */

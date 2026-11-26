@@ -3,10 +3,6 @@
 #ifndef ES_VALUE_INLINES_H
 #define ES_VALUE_INLINES_H
 
-#ifdef ES_VALUES_AS_NANS
-#define private_type other.type
-#define private_value other.value
-#endif
 
 inline ES_ValueType
 ES_Value_Internal::TypeTag() const
@@ -17,29 +13,16 @@ ES_Value_Internal::TypeTag() const
 inline ES_ValueType
 ES_Value_Internal::Type() const
 {
-#if defined(ES_VALUES_AS_NANS)
-    if (private_type <= ESTYPE_DOUBLE)
-        return ESTYPE_DOUBLE;
-#endif
     return private_type;
 }
 
 /* static */ inline unsigned
 ES_Value_Internal::TypeBits(ES_ValueType type)
 {
-#ifdef ES_VALUES_AS_NANS
-    if (type <= ESTYPE_DOUBLE)
-        return ESTYPE_BITS_DOUBLE;
-    else if (type == ESTYPE_INT32_OR_DOUBLE)
-        return ESTYPE_BITS_INT32 | ESTYPE_BITS_DOUBLE;
-    else
-        return static_cast<ES_ValueTypeBits>(1 << (ESTYPE_OBJECT - type));
-#else // ES_VALUES_AS_NANS
     if (type == ESTYPE_UNDEFINED)
         return ESTYPE_BITS_UNDEFINED;
     else
         return static_cast<ES_ValueTypeBits>(type << 1);
-#endif // ES_VALUES_AS_NANS
 }
 
 /* static */ inline ES_ValueType
@@ -111,22 +94,13 @@ ES_Value_Internal::IsBoolean() const
 inline BOOL
 ES_Value_Internal::IsNumber() const
 {
-#if defined(ES_VALUES_AS_NANS)
-    // Tests for DOUBLE or INT32:
-    return private_type <= ESTYPE_INT32;
-#else
     return (private_type & ESTYPE_INT32_OR_DOUBLE) != 0;
-#endif
 }
 
 inline BOOL
 ES_Value_Internal::IsDouble() const
 {
-#ifdef ES_VALUES_AS_NANS
-    return private_type <= ESTYPE_DOUBLE;
-#else
     return private_type == ESTYPE_DOUBLE;
-#endif
 }
 
 inline BOOL
@@ -317,18 +291,8 @@ ES_Value_Internal::SetNumber(double number)
 inline void
 ES_Value_Internal::SetDouble(double number)
 {
-#ifdef ES_VALUES_AS_NANS
-    double_value = number;
-    if (op_isnan(number))
-    //if (private_type > ESTYPE_DOUBLE)
-    {
-        // NaN conversion
-        private_type = ESTYPE_DOUBLE;
-    }
-#else
     private_type = ESTYPE_DOUBLE;
     private_value.number = number;
-#endif
 }
 
 inline void
@@ -340,12 +304,7 @@ ES_Value_Internal::SetUInt32(UINT32 number)
     }
     else
     {
-# ifdef ES_VALUES_AS_NANS
-        // We know this is not NaN
-        double_value = UNSIGNED2DOUBLE(number);
-# else
         SetDouble(UNSIGNED2DOUBLE(number));
-# endif
     }
 }
 
@@ -480,11 +439,7 @@ inline double
 ES_Value_Internal::GetDouble() const
 {
     OP_ASSERT(IsDouble());
-#ifdef ES_VALUES_AS_NANS
-    return double_value;
-#else
     return private_value.number;
-#endif
 }
 
 inline INT32
@@ -548,7 +503,6 @@ ES_Value_Internal::GetBoxed_ref()
     return private_value.boxed;
 }
 
-#ifndef ES_VALUES_AS_NANS
 
 inline unsigned
 ES_Value_Internal::GetExtra() const
@@ -562,7 +516,6 @@ ES_Value_Internal::SetExtra(unsigned extra)
     private_extra = extra;
 }
 
-#endif
 
 inline ES_Boxed*
 ES_Value_Internal::GetDecodedBoxed() const
@@ -801,11 +754,7 @@ ES_Value_Internal::ConvertL(ES_Execution_Context *context, char format)
 /* static */ inline void
 ES_Value_Internal::Memcpy(ES_Value_Internal &dst, char *src, ES_StorageType type)
 {
-#ifdef ES_VALUES_AS_NANS
-    if (type == ES_STORAGE_WHATEVER || type == ES_STORAGE_DOUBLE)
-#else
     if (type == ES_STORAGE_WHATEVER)
-#endif // ES_VALUES_AS_NANS
         dst = *reinterpret_cast<ES_Value_Internal*>(src);
     else
     {
@@ -815,11 +764,9 @@ ES_Value_Internal::Memcpy(ES_Value_Internal &dst, char *src, ES_StorageType type
             dst.private_type = ESTYPE_NULL;
         else
         {
-#ifndef ES_VALUES_AS_NANS
             if (type > LAST_SIZE_4)
                 dst.private_value = *reinterpret_cast<ES_ValueUnion*>(src);
             else
-#endif // ES_VALUES_AS_NANS
                 *reinterpret_cast<unsigned*>(&dst.private_value) = *reinterpret_cast<unsigned *>(src);
 
             dst.private_type = ConvertToValueType(type);
@@ -844,11 +791,7 @@ ES_Value_Internal::Memcpy(char *dst, const ES_Value_Internal &src, ES_StorageTyp
     OP_ASSERT(!src.IsObject() || src.GetObject() != NULL);
     OP_ASSERT(!src.IsString() || src.GetString() != NULL);
 
-#ifdef ES_VALUES_AS_NANS
-    if (type == ES_STORAGE_WHATEVER || type == ES_STORAGE_DOUBLE)
-#else
     if (type == ES_STORAGE_WHATEVER)
-#endif // ES_VALUES_AS_NANS
         *reinterpret_cast<ES_Value_Internal*>(dst) = src;
     else if (type == ES_STORAGE_NULL || ES_Layout_Info::IsNullable(type) && src.IsNull())
         *reinterpret_cast<UINTPTR*>(dst) = 0;
@@ -1047,9 +990,5 @@ EqDouble(double a, double b)
         return a == b;
 }
 
-#ifdef ES_VALUES_AS_NANS
-#undef private_type
-#undef private_value
-#endif
 
 #endif // ES_VALUE_INLINES_H

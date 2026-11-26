@@ -734,40 +734,13 @@ public:
 	virtual OP_STATUS GetProcessTime(double *time) = 0;
 #endif // OPSYSTEMINFO_GETPROCESSTIME
 
-#ifdef OPSYSTEMINFO_CPU_ARCHITECTURE
-	enum CPUArchitecture
-	{
-		CPU_ARCHITECTURE_UNKNOWN = 0
-
-#ifdef ARCHITECTURE_ARM
-		, CPU_ARCHITECTURE_ARMV5
-		, CPU_ARCHITECTURE_ARMV6
-		, CPU_ARCHITECTURE_ARMV7
-#endif // ARCHITECTURE_ARM
-	};
-
-	/** Returns the Architecture of the CPU Opera is run on. The version is
-     *  is detected at run-time, to enable the use of more advanced CPU
-     *  instructions than could be detected at compile-time (for instance,
-     *  assembler optimized routines can use ARMv6 instructions if supported on
-     *  a device, even if the binary was compiled for ARMv5).
-	 *
-	 * @return The CPU architecture identifier. If unknown, the function returns
-	 *         CPU_ARCHITECTURE_UNKNOWN.
-	 */
-	virtual CPUArchitecture GetCPUArchitecture() = 0;
-#endif // OPSYSTEMINFO_CPU_ARCHITECTURE
 
 #if defined OPSYSTEMINFO_CPU_FEATURES
 	enum CPUFeatures
 	{
 		CPU_FEATURES_NONE = 0
 
-#if defined ARCHITECTURE_ARM
-		, CPU_FEATURES_ARM_VFPV2 = (1 << 0)	///< ARM VFPv2 floating point
-		, CPU_FEATURES_ARM_VFPV3 = (1 << 1)	///< ARM VFPv3 floating point
-		, CPU_FEATURES_ARM_NEON  = (1 << 2)	///< Support for ARM NEON SIMD instructions
-#elif defined ARCHITECTURE_IA32
+#if defined ARCHITECTURE_IA32
 		, CPU_FEATURES_IA32_SSE2   = (1 << 0)
 		, CPU_FEATURES_IA32_SSE3   = (1 << 1)
 		, CPU_FEATURES_IA32_SSSE3  = (1 << 2)

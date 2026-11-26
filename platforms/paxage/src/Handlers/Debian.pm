@@ -38,7 +38,7 @@ sub done($) {
 	my $self = shift;
 	$self->{fh}->done() or return 0;
 	$self->{conf}->{scheduler}->scheduleCommand(
-		"fakeroot dpkg-deb -Zlzma -z9 -b $self->{conf}->{temp}/$self->{stem} $self->{conf}->{outdir}/$self->{stem}.deb >/dev/null",
+		"fakeroot dpkg-deb -Zxz -z9 -b $self->{conf}->{temp}/$self->{stem} $self->{conf}->{outdir}/$self->{stem}.deb >/dev/null",
 		"$self->{stem}.deb");
 	return 1;
 }
@@ -80,10 +80,6 @@ sub getFileSummary($$) {
 				if ($dep =~ /^(.+) \(>= (.*)\)/) {
 					# Drop version info not based on symbols (too strict).
 					$dep = $1 unless -e "/var/lib/dpkg/info/$1.symbols";
-				}
-				# DSK-379258 Ugly hack to jump over extra libc6 dep on 32-bit
-				if ($1 eq "libc6" and $2 =~ m/^2\.3\..*/) {
-					next;
 				}
 				push @deps, $dep;
 			}

@@ -15,16 +15,8 @@
 #include "platforms/posix/posix_native_util.h"
 #include "platforms/posix/posix_logger.h"
 
-#ifdef __hpux__
-# include <dl.h>
-# define RTLD_NOW		BIND_IMMEDIATE
-# define RTLD_LAZY		BIND_DEFERRED
-# define dlopen(f, r) shl_load(f, r, 0L)
-# define dlclose(h) shl_unload((shl_t)h)
-#else
 # include <dlfcn.h>
 typedef void * shl_t;
-#endif
 
 #include <stdlib.h>
 #include <unistd.h>
@@ -88,13 +80,11 @@ OP_STATUS PosixSharedLibrary::Load(const uni_char* dll_name)
 	m_handle = dlopen(file.get(), mode);
 	if (m_handle == NULL)
 	{
-# ifndef __hpux__
 		if (dll_name[0] == PATHSEPCHAR && access(file.get(), R_OK) != 0)
 			return OpStatus::ERR_FILE_NOT_FOUND;
 
 		else if (const char *bad = dlerror())
 			Log(NORMAL, "opera (dlopen): %s\n", bad);
-# endif // !__hpux__
 
 		return OpStatus::ERR;
 	}
@@ -120,11 +110,6 @@ OP_STATUS PosixSharedLibrary::Unload()
 # ifdef DLL_NAME_LOOKUP_SUPPORT // SYSTEM_DLL_NAME_LOOKUP
 void *PosixSharedLibrary::GetSymbolAddress(const char* symbol_name) const
 {
-#  ifdef __hpux__
-	void *symbol;
-	if (shl_findsym(&m_handle, symbol_name, TYPE_UNDEFINED, &symbol) != 0)
-		return NULL;
-#  else
 	// Clear unchecked error.
 	dlerror();
 	void *symbol = dlsym(m_handle, symbol_name);
@@ -133,7 +118,6 @@ void *PosixSharedLibrary::GetSymbolAddress(const char* symbol_name) const
 		Log(NORMAL, "opera (dlsym): %s\n", bad);
 		return NULL;
 	}
-#  endif // __hpux__
 
 	return symbol;
 }

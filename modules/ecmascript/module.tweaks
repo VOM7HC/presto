@@ -161,7 +161,7 @@ TWEAK_ES_NATIVE_SUPPORT								jl
 	Define			: ECMASCRIPT_NATIVE_SUPPORT
 	Enabled for		: desktop, smartphone, tv
 	Disabled for		: minimal, mini
-	Depends on		: ARCHITECTURE_IA32 || ARCHITECTURE_ARM || ARCHITECTURE_MIPS
+	Depends on		: ARCHITECTURE_IA32
 
 
 TWEAK_ES_NATIVE_STACK_ALIGNMENT							jl
@@ -175,19 +175,6 @@ TWEAK_ES_NATIVE_STACK_ALIGNMENT							jl
 	Category		: memory, performance
 	Define			: ES_STACK_ALIGNMENT
 	Value			: 0
-	Disabled for		: desktop, smartphone, tv, minimal
-	Depends on		: ARCHITECTURE_IA32, TWEAK_ES_NATIVE_SUPPORT
-
-
-TWEAK_ES_GCC_STACK_REALIGNMENT							jl
-
-	Enable use of __attribute__((force_align_arg_pointer)) on all C++
-	functions called by JIT code to make the C++ compiler emit instructions
-	that aligns the stack pointer.  Only usable with GCC on x86, and not in
-	64-bit builds (where GCC instead warns about ignoring the attribute.)
-
-	Category		: memory, performance
-	Define			: ES_GCC_STACK_REALIGNMENT
 	Disabled for		: desktop, smartphone, tv, minimal
 	Depends on		: ARCHITECTURE_IA32, TWEAK_ES_NATIVE_SUPPORT
 

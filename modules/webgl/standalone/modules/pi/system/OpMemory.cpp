@@ -57,10 +57,6 @@ OpMemory::WriteExecDone(const OpMemSegment* mseg, void* ptr, size_t size)
 {
 	mprotect(mseg->address, mseg->size, PROT_READ | PROT_EXEC);
 
-#ifdef ARCHITECTURE_ARM
-	/* GCC apparently defines this function.  Solves mysterious problems. */
-	__clear_cache(ptr, static_cast<char *>(ptr) + size);
-#endif // ARCHITECTURE_ARM
 
 	return OpStatus::OK;
 }

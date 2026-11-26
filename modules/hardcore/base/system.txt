@@ -4,33 +4,9 @@
 
 SYSTEM_ARCHITECTURE_IA32					jl
 
-	The target CPU architecture is Intel IA32 (AKA x86), either 32 or 64 bits.
+	The target CPU architecture is x86-64 (AMD64). 32-bit x86 is no longer supported.
 
 	Defines  : ARCHITECTURE_IA32
-
-SYSTEM_ARCHITECTURE_ARM						jl
-
-	The target CPU architecture is ARM.
-
-	Defines  : ARCHITECTURE_ARM
-
-SYSTEM_ARCHITECTURE_MIPS					jl
-
-	The target CPU architecture is MIPS.
-
-	Defines  : ARCHITECTURE_MIPS
-
-SYSTEM_ARCHITECTURE_SUPERH					jl
-
-	The target CPU architecture is SuperH (SH-n).
-
-	Defines  : ARCHITECTURE_SUPERH
-
-SYSTEM_ARCHITECTURE_POWERPC					jl
-
-	The target CPU architecture is PowerPC.
-
-	Defines  : ARCHITECTURE_POWERPC
 
 SYSTEM_BIG_ENDIAN							kilsmo
 

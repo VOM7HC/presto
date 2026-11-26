@@ -45,9 +45,6 @@ linkfile attributes.
       <target type="plugins">
         <file name="operapluginwrapper-native" mode="bin" scandeps="true" />
       </target>
-      <target type="plugins-dual">
-        <file name="operapluginwrapper-ia32-linux" mode="bin" scandeps="false" />
-      </target>
     </source>
     <source path="platforms/unix/product/pluginwrapper">
       <target type="plugins">
@@ -141,13 +138,6 @@ linkfile attributes.
         <target type="x86_64">
           <source path="platforms/paxage/ini">
             <file name="pluginpath.ini" from="pluginpath-Linux-x86_64.ini" process="macro" />
-          </source>
-        </target>
-      </target>
-      <target type="FreeBSD">
-        <target type="x86_64">
-          <source path="platforms/paxage/ini">
-            <file name="pluginpath.ini" from="pluginpath-FreeBSD-x86_64.ini" process="macro" />
           </source>
         </target>
       </target>

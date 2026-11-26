@@ -22,15 +22,11 @@ class UnixOpCamera;
 
 class UnixOpCameraManager
 	: public OpCameraManager
-#ifndef __FreeBSD__
 	, public PosixSelectListener
-#endif // __FreeBSD__
 {
 public:
-#ifndef __FreeBSD__	
 	static const int MAX_NL_MSG_LEN = 256;
 	static const int NETLINK_MONITOR_KERNEL_GROUP = 1;
-#endif // __FreeBSD__
 
 	UnixOpCameraManager();
 	~UnixOpCameraManager();
@@ -38,30 +34,24 @@ public:
 	virtual OP_STATUS GetCameraDevices(OpVector<OpCamera>* camera_devices);
 	virtual void SetCameraDeviceListener(OpCameraDeviceListener* listener) { m_device_listener = listener; }
 
-#ifndef __FreeBSD__
 	// PosixSelectListener
 	virtual void OnReadReady(int fd);
 	virtual void OnError(int fd, int err) {}
 	virtual void OnDetach(int fd) {}
-#endif // __FreeBSD__
 
 private:
 	void GetCameraDevices();
 	OP_STATUS AddCamera(const char* dev_node_name);
 	OP_STATUS RemoveCamera(const char* dev_node_name);
 
-#ifndef __FreeBSD__
 	void InitNetlinkListener();
 	void ParseBuffer(char* buffer);
 	void ParseLine(OpStringC8 line);
-#endif // __FreeBSD__
 
 	OpCameraDeviceListener* m_device_listener;
 	OpAutoVector<UnixOpCamera> m_cameras;
 
-#ifndef __FreeBSD__
 	int m_netlink_socket;
-#endif // __FreeBSD__
 };
 
 /**

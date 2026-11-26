@@ -16,6 +16,11 @@ ifdef CROSS
 	VPX_TARGET_OPTION = --target=generic-gnu
 endif
 
+# Linux builds are x86-64 only: name the libvpx target explicitly.
+ifeq ($(shell uname -s),Linux)
+VPX_TARGET_OPTION ?= --target=x86_64-linux-gcc
+endif
+
 # Build every requested macOS architecture. Xcode's ARCHS setting reaches this
 # legacy target through project-skeleton.txt; falling back to the host keeps
 # manual native builds working.

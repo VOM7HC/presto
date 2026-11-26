@@ -91,13 +91,6 @@ API_UTIL_CREATE_UNIQUE_FILENAME		ed
 
 	Import if: TWEAK_VEGA_POSTSCRIPT_PRINTING
 
-API_PI_OPSYSTEMINFO_CPU_ARCHITECTURE		jadahl
-
-	Used to do runtime determination of what optimizations can be used depending
-	on the architecture (ARMv5, ARMv6, ARMv7 etc).
-
-	Import if: ARCHITECTURE_ARM && TWEAK_VEGA_USE_ASM
-
 API_PI_OPSYSTEMINFO_CPU_FEATURES			jadahl
 
 	Used to detect what features the host CPU supports.

@@ -322,15 +322,11 @@
 #define SYSTEM_NTOHS								YES
 #define SYSTEM_GUID									YES
 #define SYSTEM_FORCE_INLINE							YES
-#define SYSTEM_ARCHITECTURE_ARM						NO
 #if defined(_M_ARM64)
 #define SYSTEM_ARCHITECTURE_IA32					NO
 #else
 #define SYSTEM_ARCHITECTURE_IA32					YES
 #endif
-#define SYSTEM_ARCHITECTURE_MIPS					NO
-#define SYSTEM_ARCHITECTURE_POWERPC					NO
-#define SYSTEM_ARCHITECTURE_SUPERH					NO
 #define SYSTEM_CAN_DELETE_OPEN_FILE					NO
 #define SYSTEM_GETENV								YES
 #define SYSTEM_PUTENV								YES
@@ -348,7 +344,7 @@
 #define ARCHITECTURE_AMD64_WINDOWS
 #define ARCHITECTURE_AMD64
 #elif defined(_M_ARM64)
-// Keep ARM64 distinct from the legacy 32-bit ARM JIT and assembly paths.
+// ARM64 has no native JIT yet; 32-bit ARM is rejected at the top of this file.
 #define ARCHITECTURE_ARM64
 #endif
 

@@ -949,8 +949,6 @@ void X11Globals::ShowOperaVersion(BOOL full_version, BOOL show_in_dialog, Deskto
 	str.AppendFormat(" Build %d"
 #if defined(__linux__)
 			" for Linux"
-#elif defined(__FreeBSD__)
-			" for FreeBSD"
 #endif
 #if defined(__x86_64__)
 			" x86_64"

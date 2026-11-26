@@ -245,9 +245,6 @@ private:
     unsigned int m_cpu_features;
 # endif // OPSYSTEMINFO_CPU_FEATURES
 
-# ifdef OPSYSTEMINFO_CPU_ARCHITECTURE
-    CPUArchitecture m_cpu_architecture;
-# endif // OPSYSTEMINFO_CPU_ARCHITECTURE
 
 public:
 # ifdef OPSYSTEMINFO_CPU_FEATURES
@@ -258,13 +255,6 @@ public:
     }
 # endif // OPSYSTEMINFO_CPU_FEATURES
 
-# ifdef OPSYSTEMINFO_CPU_ARCHITECTURE
-    virtual OpSystemInfo::CPUArchitecture GetCPUArchitecture()
-    {
-        InitCPUInfo();
-        return m_cpu_architecture;
-    }
-# endif // OPSYSTEMINFO_CPU_ARCHITECTURE
 
 #endif // POSIX_USE_PROC_CPUINFO
 };

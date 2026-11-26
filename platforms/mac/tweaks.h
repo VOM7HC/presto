@@ -60,10 +60,6 @@
 #undef   TWEAK_DOM_REVERSE_CTRL_AND_META_IN_DOM_EVENTS
 #define  TWEAK_DOM_REVERSE_CTRL_AND_META_IN_DOM_EVENTS                     YES
 
-#if TARGET_CPU_X86
-# undef   TWEAK_ES_GCC_STACK_REALIGNMENT
-# define  TWEAK_ES_GCC_STACK_REALIGNMENT                                   YES
-#endif
 
 #undef   TWEAK_ES_NATIVE_STACK_ALIGNMENT
 #define  TWEAK_ES_NATIVE_STACK_ALIGNMENT                                   YES

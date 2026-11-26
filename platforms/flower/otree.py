@@ -39,7 +39,7 @@ class ModuleSet(object):
         @param name The name of the module set.
         """
         self.name = name
-        if sys.platform.startswith('linux') or sys.platform.startswith('freebsd'):
+        if sys.platform.startswith('linux'):
             platform = 'unix'
         elif sys.platform == 'darwin':
             platform = 'mac'

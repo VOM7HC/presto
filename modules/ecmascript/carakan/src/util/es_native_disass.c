@@ -13,21 +13,7 @@ ES_NativeDisassemble1(void *ptr, struct disassemble_info *info)
     return print_insn_i386_att((bfd_vma)(long)(ptr), info);
 #endif // ARCHITECTURE_IA32
 
-#ifdef ARCHITECTURE_ARM
-#  ifdef OPERA_BIG_ENDIAN
-    return print_insn_big_arm((bfd_vma)(long)(ptr), info);
-#  else // OPERA_BIG_ENDIAN
-    return print_insn_little_arm((bfd_vma)(long)(ptr), info);
-#  endif // OPERA_BIG_ENDIAN
-#endif // ARCHITECTURE_ARM
 
-#ifdef ARCHITECTURE_MIPS
-#  ifdef OPERA_BIG_ENDIAN
-    return print_insn_big_mips((bfd_vma)(long)(ptr), info);
-#  else
-    return print_insn_little_mips((bfd_vma)(long)(ptr), info);
-#  endif
-#endif
 }
 
 void
@@ -47,22 +33,10 @@ ES_NativeDisassemble(void *memory, unsigned length, enum ES_NativeDisassembleMod
 
 #ifdef ARCHITECTURE_IA32
         disass_info.arch = bfd_arch_i386;
-#  ifdef ARCHITECTURE_AMD64
         disass_info.mach = bfd_mach_x86_64;
-#  else // ARCHITECTURE_AMD64
-        disass_info.mach = bfd_mach_i386_i386;
-#  endif // ARCHITECTURE_AMD64
 #endif // ARCHITECTURE_IA32
 
-#ifdef ARCHITECTURE_ARM
-        disass_info.arch = bfd_arch_arm;
-        disass_info.mach = bfd_mach_arm_unknown;
-#endif // ARCHITECTURE_ARM
 
-#ifdef ARCHITECTURE_MIPS
-        disass_info.arch = bfd_arch_mips;
-        disass_info.mach = bfd_mach_mipsisa32;
-#endif // ARCHITECTURE_ARM
 
         struct ES_NativeDisassembleRange *range = data->ranges;
         struct ES_NativeDisassembleAnnotation *annotation = data->annotations;
@@ -94,21 +68,12 @@ ES_NativeDisassemble(void *memory, unsigned length, enum ES_NativeDisassembleMod
                     {
                     case ES_NDM_DEBUGGING:
                         generic_print_address((bfd_vma)(long)(ptr), &disass_info);
-#if defined ARCHITECTURE_ARM && defined OUTPUT_INSTRUCTION_WORDS
-                        fprintf(g_native_disassembler_file, "    [0x%08x]    ", *(unsigned *)(ptr));
-#else // ARCHITECTURE_ARM
                         fputs("\t", g_native_disassembler_file);
-#endif // ARCHITECTURE_ARM
                         break;
 
                     case ES_NDM_TRAMPOLINE:
                         {
-#ifdef ARCHITECTURE_ARM
-                            unsigned *uptr = (unsigned *)(ptr);
-                            fprintf(g_native_disassembler_file, "    0x%08x%s    // ", *uptr, ptr + sizeof(unsigned) != end || range->next ? "," : " ");
-#else // ARCHITECTURE_ARM
                             fputs("    // ", g_native_disassembler_file);
-#endif // ARCHITECTURE_ARM
                         }
                         break;
                     }

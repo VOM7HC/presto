@@ -46,6 +46,10 @@ class GCC(object):
     def codeFlags(self, lang=None, pgo=None):
         flags = ['-fshort-wchar', '-fsigned-char']
         if lang == 'c++':
+            # Opera 12.15 predates C++11. Build it as gnu++98 (the standard
+            # of the original toolchains) and let legacy pointer/integer
+            # conversions be warnings, as they were with those compilers.
+            flags += ['-std=gnu++98', '-fpermissive']
             flags += ['-fno-threadsafe-statics', '-fno-exceptions', '-fno-rtti']
         if config.buildSharedLibrary:
             flags += ['-fpic']
@@ -77,7 +81,7 @@ class GCC(object):
             if config.optimizeSize:
                 flags += ['-Os', '-ffast-math', '-fno-unsafe-math-optimizations']
             else:
-                flags += ['-O3', '-fno-tree-vectorize'] # tree vectorization causes a crash fillRect
+                flags += ['-O3', '-fno-tree-vectorize', '-fno-strict-aliasing', '-fno-delete-null-pointer-checks'] # tree vectorization causes a crash fillRect
             if config.LTO:
                 flags += ['-flto=' + str(self.LTOJobs), '-fuse-linker-plugin', '-fno-fat-lto-objects']
         return flags

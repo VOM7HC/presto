@@ -17,7 +17,6 @@
  *
  *
  * Platforms currently supported:
- *   QNX
  *   Unix/Linux
  *   Win32
  *   MacOS X (TARGET_RT_MAC_CFM)
@@ -73,8 +72,9 @@
 #endif
 
 #if defined(__linux__)
-#  if defined(__i386__)
-#    define LINUX_LIB_SPACE ((char*) 0x09000000) // Call addresses above this are from libraries
+#  if defined(__x86_64__)
+// 64-bit Linux maps shared libraries high in the address space (mmap area).
+#    define LINUX_LIB_SPACE ((char*) 0x7f0000000000) // Call addresses above this are from libraries
 #  endif
 #  define ADDR_IN_LIB(addr) ((addr) >= LINUX_LIB_SPACE)
 #endif
@@ -93,17 +93,12 @@ pthread_key_t is_non_oom_code_key;
 pthread_key_t silent_oom_key;
 #endif
 
-#if defined (__QNX__)
-typedef void (*new_handler)(); // handler for operator new failures
-new_handler set_new_handler(new_handler);
-#else
 # include <new>
 using std::bad_alloc;
 using std::nothrow_t;
 using std::nothrow;
 using std::new_handler;
 using std::set_new_handler;
-#endif
 
 #ifndef MSWIN
 # include <unistd.h>
@@ -777,13 +772,6 @@ void *internal_malloc( size_t nbytes, site_t site )
 {
 	if (nbytes < 4) nbytes = 4;
 
-#ifdef QNX
-	/* HACK: For debugging leaks in vpi.so on Photon only */
-	if (site.location >= ADDR(0xb049a000) && site.location < ADDR(0xb04a0000))
-	{
-		int stophere = 0;
-	}
-#endif
 #if defined(_MSC_VER)
 	// MSVC brokenness -- does not call operator new[] and delete[], so do not
 	// distinguish these.
@@ -846,9 +834,6 @@ char *strdup( const char *s )
 	}
 }
 
-#if defined (__QNX__) && defined (DINKUM)
-_C_STD_BEGIN
-#endif /* __QNX__ && DINKUM */
 
 #if TARGET_RT_MAC_CFM
 /* Ensure std:: namespace since metrowerks C library depends on it */
@@ -1016,9 +1001,6 @@ extern "C" {
 }} /* end of namespace and extern "C" */
 #endif
 
-#if defined (__QNX__) && defined (DINKUM)
-_C_STD_END
-#endif /* __QNX__ && DINKUM */
 
 #if defined(HAVE_MPROTECT) && defined(HAVE_MMAP) || defined(QNX_PROTECTED_MALLOC)
 /* Experimental interface that allows allocation on segregated pages that
@@ -1419,10 +1401,6 @@ static int maybe_synthesize_failure( size_t nbytes, site_t site )
 	if (stats.synth_minlive > live)
 		return 0;
 
-# ifdef EXCLUDE_PHOTON_LIBRARIES
-	if ((unsigned long)site.location >= 0xb0000000 && nbytes < PHOTON_CUTOFF)
-		return 0;
-# endif
 	/* Primitive support for non-contextual blacklisting
 	 *
 	 * Use blacklisted_site together with GDB: set a breakpoint on the line that
@@ -1461,9 +1439,6 @@ static int maybe_synthesize_failure( size_t nbytes, site_t site )
 
 static int override_heaplimit( site_t site, size_t nbytes )
 {
-#ifdef EXCLUDE_PHOTON_LIBRARIES
-	return ((unsigned long)site.location >= 0xb0000000) && nbytes < PHOTON_CUTOFF;
-#endif
 	return 0;
 }
 
@@ -2345,9 +2320,7 @@ static HANDLE heap_handle = 0;
 
 static void *allocate_from_os( size_t nbytes )
 {
-#if defined(QNX)
-	return _smalloc( nbytes );
-#elif defined(unix)
+#if defined(unix)
 	void *p = sbrk( nbytes );
 	if (p == (void*)-1)
 		return 0;

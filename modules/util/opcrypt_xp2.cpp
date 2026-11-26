@@ -49,11 +49,7 @@
 #endif
 
 #define _MAX_EXT 256
-#ifndef __arm ///< Packing causes memory corruption on arm systems.
-#ifndef __arm__
 #pragma pack(1) // no longer really necessary, but can't hurt ;^>
-#endif
-#endif
 typedef struct
 {
 	// NB: id2, version and crc16 are stored in files in little-endian order
@@ -64,11 +60,7 @@ typedef struct
 	BOOL compressed; // == FALSE
 	UINT16 crc16; // 16 bits check sum for the decoded file
 } OPCRYPT_FILE_HEADER;
-#ifndef __arm
-#ifndef __arm__
 # pragma pack()
-#endif
-#endif
 
 static UINT32 UpdateCRC16(void *buffer, int size, UINT32 seed)
 {

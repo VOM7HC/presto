@@ -9,6 +9,7 @@ configuration files are interpreted.
 
 import os
 import sys
+import codecs
 import fcntl
 import select
 import threading
@@ -62,6 +63,7 @@ class _OutputStream(object):
         self._logger = logger
         self._rfd, self._wfd = os.pipe()
         self._buf = ''
+        self._decoder = codecs.getincrementaldecoder('utf-8')(errors='replace')
         self._eof = False
         fcntl.fcntl(self._rfd, fcntl.F_SETFL, fcntl.fcntl(self._rfd, fcntl.F_GETFL) | os.O_NONBLOCK)
         _manager.addStream(self, self._rfd)
@@ -78,8 +80,12 @@ class _OutputStream(object):
         """
         try:
             while not self._eof:
-                text = os.read(self._rfd, 4096)
-                if text:
+                data = os.read(self._rfd, 4096)
+                if data:
+                    text = self._decoder.decode(data)
+                    if not text:
+                        # Incomplete multi-byte sequence; wait for more data.
+                        continue
                     if self._logger:
                         if self._stderr:
                             self._logger.realtimeStderr(self._process, text)
@@ -90,6 +96,7 @@ class _OutputStream(object):
                     self._buf = lines[-1]
                 else:
                     self._eof = True
+                    self._buf += self._decoder.decode(b'', True)
                     if self._buf:
                         if self._logger:
                             if self._stderr:
@@ -194,7 +201,7 @@ class _OutputManager(threading.Thread):
         assert fd not in self._streams
         self._streams[fd] = stream
         self._poll.register(fd, select.POLLIN)
-        os.write(self._wfd_control, '*')
+        os.write(self._wfd_control, b'*')
 
     def removeStream(self, stream, fd):
         """
@@ -208,7 +215,7 @@ class _OutputManager(threading.Thread):
         assert self._streams[fd] is stream
         del self._streams[fd]
         self._poll.unregister(fd)
-        os.write(self._wfd_control, '*')
+        os.write(self._wfd_control, b'*')
 
     def run(self):
         "Main loop of the background thread. Does not return."

@@ -58,7 +58,7 @@ OP_KEY_STOP              RC_STOP         standard, function, extended
 # Special keys defined by XF86Keysym
 # [Q: what are all these used for?]
 
-# Solaris extra keys
+# Extra keysyms: Redo, Undo, Properties, Front
 OP_KEY_REDO		  Redo	     standard, function, extended
 OP_KEY_UNDO		  Undo	     standard, function, extended
 OP_KEY_PROPERITES	  Properites standard, function, extended

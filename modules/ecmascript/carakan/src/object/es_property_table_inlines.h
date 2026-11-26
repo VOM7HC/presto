@@ -258,21 +258,13 @@ ES_Property_Value_Table::FindLocation(JString *name, ES_Property_Info &info, ES_
 inline void
 ES_Property_Value_Table::GetSerialNr(unsigned index, unsigned &serial_nr)
 {
-#ifdef ES_VALUES_AS_NANS
-    serial_nr = property_value[index].serial;
-#else
     serial_nr = property_value[index].value.GetExtra();
-#endif
 }
 
 inline void
 ES_Property_Value_Table::SetSerialNr(unsigned index, unsigned serial_nr)
 {
-#ifdef ES_VALUES_AS_NANS
-    property_value[index].serial = serial_nr;
-#else
     property_value[index].value.SetExtra(serial_nr);
-#endif
 }
 
 inline void

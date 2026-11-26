@@ -9,5 +9,3 @@ src/re_object.cpp
 src/re_searcher.cpp
 src/re_native.cpp
 src/re_native_ia32.cpp
-src/re_native_arm.cpp
-src/re_native_mips.cpp

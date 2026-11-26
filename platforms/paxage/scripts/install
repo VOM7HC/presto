@@ -406,18 +406,10 @@ check_os()
 			res=true
 @@endif
 			;;
-		*BSD)
-@@ifdef FreeBSD
-			res=true
-@@endif
-			;;
 	esac
 	arch=$(uname -m)
 	case "$arch" in
 @@ifdef deb
-		x86_64)
-			arch=amd64
-@@elifdef FreeBSD
 		x86_64)
 			arch=amd64
 @@else

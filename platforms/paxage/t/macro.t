@@ -13,7 +13,7 @@ use MacroProcessor;
 use PackageConfig;
 use T_MasterConf;
 
-BEGIN { plan tests => 55 }
+BEGIN { plan tests => 43 }
 
 my $operadir = $FindBin::Bin;
 $operadir =~ s|/[^/]+/[^/]+/[^/]+/?$||;
@@ -96,32 +96,6 @@ $operadir =~ s|/[^/]+/[^/]+/[^/]+/?$||;
 	ok($mp->interpolate('@@{REL:RESOURCES}', 'macro.t:(unexpected)', 0), 'share/opera-next');
 
 	ok(!$mp->needFurtherProcessing());
-}
-
-{
-	my $master_conf = T_MasterConf->new($operadir);
-	$master_conf->{os} = 'FreeBSD';
-	$master_conf->{arch} = 'x86_64';
-	my $conf = new PackageConfig($master_conf);
-	$conf->{package_type} = 'tar';
-	$conf->{product} = 'opera';
-	$conf->prepare();
-	my $mp = new MacroProcessor($conf);
-
-	ok($mp->isDefined('x86_64'));
-
-	$conf->{eh}->reset();
-	ok($mp->interpolate('@@{SUFFIX}', 'macro.t:(unexpected)', 1), '@@{SUFFIX}');
-	ok($mp->interpolate('@@{USUFFIX}', 'macro.t:(unexpected)', 1), '@@{USUFFIX}');
-	ok($mp->interpolate('@@{_SUFFIX}', 'macro.t:(unexpected)', 1), '@@{_SUFFIX}');
-	ok($mp->interpolate('@@{PREFIX}', 'macro.t:(unexpected)', 1), '@@{PREFIX}');
-	ok($mp->interpolate('@@{TIME:%s}', 'macro.t:(unexpected)', 1), strftime('%s', @{$conf->{starttime}}));
-	ok($mp->interpolate('@@{CONF:package_type}', 'macro.t:(unexpected)', 1), 'tar');
-	ok($mp->interpolate('@@{ABS:RESOURCES}', 'macro.t:(unexpected)', 1), '@@{PREFIX}/share/opera@@{SUFFIX}');
-	ok($mp->interpolate('@@{REL:RESOURCES}', 'macro.t:(unexpected)', 1), 'share/opera@@{SUFFIX}');
-	ok($conf->{eh}->ok());
-
-	ok($mp->needFurtherProcessing());
 }
 
 {

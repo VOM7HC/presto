@@ -103,7 +103,7 @@ class AutoPlatform(default.AutoPlatform):
         assert False, 'Unsupported OS'
 
     def packageArch(self):
-        return 'x86_64'
+        return self.architecture
 
     def packageTypes(self):
         if self.isLinux:

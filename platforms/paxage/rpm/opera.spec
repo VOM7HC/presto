@@ -3,6 +3,9 @@
 @@else
  @@define REQSUFFIX
 @@endif
+@@ifdef aarch64
+ @@define REQSUFFIX ()(64bit)
+@@endif
 %define _use_internal_dependency_generator 0
 %define __find_requires @@{CONF:temp}/rpmbuild/find-requires
 %define _binary_payload w9.lzdio

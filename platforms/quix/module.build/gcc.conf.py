@@ -2,5 +2,9 @@
 class GCC(default.GCC):
 
     def codeFlags(self):
-        # Linux is 64-bit only: pin the x86-64 ABI so no 32-bit code is ever built.
-        return super(GCC, self).codeFlags + ['-m64']
+        flags = super(GCC, self).codeFlags
+        # Keep the legacy x86 build explicitly 64-bit. GCC selects the native
+        # AArch64 ABI without an architecture flag.
+        if config.targetPlatform.architecture == 'x86_64':
+            flags += ['-m64']
+        return flags

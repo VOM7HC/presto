@@ -1,0 +1,7 @@
+Name: cups
+Description: cups application integration library
+URL: https://www.cups.org/
+Version: 2.4.10
+Cflags:
+Libs: -lcups
+Libs.private:

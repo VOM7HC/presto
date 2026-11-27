@@ -11,6 +11,12 @@
 
 #include "adjunct/quick/quick-tweaks.h"
 
+/* AArch64 has no stack-switching implementation in OpPseudoThread. */
+#if defined(__aarch64__) || defined(__arm64__)
+# undef TWEAK_OPPSEUDOTHREAD_THREADED
+# define TWEAK_OPPSEUDOTHREAD_THREADED YES
+#endif
+
 #if defined (__GLIBC__) && defined (__GLIBC_MINOR__)
 # ifndef  __GLIBC_PREREQ
 #  define  __GLIBC_PREREQ(maj, min) \

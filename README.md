@@ -5,7 +5,7 @@
 
 Read the notes for your platform, then build.
 
-- **Linux (x86-64 only):** see [Linux x86-64 build notes](#linux-x86-64-build-notes). The release command used for the verified build is:
+- **Linux (x86-64 and ARM64):** see [Linux x86-64 and ARM64 build notes](#linux-x86-64-and-arm64-build-notes). The release build command is:
 
   ```bash
   PYTHON=python3 ./flower --release --without-kde4 --without-gstreamer --package=deb
@@ -183,7 +183,12 @@ The Windows project files were checked for valid XML and matching solution
 configurations. The ARM64 Release solution build was compiled on native
 Windows ARM64; feature-level runtime tests were not run.
 
-## Linux x86-64 build notes
+## Linux x86-64 and ARM64 build notes
+
+Linux desktop builds support x86-64 (`x86_64`) and ARM64 (`aarch64`). Build on
+the target architecture with GCC; the ARM64 build uses the native AArch64 ABI.
+Debian packages use the architecture name `arm64`, while RPM and tar packages
+use `aarch64`.
 
 Requirements (Debian/Ubuntu package names):
 
@@ -200,14 +205,25 @@ Build (from the repository root):
 PYTHON=python3 ./flower -j 8 --release --without-kde4 --without-gstreamer --package=deb
 ```
 
-Output: `build/bin/` holds the binaries, and `packages/opera-next_12.15.9999_amd64.deb`
-is the Debian package.
+Output: `build/bin/` holds the binaries. The Debian package is named
+`packages/opera-next_12.15.9999_amd64.deb` on x86-64 and
+`packages/opera-next_12.15.9999_arm64.deb` on ARM64.
 
 Notes:
 
 - KDE4 and GStreamer are skipped. KDE4 is not installed on a typical system. The
   GStreamer plugin sources need GStreamer 0.10 headers, which current distributions
   do not ship.
+- For a low-memory ARM64 binary build, use one compile job and omit debug symbols:
+  ```bash
+  PYTHON=python3 ./flower -j 1 --release --no-debug-symbols --without-kde4 --without-gstreamer --without-plugins --without-gtk2 --without-gtk3 --without-autoupdatechecker link opera
+  ```
+  This builds `build/bin/opera` without packaging; GTK, plugin, and standalone
+  autoupdate integrations are omitted. Release optimization remains enabled.
+- On ARM64, the bundled libvpx builds its portable generic C implementation.
+  Carakan's native x86-64 JIT is unavailable, so JavaScript uses its interpreter;
+  pseudo-thread execution uses the pthread backend. Linux crash reporting remains
+  x86-64-only.
 - Linux C++ is built as `gnu++98` with `-fpermissive` (`platforms/flower/module.build/00-gcc.conf.py`),
   the standard this code base was written for.
 - Applied in this tree: `patches/LinuxBuildFix.patch`, `patches/FixFreeType.patch`, and the
@@ -218,22 +234,25 @@ Notes:
 - The GTK libraries (`liboperagtk2.so`, `liboperagtk3.so`) load at runtime and are not
   listed in the package's `Depends`.
 
-## Linux: 64-bit only
+## Linux: 64-bit targets
 
-The Linux build is x86-64 only. No 32-bit target, flag, package, plugin or
+Linux supports x86-64 and ARM64. No 32-bit target, flag, package, plugin or
 library path is built or shipped.
 
-- Build: `platforms/flower/module.build/00-platform.conf.py` asserts an 8-byte word size.
-  The Linux GCC driver adds `-m64` (`platforms/quix/module.build/gcc.conf.py`). libvpx is
-  configured for `x86_64-linux-gcc` on Linux.
+- Build: `platforms/flower/module.build/00-platform.conf.py` asserts an 8-byte word size
+  and detects `x86_64` or `aarch64`. The Linux GCC driver adds `-m64` only on x86-64
+  (`platforms/quix/module.build/gcc.conf.py`). libvpx uses `x86_64-linux-gcc` on x86-64
+  and its portable `generic-gnu` target on AArch64.
 - Plugins: the 32-bit (ia32) wrapper is removed. There is no `--with-dual-plugin-wrapper`
   option, no `operapluginwrapper-ia32-linux` binary and no `plugins-dual` package target.
   `pluginwrapperswitcher.sh` always starts the native wrapper. The X11 plugin loader skips
   32-bit ELF plugins (`ELFCLASS32`). The `lib32` plugin search paths are removed from
   `pluginpath-*.ini`.
-- Crash logging: `crashlog_linux32.cpp` is removed. The 32-bit
-  minidump converter `platforms/unix/tools/log2dmp.cpp` is removed.
-- Packaging: the package architecture is `amd64` (`x86_64`). The `i386` manifest targets and
+- Crash logging: `crashlog_linux32.cpp` is removed. Linux crash reporting is available on
+  x86-64; ARM64 does not yet have a Linux crash reporter. The 32-bit minidump converter
+  `platforms/unix/tools/log2dmp.cpp` is removed.
+- Packaging: x86-64 uses `amd64` for Debian and `x86_64` for RPM/tar. ARM64 uses `arm64`
+  for Debian and `aarch64` for RPM/tar. The `i386` manifest targets and
   `pluginpath-*-i386.ini` files are gone. The 32-bit `libc6` workaround in
   `platforms/paxage/src/Handlers/Debian.pm` is removed. Debian packages use xz compression,
   since `dpkg-deb -Zlzma` is obsolete. The GStreamer 0.10 dependency is dropped because this

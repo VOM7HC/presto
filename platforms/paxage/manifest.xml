@@ -140,6 +140,11 @@ linkfile attributes.
             <file name="pluginpath.ini" from="pluginpath-Linux-x86_64.ini" process="macro" />
           </source>
         </target>
+        <target type="aarch64">
+          <source path="platforms/paxage/ini">
+            <file name="pluginpath.ini" from="pluginpath-Linux-aarch64.ini" process="macro" />
+          </source>
+        </target>
       </target>
     </target>
   </opfolder>

@@ -952,6 +952,8 @@ void X11Globals::ShowOperaVersion(BOOL full_version, BOOL show_in_dialog, Deskto
 #endif
 #if defined(__x86_64__)
 			" x86_64"
+#elif defined(__aarch64__)
+			" aarch64"
 #endif
 			".\n", BROWSER_BUILD_NUMBER_INT);
 

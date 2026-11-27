@@ -16,9 +16,15 @@ ifdef CROSS
 	VPX_TARGET_OPTION = --target=generic-gnu
 endif
 
-# Linux builds are x86-64 only: name the libvpx target explicitly.
+# Select libvpx's optimized x86 target where available. Its generic GNU target
+# supplies the portable C implementation on architectures without a Linux
+# target in this bundled libvpx version, including AArch64.
 ifeq ($(shell uname -s),Linux)
+ifeq ($(shell uname -m),x86_64)
 VPX_TARGET_OPTION ?= --target=x86_64-linux-gcc
+else ifeq ($(shell uname -m),aarch64)
+VPX_TARGET_OPTION ?= --target=generic-gnu
+endif
 endif
 
 # Build every requested macOS architecture. Xcode's ARCHS setting reaches this

@@ -412,9 +412,15 @@ check_os()
 @@ifdef deb
 		x86_64)
 			arch=amd64
+			;;
+		aarch64)
+			arch=arm64
 @@else
 		amd64)
 			arch=x86_64
+			;;
+		arm64)
+			arch=aarch64
 @@endif
 			;;
 	esac

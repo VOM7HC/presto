@@ -291,7 +291,7 @@ defined:
 
 =item arch
 
-CPU architecture, C<x86_64>.
+CPU architecture, such as C<x86_64> or C<aarch64>.
 
 =item build
 

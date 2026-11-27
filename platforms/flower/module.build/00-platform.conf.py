@@ -1,5 +1,6 @@
 
 import sys
+import platform as pythonPlatform
 
 def hostPlatform():
     return config.AutoPlatform()
@@ -9,9 +10,17 @@ def targetPlatform():
 
 class AutoPlatform(object):
 
+    def architecture(self):
+        machine = pythonPlatform.machine().lower()
+        if machine in ('x86_64', 'amd64'):
+            return 'x86_64'
+        if machine in ('aarch64', 'arm64'):
+            return 'aarch64'
+        assert False, 'Unsupported Linux architecture: {0}'.format(machine)
+
     def wordsize(self):
         bytes = len(format(sys.maxsize, 'x')) // 2
-        assert bytes == 8, 'Opera on Linux is 64-bit only'
+        assert bytes == 8, 'Opera on Linux supports 64-bit architectures only'
         return bytes * 8
 
     def bigendian(self):

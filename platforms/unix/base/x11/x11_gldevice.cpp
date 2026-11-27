@@ -586,7 +586,9 @@ bool X11_GlDevice::IsOpenGLSafe()
 	/* It is totally counterproductive to trigger the crash logger in
 	 * the child process.
 	 */
+#ifdef CRASHLOG_CRASHLOGGER
 	RemoveCrashSignalHandler();
+#endif
 
 	/* In the child, we want to try to start OpenGL, so make sure
 	 * IsOpenGLSafe replies OK in the child.

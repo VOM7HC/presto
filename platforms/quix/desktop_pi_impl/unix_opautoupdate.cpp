@@ -45,6 +45,8 @@ OP_STATUS UnixOpAutoUpdate::GetArchitecture(OpString& arch)
 {
 #if defined(__x86_64__)
 	return arch.Set("x86-64");
+#elif defined(__aarch64__)
+	return arch.Set("arm64");
 #else
 #error "Fix me: unsupported architecture"
 	return OpStatus::ERR;

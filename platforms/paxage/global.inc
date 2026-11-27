@@ -8,6 +8,11 @@
   @@define TRADITIONAL_ARCH amd64
  @@endif
 @@endif
+@@ifdef aarch64
+ @@ifdef deb
+  @@define TRADITIONAL_ARCH arm64
+ @@endif
+@@endif
 
 @@ifdef deb
  @@define LICENSE_FILE copyright
@@ -17,6 +22,11 @@
 
 @@define LIB64 lib
 @@ifdef x86_64
+ @@ifdef rpm
+  @@define LIB64 lib64
+ @@endif
+@@endif
+@@ifdef aarch64
  @@ifdef rpm
   @@define LIB64 lib64
  @@endif

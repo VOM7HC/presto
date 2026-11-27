@@ -35,7 +35,8 @@
 #define SYSTEM_64BIT					NO
 # endif
 
-/* Architecture (for Carakan's JIT): x86-64 only. No 32-bit ARM or x86 targets remain. */
+/* Architecture (for Carakan's JIT): x86-64 only. AArch64 uses the
+ * interpreter until a native JIT backend is available. */
 # if defined(__x86_64)
 #define SYSTEM_ARCHITECTURE_IA32		YES
 # else
@@ -51,6 +52,6 @@
 /* Use platforms/build/query/nandiscern.c to find out what to set. */
 #define SYSTEM_NAN_EQUALS_EVERYTHING	NO /* the common case */
 
-/* No 32-bit ARM targets remain; an AArch64 port needs its own decision here. */
+/* The POSIX implementations support unaligned access on AArch64. */
 #define SYSTEM_RISC_ALIGNMENT			NO
 #endif /* POSIX_SYS_CHOICE_CHIPSET_H */

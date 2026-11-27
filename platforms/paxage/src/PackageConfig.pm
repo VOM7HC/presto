@@ -50,6 +50,7 @@ sub prepare($) {
 	$self->{temp} = "$self->{temp_root}/$self->{product}.$self->{package_type}";
 	if ($self->{package_type} eq 'deb') {
 		$arch = 'amd64' if $arch eq 'x86_64';
+		$arch = 'arm64' if $arch eq 'aarch64';
 	}
 	if ($self->{os} eq 'Linux') {
 		@compression = qw(xz bz2);

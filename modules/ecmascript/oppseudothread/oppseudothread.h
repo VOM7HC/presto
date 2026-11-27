@@ -21,7 +21,7 @@
 #  define OPPSEUDOTHREAD_THREADED_PTHREADS
 # elif defined(WINGOGI) || defined(MSWIN)
 #  define OPPSEUDOTHREAD_THREADED_WIN32
-# elif defined(__APPLE__)
+# elif defined(__APPLE__) || defined(__linux__)
 #  define OPPSEUDOTHREAD_THREADED_PTHREADS
 # else // LINGOGI
 #  error "Threaded OpPseudoThread not supported on your platform!"

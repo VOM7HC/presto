@@ -1,0 +1,102 @@
+name: Windows x64 build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-x64-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build Release x64 (Windows)
+    # Visual Studio 2026 (v145 toolset). Confirm this runner label is available for your account.
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 300
+    steps:
+      # Plain actions/checkout fails here: .arm64-test-deps/ and .arm64-build-deps/ contain
+      # file names with ':' that NTFS rejects. Check out everything except those two folders.
+      - name: Check out source (skip Windows-invalid folders)
+        shell: bash
+        env:
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}.git
+          SHA: ${{ github.sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          AUTH=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')
+          git init -q .
+          git remote add origin "$REPO_URL"
+          git -c http.extraheader="AUTHORIZATION: basic $AUTH" fetch -q --depth 1 origin "$SHA"
+          # Index-only update; the NTFS name check is off for these commands only.
+          git -c core.protectNTFS=false read-tree FETCH_HEAD
+          git update-ref HEAD FETCH_HEAD
+          git -c core.protectNTFS=false ls-files -z -- .arm64-test-deps .arm64-build-deps \
+            | xargs -0 git -c core.protectNTFS=false update-index --skip-worktree
+          git -c core.protectNTFS=false checkout-index -a -f
+          echo "Checked out $(git rev-parse --short HEAD)"
+
+      - name: Show toolchain
+        shell: pwsh
+        run: |
+          python --version
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+          & $vswhere -latest -requires Microsoft.Component.MSBuild -property installationPath
+          if ($LASTEXITCODE -ne 0) { throw 'vswhere failed' }
+
+      - name: Install build dependencies (Perl XML::Twig, yasm)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # The resource script (packaging/scripts/buildresources.pl) needs XML::Twig, and libvpx needs yasm.
+          choco install strawberryperl yasm -y --no-progress
+          if ($LASTEXITCODE -ne 0) { throw 'choco install failed' }
+          # Strawberry Perl must come before any other perl on PATH; the MSBuild custom step uses whatever perl is first.
+          Add-Content -Path $env:GITHUB_PATH -Value 'C:\Strawberry\perl\bin'
+          Add-Content -Path $env:GITHUB_PATH -Value 'C:\Strawberry\c\bin'
+          $env:PATH = 'C:\Strawberry\perl\bin;C:\Strawberry\c\bin;' + $env:PATH
+          cpanm --notest XML::Twig
+          if ($LASTEXITCODE -ne 0) { throw 'cpanm XML::Twig failed' }
+          perl -MXML::Twig -e 'print "XML::Twig $XML::Twig::VERSION\n"'
+          yasm --version
+
+      - name: Generate sources and Visual Studio projects
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # sourcessetup.py exits 2 when it changes files, which is always the case on a fresh checkout.
+          python modules/hardcore/scripts/sourcessetup.py --ignore-missing-sources
+          $rc = $LASTEXITCODE
+          if ($rc -ne 0 -and $rc -ne 2) { throw "sourcessetup.py failed with exit code $rc" }
+          python platforms/windows/vcxproj_update.py
+          if ($LASTEXITCODE -ne 0) { throw 'vcxproj_update.py failed' }
+
+      - name: Build Release x64
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+          $msbuild = & $vswhere -latest -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\amd64\MSBuild.exe' | Select-Object -First 1
+          if (-not $msbuild) { throw 'MSBuild.exe not found' }
+          & $msbuild platforms\windows\Opera_vc2010.sln -t:Build -p:Configuration=Release -p:Platform=x64 -m -nologo -v:minimal -clp:ErrorsOnly
+          if ($LASTEXITCODE -ne 0) { throw "MSBuild failed with exit code $LASTEXITCODE" }
+
+      - name: Verify x64 outputs
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($f in 'Release\Opera.dll', 'Release\opera.exe', 'Release\updatechecker\opera_autoupdate.exe') {
+            if (-not (Test-Path $f)) { throw "missing output: $f" }
+            Write-Host "$f  $((Get-Item $f).Length) bytes"
+          }
+
+      - name: Upload Release x64
+        uses: actions/upload-artifact@v7
+        with:
+          name: opera-windows-x64-release
+          path: Release/
+          if-no-files-found: error
+          retention-days: 7

@@ -66,7 +66,8 @@ jobs:
         run: |
           set -euo pipefail
           # Opera.xcodeproj is gitignored (platforms/mac/.gitignore), so it has to be generated before xcodebuild.
-          # Same order as platforms/mac/RUN ME FIRST!!!: sources setup first, then the project.
+          # Run the PreBuild script now, before xcodebuild loads the project. It generates the g_message_* sources,
+          # and the project has to list them. If that only happens inside xcodebuild, the framework link fails.
           # sourcessetup.py exits 2 when it changes files, which is always the case on a fresh checkout.
           rc=0
           python3 modules/hardcore/scripts/sourcessetup.py --ignore-missing-sources || rc=$?
@@ -74,8 +75,61 @@ jobs:
             echo "::error::sourcessetup.py failed with exit code $rc"
             exit "$rc"
           fi
-          mkdir -p platforms/mac/Opera.xcodeproj
-          python3 platforms/mac/scripts/buildproject.py "$GITHUB_WORKSPACE" platforms/mac/scripts/project-skeleton.txt 1
+          mkdir -p platforms/mac/Opera.xcodeproj output/Release
+          # Same arguments as the Release PreBuild phase: project dir, target build dir, configuration, jumbo, archs.
+          perl platforms/mac/scripts/prebuildscript.pl "$GITHUB_WORKSPACE/platforms/mac" "$GITHUB_WORKSPACE/output/Release" Release 0 arm64
+
+      - name: Create the Resources plists (gitignored, so a fresh checkout lacks them)
+        run: |
+          set -euo pipefail
+          # platforms/mac/Resources/.gitignore ignores Info.plist and version.plist. The local build uses minimal
+          # placeholder copies of them. The OperaApp script phase runs gcc on version.plist, and Info.plist is the
+          # target's INFOPLIST_FILE, so both must exist before xcodebuild runs.
+          cat > platforms/mac/Resources/Info.plist <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+              <key>CFBundleDevelopmentRegion</key>
+              <string>English</string>
+              <key>CFBundleExecutable</key>
+              <string>Opera</string>
+              <key>CFBundleIconFile</key>
+              <string>Opera</string>
+              <key>CFBundleIdentifier</key>
+              <string>local.build.opera-presto</string>
+              <key>CFBundleInfoDictionaryVersion</key>
+              <string>6.0</string>
+              <key>CFBundleName</key>
+              <string>Opera</string>
+              <key>CFBundlePackageType</key>
+              <string>APPL</string>
+              <key>CFBundleShortVersionString</key>
+              <string>12.15</string>
+              <key>CFBundleVersion</key>
+              <string>40000</string>
+              <key>LSMinimumSystemVersion</key>
+              <string>10.13</string>
+              <key>NSHighResolutionCapable</key>
+              <true/>
+              <key>NSPrincipalClass</key>
+              <string>NSApplication</string>
+          </dict>
+          </plist>
+          PLIST
+          cat > platforms/mac/Resources/version.plist <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+              <key>CFBundleShortVersionString</key>
+              <string>12.15</string>
+              <key>CFBundleVersion</key>
+              <string>40000</string>
+          </dict>
+          </plist>
+          PLIST
+          plutil -lint platforms/mac/Resources/Info.plist platforms/mac/Resources/version.plist
 
       - name: Build Opera.app (Release, arm64)
         working-directory: platforms/mac

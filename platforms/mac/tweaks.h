@@ -11,8 +11,10 @@
 
 #include "adjunct/quick/quick-tweaks.h"
 
-/* AArch64 has no stack-switching implementation in OpPseudoThread. */
-#if defined(__aarch64__) || defined(__arm64__)
+/* AArch64 has no stack-switching implementation in OpPseudoThread.
+   The x86-64 stack-switching backend crashes on macOS (SIGSEGV in timer
+   callbacks on the main thread), so use the threaded backend there too. */
+#if defined(__aarch64__) || defined(__arm64__) || defined(__x86_64__)
 # undef TWEAK_OPPSEUDOTHREAD_THREADED
 # define TWEAK_OPPSEUDOTHREAD_THREADED YES
 #endif

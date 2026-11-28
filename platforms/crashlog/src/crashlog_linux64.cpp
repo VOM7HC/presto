@@ -762,4 +762,31 @@ void WriteCrashlog(pid_t pid, GpuInfo * gpu_info, char* log_filename, int log_fi
 	waitpid(pid, &status, 0);
 }
 
+#elif defined(__linux__)
+
+// The crash logger above is x86-64 only. Other Linux architectures (e.g. ARM64)
+// get the same symbols as no-ops, so callers such as the plugin wrapper link and
+// simply produce no crash log.
+#include <sys/types.h>
+#include "platforms/crashlog/crashlog.h"
+#include "platforms/crashlog/gpu_info.h"
+
+UINT g_wait_for_debugger = 0;
+char** g_crash_recovery_parameters = 0;
+
+void InstallCrashSignalHandler()
+{
+}
+
+void RemoveCrashSignalHandler()
+{
+}
+
+void WriteCrashlog(pid_t, GpuInfo*, char* log_filename, int log_filename_size, const char*)
+{
+	// No crash log is written on this architecture: report an empty file name.
+	if (log_filename && log_filename_size > 0)
+		log_filename[0] = 0;
+}
+
 #endif // defined(__linux__) && defined(__x86_64__)

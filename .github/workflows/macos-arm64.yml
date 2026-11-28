@@ -1,0 +1,105 @@
+name: macOS arm64 build
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-arm64-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build .dmg (macOS arm64)
+    runs-on: macos-15
+    timeout-minutes: 300
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Select Xcode 16.1 (macOS SDK 15.1, as in README.md)
+        run: |
+          set -euo pipefail
+          if [ -d /Applications/Xcode_16.1.app ]; then
+            sudo xcode-select -s /Applications/Xcode_16.1.app
+          else
+            echo "::warning::Xcode_16.1.app is not installed on this runner; using the default Xcode"
+          fi
+
+      - name: Show toolchain
+        run: |
+          set -euo pipefail
+          sw_vers
+          uname -m
+          test "$(uname -m)" = "arm64" || { echo "::error::Expected an Apple silicon (arm64) runner"; exit 1; }
+          xcodebuild -version
+          xcrun --show-sdk-version
+          clang --version
+          python3 --version
+          perl -v | sed -n '2p'
+          sysctl -n hw.ncpu
+
+      - name: Install build dependencies
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
+        run: |
+          set -euo pipefail
+          brew install yasm cpanminus
+          cpanm --notest --local-lib="$HOME/perl5" XML::Twig
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          PERL5LIB="$HOME/perl5/lib/perl5" perl -MXML::Twig -e 'print "XML::Twig $XML::Twig::VERSION\n"'
+
+      - name: Provide a python alias
+        run: |
+          set -euo pipefail
+          # prebuildscript.pl already falls back to python3; this is a safety net for any bare `python` call.
+          mkdir -p "$RUNNER_TEMP/python-shim"
+          ln -sf "$(command -v python3)" "$RUNNER_TEMP/python-shim/python"
+          echo "$RUNNER_TEMP/python-shim" >> "$GITHUB_PATH"
+
+      - name: Build Opera.app (Release, arm64)
+        working-directory: platforms/mac
+        run: |
+          set -eo pipefail
+          {
+            xcodebuild -project Opera.xcodeproj -target OperaFramework -configuration Release \
+              ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+            xcodebuild -project Opera.xcodeproj -target OperaApp -configuration Release \
+              ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+          } 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
+
+      - name: Verify arm64 and package .dmg
+        run: |
+          set -euo pipefail
+          APP="output/Release/Opera.app"
+          test -d "$APP"
+          test "$(lipo -archs "$APP/Contents/MacOS/Opera")" = "arm64"
+          rm -rf dmg-staging
+          mkdir -p dmg-staging packages
+          ditto "$APP" dmg-staging/Opera.app
+          ln -s /Applications dmg-staging/Applications
+          hdiutil create -volname "Opera" -srcfolder dmg-staging -ov -format UDZO packages/Opera-macos-arm64.dmg
+          rm -rf dmg-staging
+          ls -lh packages
+
+      - name: Upload .dmg
+        uses: actions/upload-artifact@v7
+        with:
+          name: opera-macos-arm64-dmg
+          path: packages/*.dmg
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload build log when the build fails
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: opera-macos-arm64-build-log
+          path: build.log
+          if-no-files-found: warn
+          retention-days: 7

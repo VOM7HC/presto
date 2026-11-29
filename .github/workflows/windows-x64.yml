@@ -20,27 +20,8 @@ jobs:
     runs-on: windows-2025-vs2026
     timeout-minutes: 300
     steps:
-      # Plain actions/checkout fails here: .arm64-test-deps/ and .arm64-build-deps/ contain
-      # file names with ':' that NTFS rejects. Check out everything except those two folders.
-      - name: Check out source (skip Windows-invalid folders)
-        shell: bash
-        env:
-          REPO_URL: ${{ github.server_url }}/${{ github.repository }}.git
-          SHA: ${{ github.sha }}
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          AUTH=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')
-          git init -q .
-          git remote add origin "$REPO_URL"
-          git -c http.extraheader="AUTHORIZATION: basic $AUTH" fetch -q --depth 1 origin "$SHA"
-          # Index-only update; the NTFS name check is off for these commands only.
-          git -c core.protectNTFS=false read-tree FETCH_HEAD
-          git update-ref HEAD FETCH_HEAD
-          git -c core.protectNTFS=false ls-files -z -- .arm64-test-deps .arm64-build-deps \
-            | xargs -0 git -c core.protectNTFS=false update-index --skip-worktree
-          git -c core.protectNTFS=false checkout-index -a -f
-          echo "Checked out $(git rev-parse --short HEAD)"
+      - name: Check out source
+        uses: actions/checkout@v7
 
       - name: Show toolchain
         shell: pwsh

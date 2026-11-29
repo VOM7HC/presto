@@ -1,0 +1,92 @@
+name: Windows x64 CMake build (reunify Stage 1)
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - 'reunify/windows_x64/**'
+      - '.github/workflows/windows-x64-cmake.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-x64-cmake-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build Release x64 with CMake (Windows)
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 300
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Install build dependencies (Perl XML::Twig, yasm, CMake 4.2+)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          choco install strawberryperl yasm -y --no-progress
+          if ($LASTEXITCODE -ne 0) { throw 'choco install failed' }
+          $env:PATH = 'C:\Strawberry\perl\bin;C:\Strawberry\c\bin;' + $env:PATH
+          cpanm --notest XML::Twig
+          if ($LASTEXITCODE -ne 0) { throw 'cpanm XML::Twig failed' }
+          python -m pip install --upgrade "cmake>=4.2,<5"
+          if ($LASTEXITCODE -ne 0) { throw 'pip install cmake failed' }
+          cmake --version
+
+      - name: Build cURL, OpenSSL and zlib from source (vcpkg, static x64)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $vcpkg = Join-Path $env:VCPKG_INSTALLATION_ROOT 'vcpkg.exe'
+          & $vcpkg install --triplet x64-windows-static 'curl[ssl]' openssl zlib
+          if ($LASTEXITCODE -ne 0) { throw "vcpkg install failed with exit code $LASTEXITCODE" }
+
+      - name: Configure, build and stage (release presets)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:PRESTO_7Z_DIR = 'C:\Program Files\7-Zip'
+          $cmake = (Get-Command cmake).Source
+          & reunify/windows_x64/scripts/build.ps1 -Label ci -CMake $cmake
+
+      - name: Verify staged product
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $stage = 'reunify/windows_x64/out/release/stage'
+          foreach ($f in 'Opera.dll', 'opera.exe', 'mapi/OperaMAPI.dll', 'pluginwrapper/opera_plugin_wrapper.exe',
+                         'updatechecker/opera_autoupdate.exe', 'skin/standard_skin.zip', 'locale/en/en.zip') {
+            $p = Join-Path $stage $f
+            if (-not (Test-Path $p)) { throw "missing output: $f" }
+            Write-Host "$f  $((Get-Item $p).Length) bytes"
+          }
+          foreach ($z in 'skin/standard_skin.zip', 'locale/en/en.zip') {
+            & 'C:\Program Files\7-Zip\7z.exe' t (Join-Path $stage $z) | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw "7z t failed for $z" }
+          }
+          python reunify/windows_x64/scripts/compare.py inventory --tree $stage --output reunify/windows_x64/out/release/evidence/ci/inventory.json --sevenzip 'C:\Program Files\7-Zip\7z.exe'
+          if ($LASTEXITCODE -ne 0) { throw 'inventory failed' }
+          $inv = Get-Content reunify/windows_x64/out/release/evidence/ci/inventory.json -Raw | ConvertFrom-Json -AsHashtable
+          $bad = @($inv.inventory.GetEnumerator() | Where-Object { $_.Value.kind -eq 'pe' -and $_.Value.pe.machine_code -ne '0x8664' })
+          if ($bad.Count) { throw "non-x64 PE files: $($bad.Key -join ', ')" }
+
+      - name: Upload staged product
+        uses: actions/upload-artifact@v7
+        with:
+          name: opera-windows-x64-cmake-release
+          path: reunify/windows_x64/out/release/stage/
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload build evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: opera-windows-x64-cmake-evidence
+          path: reunify/windows_x64/out/release/evidence/
+          retention-days: 7

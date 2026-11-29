@@ -1,0 +1,3 @@
+# Release workspaces: snapshots, build trees, staged products and evidence
+out/
+__pycache__/

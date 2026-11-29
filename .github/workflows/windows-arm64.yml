@@ -1,0 +1,182 @@
+name: Windows ARM64 build
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-arm64-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build Release ARM64 (Windows)
+    runs-on: windows-11-vs2026-arm
+    timeout-minutes: 300
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Show toolchain and verify native ARM64 runner
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $runtimeArchitecture = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()
+          $processArchitecture = [System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture.ToString()
+          if ($runtimeArchitecture -ne 'Arm64' -or $processArchitecture -ne 'Arm64') {
+            throw "Expected a native Windows ARM64 runner; OS=$runtimeArchitecture process=$processArchitecture"
+          }
+          python --version
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+          $vsPath = & $vswhere -latest -requires Microsoft.Component.MSBuild Microsoft.VisualStudio.Component.VC.Tools.ARM64 -property installationPath
+          if ($LASTEXITCODE -ne 0 -or -not $vsPath) { throw 'ARM64 Visual Studio toolchain not found' }
+          Write-Host "Visual Studio: $vsPath"
+
+      - name: Install build dependencies (Perl XML::Twig)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # The resource script (packaging/scripts/buildresources.pl) needs XML::Twig.
+          choco install strawberryperl -y --no-progress
+          if ($LASTEXITCODE -ne 0) { throw 'choco install strawberryperl failed' }
+          Add-Content -Path $env:GITHUB_PATH -Value 'C:\Strawberry\perl\bin'
+          Add-Content -Path $env:GITHUB_PATH -Value 'C:\Strawberry\c\bin'
+          $env:PATH = 'C:\Strawberry\perl\bin;C:\Strawberry\c\bin;' + $env:PATH
+          cpanm --notest XML::Twig
+          if ($LASTEXITCODE -ne 0) { throw 'cpanm XML::Twig failed' }
+          perl -MXML::Twig -e 'print "XML::Twig $XML::Twig::VERSION\n"'
+
+      - name: Build cURL, OpenSSL and zlib from source (vcpkg, static ARM64)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # The autoupdate checker links libcurl.lib, libssl.lib, libcrypto.lib and libzs.lib from vcpkg.
+          $vcpkg = Join-Path $env:VCPKG_INSTALLATION_ROOT 'vcpkg.exe'
+          & $vcpkg install --triplet arm64-windows-static 'curl[ssl]' openssl zlib
+          if ($LASTEXITCODE -ne 0) { throw "vcpkg install failed with exit code $LASTEXITCODE" }
+          & $vcpkg list
+
+      - name: Run Opera setup scripts (creates core/pch.h before compiling)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # operasetup.py has no shebang, so MSBuild's custom build step depends on .py file association.
+          # Call Python directly with the same arguments as operasetup.vcxproj, from the repository root.
+          python modules/hardcore/scripts/operasetup.py -DMSWIN=1 -DFEATURE_SELFTEST=NO -DSYSTEM_64BIT=YES --platform_product_config=platforms/windows/config.h --makelang_db=data/strings/english.db --makelang_db=adjunct/quick/english_local.db --makelang_opt=-E --mainline_configuration=current -I. --generate_pch
+          if ($LASTEXITCODE -ne 0) { throw "operasetup.py failed with exit code $LASTEXITCODE" }
+          python adjunct/desktop_util/search/generate_hardcoded_searches.py
+          if ($LASTEXITCODE -ne 0) { throw "generate_hardcoded_searches.py failed with exit code $LASTEXITCODE" }
+          if (-not (Test-Path 'core\pch.h')) { throw 'core\pch.h was not generated' }
+          if (-not (Test-Path 'adjunct\desktop_util\search\hardcoded_searches.inl')) { throw 'hardcoded_searches.inl was not generated' }
+
+      - name: Generate sources and Visual Studio projects
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # Run after operasetup.py: it creates the protobuf sources, and vcxproj_update.py must list them.
+          # sourcessetup.py exits 2 when it changes files, which is expected on a fresh checkout.
+          python modules/hardcore/scripts/sourcessetup.py --ignore-missing-sources
+          $rc = $LASTEXITCODE
+          if ($rc -ne 0 -and $rc -ne 2) { throw "sourcessetup.py failed with exit code $rc" }
+          python platforms/windows/vcxproj_update.py
+          if ($LASTEXITCODE -ne 0) { throw 'vcxproj_update.py failed' }
+
+      - name: Build Release ARM64
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+          $msbuild = & $vswhere -latest -requires Microsoft.Component.MSBuild Microsoft.VisualStudio.Component.VC.Tools.ARM64 -find 'MSBuild\**\Bin\arm64\MSBuild.exe' | Select-Object -First 1
+          if (-not $msbuild) { throw 'Native ARM64 MSBuild.exe not found' }
+          # Release project settings enable whole-program optimization; keep the optimized Release configuration.
+          & $msbuild platforms\windows\Opera_vc2010.sln -t:Build -p:Configuration=Release -p:Platform=ARM64 -p:WholeProgramOptimization=true "-p:VcpkgRoot=$env:VCPKG_INSTALLATION_ROOT" -m -nologo -v:minimal -clp:ErrorsOnly
+          if ($LASTEXITCODE -ne 0) { throw "MSBuild failed with exit code $LASTEXITCODE" }
+
+      - name: Verify packaged ARM64 binaries and libraries
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          $expectedFiles = @(
+            'Release\Opera.dll',
+            'Release\opera.exe',
+            'Release\mapi\OperaMAPI.dll',
+            'Release\pluginwrapper\opera_plugin_wrapper.exe',
+            'Release\updatechecker\opera_autoupdate.exe'
+          )
+          foreach ($file in $expectedFiles) {
+            if (-not (Test-Path $file)) { throw "Missing ARM64 package output: $file" }
+            Write-Host "$file  $((Get-Item $file).Length) bytes"
+          }
+
+          function Get-PeMachine([string]$Path) {
+            $stream = [System.IO.File]::OpenRead($Path)
+            $reader = [System.IO.BinaryReader]::new($stream)
+            try {
+              if ($reader.ReadUInt16() -ne 0x5A4D) { throw "Missing MZ header: $Path" }
+              $stream.Position = 0x3C
+              $peOffset = $reader.ReadInt32()
+              if ($peOffset -lt 0 -or $peOffset + 6 -gt $stream.Length) { throw "Invalid PE header offset: $Path" }
+              $stream.Position = $peOffset
+              if ($reader.ReadUInt32() -ne 0x00004550) { throw "Missing PE signature: $Path" }
+              return $reader.ReadUInt16()
+            }
+            finally {
+              $reader.Dispose()
+              $stream.Dispose()
+            }
+          }
+
+          $peFiles = @(
+            Get-ChildItem -Path 'Release', 'VS_Output_ARM64\Release' -Recurse -File |
+              Where-Object { $_.Extension -in '.exe', '.dll' }
+          )
+          if ($peFiles.Count -eq 0) { throw 'No executable or DLL outputs were found' }
+          foreach ($file in $peFiles) {
+            $machine = Get-PeMachine $file.FullName
+            if ($machine -ne 0xAA64) {
+              throw ("Non-ARM64 binary found: {0} (PE machine 0x{1:X4})" -f $file.FullName, $machine)
+            }
+            Write-Host ("ARM64 PE 0x{0:X4}: {1}" -f $machine, $file.FullName)
+          }
+
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+          $vsPath = & $vswhere -latest -requires Microsoft.Component.MSBuild Microsoft.VisualStudio.Component.VC.Tools.ARM64 -property installationPath
+          if ($LASTEXITCODE -ne 0 -or -not $vsPath) { throw 'ARM64 Visual Studio toolchain not found for library verification' }
+          $dumpbin = Get-ChildItem -Path (Join-Path $vsPath 'VC\Tools\MSVC') -Recurse -Filter dumpbin.exe |
+            Where-Object { $_.FullName -match '\\Hostarm64\\arm64\\dumpbin\.exe$' } |
+            Select-Object -First 1 -ExpandProperty FullName
+          if (-not $dumpbin) { throw 'Native ARM64 dumpbin.exe not found' }
+
+          $libraryRoots = @(
+            'VS_Output_ARM64\Release',
+            'adjunct\autoupdate\autoupdate_checker\Output\ARM64',
+            'platforms\media_backends\libvpx\build\opera\msvc2010\Release\ARM64'
+          )
+          $libraries = @($libraryRoots | ForEach-Object {
+            if (-not (Test-Path $_)) { throw "Missing ARM64 library output directory: $_" }
+            Get-ChildItem -Path $_ -File -Filter '*.lib'
+          })
+          if ($libraries.Count -eq 0) { throw 'No ARM64 library outputs were found' }
+          foreach ($library in $libraries) {
+            $headers = & $dumpbin /headers $library.FullName 2>&1
+            if ($LASTEXITCODE -ne 0) { throw "dumpbin failed for $($library.FullName)" }
+            $machines = @($headers | ForEach-Object { $_.ToString() } | Select-String 'machine \(')
+            if ($machines.Count -eq 0) { throw "No COFF machine headers found in $($library.FullName)" }
+            $wrongMachine = @($machines | Where-Object { $_.Line -notmatch 'AA64 machine \(ARM64\)' })
+            if ($wrongMachine.Count -gt 0) { throw "Non-ARM64 object found in library $($library.FullName): $($wrongMachine[0].Line)" }
+            Write-Host "ARM64 library: $($library.FullName)"
+          }
+
+      - name: Upload Release ARM64
+        uses: actions/upload-artifact@v7
+        with:
+          name: opera-windows-arm64-release
+          path: Release/
+          if-no-files-found: error
+          retention-days: 7

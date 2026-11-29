@@ -1,0 +1,12 @@
+# Presto build documentation
+
+| Document | Contents |
+| --- | --- |
+| [Current build workflows](current-build.md) | Six CI targets, platform build commands, and artifact checks |
+| [Release build source map](build-source-map.md) | Shared generators, per-platform source selection, compiler and linker settings, and packaging code |
+| [Two-stage reunify plan](reunify-plan.md) | Standalone ports, the shared union project, and the source and artifact layout |
+| [CMake migration verification](cmake-migration.md) | Build requirements, acceptance checks, and paired-build evidence |
+| [Binary baseline and parity checks](binary-parity.md) | Measurements from all six uploaded artifacts and a procedure for comparing legacy and CMake outputs |
+| [Windows x64 legacy build check](legacy-windows-x64.md) | Fresh local compile and link, packaging recovery, artifact comparison, and browser smoke results |
+
+The reference baseline is [`a478ba9525`](https://github.com/VOM7HC/presto/commit/a478ba95257dfdc2120906fe2f3245fd56f2ba63). All six Release workflows passed on that commit. The source map follows the same commit. The reunify plan defines where the CMake candidates and their comparison evidence will live.

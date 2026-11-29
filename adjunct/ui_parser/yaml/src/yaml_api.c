@@ -38,10 +38,20 @@ yaml_free(void *ptr)
 YAML_DECLARE(yaml_char_t *)
 yaml_strdup(const yaml_char_t *str)
 {
+    /* Allocate through yaml_malloc, not libc strdup(): yaml_free() releases
+       the result with the framework's free(), and on macOS that must be the
+       same allocator, otherwise the heap is corrupted (SIGSEGV in free()). */
+    size_t len;
+    yaml_char_t *copy;
+
     if (!str)
         return NULL;
 
-    return (yaml_char_t *)strdup((char *)str);
+    len = strlen((const char *)str) + 1;
+    copy = yaml_malloc(len);
+    if (copy)
+        memcpy(copy, str, len);
+    return copy;
 }
 
 /*

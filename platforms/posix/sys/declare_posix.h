@@ -37,7 +37,18 @@
 #define op_putenv(string)		putenv(string)
 # endif
 # if SYSTEM_STRDUP == YES
-#define op_lowlevel_strdup(s)	strdup(s)
+/* Duplicate through the same allocator that op_lowlevel_free() uses. libc
+   strdup() uses the system allocator; on macOS op_lowlevel_free() is Opera's
+   lea_malloc free(), and freeing a strdup() result with it corrupts the heap. */
+static inline char *op_posix_strdup_impl(const char *s)
+{
+	size_t n = strlen(s) + 1;
+	char *p = (char *)op_lowlevel_malloc(n);
+	if (p)
+		memcpy(p, s, n);
+	return p;
+}
+#define op_lowlevel_strdup(s)	op_posix_strdup_impl(s)
 # endif
 # if SYSTEM_STRICMP == YES
 #define op_stricmp(s,t)			strcasecmp(s,t)

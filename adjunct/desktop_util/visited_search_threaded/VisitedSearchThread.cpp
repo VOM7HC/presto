@@ -359,7 +359,7 @@ OP_STATUS VisitedSearchThread::InvalidateUrl(const char *url)
 	if(!IsOpen())
 		return OpStatus::OK;
 
-    char * url_copy = strdup(url);
+    char * url_copy = op_strdup(url);
     return PostMessage(MSG_VPS_INVALIDATE_URL, (MH_PARAM_1) url_copy, 0);
 }
 
@@ -682,7 +682,7 @@ void VisitedSearchThread::HandleSearch(VisitedSearch::SearchSpec * search_spec, 
 void VisitedSearchThread::HandleInvalidateUrl(char *url)
 {
     OpStatus::Ignore(m_search.InvalidateUrl(url));
-    free(url);
+    op_free(url);
 }
 
 /***********************************************************************************

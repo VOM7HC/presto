@@ -258,7 +258,12 @@ void MacOpFont::Initialize()
 		{
 			gTextConverter->ConvertStringToMacC(src, mFontName, len+1);
 		}
-		if (mATSUid)
+		/* Prefer the CoreText font we already hold: mATSUid can be a stale
+		   ATS font id (e.g. a font that was removed or re-activated), and
+		   CGFontCreateWithPlatformFont() then dereferences null inside ATS. */
+		if (mCTFontRef)
+			mCGFontRef = CTFontCopyGraphicsFont(mCTFontRef, NULL);
+		else if (mATSUid)
 			mCGFontRef = CGFontCreateWithPlatformFont(&mATSUid);
 		else
 			mCGFontRef = CGFontCreateWithFontName(str);

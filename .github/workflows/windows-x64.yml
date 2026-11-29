@@ -1,6 +1,9 @@
 name: Windows x64 build
 
 on:
+  push:
+    branches:
+      - master
   workflow_dispatch:
 
 permissions:
@@ -84,6 +87,18 @@ jobs:
           if ($rc -ne 0 -and $rc -ne 2) { throw "sourcessetup.py failed with exit code $rc" }
           python platforms/windows/vcxproj_update.py
           if ($LASTEXITCODE -ne 0) { throw 'vcxproj_update.py failed' }
+
+      - name: Run Opera setup script (creates core/pch.h before compiling)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # Several projects compile core/pch.h but do not depend on operasetup.vcxproj, so on a clean
+          # checkout they can compile before the header exists. Build operasetup.vcxproj first.
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+          $msbuild = & $vswhere -latest -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\amd64\MSBuild.exe' | Select-Object -First 1
+          & $msbuild platforms\windows\operasetup.vcxproj -t:Build -p:Configuration=Release -p:Platform=x64 -m -nologo -v:minimal
+          if ($LASTEXITCODE -ne 0) { throw "operasetup failed with exit code $LASTEXITCODE" }
+          if (-not (Test-Path 'core\pch.h')) { throw 'core\pch.h was not generated' }
 
       - name: Build Release x64
         shell: pwsh

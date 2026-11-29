@@ -187,13 +187,15 @@ foreach(asm IN LISTS VPX_ASM_SOURCES)
   get_filename_component(name "${asm}" NAME_WE)
   get_filename_component(asm_dir "${VPX_DIR}/${asm}" DIRECTORY)
   set(obj "${VPX_ASM_OBJ_DIR}/${name}.obj")
+  presto_scan_includes(asm_includes "${VPX_DIR}/${asm}" "^[ \t]*%include[ \t]+\"([^\"]+)\""
+    SEARCH "${VPX_DIR}" "${VPX_DIR}/build/opera/msvc")
   add_custom_command(OUTPUT "${obj}"
     COMMAND "${CMAKE_COMMAND}" -E make_directory "${VPX_ASM_OBJ_DIR}"
     COMMAND "${PRESTO_VSYASM}" -f x64 -X vc
             "-I${VPX_DIR}/." "-I${VPX_DIR}/build/opera/msvc/." "-I${VPX_GEN_DIR}/." "-I${asm_dir}/."
             -o "${obj}" "${VPX_DIR}/${asm}"
     MAIN_DEPENDENCY "${VPX_DIR}/${asm}"
-    DEPENDS ${VPX_OFFSET_INCLUDES}
+    DEPENDS ${VPX_OFFSET_INCLUDES} ${asm_includes}
     COMMENT "Yasm ${asm}"
     VERBATIM)
   list(APPEND VPX_ASM_OBJECTS "${obj}")

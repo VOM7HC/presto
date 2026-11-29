@@ -19,6 +19,8 @@ param(
   [string] $SevenZipDir = $env:PRESTO_7Z_DIR
 )
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'toolenv.ps1')
+Assert-PrestoName $Name 'Name'
 $port = Split-Path $PSScriptRoot -Parent
 $canonical = Split-Path (Split-Path $port -Parent) -Parent
 $workspace = Join-Path $port 'out\release'
@@ -46,7 +48,6 @@ try {
   }
 }
 finally {
-  . (Join-Path $PSScriptRoot 'toolenv.ps1')
-  Remove-PrestoTree $src
+  Remove-PrestoTree $src $workspace
   Rename-Item $hold (Split-Path $src -Leaf)
 }

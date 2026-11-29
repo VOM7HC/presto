@@ -171,6 +171,8 @@ def snapshot_identity(canonical, files):
 def scan_untracked(snapshot, tracked):
     result = {}
     for root, dirs, names in os.walk(snapshot):
+        # os.walk descends into junctions on Windows; stay inside the snapshot.
+        dirs[:] = [d for d in dirs if not os.path.isjunction(os.path.join(root, d))]
         for name in names:
             full = os.path.join(root, name)
             rel = os.path.relpath(full, snapshot).replace(os.sep, "/")

@@ -22,6 +22,7 @@ param(
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'toolenv.ps1')
 
+Assert-PrestoName $Name 'Name'
 $Worktree = (Resolve-Path $Worktree).Path
 $out = Join-Path $Evidence $Name
 New-Item -ItemType Directory -Force $out | Out-Null
@@ -61,7 +62,7 @@ try {
 finally { Pop-Location }
 
 $stage = Join-Path $out 'stage'
-Remove-PrestoTree $stage
+Remove-PrestoTree $stage $Evidence
 Copy-Item -Recurse (Join-Path $Worktree 'Release') $stage
 $commands | Set-Content (Join-Path $out 'commands.txt')
 [ordered]@{

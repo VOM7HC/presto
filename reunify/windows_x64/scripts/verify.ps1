@@ -92,7 +92,7 @@ try {
 
   # 3. Staged inventory of the clean build, kept as the comparison copy
   $cmakeCopy = Join-Path $ev 'cmake\stage'
-  Remove-PrestoTree $cmakeCopy
+  Remove-PrestoTree $cmakeCopy $ws
   New-Item -ItemType Directory -Force (Split-Path $cmakeCopy) | Out-Null
   Copy-Item -Recurse $stage $cmakeCopy
   Invoke-Py @((Join-Path $scripts 'compare.py'), 'inventory', '--tree', $stage, '--output', (Join-Path $cmp 'inventory-cmake.json'), '--sevenzip', $sevenZip)

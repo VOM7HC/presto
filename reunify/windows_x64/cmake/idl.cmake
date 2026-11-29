@@ -25,11 +25,13 @@ foreach(name IN LISTS IDL_FILES)
       list(APPEND outs "${IDL_OUT_DIR}/${name}_p.c")
     endif()
   endif()
+  presto_scan_includes(imports "${IDL_SRC_DIR}/${name}.idl" "^[ \t]*import[ \t]+\"([^\"]+)\"" SEARCH "${IDL_SRC_DIR}")
   add_custom_command(OUTPUT ${outs}
     COMMAND "${PRESTO_MIDL}" "/I${IDL_SRC_DIR}" /W1 /nologo /char signed /env x64
             /out "${IDL_OUT_DIR}/" /h "${name}.h" /iid "${name}_i.c" /proxy "${name}_p.c"
             /notlb /target NT60 "${IDL_SRC_DIR}/${name}.idl"
     MAIN_DEPENDENCY "${IDL_SRC_DIR}/${name}.idl"
+    DEPENDS ${imports}
     WORKING_DIRECTORY "${PRESTO_SOURCE_DIR}/platforms/windows"
     COMMENT "MIDL ${name}.idl"
     VERBATIM)

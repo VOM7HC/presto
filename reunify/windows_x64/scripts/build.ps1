@@ -19,9 +19,10 @@ param(
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'toolenv.ps1')
 
+Assert-PrestoName $Label 'Label'
 $port = Split-Path $PSScriptRoot -Parent
 $workspace = Join-Path $port 'out\release'
-$evidence = Join-Path $workspace "evidence\$Label"
+$evidence = Resolve-PrestoContainedPath (Join-Path $workspace "evidence\$Label") $workspace
 if (-not $CMake) {
   $CMake = @('C:\Program Files\CMake\bin\cmake.exe', (Join-Path (Find-PrestoVsInstall) 'Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe')) |
     Where-Object { Test-Path $_ } | Select-Object -First 1
@@ -34,12 +35,12 @@ if ($VcpkgRoot) { $env:VCPKG_ROOT = (Resolve-Path $VcpkgRoot).Path }
 if ($SevenZipDir) { $env:PRESTO_7Z_DIR = (Resolve-Path $SevenZipDir).Path }
 
 if ($Clean) {
-  foreach ($d in 'source', 'build', 'stage') {
-    $p = Join-Path $workspace $d
-    if (Test-Path $p) { Write-Host "removing $p"; Remove-PrestoTree $p }
+  $cleanDirs = foreach ($d in 'source', 'build', 'stage') { Resolve-PrestoContainedPath (Join-Path $workspace $d) $workspace }
+  foreach ($p in $cleanDirs) {
+    if (Test-Path $p) { Write-Host "removing $p"; Remove-PrestoTree $p $workspace }
   }
 }
-Remove-PrestoTree $evidence
+Remove-PrestoTree $evidence $workspace
 New-Item -ItemType Directory -Force $evidence | Out-Null
 
 $commands = [System.Collections.Generic.List[string]]::new()

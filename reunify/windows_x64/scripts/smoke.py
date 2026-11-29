@@ -15,6 +15,7 @@ import ctypes
 import ctypes.wintypes as wt
 import http.server
 import json
+import re
 import secrets
 import shutil
 import subprocess
@@ -62,7 +63,12 @@ def windows(pid):
 
 
 def run(label, source, work, timeout):
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", label) or label.endswith("."):
+        raise SystemExit("product label must be a single directory name: %r" % label)
     test = work / label
+    for p in (work, test):
+        if p.is_symlink() or p.is_junction():
+            raise SystemExit("refusing to remove %s: %s is a junction or symbolic link" % (test, p))
     if test.exists():
         shutil.rmtree(test)
     target = test / "release"

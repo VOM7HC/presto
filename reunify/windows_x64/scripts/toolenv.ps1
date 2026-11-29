@@ -59,9 +59,32 @@ function Get-PrestoToolVersions {
   }
 }
 
+function Assert-PrestoName([string] $Value, [string] $Parameter) {
+  if ($Value -cnotmatch '\A[A-Za-z0-9][A-Za-z0-9._-]{0,63}\z' -or $Value.EndsWith('.') -or
+      $Value -match '^(CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9])(\.|$)') {
+    throw "-$Parameter must be a single directory name of letters, digits, '.', '_' or '-': '$Value'"
+  }
+}
+
+function Resolve-PrestoContainedPath([string] $Path, [string] $Root) {
+  $rootFull = [IO.Path]::GetFullPath($Root).TrimEnd('\')
+  $full = [IO.Path]::GetFullPath($Path).TrimEnd('\')
+  if (-not $full.StartsWith($rootFull + '\', [StringComparison]::OrdinalIgnoreCase)) {
+    throw "refusing to use ${full}: it is not inside $rootFull"
+  }
+  for ($p = $full; $p.Length -ge $rootFull.Length; $p = [IO.Path]::GetDirectoryName($p)) {
+    $item = Get-Item -LiteralPath $p -Force -ErrorAction SilentlyContinue
+    if ($item -and ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+      throw "refusing to use ${full}: $p is a junction or symbolic link"
+    }
+  }
+  return $full
+}
+
 # Recursive delete that tolerates transient "directory is not empty" and
 # sharing errors (antivirus or indexer scans right after a build).
-function Remove-PrestoTree([string] $Path) {
+function Remove-PrestoTree([string] $Path, [Parameter(Mandatory)] [string] $Root) {
+  $Path = Resolve-PrestoContainedPath $Path $Root
   for ($i = 1; $i -le 6; $i++) {
     if (-not (Test-Path -LiteralPath $Path)) { return }
     try { [IO.Directory]::Delete($Path, $true) } catch {

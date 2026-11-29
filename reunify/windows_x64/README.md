@@ -43,8 +43,8 @@ The canonical checkout is only read.
 | `operasetup.vcxproj`, CI Python steps, `OperaProjectFile.vcxproj` | `scripts/presto_setup.py`: at configure time it mirrors the tracked files into `source/`, runs the four CI generator commands there with the same arguments and exit-code rules, and converts the `Opera`, `plugin_wrapper` and `OperaMAPI` projects that `vcxproj_update.py` generates into `build/presto_setup/inventory.cmake` (compile items in project order, PCH group, `ALLOW_SYSTEM_INCLUDES`, `optimize_speed.txt` overrides). The `presto_sources` target repeats the sync at build time and re-runs the generators when a generator input changed or a recorded generated file is missing. |
 | `Opera.vcxproj.template`, `plugin_wrapper…`, `OperaMAPI…` | `cmake/browser.cmake`, `cmake/helpers.cmake` |
 | `desktop_starter.vcxproj` | `cmake/browser.cmake` (`desktop_starter`, output `Opera.exe`) |
-| `IDL_files.vcxproj` | `cmake/idl.cmake` (MIDL custom commands with the legacy switches) |
-| `libvpx*.vcxproj`, `vsyasm.targets` | `cmake/libvpx.cmake` |
+| `IDL_files.vcxproj` | `cmake/idl.cmake` (MIDL custom commands with the legacy switches; each also depends on the project IDLs it imports, transitively) |
+| `libvpx*.vcxproj`, `vsyasm.targets` | `cmake/libvpx.cmake` (each Yasm command also depends on the handwritten files it includes, such as `vpx_ports/x86_abi_support.asm` and `vpx_config.asm`) |
 | `autoupdate_checker_vc2010.vcxproj`, `tinyxml_lib.vcxproj` | `cmake/autoupdate.cmake` |
 | `BuildResources.vcxproj` → `buildresources.pl` | `stage` target → `scripts/stage.pl`, which drives the unchanged `package_builder.pm` with explicit directories |
 
@@ -74,7 +74,18 @@ import libraries, `/OPT:ICF` folded 8 compiler-generated destructors
 differently and the browser DLL's code grew by 128 bytes.
 
 Binaries embed their source and PDB paths, so they cannot be compared byte for
-byte with a build from another directory. Against a legacy build compiled from
+byte with a build from another directory. Against the legacy build from
+`C:\pw\leg`, `Opera.dll` is 512 bytes larger (20,988,416 vs 20,987,904) while
+`.text` has the same size. WinDbg (`!dh`, `s -a`/`s -u`) finds three path
+strings in `.rdata`: two libvpx `__FILE__` strings (`decodframe.c`,
+`threading.c`, 48 characters longer each) and the PDB path in the CodeView
+record (42 characters longer). With alignment padding after the PDB record (30
+bytes) and before the export directory (8 bytes), `.rdata` grows by 176 bytes,
+which crosses the 512-byte file alignment and adds one 0x200 block. `.reloc`
+grows by 20 bytes within its existing raw size. The cdb outputs are in
+`out/release/evidence/compare/windbg/`.
+
+Against a legacy build compiled from
 the same source path (`samepath_legacy.ps1`), all 327 staged files have equal
 sizes and the five product PE files have equal section sizes, apart from the
 PDB-path debug record. Their `.text` differs only in five RIP-relative
@@ -93,3 +104,15 @@ CI command sequence. `verify.ps1` runs the acceptance checks of
 `out/release/evidence/checks.json`. `samepath_legacy.ps1` is a diagnostic that
 builds the legacy product from the CMake snapshot path, to separate
 path-dependent binary differences from build-definition differences.
+
+`presto_scan_includes` (`cmake/helpers.cmake`) finds the `%include` and
+`import` files at configure time. Their canonical copies are configure
+dependencies, so editing one re-runs CMake, which refreshes the lists, and the
+affected Yasm objects or MIDL outputs rebuild in the same build.
+
+Build labels and legacy names must be single directory names. Recursive
+deletes go through `Remove-PrestoTree`, which refuses paths outside their
+workspace root or behind a junction or symbolic link.
+`scripts/test_cleanup_guards.ps1` checks this on a disposable fixture, and
+`scripts/test_workflow_trigger.py` checks that the CI trigger covers exactly
+the mirrored product inputs and the port.

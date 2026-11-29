@@ -58,17 +58,6 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "vcpkg install failed with exit code $LASTEXITCODE" }
           & $vcpkg list
 
-      - name: Generate sources and Visual Studio projects
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          # sourcessetup.py exits 2 when it changes files, which is always the case on a fresh checkout.
-          python modules/hardcore/scripts/sourcessetup.py --ignore-missing-sources
-          $rc = $LASTEXITCODE
-          if ($rc -ne 0 -and $rc -ne 2) { throw "sourcessetup.py failed with exit code $rc" }
-          python platforms/windows/vcxproj_update.py
-          if ($LASTEXITCODE -ne 0) { throw 'vcxproj_update.py failed' }
-
       - name: Run Opera setup scripts (creates core/pch.h before compiling)
         shell: pwsh
         run: |
@@ -82,6 +71,18 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "generate_hardcoded_searches.py failed with exit code $LASTEXITCODE" }
           if (-not (Test-Path 'core\pch.h')) { throw 'core\pch.h was not generated' }
           if (-not (Test-Path 'adjunct\desktop_util\search\hardcoded_searches.inl')) { throw 'hardcoded_searches.inl was not generated' }
+
+      - name: Generate sources and Visual Studio projects
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # Run after operasetup.py: it creates the protobuf sources, and vcxproj_update.py must list them.
+          # sourcessetup.py exits 2 when it changes files, which is always the case on a fresh checkout.
+          python modules/hardcore/scripts/sourcessetup.py --ignore-missing-sources
+          $rc = $LASTEXITCODE
+          if ($rc -ne 0 -and $rc -ne 2) { throw "sourcessetup.py failed with exit code $rc" }
+          python platforms/windows/vcxproj_update.py
+          if ($LASTEXITCODE -ne 0) { throw 'vcxproj_update.py failed' }
 
       - name: Build Release x64
         shell: pwsh

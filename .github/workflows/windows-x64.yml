@@ -63,6 +63,17 @@ jobs:
           perl -MXML::Twig -e 'print "XML::Twig $XML::Twig::VERSION\n"'
           yasm --version
 
+      - name: Build cURL, OpenSSL and zlib from source (vcpkg, static x64)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # The autoupdate checker links libcurl.lib, libssl.lib, libcrypto.lib and libzs.lib from vcpkg.
+          # vcpkg builds these from source; this step is slow on a fresh runner (no binary cache).
+          $vcpkg = Join-Path $env:VCPKG_INSTALLATION_ROOT 'vcpkg.exe'
+          & $vcpkg install --triplet x64-windows-static 'curl[ssl]' openssl zlib
+          if ($LASTEXITCODE -ne 0) { throw "vcpkg install failed with exit code $LASTEXITCODE" }
+          & $vcpkg list
+
       - name: Generate sources and Visual Studio projects
         shell: pwsh
         run: |
@@ -81,7 +92,7 @@ jobs:
           $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
           $msbuild = & $vswhere -latest -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\amd64\MSBuild.exe' | Select-Object -First 1
           if (-not $msbuild) { throw 'MSBuild.exe not found' }
-          & $msbuild platforms\windows\Opera_vc2010.sln -t:Build -p:Configuration=Release -p:Platform=x64 -m -nologo -v:minimal -clp:ErrorsOnly
+          & $msbuild platforms\windows\Opera_vc2010.sln -t:Build -p:Configuration=Release -p:Platform=x64 "-p:VcpkgRoot=$env:VCPKG_INSTALLATION_ROOT" -m -nologo -v:minimal -clp:ErrorsOnly
           if ($LASTEXITCODE -ne 0) { throw "MSBuild failed with exit code $LASTEXITCODE" }
 
       - name: Verify x64 outputs

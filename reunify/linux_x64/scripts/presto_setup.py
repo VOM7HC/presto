@@ -446,14 +446,19 @@ class Generator:
 
 def generated_files(gen_root, snapshot, tracked):
     """Every file the generators wrote: the generated-source root and the
-    untracked files in the snapshot."""
+    untracked files in the snapshot. Python bytecode caches are not outputs:
+    Paxage and the generators import modules from the snapshot, so
+    __pycache__ appears there during the build (unless PYTHONDONTWRITEBYTECODE
+    is set) and must not make the next no-op build rewrite the record."""
     result = []
     for root, dirs, names in os.walk(gen_root):
+        dirs[:] = [d for d in dirs if d != "__pycache__"]
         for name in names + [d for d in dirs if os.path.islink(os.path.join(root, d))]:
             full = os.path.join(root, name)
             result.append(full)
     tracked_set = set(tracked)
     for root, dirs, names in os.walk(snapshot):
+        dirs[:] = [d for d in dirs if d != "__pycache__"]
         for name in names:
             full = os.path.join(root, name)
             rel = os.path.relpath(full, snapshot)

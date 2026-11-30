@@ -61,6 +61,9 @@ endif()
 file(MAKE_DIRECTORY "${PRESTO_STATE_DIR}")
 
 # --- Tools (the legacy job's dependencies) ------------------------------------
+# Flower runs the generators with `python3` ($PYTHON in the legacy job), not a
+# versioned name such as python3.12 that FindPython would otherwise pick.
+find_program(Python3_EXECUTABLE NAMES python3)
 find_package(Python3 3.8 REQUIRED COMPONENTS Interpreter)
 find_program(PRESTO_PERL perl REQUIRED)
 find_program(PRESTO_YASM yasm REQUIRED)

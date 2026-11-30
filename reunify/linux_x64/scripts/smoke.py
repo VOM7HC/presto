@@ -3,8 +3,8 @@
   smoke.py --work DIR --output result.json --product legacy=A.deb --product cmake=B.deb
 
 Each package is extracted with dpkg-deb into DIR/<label>/root and launched as
-an isolated install: bubblewrap overlays the payload's usr/ on the host /usr
-in a private mount namespace (temporary upper layer), with a private network
+an isolated install: bubblewrap lays the payload's usr/ over the host /usr
+in a private mount namespace (a merged tree bound read-only), with a private network
 namespace (loopback only), a private PID namespace, a private /tmp, its own
 Xvfb display and a fresh profile selected with OPERA_PERSONALDIR. Nothing is
 installed on the host.
@@ -31,6 +31,28 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
+def merge_host_usr(payload_usr, host_mount):
+    """Complete the extracted payload's usr/ into a whole /usr: every host
+    /usr entry the payload lacks becomes a symbolic link into host_mount,
+    where the sandbox binds the host /usr; a directory present in both is
+    merged recursively. The sandbox then binds this tree on /usr. This needs
+    two mounts and no --overlay-src (bubblewrap 0.10+), so it works with the
+    bubblewrap 0.9 of Ubuntu 24.04."""
+    def merge(rel):
+        host_dir = os.path.join("/usr", rel)
+        pay_dir = os.path.join(payload_usr, rel)
+        pay = set(os.listdir(pay_dir))
+        for name in sorted(os.listdir(host_dir)):
+            h, p = os.path.join(host_dir, name), os.path.join(pay_dir, name)
+            if name not in pay:
+                os.symlink(os.path.join(host_mount, rel, name), p)
+            elif (os.path.isdir(p) and not os.path.islink(p)
+                  and os.path.isdir(h) and not os.path.islink(h)):
+                merge(os.path.join(rel, name))
+
+    merge("")
+
+
 def run_product(label, deb, work, timeout):
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", label):
         raise SystemExit("product label must be a single directory name: %r" % label)
@@ -43,13 +65,16 @@ def run_product(label, deb, work, timeout):
     root = os.path.join(test, "root")
     profile = os.path.join(test, "profile")
     home = os.path.join(test, "home")
-    for d in (root, profile, home):
+    host_usr = os.path.join(test, "host-usr")
+    for d in (root, profile, home, host_usr):
         os.makedirs(d)
     subprocess.run(["dpkg-deb", "-x", os.path.abspath(deb), root], check=True)
+    merge_host_usr(os.path.join(root, "usr"), host_usr)
     result_path = os.path.join(test, "runner.json")
     argv = ["bwrap", "--die-with-parent", "--unshare-net", "--unshare-pid", "--unshare-ipc",
             "--dev-bind", "/", "/",
-            "--overlay-src", "/usr", "--overlay-src", os.path.join(root, "usr"), "--tmp-overlay", "/usr",
+            "--ro-bind", "/usr", host_usr,
+            "--ro-bind", os.path.join(root, "usr"), "/usr",
             "--tmpfs", "/tmp",
             "--clearenv",
             "--setenv", "PATH", "/usr/bin:/bin",

@@ -1,0 +1,100 @@
+"""Loopback JavaScript and layout smoke test for the packaged Linux products.
+
+  smoke.py --work DIR --output result.json --product legacy=A.deb --product cmake=B.deb
+
+Each package is extracted with dpkg-deb into DIR/<label>/root and launched as
+an isolated install: bubblewrap overlays the payload's usr/ on the host /usr
+in a private mount namespace (temporary upper layer), with a private network
+namespace (loopback only), a private PID namespace, a private /tmp, its own
+Xvfb display and a fresh profile selected with OPERA_PERSONALDIR. Nothing is
+installed on the host.
+
+Inside the sandbox scripts/smoke_runner.py serves the test page on
+127.0.0.1, starts the packaged /usr/bin/opera-next wrapper with the page URL,
+waits for the page's proof request and records the window titles. The page
+passes when Presto's window.opera is present, a CSS-sized fixture measures
+123x20 pixels, two 50-pixel floats with a 10-pixel margin sit side by side
+(offsetLeft 0 and 60, equal offsetTop), a table cell lays out to 77 pixels and
+a script computation (JSON round trip and sort) gives the expected value. The
+script then sets the window title and requests the proof URL with the
+measurements.
+"""
+
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def run_product(label, deb, work, timeout):
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", label):
+        raise SystemExit("product label must be a single directory name: %r" % label)
+    work = os.path.realpath(work)
+    test = os.path.join(work, label)
+    if os.path.islink(test):
+        raise SystemExit("refusing to use symbolic link %s" % test)
+    if os.path.exists(test):
+        shutil.rmtree(test)
+    root = os.path.join(test, "root")
+    profile = os.path.join(test, "profile")
+    home = os.path.join(test, "home")
+    for d in (root, profile, home):
+        os.makedirs(d)
+    subprocess.run(["dpkg-deb", "-x", os.path.abspath(deb), root], check=True)
+    result_path = os.path.join(test, "runner.json")
+    argv = ["bwrap", "--die-with-parent", "--unshare-net", "--unshare-pid", "--unshare-ipc",
+            "--dev-bind", "/", "/",
+            "--overlay-src", "/usr", "--overlay-src", os.path.join(root, "usr"), "--tmp-overlay", "/usr",
+            "--tmpfs", "/tmp",
+            "--clearenv",
+            "--setenv", "PATH", "/usr/bin:/bin",
+            "--setenv", "HOME", home,
+            "--setenv", "LANG", "C.UTF-8",
+            "--setenv", "OPERA_PERSONALDIR", profile,
+            "--chdir", test,
+            "--", sys.executable, "-I", os.path.join(HERE, "smoke_runner.py"),
+            "--profile", profile, "--output", result_path, "--timeout", str(timeout),
+            "--screenshot", os.path.join(test, "screen.xwd")]
+    with open(os.path.join(test, "sandbox.log"), "w") as log:
+        log.write(" ".join(argv) + "\n")
+        log.flush()
+        rc = subprocess.run(argv, stdout=log, stderr=subprocess.STDOUT, timeout=timeout + 120).returncode
+    try:
+        evidence = json.load(open(result_path))
+    except (OSError, ValueError):
+        evidence = {"passed": False, "error": "runner produced no result"}
+    evidence.update({"product": label, "deb": os.path.abspath(deb), "root": root, "sandbox_exit": rc,
+                     "sandbox_command": argv})
+    evidence["passed"] = bool(evidence.get("passed")) and rc == 0
+    return evidence
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--work", required=True)
+    p.add_argument("--output", required=True)
+    p.add_argument("--product", action="append", required=True, help="label=package.deb")
+    p.add_argument("--timeout", type=float, default=90)
+    args = p.parse_args()
+    os.makedirs(args.work, exist_ok=True)
+    results = []
+    for spec in args.product:
+        label, path = spec.split("=", 1)
+        results.append(run_product(label, path, args.work, args.timeout))
+    with open(args.output, "w") as f:
+        json.dump(results, f, indent=2)
+        f.write("\n")
+    for r in results:
+        print("%-8s %s  proof=%s title=%s measurements=%s exit=%s" % (
+            r["product"], "PASS" if r["passed"] else "FAIL", r.get("page_and_script"), r.get("title_pass"),
+            r.get("measurements"), r.get("exit")))
+    return 0 if all(r["passed"] for r in results) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

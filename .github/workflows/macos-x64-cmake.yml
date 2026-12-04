@@ -1,0 +1,108 @@
+name: macOS x64 CMake build (reunify Stage 1)
+
+on:
+  push:
+    branches:
+      - master
+      - codex/presto-reunify
+    paths:
+      # Every product input the configure step mirrors into the snapshot (all
+      # tracked files except reunify/, .github/ and document/), the port, this
+      # workflow and the legacy workflow (its plist here-documents are inputs).
+      - '**'
+      - '!reunify/**'
+      - '!.github/**'
+      - '!document/**'
+      - 'reunify/mac_x64/**'
+      - '.github/workflows/macos-x64-cmake.yml'
+      - '.github/workflows/macos-x64.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-x64-cmake-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build Opera.app and DMG with CMake and compare with Xcode (macOS x64)
+    runs-on: macos-15-intel
+    timeout-minutes: 360
+    env:
+      WS: reunify/mac_x64/out/release
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Select Xcode 16.1 (the legacy job's toolchain)
+        run: |
+          set -euo pipefail
+          if [ -d /Applications/Xcode_16.1.app ]; then
+            sudo xcode-select -s /Applications/Xcode_16.1.app
+          else
+            echo "::warning::Xcode_16.1.app is not installed on this runner; using the default Xcode"
+          fi
+
+      - name: Install build dependencies (the legacy job's, plus PyYAML for the trigger check)
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = "x86_64" || { echo "::error::Expected an Intel (x86_64) runner"; exit 1; }
+          brew install yasm cpanminus
+          cpanm --notest --local-lib="$HOME/perl5" XML::Twig
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          python3 -m venv "$RUNNER_TEMP/yaml-venv"
+          "$RUNNER_TEMP/yaml-venv/bin/pip" install --quiet pyyaml
+          cmake --version
+          reunify/mac_x64/scripts/toolchain.sh
+
+      - name: Check the workflow trigger and the shared plist inputs
+        run: '"$RUNNER_TEMP/yaml-venv/bin/python" -I reunify/mac_x64/scripts/test_workflow_trigger.py --output "$RUNNER_TEMP/trigger.json"'
+
+      - name: Build the legacy Xcode reference in a separate worktree
+        run: |
+          set -euo pipefail
+          git worktree add --detach "$RUNNER_TEMP/legacy" HEAD
+          reunify/mac_x64/scripts/legacy_build.sh "$RUNNER_TEMP/legacy" "$WS/evidence/legacy"
+
+      - name: Build the edit-test workspace (a disposable worktree with its own out/)
+        run: reunify/mac_x64/scripts/edit_workspace.sh "$RUNNER_TEMP/edit"
+
+      - name: Configure, build, stage and verify (release presets)
+        run: |
+          set -euo pipefail
+          cp "$RUNNER_TEMP/trigger.json" "$WS/evidence/" 2>/dev/null || true
+          reunify/mac_x64/scripts/verify.sh --legacy "$RUNNER_TEMP/legacy" --edit-port "$RUNNER_TEMP/edit/reunify/mac_x64"
+
+      - name: Check the DMG against the hash recorded before the comparison
+        run: |
+          set -euo pipefail
+          recorded=$(cut -d' ' -f1 "$WS/evidence/candidate-dmg.sha256")
+          actual=$(shasum -a 256 "$WS/packages/Opera-macos-x64.dmg" | cut -d' ' -f1)
+          echo "recorded $recorded"; echo "actual   $actual"
+          test "$recorded" = "$actual"
+
+      - name: Upload the verified DMG
+        uses: actions/upload-artifact@v7
+        with:
+          name: opera-macos-x64-cmake-dmg
+          path: |
+            reunify/mac_x64/out/release/packages/Opera-macos-x64.dmg
+            reunify/mac_x64/out/release/evidence/candidate-dmg.sha256
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload build evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: opera-macos-x64-cmake-evidence
+          path: |
+            reunify/mac_x64/out/release/evidence/
+            !reunify/mac_x64/out/release/evidence/**/*.dmg
+            !reunify/mac_x64/out/release/evidence/python-shim/
+            !reunify/mac_x64/out/release/evidence/legacy/python-shim/
+          retention-days: 7

@@ -18,7 +18,9 @@ levels. A conditional setting (``NAME[arch=x86_64]``) is kept with its
 (target xcconfig) level, as in the legacy files. ``$(PROJECT_DIR)``,
 ``$(SRCROOT)`` and ``$(SOURCE_ROOT)`` become the snapshot's ``platforms/mac``
 (the legacy project directory) and project-relative paths (GCC_PREFIX_HEADER)
-are anchored there. An empty value is written as ``$(PRESTO_EMPTY)`` (an
+are anchored there. A setting the legacy targets leave unset is written as
+``""``, which Xcode reads as unset. An explicitly empty xcconfig value is
+written as ``$(PRESTO_EMPTY)`` (an
 undefined setting): Xcode reads an empty string in a .pbxproj as unset, unlike an
 empty xcconfig assignment. OBJROOT and SYMROOT are left to CMake: the port's build
 tree replaces ``build/`` and ``output/``. ``--path-map`` moves in-tree build
@@ -114,7 +116,7 @@ def main():
         t = by_name[name]
         xc, settings = release(t["buildConfigurationList"])
         levels = [dict(LEGACY_DEFAULTS)] + levels_base + [parse_xcconfig(xc) if xc else {}, settings, dict(COMMAND_LINE)]
-        flat, cond = {}, {}
+        flat, cond, origin = {}, {}, {}
         for li, level in enumerate(levels):
             for key, value in level.items():
                 if "[" in key:
@@ -125,6 +127,7 @@ def main():
                     continue
                 prev = flat.get(key, "")
                 flat[key] = value.replace("$(inherited)", prev)
+                origin[key] = li
         result = {}
         for key, value in list(flat.items()) + list(cond.items()):
             if key in CMAKE_OWNED:
@@ -134,10 +137,13 @@ def main():
                 value = value.replace(old, new)
             if key in PROJECT_RELATIVE_PATHS and value and not value.startswith(("/", "$(")):
                 value = project_dir + "/" + value
-            if value == "":
+            if value == "" and origin.get(key) != 0:
                 # An empty value in a .pbxproj reads as "unset" (OPTIMIZATION_CFLAGS
                 # would fall back to Xcode's -O0); a reference to an undefined
                 # setting evaluates to the empty value an xcconfig assignment gives.
+                # Settings the legacy targets leave unset (LEGACY_DEFAULTS with "")
+                # stay "": Xcode 16 treats an assigned INFOPLIST_FILE, even one that
+                # evaluates empty, as a reason to create the framework's Resources.
                 value = "$(PRESTO_EMPTY)"
             result[key] = value
         summary[name] = {"xcconfig": os.path.relpath(xc, project_dir) if xc else None, "settings": result}

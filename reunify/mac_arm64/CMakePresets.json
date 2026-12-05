@@ -1,0 +1,28 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": { "major": 3, "minor": 28, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "release",
+      "displayName": "macOS ARM64 Release (Xcode, Apple Clang)",
+      "generator": "Xcode",
+      "binaryDir": "${sourceDir}/out/release/build",
+      "cacheVariables": {
+        "CMAKE_CONFIGURATION_TYPES": "Release",
+        "CMAKE_OSX_ARCHITECTURES": "arm64",
+        "CMAKE_OSX_DEPLOYMENT_TARGET": "11.0",
+        "PRESTO_WORKSPACE_DIR": "${sourceDir}/out/release"
+      },
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Darwin" }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "release",
+      "displayName": "Build, stage and package the macOS ARM64 Release Opera.app",
+      "configurePreset": "release",
+      "configuration": "Release",
+      "targets": [ "stage" ]
+    }
+  ]
+}

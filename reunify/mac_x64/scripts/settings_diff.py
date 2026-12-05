@@ -49,6 +49,13 @@ INERT_SETTINGS = {
     "EXCLUDED_SOURCE_FILE_NAMES": "Update only: skips the Update-CMakeForceLinker.c CMake adds to a target "
                                   "without sources, so Update compiles and links nothing, as in the legacy project",
 }
+# Per-target inert differences.
+TARGET_INERT_SETTINGS = {
+    ("OperaFramework", "INFOPLIST_PATH"):
+        "emptied for the framework, which has no Info.plist (INFOPLIST_FILE is unset); it only fed the "
+        "$(TARGET_BUILD_DIR)/$(INFOPLIST_PATH) input CMake 4 gives the POST_BUILD phase, which made Xcode 16 "
+        "create an empty Versions/A/Resources (see cmake/products.cmake)",
+}
 
 
 def tokens(value):
@@ -133,8 +140,8 @@ def main():
                 whitespace.append(k)
             elif LOCATION_SETTINGS.match(k):
                 expected[k] = entry
-            elif k in INERT_SETTINGS:
-                entry["reason"] = INERT_SETTINGS[k]
+            elif k in INERT_SETTINGS or (t, k) in TARGET_INERT_SETTINGS:
+                entry["reason"] = INERT_SETTINGS.get(k) or TARGET_INERT_SETTINGS[(t, k)]
                 inert[k] = entry
             else:
                 diffs[k] = entry

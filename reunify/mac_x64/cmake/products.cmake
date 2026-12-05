@@ -87,6 +87,15 @@ add_custom_command(TARGET OperaFramework POST_BUILD
           "${PRESTO_PERL}" "${PRESTO_PROJECT_DIR}/../../platforms/mac/scripts/stripsymbols.pl"
           "${PRESTO_PROJECT_DIR}" "${PRESTO_PRODUCTS_DIR}" Release
   VERBATIM)
+# CMake 4.x gives the POST_BUILD phase of a bundle target the input
+# $(TARGET_BUILD_DIR)/$(INFOPLIST_PATH) (for Xcode 16). For this framework that
+# is Versions/A/Resources/Info.plist, and Xcode 16 creates the product structure
+# directory of any planned input, an empty Versions/A/Resources the legacy
+# framework does not have. The framework has no Info.plist (INFOPLIST_FILE is
+# unset, as in the legacy project), so INFOPLIST_PATH names nothing else in this
+# build; an undefined-setting reference empties it and the input becomes
+# $(TARGET_BUILD_DIR)/, a directory that exists anyway.
+set_property(TARGET OperaFramework PROPERTY XCODE_ATTRIBUTE_INFOPLIST_PATH "$(PRESTO_EMPTY)")
 
 # --- PluginWrapper64 ----------------------------------------------------------
 add_executable(PluginWrapper64 MACOSX_BUNDLE ${PRESTO_PLUGINWRAPPER_SOURCES})

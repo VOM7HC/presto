@@ -1,0 +1,128 @@
+name: Windows ARM64 CMake build (reunify Stage 1)
+
+on:
+  push:
+    branches:
+      - master
+      - codex/presto-reunify
+    paths:
+      - '**'
+      - '!reunify/**'
+      - '!.github/**'
+      - '!document/**'
+      - 'reunify/windows_arm64/**'
+      - '.github/workflows/windows-arm64-cmake.yml'
+  workflow_dispatch:
+    inputs:
+      edit_tests:
+        description: 'Also run the incremental edit tests in a disposable worktree (one more clean build)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-arm64-cmake-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build Release ARM64 with CMake and compare with MSBuild (Windows)
+    runs-on: windows-11-vs2026-arm
+    timeout-minutes: 360
+    env:
+      PORT: reunify/windows_arm64
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      # The port scripts run in Windows PowerShell 5.1, which is native ARM64
+      # here; they fail unless the OS and the process are ARM64.
+      - name: Verify native ARM64 runner
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          . "$env:PORT/scripts/toolenv.ps1"
+          Assert-PrestoNativeArm64 | ConvertTo-Json
+          Write-Host "Visual Studio: $(Find-PrestoVsInstall)"
+          Write-Host "MSBuild: $(Find-PrestoMSBuild)"
+          Write-Host "MSVC: $(Find-PrestoMsvcBin)"
+          python --version
+
+      - name: Install build dependencies (Perl XML::Twig, CMake 4.2+, 7-Zip)
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          choco install strawberryperl -y --no-progress
+          if ($LASTEXITCODE -ne 0) { throw 'choco install strawberryperl failed' }
+          $env:PATH = 'C:\Strawberry\perl\bin;C:\Strawberry\c\bin;' + $env:PATH
+          cpanm --notest XML::Twig
+          if ($LASTEXITCODE -ne 0) { throw 'cpanm XML::Twig failed' }
+          python -m pip install --upgrade "cmake>=4.2,<5"
+          if ($LASTEXITCODE -ne 0) { throw 'pip install cmake failed' }
+          $cmake = (python -c "import cmake, os; print(os.path.join(cmake.CMAKE_BIN_DIR, 'cmake.exe'))")
+          & $cmake --version
+          Add-Content $env:GITHUB_ENV "PRESTO_CMAKE=$cmake"
+          # The package builder calls 7z.exe from PATH.
+          $sevenZip = @("$env:ProgramFiles\7-Zip\7z.exe", "${env:ProgramFiles(x86)}\7-Zip\7z.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $sevenZip) {
+            choco install 7zip -y --no-progress
+            if ($LASTEXITCODE -ne 0) { throw 'choco install 7zip failed' }
+            $sevenZip = "$env:ProgramFiles\7-Zip\7z.exe"
+          }
+          if (-not (Test-Path $sevenZip)) { throw '7z.exe not found' }
+          & $sevenZip i | Select-Object -First 3
+          Add-Content $env:GITHUB_ENV "PRESTO_7Z_DIR=$(Split-Path $sevenZip)"
+
+      - name: Build cURL, OpenSSL and zlib from source (vcpkg, static ARM64)
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $vcpkg = Join-Path $env:VCPKG_INSTALLATION_ROOT 'vcpkg.exe'
+          & $vcpkg install --triplet arm64-windows-static 'curl[ssl]' openssl zlib
+          if ($LASTEXITCODE -ne 0) { throw "vcpkg install failed with exit code $LASTEXITCODE" }
+          & $vcpkg list
+
+      # Same runner, same checkout, MSVC, SDK and vcpkg packages as the CMake
+      # build below: the legacy solution in a hook-free detached worktree.
+      - name: Build the legacy MSBuild reference (windows-arm64.yml commands)
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $leg = Join-Path $env:RUNNER_TEMP 'leg'
+          $noHooks = Join-Path $env:RUNNER_TEMP 'nohooks'
+          New-Item -ItemType Directory -Force $noHooks | Out-Null
+          git -c "core.hooksPath=$($noHooks -replace '\\','/')" worktree add --detach $leg HEAD
+          if ($LASTEXITCODE -ne 0) { throw 'git worktree add failed' }
+          & "$env:PORT/scripts/legacy_build.ps1" -Worktree $leg -Evidence "$env:PORT/out/release/evidence" -VcpkgRoot $env:VCPKG_INSTALLATION_ROOT -SevenZipDir $env:PRESTO_7Z_DIR
+
+      - name: Configure, build, stage and verify against the legacy build
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:PATH = (Split-Path $env:PRESTO_CMAKE) + ';' + $env:PATH
+          $a = @{ LegacyWorktree = (Join-Path $env:RUNNER_TEMP 'leg'); VcpkgRoot = $env:VCPKG_INSTALLATION_ROOT; SevenZipDir = $env:PRESTO_7Z_DIR }
+          if ('${{ inputs.edit_tests }}' -ne 'true') { $a.SkipEditTests = $true }
+          else { $a.EditWorkspace = (Join-Path $env:RUNNER_TEMP 'edit') }
+          & "$env:PORT/scripts/verify.ps1" @a
+          if ($LASTEXITCODE -ne 0) { throw "verification failed ($LASTEXITCODE)" }
+
+      # The exact tree that the comparison and smoke tests used.
+      - name: Upload staged product
+        uses: actions/upload-artifact@v7
+        with:
+          name: opera-windows-arm64-cmake-release
+          path: reunify/windows_arm64/out/release/evidence/cmake/stage/
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload build evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: opera-windows-arm64-cmake-evidence
+          path: |
+            reunify/windows_arm64/out/release/evidence/
+            !reunify/windows_arm64/out/release/evidence/smoke/*/release/
+          retention-days: 7

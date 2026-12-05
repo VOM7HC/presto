@@ -1,0 +1,28 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": { "major": 4, "minor": 2, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "release",
+      "displayName": "Windows ARM64 Release (Visual Studio 2026, native ARM64 MSVC)",
+      "generator": "Visual Studio 18 2026",
+      "architecture": { "value": "ARM64", "strategy": "set" },
+      "toolset": { "value": "v145,host=ARM64", "strategy": "set" },
+      "binaryDir": "${sourceDir}/out/release/build",
+      "cacheVariables": {
+        "CMAKE_CONFIGURATION_TYPES": "Release",
+        "PRESTO_WORKSPACE_DIR": "${sourceDir}/out/release"
+      },
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "release",
+      "displayName": "Build and stage Windows ARM64 Release",
+      "configurePreset": "release",
+      "configuration": "Release",
+      "targets": [ "stage" ]
+    }
+  ]
+}

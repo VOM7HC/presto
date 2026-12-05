@@ -1,0 +1,28 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": { "major": 3, "minor": 28, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "release",
+      "displayName": "Linux ARM64 Release (Ninja, native GCC)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/out/release/build",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_C_COMPILER": "gcc",
+        "CMAKE_CXX_COMPILER": "g++",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "PRESTO_WORKSPACE_DIR": "${sourceDir}/out/release"
+      },
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "release",
+      "displayName": "Build and stage the Linux ARM64 Release .deb",
+      "configurePreset": "release",
+      "targets": [ "stage" ]
+    }
+  ]
+}

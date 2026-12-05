@@ -104,7 +104,16 @@ EcmaScriptModule::Destroy()
 #endif
 	OP_DELETE(chunk_allocator);
 #ifdef OPPSEUDOTHREAD_THREADED
-	OP_DELETE(g_cached_thread);
+	/* The cached thread is idle, waiting on its condition for work. Join it
+	   before deleting it, as OpPseudoThread::Thread::~Thread does: destroying
+	   a condition variable that a thread still waits on blocks (glibc 2.25 and
+	   later) or is undefined, which hung shutdown on AArch64 Linux. */
+	if (g_cached_thread)
+	{
+		g_cached_thread->Join();
+		OP_DELETE(g_cached_thread);
+		g_cached_thread = NULL;
+	}
 #endif // OPPSEUDOTHREAD_THREADED
 }
 

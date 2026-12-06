@@ -78,3 +78,5 @@ $info = [ordered]@{ cmake = $CMake; cmake_version = $cmakeVersion; workspace = $
   vcpkg_root = $env:VCPKG_ROOT; sevenzip_dir = $env:PRESTO_7Z_DIR; architecture = $arch; cxx_compiler = $compiler
   build_processes = Get-PrestoBuildProcessArchitectures $CMake }
 $info | ConvertTo-Json -Depth 5 | Set-Content (Join-Path $evidence 'build-info.json')
+# Success: report 0 explicitly, whatever exit code the last native tool left.
+exit 0

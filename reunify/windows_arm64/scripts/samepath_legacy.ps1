@@ -51,3 +51,5 @@ finally {
   Remove-PrestoTree $src $workspace
   Rename-Item $hold (Split-Path $src -Leaf)
 }
+# Success: report 0 explicitly, whatever exit code the last native tool left.
+exit 0

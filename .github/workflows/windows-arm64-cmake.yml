@@ -49,6 +49,8 @@ jobs:
           Write-Host "MSBuild: $(Find-PrestoMSBuild)"
           Write-Host "MSVC: $(Find-PrestoMsvcBin)"
           python --version
+          if ($LASTEXITCODE -ne 0) { throw 'python not found' }
+          exit 0
 
       - name: Install build dependencies (Perl XML::Twig, CMake 4.2+, 7-Zip)
         shell: powershell
@@ -72,8 +74,14 @@ jobs:
             $sevenZip = "$env:ProgramFiles\7-Zip\7z.exe"
           }
           if (-not (Test-Path $sevenZip)) { throw '7z.exe not found' }
-          & $sevenZip i | Select-Object -First 3
+          # Read the whole output: closing the pipe early (Select-Object -First)
+          # makes 7z exit non-zero.
+          $info = & $sevenZip i
+          if ($LASTEXITCODE -ne 0) { throw "7z i failed with exit code $LASTEXITCODE" }
+          $info | Select-Object -First 3
           Add-Content $env:GITHUB_ENV "PRESTO_7Z_DIR=$(Split-Path $sevenZip)"
+          # Windows PowerShell steps end with the last native exit code; set it.
+          exit 0
 
       - name: Build cURL, OpenSSL and zlib from source (vcpkg, static ARM64)
         shell: powershell
@@ -83,6 +91,8 @@ jobs:
           & $vcpkg install --triplet arm64-windows-static 'curl[ssl]' openssl zlib
           if ($LASTEXITCODE -ne 0) { throw "vcpkg install failed with exit code $LASTEXITCODE" }
           & $vcpkg list
+          if ($LASTEXITCODE -ne 0) { throw 'vcpkg list failed' }
+          exit 0
 
       # Same runner, same checkout, MSVC, SDK and vcpkg packages as the CMake
       # build below: the legacy solution in a hook-free detached worktree.
@@ -95,18 +105,24 @@ jobs:
           New-Item -ItemType Directory -Force $noHooks | Out-Null
           git -c "core.hooksPath=$($noHooks -replace '\\','/')" worktree add --detach $leg HEAD
           if ($LASTEXITCODE -ne 0) { throw 'git worktree add failed' }
-          & "$env:PORT/scripts/legacy_build.ps1" -Worktree $leg -Evidence "$env:PORT/out/release/evidence" -VcpkgRoot $env:VCPKG_INSTALLATION_ROOT -SevenZipDir $env:PRESTO_7Z_DIR
+          # Each port script runs in its own process, as on a developer machine,
+          # and the step reports that process's exit code.
+          powershell -NoProfile -ExecutionPolicy Bypass -File "$env:PORT/scripts/legacy_build.ps1" -Worktree $leg -Evidence "$env:PORT/out/release/evidence" -VcpkgRoot $env:VCPKG_INSTALLATION_ROOT -SevenZipDir $env:PRESTO_7Z_DIR
+          if ($LASTEXITCODE -ne 0) { throw "legacy build failed ($LASTEXITCODE)" }
+          exit 0
 
       - name: Configure, build, stage and verify against the legacy build
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
           $env:PATH = (Split-Path $env:PRESTO_CMAKE) + ';' + $env:PATH
-          $a = @{ LegacyWorktree = (Join-Path $env:RUNNER_TEMP 'leg'); VcpkgRoot = $env:VCPKG_INSTALLATION_ROOT; SevenZipDir = $env:PRESTO_7Z_DIR }
-          if ('${{ inputs.edit_tests }}' -ne 'true') { $a.SkipEditTests = $true }
-          else { $a.EditWorkspace = (Join-Path $env:RUNNER_TEMP 'edit') }
-          & "$env:PORT/scripts/verify.ps1" @a
+          $a = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$env:PORT/scripts/verify.ps1",
+            '-LegacyWorktree', (Join-Path $env:RUNNER_TEMP 'leg'), '-VcpkgRoot', $env:VCPKG_INSTALLATION_ROOT, '-SevenZipDir', $env:PRESTO_7Z_DIR)
+          if ('${{ inputs.edit_tests }}' -ne 'true') { $a += '-SkipEditTests' }
+          else { $a += @('-EditWorkspace', (Join-Path $env:RUNNER_TEMP 'edit')) }
+          powershell @a
           if ($LASTEXITCODE -ne 0) { throw "verification failed ($LASTEXITCODE)" }
+          exit 0
 
       # The exact tree that the comparison and smoke tests used.
       - name: Upload staged product

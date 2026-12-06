@@ -248,3 +248,5 @@ finally { Pop-Location }
 $failed = @($checks.GetEnumerator() | Where-Object { -not $_.Value.pass } | ForEach-Object Key)
 Write-Host "`n$($checks.Count - $failed.Count)/$($checks.Count) checks passed"
 if ($failed.Count) { $failed | ForEach-Object { Write-Host "FAILED: $_" }; exit 1 }
+# Success: report 0 explicitly, whatever exit code the last native tool left.
+exit 0

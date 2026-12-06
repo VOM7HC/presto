@@ -171,3 +171,5 @@ finally {
 $failed = @($checks.GetEnumerator() | Where-Object { -not $_.Value.pass } | ForEach-Object Key)
 Write-Host "$($checks.Count - $failed.Count)/$($checks.Count) edit checks passed"
 if ($failed.Count) { exit 1 }
+# Success: report 0 explicitly, whatever exit code the last native tool left.
+exit 0

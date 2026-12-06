@@ -87,3 +87,5 @@ Copy-Item -Recurse (Join-Path $Worktree 'Release') $stage
   toolchain = Get-PrestoToolVersions
 } | ConvertTo-Json -Depth 6 | Set-Content (Join-Path $out 'build-info.json')
 Write-Host "legacy stage copied to $stage"
+# Success: report 0 explicitly, whatever exit code the last native tool left.
+exit 0

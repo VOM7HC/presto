@@ -1,9 +1,6 @@
 name: Linux x64 build
 
 on:
-  push:
-    branches:
-      - master
   workflow_dispatch:
 
 permissions:

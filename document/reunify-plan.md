@@ -34,13 +34,21 @@ Build definitions and port scripts live alongside `out/`. The legacy CI jobs ret
 
 Each target owns a standalone CMake project with a `release` configure and build preset. CMake owns product compilation and linking. Reuse the existing generators and packaging scripts and preserve source selection, PCH groups, flags, dependencies, and package layout.
 
-Build the legacy product and the port from matching product inputs on the same host or runner. Verify the staged output and browser behavior before pushing each target as a separate commit to `codex/presto-reunify`. Record the Stage 1 checkpoint SHA after all six targets pass. [Build and verification procedure](cmake-migration.md)
+Build the legacy product and the port from matching product inputs on the same host or runner. Verify the staged output and browser behavior for each target. The six standalone ports at `40c5ea04b3` form the Stage 1 integration baseline. [Build and verification procedure](cmake-migration.md)
+
+## Stage 1.5. Switch automatic product CI to standalone CMake
+
+The six standalone CMake workflows run automatically on pushes to `master` and `codex/presto-reunify` that change their own port, workflow, or canonical product inputs. Each macOS workflow also watches its legacy workflow for plist inputs. All six keep manual dispatch, native runners, and their existing build, verification, and upload steps.
+
+Run the six legacy-only workflows through manual dispatch. CMake parity jobs still build the legacy references they use. Keep branch protection and required-check settings unchanged during this checkpoint. If a legacy workflow supplies a required check, resolve that dependency before merging Stage 1.5.
 
 ## Stage 2 — Consolidate under union
 
 Use one CMake entry point in `reunify/union/` with six configure and build presets named after the Stage 1 target folders. Share generation, source inventory, and product target definitions where their behavior matches. Keep toolchain, platform source selection, and packaging rules in platform modules. Preserve the legacy jumbo build on Windows and Linux and the plain source build on macOS.
 
-Compare each union build with its standalone build and its legacy reference. Keep the union, standalone, and legacy build paths available. Add union CI alongside the other paths. Push the Stage 2 checkpoint after all six union presets pass. Verify the macOS universal build separately. [Binary and package checks](binary-parity.md)
+Start with Windows x64 on the current Windows development machine. Verify Windows ARM64 next on its native runner, then verify the macOS pair and the Linux pair on their native runners.
+
+Compare each union build with its standalone build and its legacy reference. Keep standalone CMake as the automatic product build until all six union presets pass parity. Then make union the automatic build on `master` and keep the standalone and legacy workflows manually dispatchable. Push the Stage 2 checkpoint after all six presets pass. Verify the macOS universal build separately. [Stage 2 architecture and CI cutover](union.md) · [Binary and package checks](binary-parity.md)
 
 ```mermaid
 flowchart LR
@@ -49,8 +57,9 @@ flowchart LR
     legacy --> pair["Verify each standalone build against legacy"]
     solo --> pair
     pair --> checkpoint["Six-target Stage 1 checkpoint"]
-    checkpoint --> union["Stage 2: one union project with six presets"]
+    checkpoint --> ci["Stage 1.5: standalone CMake becomes automatic product CI"]
+    ci --> union["Stage 2: one union project with six presets"]
     union --> verify["Compare union with standalone and legacy"]
 ```
 
-The [Windows x64 legacy report](legacy-windows-x64.md) supplies the first comparison baseline. The layout and CI additions above describe planned migration work.
+The [Windows x64 legacy report](legacy-windows-x64.md) supplies the first comparison baseline.

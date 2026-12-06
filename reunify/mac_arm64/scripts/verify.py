@@ -156,6 +156,28 @@ def same_basename_sources(inventory):
     return dup
 
 
+def libvpx_phases(text):
+    """Names of the custom-command phases Xcode ran in the libvpx target.
+
+    CMake's Xcode generator names a custom-command phase after its output up to
+    CMake 3.x ("PhaseScriptExecution Generate\\ <abs>/libvpx/vp8/x.c.o ...") and
+    after its COMMENT in CMake 4.5 ("PhaseScriptExecution [CC]\\ vp8/x.c.o ...",
+    "[AR]\\ libvpx_g.a,\\ [CP]\\ libvpx.a\\ <\\ libvpx_g.a"). Both are reduced to the
+    object or archive path relative to build/libvpx, so a count works with either.
+    """
+    names = set()
+    for m in re.finditer(r"^PhaseScriptExecution (.+?) /\S+\.sh \(in target 'libvpx' ", text, re.M):
+        name = m.group(1).replace("\\ ", " ")
+        for prefix in ("Generate ", "[CC] ", "[AS] "):
+            if name.startswith(prefix):
+                name = name[len(prefix):]
+                break
+        if "/libvpx/" in name and not name.startswith("CMakeFiles/"):
+            name = name.split("/libvpx/", 1)[1] if name.startswith("/") else name
+        names.add(name)
+    return names
+
+
 def edits(port, cmake, outdir):
     """Edit tests in a disposable port; the canonical tree is the port's checkout."""
     ws = os.path.join(port, "out", "release")
@@ -242,9 +264,9 @@ def edits(port, cmake, outdir):
 
     def vpx_rebuilt(r, text):
         r["libvpx_header_identical"] = os.path.exists(hdr) and open(hdr, "rb").read() == hdr_content
-        # Xcode runs each libvpx custom command as "PhaseScriptExecution Generate <output>".
-        r["libvpx_c_compiles"] = len(set(re.findall(r"^PhaseScriptExecution Generate\\ (\S+/libvpx/\S+\.c\.o) ", text, re.M)))
-        r["libvpx_archived"] = bool(re.search(r"^PhaseScriptExecution Generate\\ \S+/libvpx/libvpx(_g)?\.a ", text, re.M))
+        phases = libvpx_phases(text)
+        r["libvpx_c_compiles"] = len({n for n in phases if n.endswith(".c.o")})
+        r["libvpx_archived"] = any(n in ("libvpx.a", "libvpx_g.a") or "libvpx_g.a" in n for n in phases)
         # Every libvpx object the dry run lists (generic-gnu: C only) is rebuilt.
         summary = json.load(open(os.path.join(ws, "build/presto_setup/libvpx-summary.json")))
         r["libvpx_expected_compiles"] = summary["c"] + summary["asm"]

@@ -48,7 +48,7 @@ Use one CMake entry point in `reunify/union/` with six configure and build prese
 
 Start with Windows x64 on the current Windows development machine. Verify Windows ARM64 next on its native runner, then verify the macOS pair and the Linux pair on their native runners.
 
-Compare each union build with its standalone build and its legacy reference. Keep standalone CMake as the automatic product build until all six union presets pass parity. Then make union the automatic build on `master` and keep the standalone and legacy workflows manually dispatchable. Push the Stage 2 checkpoint after all six presets pass. Verify the macOS universal build separately. [Stage 2 architecture and CI cutover](union.md) · [Binary and package checks](binary-parity.md)
+Consolidate from the Windows PC and compare each union preset against its standalone build in the existing native CMake workflow. Use the recorded legacy comparisons as the baseline and rebuild legacy when the baseline or a new difference needs checking. Keep standalone CMake as the automatic product build until all six union presets pass parity. Then activate a seventh workflow as the automatic union-only build on `master`, with a native job for each of the six presets. Keep the six existing CMake workflows for standalone-versus-union comparisons and keep the legacy workflows manually dispatchable. Push the Stage 2 checkpoint after all six presets pass. Verify the macOS universal build separately. [Stage 2 architecture and CI cutover](union.md) · [Binary and package checks](binary-parity.md)
 
 ```mermaid
 flowchart LR

@@ -49,11 +49,11 @@ Bring in one platform pair at a time in this order.
 3. Verify macOS x64 and ARM64 on their native runners.
 4. Verify Linux x64 and ARM64 on their native runners.
 
-Verify both architectures of each pair on native runners before moving to the next platform. Use the standalone build's evaluated commands and inventories to establish which flags are equivalent.
+Do all consolidation work from the current Windows PC. Use local Windows x64 standalone and union builds for the first feedback loop. Use the existing native CI runners for the other five targets and for the final Windows x64 sign-off. Verify both architectures of a platform before moving to the next pair.
 
-- For each target, build legacy, standalone CMake, and union CMake from matching product inputs on the same runner and toolchain. Use isolated workspaces. Compare inventories, generated-source selection, and evaluated compile and link settings before comparing the shipped artifacts.
+- For each target, build standalone CMake and union CMake from matching product inputs on the same native runner and toolchain. Use isolated workspaces. Compare inventories, generated-source selection, and evaluated compile and link settings before comparing the shipped artifacts. Use the existing standalone-to-legacy evidence as the historical reference. Rebuild legacy in the same job when product inputs or toolchains change the baseline, or when a new difference needs diagnosis.
 - Require clean staging and an unchanged rebuild that reuses valid outputs. In disposable workspaces, require a manifest edit and a deleted generated output to rebuild their consumers in the same invocation. Check that the canonical tree stays intact and two presets in one checkout keep their writes separate.
-- Compare paths, metadata, architecture and binary interfaces using the platform guides. Require the appropriate PE and COFF, Mach-O and DMG, or ELF and Debian checks. Launch all three staged products with fresh profiles and compare the same loopback JavaScript and layout assertions. Verify the macOS universal package separately.
+- Compare paths, metadata, architecture and binary interfaces using the platform guides. Require the appropriate PE and COFF, Mach-O and DMG, or ELF and Debian checks. Launch both CMake products with fresh profiles and compare the same loopback JavaScript and layout assertions. Verify the macOS universal package separately.
 - Report size, hash, and material binary differences. Carry forward documented standalone-to-legacy differences. Treat a new union-to-standalone difference as open until explained and accepted. Save commands, tool versions, test results, and the uploaded candidate digest. [Binary comparison procedure](binary-parity.md)
 
 | Target | Passing standalone CMake reference |
@@ -71,6 +71,8 @@ The Windows ARM64 push run skipped the opt-in edit tests. Collect that result be
 
 Stage 1.5 runs all six standalone CMake workflows on every push to `master`. Use manual dispatch to run standalone CMake builds on other branches or to run the legacy-only workflows. Standalone CMake parity jobs still build their legacy references. [Stage 1.5 CI policy](reunify-plan.md#stage-15-switch-automatic-product-ci-to-standalone-cmake)
 
-During Stage 2, keep standalone CMake as the automatic product build on `master` until all six union presets pass parity. Run union CI on the migration branch and dispatch the standalone checks there when needed. Use a native matrix with one job per preset and let each job finish independently. On canonical source, dependency, generator, or union changes, run the matrix. Keep runner-specific setup and build commands behind the preset and platform scripts.
+Add a seventh CMake workflow for union only. It runs a six-job native matrix, one job for each union preset. Each job builds, stages, smoke-tests, and uploads its verified union artifact.
 
-At cutover, make the union matrix the default automatic build on `master`. Keep the legacy and standalone workflows manually dispatchable. Keep a manual union parity mode that builds the legacy and standalone references in the same job. Run that mode for the cutover and when a change needs a fresh reference. Routine CI builds, checks, and smoke-tests the union artifact and uploads the version it verified. This leaves one automatic CI path while preserving the build and runtime evidence needed to diagnose regressions.
+Use the six existing per-target CMake workflows for comparison. Each runs standalone and union side by side on its own native runner and records the comparison. Keep these workflows available through manual dispatch. Run a fresh legacy reference in the comparison job when the baseline needs to be re-established.
+
+During migration, keep the Stage 1 automatic builds active until all six union presets and their comparison jobs pass. At cutover, make the seventh workflow the automatic product CI path on `master`. The six per-target workflows then serve as comparison jobs only. The legacy workflows remain manually dispatchable.

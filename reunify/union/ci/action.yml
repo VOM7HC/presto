@@ -1,0 +1,60 @@
+name: Build and verify a native Presto preset
+description: Prepare the native toolchain and retain the exact product verified by the union checks.
+inputs:
+  target:
+    description: Union preset
+    required: true
+  compare:
+    description: Build standalone on the same runner and compare
+    default: 'false'
+  fresh-legacy:
+    description: Build the original legacy reference for diagnosis
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - name: Prepare native Windows dependencies
+      if: runner.os == 'Windows'
+      shell: powershell
+      env:
+        PRESTO_TARGET: ${{ inputs.target }}
+      run: '& "${{ github.action_path }}/prepare-windows.ps1"'
+    - name: Prepare native Unix dependencies
+      if: runner.os != 'Windows'
+      shell: bash
+      run: bash "${{ github.action_path }}/prepare-unix.sh" "${{ inputs.target }}"
+    - name: Build, inspect and smoke-test the preserved artifacts
+      id: verify
+      shell: bash
+      env:
+        TARGET: ${{ inputs.target }}
+        COMPARE: ${{ inputs.compare }}
+        FRESH_LEGACY: ${{ inputs.fresh-legacy }}
+        PYTHON: python3
+      run: |
+        args=("$TARGET")
+        if [[ $COMPARE == true ]]; then args+=(--compare); fi
+        if [[ $FRESH_LEGACY == true ]]; then args+=(--fresh-legacy); fi
+        if [[ $RUNNER_OS == Windows ]]; then PYTHON=python; fi
+        "$PYTHON" -B reunify/union/ci/verify.py "${args[@]}"
+    - name: Upload the exact checked and smoke-tested product
+      if: ${{ !cancelled() && steps.verify.outputs.artifact != '' }}
+      uses: actions/upload-artifact@v7
+      with:
+        name: opera-${{ inputs.target }}-union-release
+        path: ${{ steps.verify.outputs.artifact }}
+        include-hidden-files: true
+        if-no-files-found: error
+        retention-days: 7
+    - name: Upload native verification evidence
+      if: ${{ !cancelled() && steps.verify.outputs.evidence != '' }}
+      uses: actions/upload-artifact@v7
+      with:
+        name: opera-${{ inputs.target }}-union-evidence
+        path: |
+          ${{ steps.verify.outputs.evidence }}/
+          !${{ steps.verify.outputs.evidence }}/union/
+          !${{ steps.verify.outputs.evidence }}/inspection/
+          !${{ steps.verify.outputs.evidence }}/smoke-work/
+        if-no-files-found: error
+        retention-days: 7

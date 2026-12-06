@@ -5,16 +5,26 @@ on:
     branches:
       - master
   workflow_dispatch:
+    inputs:
+      compare_union:
+        description: Compare standalone and union on this runner
+        type: boolean
+        default: false
+      fresh_legacy:
+        description: Also rebuild the legacy reference during union comparison
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: macos-arm64-cmake-${{ github.ref }}
+  group: macos-arm64-cmake-${{ github.ref }}-${{ inputs.compare_union && 'comparison' || 'standalone' }}
   cancel-in-progress: true
 
 jobs:
   build:
+    if: ${{ !inputs.compare_union }}
     name: Build Opera.app and DMG with CMake and compare with Xcode (macOS ARM64)
     runs-on: macos-15
     timeout-minutes: 360
@@ -97,3 +107,16 @@ jobs:
             !reunify/mac_arm64/out/release/evidence/python-shim/
             !reunify/mac_arm64/out/release/evidence/legacy/python-shim/
           retention-days: 7
+
+  compare_union:
+    if: github.event_name == 'workflow_dispatch' && inputs.compare_union
+    name: Compare standalone and union (mac_arm64)
+    runs-on: macos-15
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./reunify/union/ci
+        with:
+          target: mac_arm64
+          compare: 'true'
+          fresh-legacy: ${{ inputs.fresh_legacy }}

@@ -1,0 +1,34 @@
+name: Presto union native builds
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and verify ${{ matrix.target }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: windows_x64
+            runner: windows-2025-vs2026
+          - target: windows_arm64
+            runner: windows-11-vs2026-arm
+          - target: mac_x64
+            runner: macos-15-intel
+          - target: mac_arm64
+            runner: macos-15
+          - target: linux_x64
+            runner: ubuntu-24.04
+          - target: linux_arm64
+            runner: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./reunify/union/ci
+        with:
+          target: ${{ matrix.target }}

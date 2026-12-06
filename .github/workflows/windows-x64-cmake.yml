@@ -5,16 +5,26 @@ on:
     branches:
       - master
   workflow_dispatch:
+    inputs:
+      compare_union:
+        description: Compare standalone and union on this runner
+        type: boolean
+        default: false
+      fresh_legacy:
+        description: Also rebuild the legacy reference during union comparison
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: windows-x64-cmake-${{ github.ref }}
+  group: windows-x64-cmake-${{ github.ref }}-${{ inputs.compare_union && 'comparison' || 'standalone' }}
   cancel-in-progress: true
 
 jobs:
   build:
+    if: ${{ !inputs.compare_union }}
     name: Build Release x64 with CMake (Windows)
     runs-on: windows-2025-vs2026
     timeout-minutes: 300
@@ -87,3 +97,16 @@ jobs:
           name: opera-windows-x64-cmake-evidence
           path: reunify/windows_x64/out/release/evidence/
           retention-days: 7
+
+  compare_union:
+    if: github.event_name == 'workflow_dispatch' && inputs.compare_union
+    name: Compare standalone and union (windows_x64)
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./reunify/union/ci
+        with:
+          target: windows_x64
+          compare: 'true'
+          fresh-legacy: ${{ inputs.fresh_legacy }}

@@ -5,6 +5,7 @@
 | [Current build workflows](current-build.md) | Six CI targets, platform build commands, and artifact checks |
 | [Release build source map](build-source-map.md) | Shared generators, per-platform source selection, compiler and linker settings, and packaging code |
 | [Two-stage reunify plan](reunify-plan.md) | Standalone ports, the shared union project, and the source and artifact layout |
+| [Stage 2 union architecture](union.md) | Six native presets, artifact parity, and the proposed CMake-only CI cutover |
 | [CMake migration verification](cmake-migration.md) | Build requirements, acceptance checks, and paired-build evidence |
 | [Binary baseline and parity checks](binary-parity.md) | Measurements from all six uploaded artifacts and a procedure for comparing legacy and CMake outputs |
 | [Windows x64 legacy build check](legacy-windows-x64.md) | Fresh local compile and link, packaging recovery, artifact comparison, and browser smoke results |

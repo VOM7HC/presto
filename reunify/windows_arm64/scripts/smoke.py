@@ -25,6 +25,9 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 VERSION = "12.15.60000"
+SETTLE_SECONDS = 3      # after the proof, before the first close request
+CLOSE_RETRY = 5         # seconds between close requests
+CLOSE_TIMEOUT = 30      # seconds the browser has to exit cleanly
 PAGE = """<!doctype html>
 <html><head><title>Presto smoke pending</title>
 <style>#fixture { width: 123px; height: 20px; }</style></head>
@@ -130,12 +133,26 @@ def run(label, source, work, timeout):
             evidence["profile_files_written"] = sum(p.is_file() for p in profile.rglob("*"))
         finally:
             if process.poll() is None:
-                for hwnd, title in windows(process.pid):
-                    if "Opera" in title or "Presto smoke" in title:
-                        user32.PostMessageW(hwnd, 0x0010, 0, 0)   # WM_CLOSE
-                try:
-                    process.wait(timeout=8)
-                except subprocess.TimeoutExpired:
+                # The proof arrives about a second after launch, while a fresh
+                # profile is still being written; let that settle, then ask the
+                # browser to close (again every few seconds if it is still
+                # starting up). A clean exit is still required: a browser that
+                # does not exit in time is killed and the run fails.
+                time.sleep(SETTLE_SECONDS)
+                close_started = time.monotonic()
+                requests = 0
+                while process.poll() is None and time.monotonic() - close_started < CLOSE_TIMEOUT:
+                    for hwnd, title in windows(process.pid):
+                        if "Opera" in title or "Presto smoke" in title:
+                            user32.PostMessageW(hwnd, 0x0010, 0, 0)   # WM_CLOSE
+                    requests += 1
+                    try:
+                        process.wait(timeout=CLOSE_RETRY)
+                    except subprocess.TimeoutExpired:
+                        pass
+                evidence["close_requests"] = requests
+                evidence["seconds_to_exit"] = round(time.monotonic() - close_started, 1)
+                if process.poll() is None:
                     evidence["forced_test_process_exit"] = True
                     process.terminate()
                     process.wait(timeout=5)

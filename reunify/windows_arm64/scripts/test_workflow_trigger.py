@@ -25,6 +25,9 @@ except ImportError:  # PyYAML is not installed: let Strawberry Perl's YAML::XS (
 ROOT = Path(__file__).resolve().parents[3]
 WORKFLOW = ROOT / ".github/workflows/windows-arm64-cmake.yml"
 LEGACY = ROOT / ".github/workflows/windows-arm64.yml"
+# Python ignores PYTHONDONTWRITEBYTECODE under -I: keep the port-module import
+# from writing __pycache__ into the checkout that verify.ps1 fingerprints.
+sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from presto_setup import EXCLUDED_PREFIXES  # noqa: E402
 

@@ -106,7 +106,7 @@ try {
   'x' | Set-Content (Join-Path $snap 'tracked\keep.txt')
   'x' | Set-Content (Join-Path $snap 'tracked\stray.txt')
   New-Item -ItemType Junction -Path (Join-Path $snap 'tracked\link') -Target $victim | Out-Null
-  $code = "import sys; sys.path.insert(0, sys.argv[1]); import presto_setup as p; p.purge_untracked(sys.argv[2], {'tracked/keep.txt'})"
+  $code = "import sys; sys.dont_write_bytecode = True; sys.path.insert(0, sys.argv[1]); import presto_setup as p; p.purge_untracked(sys.argv[2], {'tracked/keep.txt'})"
   & python -I -c $code (Join-Path $port 'scripts') $snap | Out-Null
   Test-Case 'snapshot purge does not follow junctions' ($LASTEXITCODE -eq 0 -and -not (Test-Path (Join-Path $snap 'tracked\stray.txt')) -and
     (Test-Path (Join-Path $snap 'tracked\keep.txt'))) "sentinel kept: $(Test-Path $sentinel)"

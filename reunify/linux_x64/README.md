@@ -112,5 +112,5 @@ in the browser comparable byte for byte.
 
 `toolchain.sh` records the host, compiler and dependency versions for each
 build. `.github/workflows/linux-x64-cmake.yml` runs the legacy build, the
-presets and these checks on an `ubuntu-24.04` runner for every change to the
-port or to a mirrored product input.
+presets and these checks on an `ubuntu-24.04` runner on every push to
+`master` and on manual dispatch.

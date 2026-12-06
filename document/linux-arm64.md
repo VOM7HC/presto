@@ -27,7 +27,7 @@ Provide `release` configure and build presets and a `stage` target under `reunif
 | `packages/` | Verified `opera-next_12.15.9999_arm64.deb` |
 | `evidence/` | Exact commands, toolchain and dependency versions, inventories, comparisons, and smoke results |
 
-Keep generated outputs out of Git. Put CI YAML in `.github/workflows/` and trigger it for changes to the port and its canonical inputs. Run legacy and CMake Release on the same native runner with matching inputs. Check clean staging, an unchanged rebuild, and same-invocation regeneration after a source manifest edit or missing generated file. Run edit tests in a disposable workspace and verify the canonical sources remain intact. [Workspace layout](reunify-plan.md#workspace-layout)
+Keep generated outputs out of Git. Keep workflow YAML in `.github/workflows/` and follow the [Stage 1.5 CI policy](reunify-plan.md#stage-15-switch-automatic-product-ci-to-standalone-cmake). Run legacy and CMake Release on the same native runner with matching inputs. Check clean staging, an unchanged rebuild, and same-invocation regeneration after a source manifest edit or missing generated file. Run edit tests in a disposable workspace and verify the canonical sources remain intact. [Workspace layout](reunify-plan.md#workspace-layout)
 
 ## Parity checks
 

@@ -1,18 +1,12 @@
 """Checks the push trigger of .github/workflows/windows-arm64-cmake.yml.
 
-Parses the workflow YAML, then evaluates its branch and path filters the way
-GitHub does (patterns in order, the last matching pattern decides, `*` stops
-at `/`, `**` crosses it, `**/` also matches no directory) for one-file changes
-of each kind, and checks that the paths it covers are exactly the files the
-CMake configure step mirrors. GitHub only filters the first 300 changed files
-of a push; use workflow_dispatch for larger pushes.
+Check that every push to master is eligible and manual dispatch is available.
 
   python -I reunify/windows_arm64/scripts/test_workflow_trigger.py [--output result.json]
 """
 
 import argparse
 import json
-import re
 import subprocess
 import sys
 from pathlib import Path
@@ -25,59 +19,6 @@ except ImportError:  # PyYAML is not installed: let Strawberry Perl's YAML::XS (
 ROOT = Path(__file__).resolve().parents[3]
 WORKFLOW = ROOT / ".github/workflows/windows-arm64-cmake.yml"
 LEGACY = ROOT / ".github/workflows/windows-arm64.yml"
-# Python ignores PYTHONDONTWRITEBYTECODE under -I: keep the port-module import
-# from writing __pycache__ into the checkout that verify.ps1 fingerprints.
-sys.dont_write_bytecode = True
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from presto_setup import EXCLUDED_PREFIXES  # noqa: E402
-
-CASES = [
-    ("port-only change", "reunify/windows_arm64/cmake/libvpx.cmake", True),
-    ("port script change", "reunify/windows_arm64/scripts/build.ps1", True),
-    ("workflow change", ".github/workflows/windows-arm64-cmake.yml", True),
-    ("shared C++ source change", "modules/dom/src/domcore/element.cpp", True),
-    ("shared libvpx ARM64 source change", "platforms/media_backends/libvpx/vp8/common/arm/neon/variance_arm64.c", True),
-    ("shared IDL change", "platforms/windows/IDL/IAccessible2/IA2CommonTypes.idl", True),
-    ("source manifest change", "modules/idle/module.sources", True),
-    ("generator change", "modules/hardcore/scripts/operasetup.py", True),
-    ("project generator change", "platforms/windows/vcxproj_update.py", True),
-    ("packaging script change", "platforms/windows/packaging/scripts/buildresources.pl", True),
-    ("top-level file change", "README.md", True),
-    ("other port change", "reunify/windows_x64/CMakeLists.txt", False),
-    ("reunify shared file change", "reunify/.gitignore", False),
-    ("documentation change", "document/reunify-plan.md", False),
-    ("other workflow change", ".github/workflows/windows-x64-cmake.yml", False),
-]
-BRANCH_CASES = [("master", True), ("codex/presto-reunify", True), ("feature/x", False)]
-
-
-def glob_regex(pattern):
-    if any(c in pattern for c in "?+[]"):
-        raise ValueError("pattern uses filter syntax this check does not model: %r" % pattern)
-    out, i = "", 0
-    while i < len(pattern):
-        if pattern.startswith("**/", i):
-            out += "(?:.*/)?"
-            i += 3
-        elif pattern.startswith("**", i):
-            out += ".*"
-            i += 2
-        elif pattern[i] == "*":
-            out += "[^/]*"
-            i += 1
-        else:
-            out += re.escape(pattern[i])
-            i += 1
-    return re.compile(out + r"\Z")
-
-
-def selected(patterns, value):
-    result = False
-    for p in patterns:
-        negative = p.startswith("!")
-        if glob_regex(p[1:] if negative else p).match(value):
-            result = not negative
-    return result
 
 
 def main():
@@ -92,23 +33,12 @@ def main():
                                         "print JSON::PP->new->canonical->encode(LoadFile($ARGV[0]))", str(args.workflow)],
                                        capture_output=True, text=True, check=True).stdout)
     on = wf.get("on", wf.get(True, wf.get("1")))
-    push = on["push"]
-    results = [{"case": "workflow YAML parses; workflow_dispatch kept", "pass": "workflow_dispatch" in on}]
+    results = [
+        {"case": "all pushes to master only", "pass": (on or {}).get("push") == {"branches": ["master"]}},
+        {"case": "manual dispatch retained", "pass": "workflow_dispatch" in (on or {})},
+    ]
     legacy_diff = subprocess.run(["git", "-c", "safe.directory=*", "diff", "--quiet", "HEAD", "--", str(LEGACY.relative_to(ROOT))], cwd=ROOT)
     results.append({"case": "legacy windows-arm64.yml identical to HEAD", "pass": legacy_diff.returncode == 0})
-    for branch, want in BRANCH_CASES:
-        results.append({"case": "branch %s" % branch, "pass": selected(push["branches"], branch) == want, "expected": want})
-    for name, path, want in CASES:
-        got = selected(push["paths"], path)
-        results.append({"case": "%s (%s)" % (name, path), "pass": got == want and (not want or (ROOT / path).exists()), "expected": want, "triggers": got})
-    tracked = subprocess.run(["git", "-c", "safe.directory=*", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.splitlines()
-    mirrored = {p for p in tracked if not p.startswith(EXCLUDED_PREFIXES)}
-    port = {p for p in tracked if p.startswith("reunify/windows_arm64/") or p == ".github/workflows/windows-arm64-cmake.yml"}
-    triggering = {p for p in tracked if selected(push["paths"], p)}
-    results.append({"case": "tracked files that trigger == mirrored product inputs + port files",
-                    "pass": triggering == mirrored | port,
-                    "missing": sorted((mirrored | port) - triggering)[:20], "extra": sorted(triggering - mirrored - port)[:20],
-                    "tracked": len(tracked), "triggering": len(triggering)})
     for r in results:
         print("[%s] %s" % ("PASS" if r["pass"] else "FAIL", r["case"]))
     failed = [r for r in results if not r["pass"]]

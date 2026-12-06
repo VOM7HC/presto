@@ -53,7 +53,7 @@ Provide `release` configure and build presets and a `stage` target. Keep definit
 | `packages/` | `Opera-macos-x64.dmg` |
 | `evidence/` | Commands, toolchain versions, build logs, bundle inventories, binary comparisons, and smoke results |
 
-CMake owns product compilation and linking. Reuse the existing generator and resource-packaging steps within the private workspace. Keep workflow YAML in `.github/workflows/` and trigger the job on port and canonical input changes. Verify that canonical sources keep their content, modes, and link targets. [Workspace conventions](reunify-plan.md#workspace-layout)
+CMake owns product compilation and linking. Reuse the existing generator and resource-packaging steps within the private workspace. Keep workflow YAML in `.github/workflows/` and follow the [Stage 1.5 CI policy](reunify-plan.md#stage-15-switch-automatic-product-ci-to-standalone-cmake). Verify that canonical sources keep their content, modes, and link targets. [Workspace conventions](reunify-plan.md#workspace-layout)
 
 ## Review gate
 

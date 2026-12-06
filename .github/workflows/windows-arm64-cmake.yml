@@ -4,14 +4,6 @@ on:
   push:
     branches:
       - master
-      - codex/presto-reunify
-    paths:
-      - '**'
-      - '!reunify/**'
-      - '!.github/**'
-      - '!document/**'
-      - 'reunify/windows_arm64/**'
-      - '.github/workflows/windows-arm64-cmake.yml'
   workflow_dispatch:
     inputs:
       edit_tests:

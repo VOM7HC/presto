@@ -130,7 +130,7 @@ workspace from clean and runs the review gate of
 
 `toolchain.sh` records the host, Xcode, SDK and tool versions for each build.
 `.github/workflows/macos-arm64-cmake.yml` runs all of this on `macos-15`
-(Apple silicon) for changes to the port, the legacy workflow or a mirrored
-product input, and uploads the DMG whose hash was recorded before the
-comparison. `test_workflow_trigger.py` checks that trigger. The universal build
-is a separate check.
+(Apple silicon) on every push to `master` and on manual dispatch. It uploads
+the DMG whose hash was recorded before the comparison.
+`test_workflow_trigger.py` checks these triggers. The universal build is a
+separate check.

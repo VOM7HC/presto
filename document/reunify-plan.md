@@ -38,7 +38,7 @@ Build the legacy product and the port from matching product inputs on the same h
 
 ## Stage 1.5. Switch automatic product CI to standalone CMake
 
-The six standalone CMake workflows run automatically on pushes to `master` and `codex/presto-reunify` that change their own port, workflow, or canonical product inputs. Each macOS workflow also watches its legacy workflow for plist inputs. All six keep manual dispatch, native runners, and their existing build, verification, and upload steps.
+Every push to `master` triggers all six standalone CMake workflows, regardless of which files change. For other branches, use manual dispatch. All six keep their native runners and existing build, verification, and upload steps. The macOS parity jobs still read plist inputs from their legacy workflow files.
 
 Run the six legacy-only workflows through manual dispatch. CMake parity jobs still build the legacy references they use. Keep branch protection and required-check settings unchanged during this checkpoint. If a legacy workflow supplies a required check, resolve that dependency before merging Stage 1.5.
 

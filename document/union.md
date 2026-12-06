@@ -69,8 +69,8 @@ The Windows ARM64 push run skipped the opt-in edit tests. Collect that result be
 
 ## CI cutover
 
-Stage 1.5 makes the six legacy-only workflows manual and keeps the standalone CMake workflows automatic on `master` and `codex/presto-reunify`. Standalone CMake parity jobs still build their legacy references. [Stage 1.5 CI policy](reunify-plan.md#stage-15-switch-automatic-product-ci-to-standalone-cmake)
+Stage 1.5 runs all six standalone CMake workflows on every push to `master`. Use manual dispatch to run standalone CMake builds on other branches or to run the legacy-only workflows. Standalone CMake parity jobs still build their legacy references. [Stage 1.5 CI policy](reunify-plan.md#stage-15-switch-automatic-product-ci-to-standalone-cmake)
 
-During Stage 2, keep standalone CMake as the automatic product build until all six union presets pass parity. Run union CI on the migration branch alongside the standalone checks. Use a native matrix with one job per preset and let each job finish independently. On canonical source, dependency, generator, or union changes, run the matrix. Keep runner-specific setup and build commands behind the preset and platform scripts.
+During Stage 2, keep standalone CMake as the automatic product build on `master` until all six union presets pass parity. Run union CI on the migration branch and dispatch the standalone checks there when needed. Use a native matrix with one job per preset and let each job finish independently. On canonical source, dependency, generator, or union changes, run the matrix. Keep runner-specific setup and build commands behind the preset and platform scripts.
 
 At cutover, make the union matrix the default automatic build on `master`. Keep the legacy and standalone workflows manually dispatchable. Keep a manual union parity mode that builds the legacy and standalone references in the same job. Run that mode for the cutover and when a change needs a fresh reference. Routine CI builds, checks, and smoke-tests the union artifact and uploads the version it verified. This leaves one automatic CI path while preserving the build and runtime evidence needed to diagnose regressions.

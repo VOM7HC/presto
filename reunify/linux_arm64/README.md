@@ -153,8 +153,8 @@ length of the snapshot path, so the main legacy worktree can itself be placed
 at a same-length path and passed as both `--legacy` and `--samelen-legacy`.
 
 `toolchain.sh` records the host, compiler and dependency versions for each
-build. `test_workflow_trigger.py` checks the workflow's branch and path
-filters. `.github/workflows/linux-arm64-cmake.yml` runs the legacy build, the
-presets and these checks on an `ubuntu-24.04-arm` runner for every change to
-the port or to a mirrored product input, then checks the candidate hash and
-uploads the preserved `.deb` with its `SHA256SUMS`.
+build. `test_workflow_trigger.py` checks the workflow's push and manual
+triggers. `.github/workflows/linux-arm64-cmake.yml` runs the legacy build,
+the presets and these checks on an `ubuntu-24.04-arm` runner on every push to
+`master` and on manual dispatch. It checks the candidate hash and uploads
+the preserved `.deb` with its `SHA256SUMS`.

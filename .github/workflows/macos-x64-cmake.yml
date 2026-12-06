@@ -4,18 +4,6 @@ on:
   push:
     branches:
       - master
-      - codex/presto-reunify
-    paths:
-      # Every product input the configure step mirrors into the snapshot (all
-      # tracked files except reunify/, .github/ and document/), the port, this
-      # workflow and the legacy workflow (its plist here-documents are inputs).
-      - '**'
-      - '!reunify/**'
-      - '!.github/**'
-      - '!document/**'
-      - 'reunify/mac_x64/**'
-      - '.github/workflows/macos-x64-cmake.yml'
-      - '.github/workflows/macos-x64.yml'
   workflow_dispatch:
 
 permissions:

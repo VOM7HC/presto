@@ -107,6 +107,6 @@ gate of [the macOS x64 guide](../../document/macos-x64.md), writing
 
 `toolchain.sh` records the host, Xcode, SDK and tool versions for each build.
 `.github/workflows/macos-x64-cmake.yml` runs all of this on `macos-15-intel`
-for changes to the port, the legacy workflow or a mirrored product input, and
-uploads the DMG whose hash was recorded before the comparison.
+on every push to `master` and on manual dispatch. It uploads the DMG whose
+hash was recorded before the comparison.
 `test_workflow_trigger.py` checks that trigger.

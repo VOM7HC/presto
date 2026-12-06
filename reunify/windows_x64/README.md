@@ -113,6 +113,6 @@ affected Yasm objects or MIDL outputs rebuild in the same build.
 Build labels and legacy names must be single directory names. Recursive
 deletes go through `Remove-PrestoTree`, which refuses paths outside their
 workspace root or behind a junction or symbolic link.
-`scripts/test_cleanup_guards.ps1` checks this on a disposable fixture, and
-`scripts/test_workflow_trigger.py` checks that the CI trigger covers exactly
-the mirrored product inputs and the port.
+`scripts/test_cleanup_guards.ps1` checks this on a disposable fixture.
+`scripts/test_workflow_trigger.py` checks that CI runs on every push to
+`master` and offers manual dispatch.

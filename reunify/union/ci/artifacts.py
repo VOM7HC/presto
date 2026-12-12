@@ -119,7 +119,7 @@ def inspect(target, ws, artifact, scripts, out, run, role):
     return inventory
 
 
-def compare(target, scripts, left, right, out, run):
+def compare(target, scripts, left, right, out, run, roots=()):
     """The old CLIs name their two positional roles legacy/cmake; record the actual roles in the filename."""
     report = out / (left.stem.replace("-inventory", "") + "-vs-" + right.stem.replace("-inventory", "") + ".json")
     if target.startswith("windows"):
@@ -132,8 +132,11 @@ def compare(target, scripts, left, right, out, run):
             d["status"] == "pe-interface-different" for d in data["differences"].values()),
                 "unclassified_differences": open_paths}
     linux = target.startswith("linux")
-    passed = run([scripts / ("compare_deb.py" if linux else "compare_dmg.py"), "compare",
-                  "--legacy", left, "--cmake", right, "--output", report], check=False) == 0
+    cmd = [scripts / ("compare_deb.py" if linux else "compare_dmg.py"), "compare",
+           "--legacy", left, "--cmake", right, "--output", report]
+    if linux and roots:
+        cmd.extend(["--build-roots", *roots])
+    passed = run(cmd, check=False) == 0
     data = read(report)
     if linux:
         pending = data["files"]["unexplained_hash_differences"]

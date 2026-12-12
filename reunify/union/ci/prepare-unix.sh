@@ -7,7 +7,9 @@ if [[ $target == linux_* ]]; then
     libxml-twig-perl libfreetype-dev libfontconfig-dev libsm-dev libice-dev \
     libxext-dev libxrender-dev libx11-dev libgtk2.0-dev libgtk-3-dev libsqlite3-dev \
     libtinyxml-dev libcurl4-openssl-dev libcups2-dev cmake ninja-build xvfb x11-utils bubblewrap
-  sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+  if [[ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]]; then
+    sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+  fi
 else
   if [[ -d /Applications/Xcode_16.1.app ]]; then sudo xcode-select -s /Applications/Xcode_16.1.app; fi
   HOMEBREW_NO_AUTO_UPDATE=1 brew install yasm cpanminus

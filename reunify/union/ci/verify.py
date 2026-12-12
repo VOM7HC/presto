@@ -74,16 +74,19 @@ def build(target, role, ws, args, out, run):
     builddir = ws / "build"
     if args.existing and not (builddir / "CMakeCache.txt").is_file():
         raise RuntimeError(f"--existing requires a configured build at {builddir}")
-    request_model(builddir / "product" if target.startswith("mac_") else builddir)
+    model_build = builddir / "product" if target.startswith("mac_") else builddir
+    request_model(model_build)
     configure = [cmake, "--preset", preset]
     override = not union and args.standalone_workspace
     if override:
         configure += ["-B", builddir, "-DPRESTO_WORKSPACE_DIR=" + ws.as_posix()]
-    run(configure, cwd=port)
-    if not args.existing:
-        cmd = ([cmake, "--build", builddir, "--config", "Release", "--target", "stage"] if override else
-               [cmake, "--build", "--preset", preset])
-        run(cmd + ["--parallel"], cwd=port)
+    if not args.existing or not any((model_build / ".cmake/api/v1/reply").glob("index-*.json")):
+        run(configure, cwd=port)
+    cmd = ([cmake, "--build", builddir, "--config", "Release", "--target", "stage"] if override else
+           [cmake, "--build", "--preset", preset])
+    # Existing workspaces also stage incrementally. Configure-time generators
+    # can change headers when a file-API query creates its first reply.
+    run(cmd if os.environ.get("CMAKE_BUILD_PARALLEL_LEVEL") else cmd + ["--parallel"], cwd=port)
     platform = target.split("_")[0]
     settings = collect(ws, port / platform if union else port, target, run)
     write(out / (role + "-settings.json"), settings)
@@ -123,9 +126,8 @@ def main():
     scripts = port / "scripts"
     run(["git", "rev-parse", "HEAD"])
     run([os.environ.get("PRESTO_CMAKE", "cmake"), "--version"])
-    if target.startswith("mac"):
-        run(["xcodebuild", "-version"])
-        run(["xcrun", "--show-sdk-version"])
+    if not target.startswith("windows"):
+        run(["bash", scripts / "toolchain.sh"])
     products = {}
     inventories = {}
     hashes = {}
@@ -137,16 +139,6 @@ def main():
     review = {}
     if args.compare:
         left, right = [read(out / (role + "-settings.json")) for role in workspaces]
-        # The x64 standalone declares its static targets directly in CMake. Union
-        # also emits their source lists. Their evaluated sources and flags are
-        # present on both sides under settings and in the MSBuild command logs.
-        extra = set(right["inventory"]) - set(left["inventory"])
-        if target == "windows_x64":
-            static_projects = ("DESKTOP_STARTER", "LIBVPX", "TINYXML", "AUTOUPDATE_CHECKER")
-            additional = {f"PRESTO_{name}_{kind}" for name in static_projects
-                          for kind in ("SOURCES", "RESOURCES", "PCH_CREATE", "MASM", "YASM")}
-            for key in extra & additional:
-                del right["inventory"][key]
         review["build_settings"] = {k: left[k] == right[k] for k in left}
         review["settings_differences"] = {k: [name for name in sorted(set(left[k]) | set(right[k]))
                                               if left[k].get(name) != right[k].get(name)]
@@ -158,7 +150,11 @@ def main():
     for role, artifact in products.items():
         inventories[role] = inspect(target, workspaces.get(role), artifact, scripts, out, run, role)
     if args.compare:
-        review["standalone_vs_union"] = compare(target, scripts, inventories["standalone"], inventories["union"], out, run)
+        if target.startswith("windows"):
+            review["build_settings"]["coff_member_machines"] = (
+                read(out / "standalone-coff.json") == read(out / "union-coff.json"))
+        review["standalone_vs_union"] = compare(target, scripts, inventories["standalone"], inventories["union"],
+                                                out, run, [ws / "source" for ws in workspaces.values()])
     if args.fresh_legacy:
         review["legacy_vs_standalone"] = compare(target, scripts, inventories["legacy"], inventories["standalone"], out, run)
     write(out / "review.json", review)

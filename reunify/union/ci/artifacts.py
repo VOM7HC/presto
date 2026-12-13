@@ -1,8 +1,10 @@
 """Preserve the native deliverable and verify it with the Stage 1 inspection tools."""
 import hashlib
+import importlib.util
 import json
 import os
 import shutil
+import struct
 from pathlib import Path
 
 
@@ -119,6 +121,23 @@ def inspect(target, ws, artifact, scripts, out, run, role):
     return inventory
 
 
+def pe_content(path, parser):
+    """Hash the entire PE except link timestamps and the CodeView build GUID."""
+    data = bytearray(path.read_bytes())
+    image = parser(data)
+    header = struct.unpack_from("<I", data, 0x3c)[0]
+    data[header + 8:header + 12] = bytes(4)
+    rva, size = image.dirs[6]
+    if rva:
+        start = image.rva_to_off(rva)
+        for offset in range(start, start + size, 28):
+            kind, length, _, pointer = struct.unpack_from("<IIII", data, offset + 12)
+            data[offset + 4:offset + 8] = bytes(4)
+            if kind == 2 and length >= 24 and data[pointer:pointer + 4] == b"RSDS":
+                data[pointer + 4:pointer + 20] = bytes(16)
+    return hashlib.sha256(data).hexdigest()
+
+
 def compare(target, scripts, left, right, out, run, roots=()):
     """The old CLIs name their two positional roles legacy/cmake; record the actual roles in the filename."""
     report = out / (left.stem.replace("-inventory", "") + "-vs-" + right.stem.replace("-inventory", "") + ".json")
@@ -126,11 +145,24 @@ def compare(target, scripts, left, right, out, run, roots=()):
         run([scripts / "compare.py", "diff", "--a", left.stem.replace("-inventory", "") + "=" + str(left),
              "--b", right.stem.replace("-inventory", "") + "=" + str(right), "--output", report])
         data = read(report)
-        open_paths = [p for p, d in data["differences"].items()
-                      if d["status"] not in ("lng-timestamp", "zip-same-entries")]
+        spec = importlib.util.spec_from_file_location("pe_compare", scripts / "compare.py")
+        parser = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(parser)
+        trees = [Path(read(inventory)["tree"]) for inventory in (left, right)]
+        metadata_only = {}
+        open_paths = []
+        for path, difference in data["differences"].items():
+            if difference["status"] in ("lng-timestamp", "zip-same-entries"):
+                continue
+            if difference["status"] == "pe-same-size-interfaces":
+                a, b = [pe_content(tree / path, parser.PE) for tree in trees]
+                if a == b:
+                    metadata_only[path] = a
+                    continue
+            open_paths.append(path)
         return {"structural_pass": data["paths_equal"] and not any(
             d["status"] == "pe-interface-different" for d in data["differences"].values()),
-                "unclassified_differences": open_paths}
+                "pe_timestamp_or_guid_only": metadata_only, "unclassified_differences": open_paths}
     linux = target.startswith("linux")
     cmd = [scripts / ("compare_deb.py" if linux else "compare_dmg.py"), "compare",
            "--legacy", left, "--cmake", right, "--output", report]

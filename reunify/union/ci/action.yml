@@ -33,7 +33,7 @@ runs:
         PYTHON: python3
       run: |
         args=("$TARGET")
-        if [[ $COMPARE == true ]]; then args+=(--compare); fi
+        if [[ $COMPARE == true ]]; then args+=(--compare --same-path); fi
         if [[ $FRESH_LEGACY == true ]]; then args+=(--fresh-legacy); fi
         if [[ $RUNNER_OS == Windows ]]; then PYTHON=python; fi
         "$PYTHON" -B reunify/union/ci/verify.py "${args[@]}"

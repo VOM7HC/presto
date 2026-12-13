@@ -77,7 +77,7 @@ def build(target, role, ws, args, out, run):
     model_build = builddir / "product" if target.startswith("mac_") else builddir
     request_model(model_build)
     configure = [cmake, "--preset", preset]
-    override = not union and args.standalone_workspace
+    override = not union and (args.standalone_workspace or args.same_path)
     if override:
         configure += ["-B", builddir, "-DPRESTO_WORKSPACE_DIR=" + ws.as_posix()]
     if not args.existing or not any((model_build / ".cmake/api/v1/reply").glob("index-*.json")):
@@ -102,8 +102,12 @@ def main():
     parser.add_argument("--compare", action="store_true")
     parser.add_argument("--fresh-legacy", action="store_true")
     parser.add_argument("--existing", action="store_true")
+    parser.add_argument("--same-path", action="store_true",
+                        help="Build in successive fresh directories at the same absolute path")
     parser.add_argument("--standalone-workspace", type=Path)
     args = parser.parse_args()
+    if args.same_path and (not args.compare or args.existing or args.standalone_workspace):
+        parser.error("--same-path requires a fresh comparison with default workspaces")
     if (args.fresh_legacy or args.standalone_workspace) and not args.compare:
         parser.error("--fresh-legacy and --standalone-workspace require --compare")
     target = args.target
@@ -116,6 +120,13 @@ def main():
     if len(set(workspaces.values())) != len(workspaces):
         parser.error("standalone and union require separate workspaces")
     evidence = union_ws / "evidence/ci"
+    if args.same_path:
+        # __FILE__, linker debug records and compiler-generated names can all
+        # depend on the absolute path. Keep evidence outside the directory
+        # being archived, and never move a pre-existing build.
+        evidence = union_ws.parent / "comparisons"
+        if os.path.lexists(union_ws):
+            raise FileExistsError(f"same-path comparison requires an unused workspace: {union_ws}")
     evidence.mkdir(parents=True, exist_ok=True)
     out = Path(tempfile.mkdtemp(prefix="run-", dir=evidence))
     print(f"Evidence: {out}", flush=True)
@@ -132,10 +143,21 @@ def main():
     inventories = {}
     hashes = {}
     for role, ws in workspaces.items():
+        if args.same_path:
+            ws = union_ws
+            ws.mkdir()
         source = build(target, role, ws, args, out, run)
         products[role] = preserve(source, out / role)
         hashes[role] = digest(products[role])
         write(out / "digests.json", hashes)
+        if args.same_path:
+            inventories[role] = inspect(target, ws, products[role], scripts, out, run, role)
+            if role == "standalone":
+                # Retain the complete reference, including its own cache and
+                # objects. Union starts with an empty directory at this path.
+                archive = Path(tempfile.mkdtemp(prefix="reference-", dir=union_ws.parent))
+                ws.rename(archive / "release")
+                write(out / "reference.json", {"built_at": str(ws), "archived_at": str(archive / "release")})
     review = {}
     if args.compare:
         left, right = [read(out / (role + "-settings.json")) for role in workspaces]
@@ -148,13 +170,15 @@ def main():
         hashes["legacy"] = digest(products["legacy"])
         write(out / "digests.json", hashes)
     for role, artifact in products.items():
-        inventories[role] = inspect(target, workspaces.get(role), artifact, scripts, out, run, role)
+        if role not in inventories:
+            inventories[role] = inspect(target, workspaces.get(role), artifact, scripts, out, run, role)
     if args.compare:
         if target.startswith("windows"):
             review["build_settings"]["coff_member_machines"] = (
                 read(out / "standalone-coff.json") == read(out / "union-coff.json"))
         review["standalone_vs_union"] = compare(target, scripts, inventories["standalone"], inventories["union"],
-                                                out, run, [ws / "source" for ws in workspaces.values()])
+                                                out, run, [] if args.same_path else
+                                                [ws / "source" for ws in workspaces.values()])
     if args.fresh_legacy:
         review["legacy_vs_standalone"] = compare(target, scripts, inventories["legacy"], inventories["standalone"], out, run)
     write(out / "review.json", review)

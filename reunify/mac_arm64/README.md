@@ -122,15 +122,13 @@ workspace from clean and runs the review gate of
 | `stage/Opera.app` equals the assembled bundle and the DMG payload; `Applications` link | `verify.py stage` |
 | Evaluated Xcode settings of the four targets equal the legacy ones (location, whitespace-only and inert differences listed) | `settings_diff.py` |
 | Source inventory: same membership and order per target, generated message sources included | `verify.sh` |
-| Every CompileC, ProcessPCH, Ld, Strip, Info.plist and resource command equals the legacy one after path normalization | `cmdlines.py` |
+| Compare normalized commands in order. Report one extra CMake `-fno-vectorize` separately for the ARM64 OperaFramework C++ compile of `modules/jaypeg/src/encoder/jayjfifencoder.cpp`. This stabilizes the Huffman reduction across clean builds. | `cmdlines.py` |
 | Both DMGs mounted read-only: paths, types, modes, symlink targets, `Applications`, UDZO format, plist values, arm64-only slices, file types, minimum OS (11.0 for the launcher, framework, plugin wrapper and updater; the Info.plist's 10.13 workflow placeholder reported beside it), install names, libraries, rpaths, load commands, exports, code signatures, no Growl; size and SHA-256 per file and image, timestamp-only differences classified | `compare_dmg.py` |
 | Both DMG payloads launched with separate `-pd` profiles; the same loopback page proves JavaScript and layout; the proof request comes from the launched process | `smoke.py` |
 | No-op rebuild changes no file and runs no compile, link or copy task | `verify.py noop` |
 | Manifest edit (new source), deleted generated source, source edit and deleted generated libvpx header each rebuild what depends on them in one invocation, followed by a no-op | `verify.py edits` (disposable workspace) |
 
-`toolchain.sh` records the host, Xcode, SDK and tool versions for each build.
-`.github/workflows/macos-arm64-cmake.yml` runs all of this on `macos-15`
-(Apple silicon) on every push to `master` and on manual dispatch. It uploads
-the DMG whose hash was recorded before the comparison.
-`test_workflow_trigger.py` checks these triggers. The universal build is a
-separate check.
+`macos-arm64-cmake.yml` runs the standalone and union comparison on manual dispatch.
+Enable `fresh_legacy` to build a legacy reference on the same runner.
+`union-cmake.yml` builds the six union presets on pushes to `master`.
+The universal build is a separate check.

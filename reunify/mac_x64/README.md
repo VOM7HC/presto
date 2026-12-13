@@ -105,8 +105,7 @@ gate of [the macOS x64 guide](../../document/macos-x64.md), writing
 | No-op rebuild changes no file and runs no compile, link or copy task | `verify.py noop` |
 | Manifest edit (new source), deleted generated source, source edit and deleted generated libvpx header each rebuild what depends on them in one invocation, followed by a no-op | `verify.py edits` (disposable workspace) |
 
-`toolchain.sh` records the host, Xcode, SDK and tool versions for each build.
-`.github/workflows/macos-x64-cmake.yml` runs all of this on `macos-15-intel`
-on every push to `master` and on manual dispatch. It uploads the DMG whose
-hash was recorded before the comparison.
-`test_workflow_trigger.py` checks that trigger.
+`macos-x64-cmake.yml` runs the standalone and union comparison on manual dispatch.
+Enable `fresh_legacy` to build a legacy reference on the same runner.
+`union-cmake.yml` builds the six union presets on pushes to `master`.
+The universal build is a separate check.

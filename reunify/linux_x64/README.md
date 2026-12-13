@@ -110,7 +110,6 @@ edit workspace's package serves as a second clean CMake build, and
 workspace's `out/release/source`) makes the absolute libvpx `__FILE__` strings
 in the browser comparable byte for byte.
 
-`toolchain.sh` records the host, compiler and dependency versions for each
-build. `.github/workflows/linux-x64-cmake.yml` runs the legacy build, the
-presets and these checks on an `ubuntu-24.04` runner on every push to
-`master` and on manual dispatch.
+`linux-x64-cmake.yml` runs the standalone and union comparison on manual dispatch.
+Enable `fresh_legacy` to build a legacy reference on the same runner.
+`union-cmake.yml` builds the six union presets on pushes to `master`.

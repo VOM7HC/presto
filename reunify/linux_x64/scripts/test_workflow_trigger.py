@@ -1,6 +1,6 @@
-"""Checks the push trigger of .github/workflows/linux-x64-cmake.yml.
+"""Checks the comparison trigger of .github/workflows/linux-x64-cmake.yml.
 
-Check that every push to master is eligible and manual dispatch is available.
+Check that manual dispatch always runs the comparison.
 
   python -I reunify/linux_x64/scripts/test_workflow_trigger.py [--output result.json]
 """
@@ -25,9 +25,11 @@ def main():
     args = ap.parse_args()
     wf = yaml.safe_load(args.workflow.read_text(encoding="utf-8"))
     on = wf.get("on", wf.get(True))
+    jobs = wf.get("jobs", {})
+    comparison = jobs.get("compare_union", {})
     results = [
-        {"case": "all pushes to master only", "pass": (on or {}).get("push") == {"branches": ["master"]}},
-        {"case": "manual dispatch retained", "pass": "workflow_dispatch" in (on or {})},
+        {"case": "manual dispatch only", "pass": set(on or {}) == {"workflow_dispatch"}},
+        {"case": "unconditional comparison only", "pass": set(jobs) == {"compare_union"} and "if" not in comparison},
     ]
     legacy_diff = subprocess.run(["git", "-c", "safe.directory=*", "diff", "--quiet", "HEAD", "--", str(LEGACY.relative_to(ROOT))], cwd=ROOT)
     results.append({"case": "legacy linux-x64.yml identical to HEAD", "pass": legacy_diff.returncode == 0})

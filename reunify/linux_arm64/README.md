@@ -152,9 +152,6 @@ in the browser comparable byte for byte. With the default checkout location
 length of the snapshot path, so the main legacy worktree can itself be placed
 at a same-length path and passed as both `--legacy` and `--samelen-legacy`.
 
-`toolchain.sh` records the host, compiler and dependency versions for each
-build. `test_workflow_trigger.py` checks the workflow's push and manual
-triggers. `.github/workflows/linux-arm64-cmake.yml` runs the legacy build,
-the presets and these checks on an `ubuntu-24.04-arm` runner on every push to
-`master` and on manual dispatch. It checks the candidate hash and uploads
-the preserved `.deb` with its `SHA256SUMS`.
+`linux-arm64-cmake.yml` runs the standalone and union comparison on manual dispatch.
+Enable `fresh_legacy` to build a legacy reference on the same runner.
+`union-cmake.yml` builds the six union presets on pushes to `master`.

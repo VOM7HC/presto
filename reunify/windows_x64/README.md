@@ -114,5 +114,6 @@ Build labels and legacy names must be single directory names. Recursive
 deletes go through `Remove-PrestoTree`, which refuses paths outside their
 workspace root or behind a junction or symbolic link.
 `scripts/test_cleanup_guards.ps1` checks this on a disposable fixture.
-`scripts/test_workflow_trigger.py` checks that CI runs on every push to
-`master` and offers manual dispatch.
+`windows-x64-cmake.yml` runs the standalone and union comparison on manual dispatch.
+Enable `fresh_legacy` to build a legacy reference on the same runner.
+`union-cmake.yml` builds the six union presets on pushes to `master`.

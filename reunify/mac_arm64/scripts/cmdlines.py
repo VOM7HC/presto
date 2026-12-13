@@ -8,7 +8,8 @@ products directories, per-target intermediate directories and the hashed
 precompiled-header directories and the path hashes Xcode appends to objects of
 same-named sources are replaced with placeholders. Commands are
 matched by task and normalized path (source file, PCH and language, output)
-and compared token by token. Exits 1 if a matched command differs or a task
+and compared token by token. The ARM64 JPEG encoder's single CMake-only
+-fno-vectorize flag is reported separately. Exits 1 for any other difference or a task
 exists on one side only, except Xcode's eager-linking text stubs of the
 framework in the build tree (GenerateTAPI and its SymLink), which are listed
 but belong to no product.
@@ -100,6 +101,19 @@ def key(task, norm):
     return (task["task"], task["target"], " ".join(parts[1:]))
 
 
+def encoder_exception(task_key, legacy, cmake, legacy_header, cmake_header):
+    # Apple Clang varies the SIMD reduction in JayJFIFEncoder::getHuffmanCode.
+    source = "<ROOT>/modules/jaypeg/src/encoder/jayjfifencoder.cpp"
+    if task_key != ("CompileC", "OperaFramework", source, "c++"):
+        return False
+    if any(h.split()[3:6] != ["normal", "arm64", "c++"] for h in (legacy_header, cmake_header)):
+        return False
+    if ("-c", source) not in zip(cmake, cmake[1:]):
+        return False
+    flag = "-fno-vectorize"
+    return cmake.count(flag) == 1 and [arg for arg in cmake if arg != flag] == legacy
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--legacy-log", required=True)
@@ -128,6 +142,7 @@ def main():
               "cwd": {"legacy": sorted({t["cwd"] for t in L if t["cwd"]}),
                       "cmake": sorted({t["cwd"] for t in C if t["cwd"]})}}
     report["intermediate_only"] = []
+    report["allowed_differences"] = []
     for k in sorted(set(lt) | set(ct), key=str):
         if (k not in ct or k not in lt) and "<OBJROOT>/EagerLinkingTBDs/" in k[-1]:
             # Xcode's eager-linking text stub of the framework, in the build
@@ -147,6 +162,8 @@ def main():
         if a == b:
             report["identical"] += 1
             bt["identical"] += 1
+        elif encoder_exception(k, a, b, lt[k]["header"], ct[k]["header"]):
+            report["allowed_differences"].append({"task": " ".join(k), "cmake_only": ["-fno-vectorize"]})
         else:
             sa, sb = set(a), set(b)
             report["differences"].append({"task": " ".join(k), "legacy_only": [x for x in a if x not in sb],
@@ -156,6 +173,8 @@ def main():
     print("compared %d commands, %d identical after normalization" % (report["compared"], report["identical"]))
     for task, c in sorted(report["by_task"].items()):
         print("  %-36s %5d compared, %5d identical" % (task, c["compared"], c["identical"]))
+    for d in report["allowed_differences"]:
+        print("ALLOWED %s cmake-only %s" % (d["task"], d["cmake_only"]))
     for d in report["differences"][:30]:
         print("DIFF %s\n  legacy-only %s\n  cmake-only  %s" % (d["task"], d["legacy_only"][:12], d["cmake_only"][:12]))
     for x in report["intermediate_only"]:

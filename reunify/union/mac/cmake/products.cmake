@@ -60,6 +60,12 @@ endfunction()
 
 # --- OperaFramework -----------------------------------------------------------
 add_library(OperaFramework SHARED ${PRESTO_FRAMEWORK_SOURCES})
+# Apple Clang varies the SIMD reduction order in getHuffmanCode between
+# clean arm64 builds. Keep this encoder's counting loop scalar.
+if(CMAKE_OSX_ARCHITECTURES STREQUAL "arm64")
+  set_property(SOURCE "${PRESTO_SOURCE_DIR}/modules/jaypeg/src/encoder/jayjfifencoder.cpp"
+    APPEND PROPERTY COMPILE_OPTIONS -fno-vectorize)
+endif()
 presto_common(OperaFramework)
 set_target_properties(OperaFramework PROPERTIES
   FRAMEWORK TRUE

@@ -45,6 +45,17 @@ def log(msg):
     print("[verify] " + msg, flush=True)
 
 
+def build_preset(port):
+    return "mac_arm64" if os.path.basename(port) == "union" else "release"
+
+
+def workspace(port):
+    preset = build_preset(port)
+    if preset == "release":
+        return os.path.join(port, "out", "release")
+    return os.path.join(port, "out", preset, "release")
+
+
 def tree_state(ws):
     state = {}
     for area in AREAS:
@@ -69,12 +80,12 @@ def build_env():
 def run_build(port, logfile, cmake):
     t0 = time.time()
     with open(logfile, "w") as f:
-        rc = subprocess.run([cmake, "--build", "--preset", "release"], cwd=port, stdout=f, stderr=subprocess.STDOUT,
+        rc = subprocess.run([cmake, "--build", "--preset", build_preset(port)], cwd=port, stdout=f, stderr=subprocess.STDOUT,
                             env=build_env()).returncode
     text = open(logfile, encoding="utf-8", errors="replace").read()
     # The product project's xcodebuild log (scripts/product_build.py) holds the
     # compile, link and copy tasks; keep a copy next to the driver log.
-    product_log = os.path.join(port, "out/release/build/presto_setup/logs/product-build.log")
+    product_log = os.path.join(workspace(port), "build/presto_setup/logs/product-build.log")
     if os.path.exists(product_log):
         dest = logfile.replace("-build.log", "-product-build.log")
         if subprocess.run(["cp", "-c", product_log, dest], capture_output=True).returncode != 0:  # APFS clone
@@ -92,7 +103,7 @@ def linked(text):
 
 
 def noop(port, cmake, outdir, label="noop"):
-    ws = os.path.join(port, "out", "release")
+    ws = workspace(port)
     os.makedirs(outdir, exist_ok=True)
     before = tree_state(ws)
     rc, text, secs = run_build(port, os.path.join(outdir, label + "-build.log"), cmake)
@@ -180,7 +191,7 @@ def libvpx_phases(text):
 
 def edits(port, cmake, outdir):
     """Edit tests in a disposable port; the canonical tree is the port's checkout."""
-    ws = os.path.join(port, "out", "release")
+    ws = workspace(port)
     canonical = os.path.dirname(os.path.dirname(port))
     snapshot = os.path.join(ws, "source")
     framework_bin = os.path.join(ws, "build/products/Release/Opera.app/Contents/Frameworks/Opera.framework/Versions/A/Opera")
@@ -289,7 +300,7 @@ def main():
     args = ap.parse_args()
     port = os.path.abspath(args.port)
     if args.command == "stage":
-        res = check_stage(os.path.join(port, "out", "release"), args.output)
+        res = check_stage(workspace(port), args.output)
     elif args.command == "noop":
         res = noop(port, args.cmake, args.output)
         json.dump(res, open(os.path.join(args.output, "noop.json"), "w"), indent=1)

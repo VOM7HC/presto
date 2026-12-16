@@ -34,6 +34,17 @@ def sha256(path):
     return h.hexdigest()
 
 
+def build_preset(port):
+    return "linux_x64" if os.path.basename(port) == "union" else "release"
+
+
+def workspace(port):
+    preset = build_preset(port)
+    if preset == "release":
+        return os.path.join(port, "out", "release")
+    return os.path.join(port, "out", preset, "release")
+
+
 def tree_state(ws):
     """(mtime_ns, size) of every file the build writes."""
     state = {}
@@ -62,7 +73,7 @@ def diff_state(a, b):
 
 def build(port, log_path):
     t0 = time.time()
-    proc = subprocess.run(["cmake", "--build", "--preset", "release"], cwd=port, capture_output=True, text=True)
+    proc = subprocess.run(["cmake", "--build", "--preset", build_preset(port)], cwd=port, capture_output=True, text=True)
     out = proc.stdout + proc.stderr
     with open(log_path, "w") as f:
         f.write(out)
@@ -82,7 +93,7 @@ def classify(edges):
 
 
 def noop(port, out_dir, label):
-    ws = os.path.join(port, "out/release")
+    ws = workspace(port)
     before = tree_state(ws)
     res = build(port, os.path.join(out_dir, label + ".log"))
     after = tree_state(ws)
@@ -112,7 +123,7 @@ def object_name(path):
 
 def edits(port, out_dir):
     canonical = os.path.dirname(os.path.dirname(os.path.abspath(port)))
-    ws = os.path.join(port, "out/release")
+    ws = workspace(port)
     b = os.path.join(ws, "build")
     gen = os.path.join(b, "src")
     results = []
@@ -173,7 +184,10 @@ def edits(port, out_dir):
         return p
 
     jumbo_obj = "opera.dir/__/__/src/modules/debug/debug_jumbo.cpp.o"
-    tracer_obj = "opera.dir/__/out/release/source/modules/debug/src/debug_tracer.cpp.o"
+    # CMake encodes parent components relative to the product subproject.
+    product = os.path.join(port, "product" if build_preset(port) == "release" else "linux/product")
+    source_root = os.path.relpath(os.path.join(ws, "source"), product).replace("../", "__/")
+    tracer_obj = f"opera.dir/{source_root}/modules/debug/src/debug_tracer.cpp.o"
     package = "Packaging opera-next as deb"
 
     # 1. Manifest edit: compile debug_tracer.cpp on its own instead of in the

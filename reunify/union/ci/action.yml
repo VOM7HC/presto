@@ -7,6 +7,9 @@ inputs:
   compare:
     description: Build standalone on the same runner and compare
     default: 'false'
+  incremental:
+    description: Run Unix union incremental tests in a disposable checkout
+    default: 'false'
   fresh-legacy:
     description: Build the original legacy reference for diagnosis
     default: 'false'
@@ -29,11 +32,13 @@ runs:
       env:
         TARGET: ${{ inputs.target }}
         COMPARE: ${{ inputs.compare }}
+        INCREMENTAL: ${{ inputs.incremental }}
         FRESH_LEGACY: ${{ inputs.fresh-legacy }}
         PYTHON: python3
       run: |
         args=("$TARGET")
         if [[ $COMPARE == true ]]; then args+=(--compare --same-path); fi
+        if [[ $INCREMENTAL == true ]]; then args+=(--incremental); fi
         if [[ $FRESH_LEGACY == true ]]; then args+=(--fresh-legacy); fi
         if [[ $RUNNER_OS == Windows ]]; then PYTHON=python; fi
         "$PYTHON" -B reunify/union/ci/verify.py "${args[@]}"

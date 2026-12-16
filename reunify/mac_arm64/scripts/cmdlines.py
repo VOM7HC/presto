@@ -80,8 +80,10 @@ def tokens(cmd, norm):
         words = cmd.split()
     out = []
     for w in words:
-        if w.startswith("@") and w.endswith(".resp") and os.path.exists(w[1:]):
-            out += [norm(x) for x in shlex.split(open(w[1:]).read())]
+        if w.startswith("@") and w.endswith(".resp"):
+            # Missing response files leave the effective flags unknown.
+            with open(w[1:], encoding="utf-8") as response:
+                out.extend(norm(x) for x in shlex.split(response.read()))
         else:
             out.append(norm(w))
     return out
@@ -183,7 +185,10 @@ def main():
         print("ONLY-LEGACY " + x)
     for x in report["only_cmake"][:20]:
         print("ONLY-CMAKE " + x)
-    ok = not report["differences"] and not report["only_legacy"] and not report["only_cmake"]
+    compiled = report["by_task"].get("CompileC", {}).get("compared", 0)
+    if not compiled:
+        print("No matching CompileC commands found")
+    ok = compiled > 0 and not report["differences"] and not report["only_legacy"] and not report["only_cmake"]
     print("verdict: %s" % ("PASS" if ok else "FAIL"))
     return 0 if ok else 1
 

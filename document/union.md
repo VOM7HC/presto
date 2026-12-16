@@ -67,12 +67,13 @@ Do all consolidation work from the current Windows PC. Use local Windows x64 sta
 
 The Windows ARM64 push run skipped the opt-in edit tests. Collect that result before signing off its Stage 1 incremental baseline. Record the deferred Windows cleanup issue in the union cleanup requirements. Linux package and interface checks passed with unexplained browser bytes. The macOS ARM64 framework matched in size and structure with differing bytes. Preserve those observations when interpreting the new comparisons.
 
-## CI cutover
+## CI and manual verification
 
-Stage 1.5 runs all six standalone CMake workflows on every push to `master`. Use manual dispatch to run standalone CMake builds on other branches or to run the legacy-only workflows. Standalone CMake parity jobs still build their legacy references. [Stage 1.5 CI policy](reunify-plan.md#stage-15-switch-automatic-product-ci-to-standalone-cmake)
+Every push to `master` runs `union-cmake.yml` with six independent native jobs. Each job builds its union preset, checks the product, runs the browser smoke test and uploads the verified deliverable and evidence. The six per-target CMake workflows and the six original legacy workflows run on manual dispatch.
 
-Add a seventh CMake workflow for union only. It runs a six-job native matrix, one job for each union preset. Each job builds, stages, smoke-tests, and uploads its verified union artifact.
+Run a per-target CMake workflow to compare standalone and union on the same runner. The workflow archives the standalone workspace before building union from scratch at the same absolute path. This keeps embedded build paths comparable while isolating snapshots, caches and objects.
 
-Use the six existing per-target CMake workflows for comparison. Each runs standalone and union side by side on its own native runner and records the comparison. Keep these workflows available through manual dispatch. Run a fresh legacy reference in the comparison job when the baseline needs to be re-established.
+- Enable `fresh_legacy` to build the legacy reference as well. A structural failure or an unclassified binary difference in either comparison fails the job. Linux also checks Flower commands. macOS checks Xcode settings and compiler commands before archiving the standalone workspace. Missing response files fail verification. The ARM64 checker records the single permitted JPEG encoder flag separately. That exception applies only to the compile command. Binary differences still require classification.
+- Enable `incremental` on macOS or Linux for an additional clean union build in a disposable clone of the selected commit. The checks cover an unchanged rebuild, a manifest edit, source changes and recovery of deleted generated files. The clone is discarded after testing. The original artifacts stay separate.
 
-During migration, keep the Stage 1 automatic builds active until all six union presets and their comparison jobs pass. At cutover, make the seventh workflow the automatic product CI path on `master`. The six per-target workflows then serve as comparison jobs only. The legacy workflows remain manually dispatchable.
+Inspect `review.json`, `commands.json`, the comparison reports and the optional `incremental/` logs in the evidence artifact. A failed comparison withholds the release output. Use the native runner for each architecture.

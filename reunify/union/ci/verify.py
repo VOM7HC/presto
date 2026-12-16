@@ -3,6 +3,7 @@
 Examples (from the checkout):
   python reunify/union/ci/verify.py windows_x64
   python reunify/union/ci/verify.py mac_arm64 --compare --fresh-legacy
+  python reunify/union/ci/verify.py linux_x64 --compare --incremental
   python reunify/union/ci/verify.py windows_x64 --existing --compare --standalone-workspace PATH
 """
 import argparse
@@ -47,10 +48,9 @@ class Commands:
         return logfile.read_text(errors="replace") if capture else result.returncode
 
 
-def fresh_legacy(target, scripts, out, run):
+def fresh_legacy(target, scripts, out, run, checkout):
     # The worktree and its build products stay isolated from both CMake snapshots.
-    base = Path(tempfile.mkdtemp(prefix="leg-", dir=os.environ.get("RUNNER_TEMP")))
-    checkout = base / "src"
+    base = checkout.parent
     run(["git", "-c", f"core.hooksPath={base / 'empty-hooks'}", "worktree", "add", "--detach", checkout, "HEAD"])
     evidence = out / "legacy-build"
     if target.startswith("windows"):
@@ -64,6 +64,65 @@ def fresh_legacy(target, scripts, out, run):
     else:
         artifact, = evidence.glob("*.dmg")
     return artifact
+
+
+def unix_legacy_checks(target, scripts, checkout, ws, out, run):
+    if target.startswith("linux_"):
+        status = run([scripts / "cmdlines.py", "--legacy-log", checkout / "build.log",
+                      "--legacy-root", checkout, "--cmake-build", ws / "build",
+                      "--snapshot", ws / "source", "--setup-commands",
+                      ws / "build/presto_setup/generator-commands.json",
+                      "--output", out / "legacy-commands.json"], check=False)
+        return {"command_lines": status == 0}
+
+    # The response files live at absolute paths in the standalone build.
+    # Compare before same-path mode archives that workspace.
+    common = ["--legacy-root", checkout, "--snapshot", ws / "source",
+              "--workspace-build", ws / "build"]
+    legacy = out / "legacy-build"
+    settings = run([scripts / "settings_diff.py", *common, "--legacy-settings", legacy / "settings",
+                    "--output", out / "legacy-settings.json"], check=False)
+    commands = run([scripts / "cmdlines.py", *common, "--legacy-log", legacy / "legacy-build.log",
+                    "--cmake-log", ws / "build/presto_setup/logs/product-build.log",
+                    "--output", out / "legacy-commands.json"], check=False)
+    return {"xcode_settings": settings == 0, "command_lines": commands == 0}
+
+
+def incremental_checks(target, out, run):
+    """Run the port's edit probes against a clean union build of HEAD."""
+    evidence = out / "incremental"
+    evidence.mkdir()
+    with tempfile.TemporaryDirectory(prefix="presto-edits-", dir=os.environ.get("RUNNER_TEMP")) as tmp:
+        checkout = Path(tmp).resolve() / "src"
+        run(["git", "clone", "--shared", "--no-checkout", ROOT, checkout])
+        revision = run(["git", "rev-parse", "HEAD"], capture=True).strip()
+        run(["git", "checkout", "--detach", revision], cwd=checkout)
+        port = checkout / "reunify/union"
+        script = port.parent / target / "scripts/verify.py"
+        cmake = os.environ.get("PRESTO_CMAKE", "cmake")
+        run([cmake, "--preset", target], cwd=port)
+        run([cmake, "--build", "--preset", target], cwd=port)
+        run(["git", "diff", "--exit-code", "HEAD", "--"], cwd=checkout)
+        for case in ("noop", "edits"):
+            dest = evidence / (case + ".json") if target.startswith("linux_") else evidence
+            run([script, case, "--port", port, "--output", dest], cwd=checkout)
+            report = read(evidence / (case + ".json"))
+            if not report or (case == "noop" and not report["pass"]):
+                raise RuntimeError(f"Missing or failed {case} evidence for {target}")
+            if case == "noop":
+                run(["git", "diff", "--exit-code", "HEAD", "--"], cwd=checkout)
+
+
+def failed_checks(review):
+    failed = []
+    for group in ("build_settings", "legacy_checks"):
+        failed.extend(f"{group}.{key}" for key, ok in review.get(group, {}).items() if not ok)
+    for group in ("standalone_vs_union", "legacy_vs_standalone"):
+        if group in review:
+            result = review[group]
+            if not result["structural_pass"] or result["unclassified_differences"]:
+                failed.append(group)
+    return failed
 
 
 def build(target, role, ws, args, out, run):
@@ -101,11 +160,17 @@ def main():
     parser.add_argument("target", choices=TARGETS)
     parser.add_argument("--compare", action="store_true")
     parser.add_argument("--fresh-legacy", action="store_true")
+    parser.add_argument("--incremental", action="store_true",
+                        help="Check Unix union rebuilds and edit regeneration in a disposable clone")
     parser.add_argument("--existing", action="store_true")
     parser.add_argument("--same-path", action="store_true",
                         help="Build in successive fresh directories at the same absolute path")
     parser.add_argument("--standalone-workspace", type=Path)
     args = parser.parse_args()
+    if args.fresh_legacy and args.existing and args.target.startswith("mac_"):
+        parser.error("fresh Xcode command comparison requires a clean standalone build")
+    if args.incremental and args.target.startswith("windows"):
+        parser.error("--incremental requires a Linux or macOS target")
     if args.same_path and (not args.compare or args.existing or args.standalone_workspace):
         parser.error("--same-path requires a fresh comparison with default workspaces")
     if (args.fresh_legacy or args.standalone_workspace) and not args.compare:
@@ -142,6 +207,12 @@ def main():
     products = {}
     inventories = {}
     hashes = {}
+    review = {}
+    if args.fresh_legacy:
+        checkout = Path(tempfile.mkdtemp(prefix="leg-", dir=os.environ.get("RUNNER_TEMP"))).resolve() / "src"
+        products["legacy"] = fresh_legacy(target, scripts, out, run, checkout)
+        hashes["legacy"] = digest(products["legacy"])
+        write(out / "digests.json", hashes)
     for role, ws in workspaces.items():
         if args.same_path:
             ws = union_ws
@@ -150,6 +221,8 @@ def main():
         products[role] = preserve(source, out / role)
         hashes[role] = digest(products[role])
         write(out / "digests.json", hashes)
+        if role == "standalone" and args.fresh_legacy and not target.startswith("windows"):
+            review["legacy_checks"] = unix_legacy_checks(target, scripts, checkout, ws, out, run)
         if args.same_path:
             inventories[role] = inspect(target, ws, products[role], scripts, out, run, role)
             if role == "standalone":
@@ -158,17 +231,12 @@ def main():
                 archive = Path(tempfile.mkdtemp(prefix="reference-", dir=union_ws.parent))
                 ws.rename(archive / "release")
                 write(out / "reference.json", {"built_at": str(ws), "archived_at": str(archive / "release")})
-    review = {}
     if args.compare:
         left, right = [read(out / (role + "-settings.json")) for role in workspaces]
         review["build_settings"] = {k: left[k] == right[k] for k in left}
         review["settings_differences"] = {k: [name for name in sorted(set(left[k]) | set(right[k]))
                                               if left[k].get(name) != right[k].get(name)]
                                           for k in ("settings", "inventory")}
-    if args.fresh_legacy:
-        products["legacy"] = fresh_legacy(target, scripts, out, run)
-        hashes["legacy"] = digest(products["legacy"])
-        write(out / "digests.json", hashes)
     for role, artifact in products.items():
         if role not in inventories:
             inventories[role] = inspect(target, workspaces.get(role), artifact, scripts, out, run, role)
@@ -180,25 +248,31 @@ def main():
                                                 out, run, [] if args.same_path else
                                                 [ws / "source" for ws in workspaces.values()])
     if args.fresh_legacy:
-        review["legacy_vs_standalone"] = compare(target, scripts, inventories["legacy"], inventories["standalone"], out, run)
+        standalone_ws = union_ws if args.same_path else workspaces["standalone"]
+        review["legacy_vs_standalone"] = compare(
+            target, scripts, inventories["legacy"], inventories["standalone"],
+            out, run, [checkout, standalone_ws / "source"])
+    review["failed_checks"] = failed_checks(review)
     write(out / "review.json", review)
     smoke = [scripts / "smoke.py", "--work", out / "smoke-work", "--output", out / "smoke.json"]
     for role, artifact in products.items():
         smoke.extend(["--product", f"{role}={artifact}"])
     run(smoke)
+    if args.incremental:
+        incremental_checks(target, out, run)
+        review["incremental"] = {"noop": True, "edits": True}
+        write(out / "review.json", review)
     for role, artifact in products.items():
         if digest(artifact) != hashes[role]:
             raise RuntimeError(f"{role} changed during comparison or smoke")
+    if review["failed_checks"]:
+        print(f"Failed checks: {review['failed_checks']}. See {out / 'review.json'}.")
+        return 1
     upload = products["union"]
     print(f"Verified {upload} SHA-256 {hashes['union']}", flush=True)
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
             print("artifact=" + upload.relative_to(ROOT).as_posix(), file=f)
-    if args.compare and (not all(review["build_settings"].values())
-                         or not review["standalone_vs_union"]["structural_pass"]
-                         or review["standalone_vs_union"]["unclassified_differences"]):
-        print(f"Open standalone-to-union differences require review. See {out / 'review.json'}.")
-        return 1
     return 0
 
 

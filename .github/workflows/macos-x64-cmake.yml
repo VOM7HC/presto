@@ -3,6 +3,10 @@ name: macOS x64 standalone vs union
 on:
   workflow_dispatch:
     inputs:
+      incremental:
+        description: Test union rebuilds and regeneration in a disposable checkout
+        type: boolean
+        default: false
       fresh_legacy:
         description: Also build a fresh legacy reference
         type: boolean
@@ -26,4 +30,5 @@ jobs:
         with:
           target: mac_x64
           compare: 'true'
+          incremental: ${{ inputs.incremental }}
           fresh-legacy: ${{ inputs.fresh_legacy }}
